@@ -4,7 +4,7 @@ import {
   calculateCropYield, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
-  advanceCropGrowthProgress, applyCropNutrientEffects, getSoilFertilityMultiplier, inferSoilFertilityClassFromBiomeId
+  advanceCropGrowthProgress, applyCropNutrientEffects, getSoilFertilityMultiplier, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
 } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
 
 const wheat = {
@@ -114,4 +114,25 @@ test("crop harvest yield reflects the weakest nutrient sufficiency",()=>{
  assert.equal(calculateCropYield(3,0),1);
  assert.equal(calculateCropYield(2,0),1);
  assert.equal(calculateCropYield(3,2),3);
+});
+
+
+test("crop planting requirements are checked before seed consumption", () => {
+  assert.deepEqual(evaluateCropPlantingConditions({}, { availableSpace: 1 }), {
+    suitable: true, failures: [], requiredSpace: 1
+  });
+  assert.deepEqual(evaluateCropPlantingConditions({ twoBlock: true }, { availableSpace: 1 }), {
+    suitable: false, failures: ["insufficient_space"], requiredSpace: 2
+  });
+  assert.deepEqual(evaluateCropPlantingConditions({ requiresWater: true, supportRequired: true }, {
+    availableSpace: 1, hasFreshWater: false, hasSupport: false
+  }), {
+    suitable: false, failures: ["fresh_water_required", "support_required"], requiredSpace: 1
+  });
+  assert.equal(evaluateCropPlantingConditions({ requiresWater: true }, {
+    availableSpace: 1, hasFreshWater: true
+  }).suitable, true);
+  assert.equal(evaluateCropPlantingConditions({ supportRequired: true }, {
+    availableSpace: 1, hasSupport: true
+  }).suitable, true);
 });
