@@ -30,7 +30,9 @@
       "unfired_crucible",
       "fired_crucible",
       "unfired_large_vessel",
-      "large_vessel"
+      "large_vessel",
+      "unfired_small_vessel",
+      "small_vessel"
     ],
     "metals": [
       "copper_ingot",
@@ -259,6 +261,7 @@
     "tfc:rye_seed",
     "tfc:salt",
     "tfc:salted_meat",
+    "tfc:small_vessel",
     "tfc:smoked_meat",
     "tfc:smokehouse",
     "tfc:soybean",
@@ -278,6 +281,7 @@
     "tfc:unfired_crucible",
     "tfc:unfired_ingot_mold",
     "tfc:unfired_large_vessel",
+    "tfc:unfired_small_vessel",
     "tfc:vegetable",
     "tfc:water_vessel",
     "tfc:wood_ash",
@@ -286,7 +290,7 @@
   ],
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
-    "registeredItemCount": 114,
+    "registeredItemCount": 116,
     "registeredBlockCount": 15,
     "plannedButUnregistered": [
       "tfc:stone",
@@ -306,7 +310,8 @@
       "上記plannedButUnregisteredはカタログ上の構想IDであり、登録済みとは扱わない。",
       "全TFC公式アイテム/ブロックとの完全一致監査ではなく、現在のリポジトリ内定義の整合性監査。",
       "海洋Biomeの水源から海水入り土器を採取し、焚き火で煮詰めて塩を作る。塩漬け肉・燻製肉・燻製設備・陶器るつぼ・錫板を登録。",
-      "大型食品壺と未焼成大型食品壺を追加。9スロットの専用保管UIと粘土封印による食品鮮度低下の軽減に対応。"
+      "大型食品壺と未焼成大型食品壺を追加。9スロットの専用保管UIと粘土封印による食品鮮度低下の軽減に対応。",
+      "小型食品壺を追加。4スロットのItemStack動的プロパティ保存と食品鮮度低下半減に対応。"
     ]
   }
 }
