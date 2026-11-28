@@ -1,0 +1,19 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tfc:small_vessel",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "tfc_small_vessel",
+      "minecraft:display_name": {
+        "value": "小型食品壺"
+      },
+      "minecraft:max_stack_size": 1,
+      "tfc:small_vessel_use": {}
+    }
+  }
+}
