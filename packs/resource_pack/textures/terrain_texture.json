@@ -42,6 +42,9 @@
     },
     "tfc_nest_box": {
       "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_large_vessel": {
+      "textures": "textures/blocks/tfc_pottery"
     }
   }
 }
