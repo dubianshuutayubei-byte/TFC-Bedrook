@@ -1,0 +1,19 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const runtime = read("../packs/behavior_pack/scripts/gameplay-runtime.js");
+const item = JSON.parse(read("../packs/behavior_pack/items/small_vessel.json"))["minecraft:item"];
+test("small vessel is an unstackable item with a registered use component",()=>{
+ assert.equal(item.description.identifier,"tfc:small_vessel");
+ assert.equal(item.components["minecraft:max_stack_size"],1);
+ assert.ok(item.components["tfc:small_vessel_use"]);
+ assert.match(runtime,/registerCustomComponent\("tfc:small_vessel_use"/);
+});
+test("small vessel contents are stored on the item and exposed through a four-slot UI",()=>{
+ assert.match(runtime,/SMALL_VESSEL_CONTENTS_KEY/);
+ assert.match(runtime,/setDynamicProperty\(SMALL_VESSEL_CONTENTS_KEY/);
+ assert.match(runtime,/insertSmallVesselItem/);
+ assert.match(runtime,/removeSmallVesselItem/);
+ assert.match(runtime,/容量: .* \/ 4/);
+});
