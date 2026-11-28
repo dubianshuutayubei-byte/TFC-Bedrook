@@ -155,3 +155,7 @@ entity.tfc:cat.name=ネコ
 entity.tfc:dog.name=イヌ
 item.tfc:cat_spawn_egg.name=ネコの召喚アイテム
 item.tfc:dog_spawn_egg.name=イヌの召喚アイテム
+
+item.tfc:unfired_large_vessel.name=未焼成大型食品壺
+item.tfc:large_vessel.name=大型食品壺
+tile.tfc:large_vessel.name=大型食品壺
