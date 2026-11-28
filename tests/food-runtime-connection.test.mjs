@@ -11,7 +11,7 @@ const processing=readFileSync(join(root,"packs/behavior_pack/scripts/core/proces
 
 test("registered edible items use the food service and match canonical nutrition profiles",()=>{
   assert.match(runtime,/import \{ consumeFood \} from "\.\/core\/food-service\.mjs"/);
-  assert.match(runtime,/import \{ readStackFreshness, advanceStackFreshness \} from "\.\/core\/food-stack-service\.mjs"/);
+  assert.match(runtime,/import \{ readStackFreshness, advanceStackFreshness(?:, writeStackFreshness)? \} from "\.\/core\/food-stack-service\.mjs"/);
   assert.match(runtime,/consumeFood\(s,/);
   assert.match(runtime,/readStackFreshness\(event\.itemStack\?\.getLore\?\.\(\)\?\?\[\]\)/);
   const expected=[
