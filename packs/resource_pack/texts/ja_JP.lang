@@ -159,3 +159,6 @@ item.tfc:dog_spawn_egg.name=イヌの召喚アイテム
 item.tfc:unfired_large_vessel.name=未焼成大型食品壺
 item.tfc:large_vessel.name=大型食品壺
 tile.tfc:large_vessel.name=大型食品壺
+
+item.tfc:unfired_small_vessel.name=未焼成小型食品壺
+item.tfc:small_vessel.name=小型食品壺
