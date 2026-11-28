@@ -38,3 +38,7 @@ test("egg laying honors its configured health, hunger and thirst thresholds", ()
     assert.equal(canLayEgg({ ...base, ...patch, lastEggAt: -1 }, options), false, JSON.stringify(patch));
   }
 });
+
+test("zero-health animals cannot produce even when no positive health threshold is configured", () => {
+  assert.equal(canProduce({ ...base, health: 0 }, { currentDay: 2 }), false);
+});
