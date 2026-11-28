@@ -20,5 +20,7 @@ test("large vessel storage is connected to the runtime and kiln firing recipe", 
   assert.match(runtime, /insertLargeVesselItem/);
   assert.match(runtime, /removeLargeVesselItem/);
   assert.match(runtime, /toggleLargeVesselSeal/);
+  assert.match(runtime, /dropLargeVesselContents/);
+  assert.match(runtime, /onBreak:a=>dropLargeVesselContents\(a.block\)/);
   assert.equal(unfired.description.identifier, "tfc:unfired_large_vessel");
 });
