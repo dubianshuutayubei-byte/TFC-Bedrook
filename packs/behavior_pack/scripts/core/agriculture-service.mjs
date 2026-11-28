@@ -156,3 +156,15 @@ export function calculateCropYield(baseYield, nutrientFactor) {
   const quality = clamp(finiteOr(nutrientFactor, 1), 0, 1);
   return Math.max(1, Math.floor(base * (0.4 + 0.6 * quality)));
 }
+
+
+/** Validate crop-specific requirements before consuming a seed. */
+export function evaluateCropPlantingConditions(profile = {}, environment = {}) {
+  const failures = [];
+  const availableSpace = Math.max(0, Math.floor(finiteOr(environment.availableSpace, 0)));
+  const requiredSpace = profile.twoBlock === true ? 2 : 1;
+  if (availableSpace < requiredSpace) failures.push("insufficient_space");
+  if (profile.requiresWater === true && environment.hasFreshWater !== true) failures.push("fresh_water_required");
+  if (profile.supportRequired === true && environment.hasSupport !== true) failures.push("support_required");
+  return { suitable: failures.length === 0, failures, requiredSpace };
+}
