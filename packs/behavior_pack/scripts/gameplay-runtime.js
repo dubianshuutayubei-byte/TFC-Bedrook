@@ -361,6 +361,22 @@ async function processQuernManually(player,block,recipe){
 }
 
 function largeVesselKey(block){return posKey(block,"large_vessel");}
+function dropLargeVesselContents(block){
+ if(!block)return;
+ const key=largeVesselKey(block),state=createLargeVesselState(readWorldState(key,{}));
+ try{
+  for(const item of state.slots){
+   if(!item)continue;
+   const stack=new ItemStack(item.id,item.amount);
+   const lore=FOOD_DECAY_PROFILES[item.id]!==undefined
+    ?writeStackFreshness(item.lore??[],item.freshness??100,system.currentTick)
+    :(item.lore??[]);
+   if(lore.length)stack.setLore(lore);
+   block.dimension.spawnItem(stack,block.location);
+  }
+  writeWorldState(key,null);
+ }catch(error){console.warn("[TFC-Bedrook] large vessel contents recovery failed:",error);}
+}
 function vesselSlotLabel(slot,index){
  const name=ITEM_LABELS[slot.id]??slot.id.replace(/^tfc:/,"").replaceAll("_"," ");
  return (index+1)+". "+name+" ×"+slot.amount+(FOOD_DECAY_PROFILES[slot.id]!==undefined?"（鮮度 "+Math.round(slot.freshness??100)+"%）":"");
@@ -432,7 +448,7 @@ async function shapePottery(player){
   {name:"るつぼ",amount:8,id:"tfc:unfired_crucible"},
   {name:"大型食品壺",amount:8,id:"tfc:unfired_large_vessel"}
  ];
- const form=new ActionFormData().title("粘土成形").body("粘土玉を使って未焼成の陶器を成形します。\n\n土器: 4個\nインゴット鋳型: 8個\nるつぼ: 8個\n\n成形後はPit Kilnで焼成してください。");
+ const form=new ActionFormData().title("粘土成形").body("粘土玉を使って未焼成の陶器を成形します。\n\n土器: 4個\nインゴット鋳型: 8個\nるつぼ: 8個\n大型食品壺: 8個\n\n成形後はPit Kilnで焼成してください。");
  for(const choice of choices)form.button(choice.name+"を成形（粘土玉×"+choice.amount+"）");
  form.button("閉じる");
  let response;try{response=await form.show(player);}catch{return;}
@@ -1009,7 +1025,7 @@ event.itemComponentRegistry.registerCustomComponent("tfc:fill_water_vessel",{onU
 event.itemComponentRegistry.registerCustomComponent("tfc:drink_water",{onUse:a=>{if(a.source?.typeId==="minecraft:player")drinkWaterVessel(a.source);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:mix_dough",{onUse:a=>{if(a.source?.typeId==="minecraft:player")mixDough(a.source);}});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player)void station(a.player,a.block.typeId.split(":")[1],a.block);}});
-event.blockComponentRegistry.registerCustomComponent("tfc:large_vessel_interaction",{onPlayerInteract:a=>{if(a.player)void largeVesselInteract(a.player,a.block);}});event.blockComponentRegistry.registerCustomComponent("tfc:heated_station_tick",{onTick:a=>fireTick(a.block)});
+event.blockComponentRegistry.registerCustomComponent("tfc:large_vessel_interaction",{onPlayerInteract:a=>{if(a.player)void largeVesselInteract(a.player,a.block);},onBreak:a=>dropLargeVesselContents(a.block)});event.blockComponentRegistry.registerCustomComponent("tfc:heated_station_tick",{onTick:a=>fireTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:farmland_interaction",{onPlayerInteract:a=>void farmlandInteract(a.player,a.block),onTick:a=>soilTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:nest_box_interaction",{onPlayerInteract:a=>{if(a.player)void nestBoxInteract(a.player,a.block);},onTick:a=>nestBoxTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:crop_growth",{onTick:a=>cropTick(a.block),onPlayerInteract:a=>{const p=a.player,clicked=a.block;if(!p||!clicked)return;const b=clicked.permutation.getState("tfc:part")==="upper"?clicked.below():clicked;if(!b||b.typeId!=="tfc:crop")return;if(b.permutation.getState("tfc:part")==="upper")return;const cropType=b.permutation.getState("tfc:crop_type")??"wheat";const profile=CROP_PROFILES[cropType]??CROP_PROFILES.wheat;const age=b.permutation.getState("tfc:age");const quality=Number(readWorldState(posKey(b,"crop_quality"),1));if(profile.pickable){if(typeof age!=="number"||age<2){p.sendMessage("§e収穫できる状態まで成長していません。");return;}const yieldCount=calculateCropYield(1,quality);give(p,profile.harvest,yieldCount);b.setPermutation(b.permutation.withState("tfc:age",1));writeWorldState(posKey(b,"crop_progress"),0);writeWorldState(posKey(b,"crop_quality"),1);p.sendMessage("§a実を収穫しました。株は残り、再び成長します。");return;}if(profile.spreading){p.sendMessage("§e実は周囲の果実ブロックに実っています。果実ブロックを壊して収穫してください。");return;}if(age!==3){p.sendMessage("§e成長中: "+Math.floor(Number(readWorldState(posKey(b,"crop_progress"),0)))+"%");return;}const yieldCount=calculateCropYield(cropType==="potato"?2:3,quality);give(p,profile.harvest,yieldCount);give(p,profile.seed,1);if(profile.twoBlock){const upper=b.above();if(upper?.typeId==="tfc:crop"&&upper.permutation.getState("tfc:part")==="upper")upper.setType("minecraft:air");}b.setPermutation(b.permutation.withState("tfc:age",0));writeWorldState(posKey(b,"crop_progress"),0);writeWorldState(posKey(b,"crop_quality"),1);if(profile.spreading)writeWorldState(posKey(b,"crop_spread_used"),false);p.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(quality*100)+"% / "+yieldCount+"個");}});
