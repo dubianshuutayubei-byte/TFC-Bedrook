@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { PROCESSING_RECIPES, getStationRecipes, validateProcessingRecipes } from "../packs/behavior_pack/scripts/core/processing-recipes.mjs";
 
 test("canonical station recipes are valid and unique",()=>{
-  assert.deepEqual(validateProcessingRecipes(),{count:41});
+  assert.deepEqual(validateProcessingRecipes(),{count:42});
 });
 test("pit kiln exposes both vessel and ingot-mold firing",()=>{
   const ids=getStationRecipes("pit_kiln").map(r=>r.id);
-  assert.deepEqual(ids,["tfc:fired_vessel","tfc:fired_ingot_mold","tfc:fired_crucible"]);
+  assert.deepEqual(ids,["tfc:fired_vessel","tfc:fired_ingot_mold","tfc:fired_crucible","tfc:large_vessel"]);
 });
 test("copper casting returns the reusable fired mold",()=>{
   const recipe=getStationRecipes("crucible")[0];
