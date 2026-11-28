@@ -14,13 +14,13 @@ test("Japanese field guide exposes separate livestock basics and lifecycle pages
   assert.match(source, /\["動物・畜産（繁殖・産出）",/);
 });
 
-test("field guide return index matches its nine content pages", () => {
-  assert.match(source, /if \(response\.selection === 9\) return void await showMainMenu\(player\);/);
+test("field guide return index matches its fourteen content pages", () => {
+  assert.match(source, /if \(response\.selection === 14\) return void await showMainMenu\(player\);/);
   const pageArrayStart = source.indexOf("  const pages = [");
   const pageArrayEnd = source.indexOf("\n  ];", pageArrayStart);
   assert.ok(pageArrayStart >= 0 && pageArrayEnd > pageArrayStart);
   const pageCount = (source.slice(pageArrayStart, pageArrayEnd).match(/^    \[/gm) ?? []).length;
-  assert.equal(pageCount, 9);
+  assert.equal(pageCount, 14);
 });
 
 test("livestock guide documents implemented limits without claiming full 78-species completion", () => {
@@ -28,4 +28,13 @@ test("livestock guide documents implemented limits without claiming full 78-spec
   assert.match(source, /巣箱/);
   assert.match(source, /公式78種のロスター登録とゲーム内完全実装は別/);
   assert.match(source, /この3種を対象/);
+});
+
+test("field guide includes detailed pottery, heat, station, metal and troubleshooting chapters", () => {
+  for (const title of ["陶器・Pit Kiln詳説","焚き火・燃料・温度","設備・加工ジョブ","金属の加熱・冷却","実装状況・トラブル対応"]) {
+    assert.ok(source.includes('.button("' + title + '")'), title + " button");
+    assert.ok(source.includes('["' + title + '",'), title + " page");
+  }
+  assert.match(source, /搬出に失敗した場合は回収処理の対象/);
+  assert.match(source, /Bedrock 26\.60実機で未確認/);
 });
