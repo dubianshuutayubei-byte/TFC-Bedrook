@@ -313,6 +313,9 @@
     },
     "tfc_large_vessel": {
       "textures": "textures/items/tfc_pottery"
+    },
+    "tfc_small_vessel": {
+      "textures": "textures/items/tfc_pottery"
     }
   }
 }
