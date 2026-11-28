@@ -381,6 +381,16 @@ function vesselSlotLabel(slot,index){
  const name=ITEM_LABELS[slot.id]??slot.id.replace(/^tfc:/,"").replaceAll("_"," ");
  return (index+1)+". "+name+" ×"+slot.amount+(FOOD_DECAY_PROFILES[slot.id]!==undefined?"（鮮度 "+Math.round(slot.freshness??100)+"%）":"");
 }
+function sealLargeVesselWithClaySeal(player,block){
+ if(!player||!block)return;
+ const held=inv(player)?.getItem(player.selectedSlotIndex);
+ if(held?.typeId!=="tfc:clay_seal"){player.sendMessage("§c粘土の封印具を手に持ってください。");return;}
+ const key=largeVesselKey(block),now=Date.now();
+ const state=advanceLargeVesselState(createLargeVesselState(readWorldState(key,{})),now,FOOD_DECAY_PROFILES,temperatureAt(block.dimension,block.location));
+ const next=toggleLargeVesselSeal(state);
+ if(!writeWorldState(key,next)){player.sendMessage("§c封印状態を保存できませんでした。");return;}
+ player.sendMessage(next.sealed?"§b大型壺を封印しました。食品の腐敗速度が半分になります。":"§e大型壺を開封しました。");
+}
 async function largeVesselInteract(player,block){
  if(!player||!block)return;
  const key=largeVesselKey(block);
@@ -435,11 +445,7 @@ async function largeVesselInteract(player,block){
   }catch(error){writeWorldState(key,state);player.sendMessage("§c取り出しに失敗しました。壺の内容を復元しました。");console.warn("[TFC-Bedrook] large vessel extraction:",error);}
   return;
  }
- if(response.selection===2){
-  const next=toggleLargeVesselSeal(state,Date.now());
-  if(!writeWorldState(key,next)){player.sendMessage("§c封印状態を保存できませんでした。");return;}
-  player.sendMessage(next.sealed?"§b大型壺を封印しました。食品の腐敗速度が半分になります。":"§e大型壺を開封しました。");return;
- }
+ if(response.selection===2){sealLargeVesselWithClaySeal(player,block);return;}
 }
 async function shapePottery(player){
  const choices=[
@@ -1019,7 +1025,7 @@ export function initializeGameplay(){
 });system.beforeEvents.startup.subscribe(event=>{
 event.itemComponentRegistry.registerCustomComponent("tfc:open_knapping",{onUse:a=>{if(a.source?.typeId==="minecraft:player")void knap(a.source);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:prospect",{onUseOn:a=>{if(a.source?.typeId==="minecraft:player")prospect(a.source,a.block);}});
-event.itemComponentRegistry.registerCustomComponent("tfc:clay_seal",{onUseOn:a=>{const player=a.source,block=a.block;if(player?.typeId!=="minecraft:player"||!block)return;const container=getBlockInventoryContainer(block);if(!container){player.sendMessage("§cこのブロックは食品を保存できる容器ではありません。");return;}const key=posKey(block,"container_sealed"),sealed=readWorldState(key,false)===true;tickFoodContainerFreshness(container,block.dimension,block.location,system.currentTick,{sealed});if(!writeWorldState(key,!sealed)){player.sendMessage("§c封印状態を保存できませんでした。");return;}trackFoodContainer(block);const nextSealed=!sealed;const title=nextSealed?"食品容器を封印しました":"食品容器を開封しました";const body=(nextSealed?"封印中は食品の腐敗速度が通常の50%になります。":"開封中は通常速度で腐敗します。")+"\n\n"+foodContainerSummary(container);const form=new ActionFormData().title(title).body(body).button("閉じる");void form.show(player).catch(()=>player.sendMessage(title+"\n"+body));}});
+event.itemComponentRegistry.registerCustomComponent("tfc:clay_seal",{onUseOn:a=>{const player=a.source,block=a.block;if(player?.typeId!=="minecraft:player"||!block)return;if(block.typeId==="tfc:large_vessel"){sealLargeVesselWithClaySeal(player,block);return;}const container=getBlockInventoryContainer(block);if(!container){player.sendMessage("§cこのブロックは食品を保存できる容器ではありません。");return;}const key=posKey(block,"container_sealed"),sealed=readWorldState(key,false)===true;tickFoodContainerFreshness(container,block.dimension,block.location,system.currentTick,{sealed});if(!writeWorldState(key,!sealed)){player.sendMessage("§c封印状態を保存できませんでした。");return;}trackFoodContainer(block);const nextSealed=!sealed;const title=nextSealed?"食品容器を封印しました":"食品容器を開封しました";const body=(nextSealed?"封印中は食品の腐敗速度が通常の50%になります。":"開封中は通常速度で腐敗します。")+"\n\n"+foodContainerSummary(container);const form=new ActionFormData().title(title).body(body).button("閉じる");void form.show(player).catch(()=>player.sendMessage(title+"\n"+body));}});
 event.itemComponentRegistry.registerCustomComponent("tfc:consume_food",{onConsume:(a,p)=>food(a,p.params??{})});
 event.itemComponentRegistry.registerCustomComponent("tfc:fill_water_vessel",{onUseOn:a=>{if(a.source?.typeId==="minecraft:player")fillWaterVessel(a.source,a.block);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:drink_water",{onUse:a=>{if(a.source?.typeId==="minecraft:player")drinkWaterVessel(a.source);}});
