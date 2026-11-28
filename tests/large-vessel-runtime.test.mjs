@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const runtime = read("../packs/behavior_pack/scripts/gameplay-runtime.js");
+const block = JSON.parse(read("../packs/behavior_pack/blocks/large_vessel.json"))["minecraft:block"];
+const item = JSON.parse(read("../packs/behavior_pack/items/large_vessel.json"))["minecraft:item"];
+const unfired = JSON.parse(read("../packs/behavior_pack/items/unfired_large_vessel.json"))["minecraft:item"];
+
+test("large vessel block and placed item share the correct identifier", () => {
+  assert.equal(block.description.identifier, "tfc:large_vessel");
+  assert.equal(item.description.identifier, "tfc:large_vessel");
+  assert.equal(item.components["minecraft:block_placer"].block, "tfc:large_vessel");
+  assert.ok(block.components["tfc:large_vessel_interaction"]);
+});
+
+test("large vessel storage is connected to the runtime and kiln firing recipe", () => {
+  assert.match(runtime, /largeVesselInteract/);
+  assert.match(runtime, /insertLargeVesselItem/);
+  assert.match(runtime, /removeLargeVesselItem/);
+  assert.match(runtime, /toggleLargeVesselSeal/);
+  assert.equal(unfired.description.identifier, "tfc:unfired_large_vessel");
+});
