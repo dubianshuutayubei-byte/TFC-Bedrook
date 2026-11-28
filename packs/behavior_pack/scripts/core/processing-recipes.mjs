@@ -15,7 +15,8 @@ export const PROCESSING_RECIPES = Object.freeze({
  pit_kiln:Object.freeze([
   Object.freeze({id:"tfc:fired_vessel",station:"pit_kiln",title:"土器を焼く",description:"粘土容器を焼成します。",inputs:Object.freeze({"tfc:clay_vessel":1}),outputs:Object.freeze({"tfc:fired_vessel":1}),minimumTemperatureC:550,durationTicks:600}),
   Object.freeze({id:"tfc:fired_ingot_mold",station:"pit_kiln",title:"鋳型を焼く",description:"成形した粘土製インゴット鋳型を焼成します。",inputs:Object.freeze({"tfc:unfired_ingot_mold":1}),outputs:Object.freeze({"tfc:fired_ingot_mold":1}),minimumTemperatureC:550,durationTicks:600}),
-  Object.freeze({id:"tfc:fired_crucible",station:"pit_kiln",title:"るつぼを焼く",description:"成形した粘土製るつぼを焼成します。",inputs:Object.freeze({"tfc:unfired_crucible":1}),outputs:Object.freeze({"tfc:fired_crucible":1}),minimumTemperatureC:600,durationTicks:900})
+  Object.freeze({id:"tfc:fired_crucible",station:"pit_kiln",title:"るつぼを焼く",description:"成形した粘土製るつぼを焼成します。",inputs:Object.freeze({"tfc:unfired_crucible":1}),outputs:Object.freeze({"tfc:fired_crucible":1}),minimumTemperatureC:600,durationTicks:900}),
+  Object.freeze({id:"tfc:large_vessel",station:"pit_kiln",title:"大型食品壺を焼く",description:"成形した大型粘土容器を焼成します。",inputs:Object.freeze({"tfc:unfired_large_vessel":1}),outputs:Object.freeze({"tfc:large_vessel":1}),minimumTemperatureC:550,durationTicks:900})
  ]),
  crucible:Object.freeze([
   Object.freeze({id:"tfc:heated_copper_ingot",station:"crucible",title:"銅を溶かして鋳造",description:"銅鉱石を溶かし、焼成済み鋳型に流し込みます。鋳型は返却されます。",inputs:Object.freeze({"tfc:copper_ore":2,"tfc:fired_ingot_mold":1}),outputs:Object.freeze({"tfc:heated_copper_ingot":1,"tfc:fired_ingot_mold":1}),minimumTemperatureC:1080,durationTicks:200}),
