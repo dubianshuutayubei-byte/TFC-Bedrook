@@ -1,0 +1,30 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "tfc:large_vessel",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "tfc_large_vessel",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.2
+      },
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": true,
+      "minecraft:block_entity": {
+        "dynamic_properties": true
+      },
+      "tfc:large_vessel_interaction": {},
+      "minecraft:display_name": "tile.tfc:large_vessel.name"
+    }
+  }
+}
