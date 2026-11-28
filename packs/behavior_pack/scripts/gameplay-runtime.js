@@ -397,7 +397,7 @@ async function smallVesselUse(player){
   for(let i=0;i<container.size;i++){
    if(i===vesselSlot)continue;
    const item=container.getItem(i);
-   if(!item||item.typeId==="tfc:small_vessel"||item.typeId==="tfc:large_vessel"||HEATED_METAL_PROFILES[item.typeId])continue;
+   if(!item||(!FOOD_DECAY_PROFILES[item.typeId]&&item.typeId!=="tfc:spoiled_food"))continue;
    candidates.push({index:i,item});
   }
   if(!candidates.length){player.sendMessage("§e収納できるアイテムがインベントリにありません。");return;}
@@ -492,7 +492,7 @@ async function largeVesselInteract(player,block){
   if(state.sealed){player.sendMessage("§c先に封印を開いてください。");return;}
   const held=inv(player)?.getItem(player.selectedSlotIndex);
   if(!held){player.sendMessage("§e収納したいアイテムを手に持ってください。");return;}
-  if(HEATED_METAL_PROFILES[held.typeId]){player.sendMessage("§c加熱状態を保持する金属は大型壺に収納できません。");return;}
+  if(!FOOD_DECAY_PROFILES[held.typeId]&&held.typeId!=="tfc:spoiled_food"){player.sendMessage("§c大型食品壺には食品だけを収納できます。");return;}
   const oldState=state;
   const inserted=insertLargeVesselItem(state,{id:held.typeId,amount:held.amount,lore:held.getLore?.()??[],freshness:readStackFreshness(held.getLore?.()??[]).freshness},now);
   if(!inserted.ok){player.sendMessage(inserted.reason==="full"?"§c大型壺が満杯です。":"§c収納できません。");return;}
@@ -533,10 +533,10 @@ async function shapePottery(player){
   {name:"土器",amount:4,id:"tfc:clay_vessel"},
   {name:"インゴット鋳型",amount:8,id:"tfc:unfired_ingot_mold"},
   {name:"るつぼ",amount:8,id:"tfc:unfired_crucible"},
-  {name:"大型食品壺",amount:8,id:"tfc:unfired_large_vessel"},
-  {name:"小型食品壺",amount:4,id:"tfc:unfired_small_vessel"}
+  {name:"大型食品壺",amount:5,id:"tfc:unfired_large_vessel"},
+  {name:"小型食品壺",amount:5,id:"tfc:unfired_small_vessel"}
  ];
- const form=new ActionFormData().title("粘土成形").body("粘土玉を使って未焼成の陶器を成形します。\n\n土器: 4個\nインゴット鋳型: 8個\nるつぼ: 8個\n大型食品壺: 8個\n\n成形後はPit Kilnで焼成してください。");
+ const form=new ActionFormData().title("粘土成形").body("粘土玉を使って未焼成の陶器を成形します。\n\n土器: 4個\nインゴット鋳型: 8個\nるつぼ: 8個\n大型食品壺: 5個\n小型食品壺: 5個\n\n成形後はPit Kilnで焼成してください。");
  for(const choice of choices)form.button(choice.name+"を成形（粘土玉×"+choice.amount+"）");
  form.button("閉じる");
  let response;try{response=await form.show(player);}catch{return;}
