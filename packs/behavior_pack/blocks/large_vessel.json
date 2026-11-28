@@ -20,9 +20,6 @@
       },
       "minecraft:collision_box": true,
       "minecraft:selection_box": true,
-      "minecraft:block_entity": {
-        "dynamic_properties": true
-      },
       "tfc:large_vessel_interaction": {},
       "minecraft:display_name": "tile.tfc:large_vessel.name"
     }
