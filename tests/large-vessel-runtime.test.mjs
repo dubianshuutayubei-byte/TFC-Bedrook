@@ -20,6 +20,8 @@ test("large vessel storage is connected to the runtime and kiln firing recipe", 
   assert.match(runtime, /insertLargeVesselItem/);
   assert.match(runtime, /removeLargeVesselItem/);
   assert.match(runtime, /toggleLargeVesselSeal/);
+  assert.match(runtime, /大型食品壺: 5個/);
+  assert.match(runtime, /大型食品壺には食品だけを収納できます/);
   assert.match(runtime, /function sealLargeVesselWithClaySeal/);
   assert.match(runtime, /held\?\.typeId!=="tfc:clay_seal"/);
   assert.match(runtime, /block\.typeId==="tfc:large_vessel"\)\{sealLargeVesselWithClaySeal/);
