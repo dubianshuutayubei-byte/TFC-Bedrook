@@ -15,5 +15,7 @@ test("small vessel contents are stored on the item and exposed through a four-sl
  assert.match(runtime,/setDynamicProperty\(SMALL_VESSEL_CONTENTS_KEY/);
  assert.match(runtime,/insertSmallVesselItem/);
  assert.match(runtime,/removeSmallVesselItem/);
+ assert.match(runtime,/小型食品壺: 5個/);
+ assert.match(runtime,/!FOOD_DECAY_PROFILES\[item\.typeId\]&&item\.typeId!=="tfc:spoiled_food"/);
  assert.match(runtime,/容量: .* \/ 4/);
 });
