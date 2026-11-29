@@ -36,6 +36,8 @@ test("poisoned compost is rotten and produces rotten compost only from balanced 
   assert.equal(output.itemId,"tfc:rotten_compost");
   assert.equal(output.amount,2);
   assert.equal(output.state.green,0);
+  assert.equal(addCompostInput(state,"tfc:vegetable").accepted,false);
+  assert.equal(addCompostInput(state,"minecraft:bone_meal").accepted,false);
 });
 
 test("rotten compost rejects every later input without consuming or changing state",()=>{
