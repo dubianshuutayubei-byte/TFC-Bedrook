@@ -34,3 +34,23 @@ test("special veins retain their distinct geometry and indicators",()=>{
  assert.equal(byId.montane_cassiterite.maxY,300);
  assert.equal(byId.normal_native_gold.hosts.length,7);
 });
+
+import { TFC_ORE_VEIN_PROFILES, getOreVeinProfile, getOreVeinProfilesForPlacementGroup, getEligibleOreVeinProfiles, getOreVeinSourceVersion } from "../packs/behavior_pack/scripts/core/ore-vein-profiles.mjs";
+
+test("Bedrock runtime catalogue matches the 52 TFC 1.21.x configured veins",()=>{
+ assert.equal(getOreVeinSourceVersion(),"1.21.x");
+ assert.equal(TFC_ORE_VEIN_PROFILES.length,52);
+ assert.equal(getOreVeinProfile("montane_cassiterite").minY,80);
+ assert.equal(getOreVeinProfile("montane_cassiterite").maxY,300);
+ assert.equal(getOreVeinProfile("montane_cassiterite").rarity,2);
+ assert.equal(getOreVeinProfile("kaolin_disc").height,6);
+ assert.equal(getOreVeinProfile("kaolin_disc").indicator.spread,5);
+});
+test("vein catalogue preserves biome placement tag groups and host/depth eligibility",()=>{
+ assert.ok(getOreVeinProfilesForPlacementGroup("montane").some(profile=>profile.id==="montane_cassiterite"));
+ assert.ok(getOreVeinProfilesForPlacementGroup("river").some(profile=>profile.id==="amethyst"));
+ assert.ok(getOreVeinProfilesForPlacementGroup("collisional_mountains").some(profile=>profile.id==="ruby_marble_belt"));
+ assert.ok(getEligibleOreVeinProfiles({hostRock:"granite",sourceY:50,placementGroup:"veins"}).some(profile=>profile.id==="normal_native_gold"));
+ assert.ok(getEligibleOreVeinProfiles({sourceY:0,placementGroup:"kaolin"}).some(profile=>profile.id==="kaolin_disc"));
+ assert.equal(getEligibleOreVeinProfiles({hostRock:"granite",sourceY:500}).length,0);
+});
