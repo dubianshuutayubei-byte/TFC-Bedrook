@@ -397,7 +397,7 @@
       "id": "salmon",
       "archetype": "freshwater_fish",
       "officialJavaClass": "FreshwaterFish",
-      "bedrockStatus": "native_adapter_or_custom_deer"
+      "bedrockStatus": "custom_entity_scaffold"
     },
     {
       "id": "sheep",
