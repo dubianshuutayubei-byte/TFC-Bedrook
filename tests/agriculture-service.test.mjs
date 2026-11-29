@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  calculateCropYield, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
+  calculateCropYield, calculateCropNutrientSatisfaction, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
   advanceCropGrowthProgress, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
@@ -239,4 +239,13 @@ test("zero-demand cover crops produce the TFC baseline nutrient return without y
  assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
  assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
  assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
+});
+
+
+test("crop yield satisfaction follows nutrient availability and growth state",()=>{
+ assert.equal(calculateCropNutrientSatisfaction(10,20,0.5),0.5);
+ assert.equal(calculateCropNutrientSatisfaction(30,20,0.5),1);
+ assert.equal(calculateCropNutrientSatisfaction(0,20,0.5),0);
+ assert.equal(calculateCropNutrientSatisfaction(0,0,0.5),0);
+ assert.equal(calculateCropNutrientSatisfaction(0,0,0),1);
 });
