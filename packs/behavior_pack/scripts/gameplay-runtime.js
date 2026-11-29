@@ -1061,7 +1061,7 @@ async function cropInteract(player,clicked){
   const yieldCount=calculateCropYield(1,quality);
   give(player,profile.harvest,yieldCount);
   block.setPermutation(block.permutation.withState("tfc:age",1));
-  writeWorldState(posKey(block,"crop_progress"),0);writeWorldState(posKey(block,"crop_quality"),1);writeWorldState(posKey(block,"crop_yield_weight"),0);writeWorldState(posKey(block,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());
+  writeWorldState(posKey(block,"crop_progress"),0);writeWorldState(posKey(block,"crop_quality"),1);writeWorldState(posKey(block,"crop_yield_weight"),0);writeWorldState(posKey(block,"crop_expiry"),0);writeWorldState(posKey(block,"crop_expired"),false);writeWorldState(posKey(block,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());
   player.sendMessage("§a実を収穫しました。株は残り、再び成長します。");
   return;
  }
@@ -1070,7 +1070,7 @@ async function cropInteract(player,clicked){
  give(player,profile.harvest,yieldCount);give(player,profile.seed,1);
  if(profile.twoBlock){const upper=block.above();if(upper?.typeId==="tfc:crop"&&upper.permutation.getState("tfc:part")==="upper")upper.setType("minecraft:air");}
  block.setPermutation(block.permutation.withState("tfc:age",0));
- writeWorldState(posKey(block,"crop_progress"),0);writeWorldState(posKey(block,"crop_quality"),1);writeWorldState(posKey(block,"crop_yield_weight"),0);
+ writeWorldState(posKey(block,"crop_progress"),0);writeWorldState(posKey(block,"crop_quality"),1);writeWorldState(posKey(block,"crop_yield_weight"),0);writeWorldState(posKey(block,"crop_expiry"),0);writeWorldState(posKey(block,"crop_expired"),false);writeWorldState(posKey(block,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());
  player.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(quality*100)+"% / "+yieldCount+"個");
 }
 
