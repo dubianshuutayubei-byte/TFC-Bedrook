@@ -1,0 +1,103 @@
+export const BARREL_CAPACITY_MB = 1000;
+export const BARREL_RECIPES = Object.freeze([
+ Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine_vessel",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],outputType:"same",outputTrait:"brined",durationTicks:3000,requiresSeal:true}),
+ Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar_vessel",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],outputType:"same",outputTrait:"pickled",durationTicks:3000,requiresSeal:true}),
+ Object.freeze({id:"tfc:preserve_food_in_vinegar",inputType:"food",fluidId:"tfc:vinegar_vessel",fluidAmount:125,requiredTraits:["pickled"],forbiddenTraits:["preserved_in_vinegar"],outputType:"same",outputTrait:"preserved_in_vinegar",durationTicks:3000,requiresSeal:true}),
+ Object.freeze({id:"tfc:make_vinegar",inputType:"tfc:fruit",fluidId:"tfc:alcohol_vessel",fluidAmount:250,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:vinegar_vessel",outputTrait:null,durationTicks:6000,requiresSeal:true}),
+ Object.freeze({id:"tfc:curdle_milk",inputType:"tfc:milk_bottle",fluidId:"tfc:vinegar_vessel",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:curdled_milk_vessel",outputTrait:null,durationTicks:12000,requiresSeal:true}),
+ Object.freeze({id:"tfc:make_cheese",inputType:"tfc:curdled_milk_vessel",fluidId:null,fluidAmount:0,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputTrait:null,durationTicks:24000,requiresSeal:true})
+]);
+
+function cleanTraits(value) {
+ return [...new Set((Array.isArray(value)?value:[]).filter(x=>typeof x==="string"&&/^[a-z_]{1,40}$/.test(x)))].slice(0,16);
+}
+function cleanItem(item) {
+ if(!item||typeof item.id!=="string"||!item.id.includes(":"))return null;
+ const amount=Number(item.amount);
+ if(!Number.isInteger(amount)||amount<1||amount>64)return null;
+ const freshness=Number(item.freshness);
+ return {id:item.id,amount,traits:cleanTraits(item.traits),freshness:Number.isFinite(freshness)?Math.max(0,Math.min(100,freshness)):100};
+}
+export function createBarrelState(input={}) {
+ const raw=input.item;
+ const fluidId=typeof input.fluidId==="string"&&input.fluidId.includes(":")?input.fluidId:null;
+ const fluidAmount=Number.isInteger(input.fluidAmount)?Math.max(0,Math.min(BARREL_CAPACITY_MB,input.fluidAmount)):0;
+ const job=input.job&&typeof input.job.recipeId==="string"&&Number.isFinite(input.job.endsAtTick)?{
+  recipeId:input.job.recipeId,endsAtTick:Math.max(0,input.job.endsAtTick)
+ }:null;
+ return {item:cleanItem(raw),fluidId:fluidAmount>0?fluidId:null,fluidAmount:fluidId?fluidAmount:0,sealed:input.sealed===true,job,output:cleanItem(input.output)};
+}
+export function addBarrelItem(input,item) {
+ const state=createBarrelState(input),normalized=cleanItem(item);
+ if(state.sealed)return {ok:false,reason:"sealed",state};
+ if(state.job)return {ok:false,reason:"processing",state};
+ if(state.item||state.output)return {ok:false,reason:"occupied",state};
+ if(!normalized)return {ok:false,reason:"invalid_item",state};
+ state.item=normalized;
+ return {ok:true,state};
+}
+export function addBarrelFluid(input,fluidId,amount) {
+ const state=createBarrelState(input);
+ if(state.sealed)return {ok:false,reason:"sealed",state};
+ if(state.job)return {ok:false,reason:"processing",state};
+ if(typeof fluidId!=="string"||!fluidId.includes(":")||!Number.isInteger(amount)||amount<1)return {ok:false,reason:"invalid_fluid",state};
+ if(state.fluidId&&state.fluidId!==fluidId)return {ok:false,reason:"different_fluid",state};
+ if(state.fluidAmount+amount>BARREL_CAPACITY_MB)return {ok:false,reason:"full",state};
+ state.fluidId=fluidId;state.fluidAmount+=amount;
+ return {ok:true,state};
+}
+export function toggleBarrelSeal(input) {
+ const state=createBarrelState(input);
+ if(state.job)return {ok:false,reason:"processing",state};
+ state.sealed=!state.sealed;
+ return {ok:true,state};
+}
+export function findBarrelRecipe(input) {
+ const state=createBarrelState(input);
+ if(!state.item)return null;
+ return BARREL_RECIPES.find(recipe=>{
+  if(recipe.inputType!=="food"&&state.item.id!==recipe.inputType)return false;
+  if(recipe.inputType==="food"&&!["tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:tomato","tfc:green_beans","tfc:radish","tfc:melon"].includes(state.item.id))return false;
+  if(recipe.fluidId===null)return state.fluidAmount===0;
+  return state.fluidId===recipe.fluidId&&state.fluidAmount>=recipe.fluidAmount&&recipe.requiredTraits.every(t=>state.item.traits.includes(t))&&recipe.forbiddenTraits.every(t=>!state.item.traits.includes(t));
+ })??null;
+}
+export function startBarrelJob(input,nowTick) {
+ const state=createBarrelState(input),now=Number(nowTick);
+ if(!Number.isFinite(now)||now<0)return {ok:false,reason:"invalid_time",state};
+ if(!state.sealed)return {ok:false,reason:"unsealed",state};
+ if(state.job)return {ok:false,reason:"processing",state};
+ if(state.output)return {ok:false,reason:"output_waiting",state};
+ const recipe=findBarrelRecipe(state);
+ if(!recipe)return {ok:false,reason:"no_recipe",state};
+ state.job={recipeId:recipe.id,endsAtTick:Math.floor(now)+recipe.durationTicks};
+ return {ok:true,state,recipe};
+}
+export function advanceBarrelState(input,nowTick) {
+ const state=createBarrelState(input),now=Number(nowTick);
+ if(!state.job||!Number.isFinite(now)||now<state.job.endsAtTick)return state;
+ const recipe=BARREL_RECIPES.find(r=>r.id===state.job.recipeId);
+ if(!recipe)return {...state,job:null};
+ const source=state.item;
+ let output;
+ if(recipe.outputType==="same")output={...source,traits:cleanTraits([...source.traits,recipe.outputTrait])};
+ else output={id:recipe.outputType,amount:1,traits:[],freshness:100};
+ state.item=null;state.output=output;state.fluidAmount=Math.max(0,state.fluidAmount-recipe.fluidAmount);
+ if(state.fluidAmount===0)state.fluidId=null;
+ state.job=null;
+ return state;
+}
+export function collectBarrelOutput(input) {
+ const state=createBarrelState(input);
+ if(!state.output)return {ok:false,reason:"no_output",state};
+ const output=state.output;state.output=null;
+ if(!state.item&&!state.fluidId)state.sealed=false;
+ return {ok:true,output,state};
+}
+export function emptyBarrel(input) {
+ const state=createBarrelState(input);
+ if(state.job)return {ok:false,reason:"processing",state};
+ const contents={item:state.item,fluidId:state.fluidId,fluidAmount:state.fluidAmount,output:state.output};
+ state.item=null;state.fluidId=null;state.fluidAmount=0;state.output=null;state.sealed=false;
+ return {ok:true,contents,state};
+}
