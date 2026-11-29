@@ -47,6 +47,8 @@ for (const file of allJson) {
 
 const seenUuids = new Map();
 const packHeaderUuids = new Set();
+const declaredHeaderUuids = new Set();
+const uuidDependencies = [];
 for (const file of manifests) {
   let data;
   try { data = JSON.parse(await fs.readFile(file, "utf8")); }
@@ -67,10 +69,31 @@ for (const file of manifests) {
     else registerUuid(module.uuid, `${rel} modules[${index}]`);
     if (!module.type) errors.push(`Missing module type at modules[${index}]: ${rel}`);
   }
-  if (headerUuid) registerUuid(headerUuid, `${rel} header`);
+  if (headerUuid) {
+    registerUuid(headerUuid, `${rel} header`);
+    declaredHeaderUuids.add(headerUuid);
+  }
+  for (const [index, module] of data.modules.entries()) {
+    if (module.entry) {
+      const entryPath = path.resolve(path.dirname(file), module.entry);
+      const packRoot = path.resolve(path.dirname(file));
+      if (!entryPath.startsWith(packRoot + path.sep)) {
+        errors.push(`Module entry escapes pack directory: ${rel} modules[${index}] -> ${module.entry}`);
+      } else {
+        try {
+          const stat = await fs.stat(entryPath);
+          if (!stat.isFile()) errors.push(`Module entry is not a file: ${rel} -> ${module.entry}`);
+        } catch {
+          errors.push(`Module entry file does not exist: ${rel} -> ${module.entry}`);
+        }
+      }
+    }
+  }
   for (const dependency of data.dependencies ?? []) {
     if (dependency.uuid && !isUuid(dependency.uuid)) {
       errors.push(`Invalid dependency UUID in ${rel}: ${dependency.uuid}`);
+    } else if (dependency.uuid) {
+      uuidDependencies.push({ uuid: dependency.uuid, source: rel });
     }
     if (dependency.module_name && !dependency.version) {
       errors.push(`Module dependency has no version in ${rel}: ${dependency.module_name}`);
@@ -90,6 +113,12 @@ function registerUuid(uuid, source) {
   const prior = seenUuids.get(uuid);
   if (prior) errors.push(`Duplicate UUID ${uuid}: ${prior} and ${source}`);
   else seenUuids.set(uuid, source);
+}
+
+for (const dependency of uuidDependencies) {
+  if (!declaredHeaderUuids.has(dependency.uuid)) {
+    errors.push(`Unresolved pack UUID dependency ${dependency.uuid} declared by ${dependency.source}`);
+  }
 }
 
 console.log(`JSON files checked: ${allJson.length}`);
