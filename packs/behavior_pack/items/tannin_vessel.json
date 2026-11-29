@@ -1,0 +1,11 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:item": {
+    "description": { "identifier": "tfc:tannin_vessel", "menu_category": { "category": "items" } },
+    "components": {
+      "minecraft:icon": "tfc_pottery",
+      "minecraft:display_name": { "value": "タンニン入り土器" },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}
