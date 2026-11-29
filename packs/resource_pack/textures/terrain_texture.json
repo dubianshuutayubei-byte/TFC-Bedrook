@@ -45,6 +45,9 @@
     },
     "tfc_large_vessel": {
       "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_barrel": {
+      "textures": "textures/blocks/tfc_pottery"
     }
   }
 }
