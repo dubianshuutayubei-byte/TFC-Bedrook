@@ -76,3 +76,19 @@ test("all runtime-supported livestock offspring counts match the official lifecy
  assert.ok(runtimeProfile("pig").includes("OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCountMin"),"pig runtime minimum litter size");
  assert.ok(runtimeProfile("pig").includes("OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCountMax"),"pig runtime maximum litter size");
 });
+
+
+test("Bactrian camel wool production is source-confirmed and wired to the wooly runtime",()=>{
+ const camel=lifecycle.species.find(value=>value.id==="bactrian_camel");
+ assert.equal(camel.product.kind,"wool");
+ assert.equal(camel.product.cooldownTicks,168000);
+ assert.equal(camel.product.cooldownDays,7);
+ assert.equal(camel.product.minimumFamiliarity,0.15);
+ assert.equal(camel.product.yieldMin,1);
+ assert.equal(camel.product.yieldMax,2);
+ assert.equal(camel.product.doubleYieldFamiliarity,0.99);
+ const line=runtimeProfile("bactrian_camel");
+ assert.ok(line.includes("wooly:true"),"Bactrian camel must use the wool shearing runtime");
+ assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE.bactrian_camel.productCooldownDays"));
+ assert.match(runtime,/const amount=state\.familiarity>99\?2:1/,"runtime's 0-100 familiarity scale must map the official >0.99 threshold");
+});

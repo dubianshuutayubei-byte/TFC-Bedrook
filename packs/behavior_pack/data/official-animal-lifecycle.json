@@ -203,12 +203,16 @@
       "maxUses": 80,
       "eatsRottenFood": false,
       "product": {
-        "kind": "unverified_production",
+        "kind": "wool",
         "cooldownTicks": 168000,
         "cooldownDays": 7,
-        "minimumFamiliarity": 0.15
+        "minimumFamiliarity": 0.15,
+        "yieldMin": 1,
+        "yieldMax": 2,
+        "doubleYieldFamiliarity": 0.99
       },
-      "configEntityNote": "TFC 1.21 config exists; product kind requires source entity/Field Guide confirmation before runtime implementation."
+      "configEntityNote": "Official BactrianCamel implements IShearable; source confirms wool production and cooldown.",
+      "productNote": "Official BactrianCamel.getWoolItem(): yields 1 wool normally and 2 when familiarity > 0.99; adult-only shearing. Confirmed against TFC 1.21.x source."
     }
   ],
   "caveat": "This records TFC 1.21.x ServerConfig defaults, not a claim that every listed config key is currently implemented as a Bedrock entity. Runtime adapters and Field Guide species are tracked separately."

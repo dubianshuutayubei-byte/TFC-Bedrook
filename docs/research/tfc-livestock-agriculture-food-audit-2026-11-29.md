@@ -37,3 +37,13 @@
 ## 判定
 
 「登録」「静的検査」「ランタイム接続」「実機確認」を別々に扱う。CI成功はJSON/構文/自動テストの成功であり、Minecraft内での完全動作保証ではない。
+
+
+## フタコブラクダの羊毛産出（公式ソース照合済み）
+
+- TFC 1.21.x の `BactrianCamel.java` は `IShearable` を実装し、成体かつ産出準備完了時に羊毛を採取可能とする。
+- 羊毛の再産出間隔は `ServerConfig` の168デフォルト時間（このプロジェクトの暦換算で7日）、必要ななつき度は0.15超。
+- 産出量は通常1個、なつき度0.99超で2個。Bedrockランタイムは0〜100のなつき度スケールを使うため、100超を2個条件として対応。
+- `official-animal-lifecycle.json` の暫定 `unverified_production` を解除し、羊毛産出として確定。自動テストで公式値とランタイムの羊毛処理を照合。
+- 公式参照：[BactrianCamel.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/entities/livestock/camel/BactrianCamel.java)、[ServerConfig.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/config/ServerConfig.java)。
+- Bedrock 26.60実機での操作・産出・保存復元は未検証。

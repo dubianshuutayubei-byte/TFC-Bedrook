@@ -1351,3 +1351,12 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - TFC独自の `TFCFishMoveControl` は水中浮力と3軸誘導を加えるが、Bedrockは標準の泳ぎ移動・水中ナビゲーション・遊泳AIによる近似。TFCの釣り針誘引 `GetHookedGoal` は対応する餌/釣り針エンティティが未実装のため保留。
 - `tests/freshwater-fish-capture-release.test.mjs` が16種すべての群泳、回避対象、回避距離、速度倍率、バケツ回収、水中移動を検証。実機での群泳・泳ぎ・バケツ往復は未確認。
 - 公式参照：[FreshwaterFish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/FreshwaterFish.java)、[TFCFishMoveControl.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/ai/TFCFishMoveControl.java)、[GetHookedGoal.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/ai/GetHookedGoal.java)。
+
+
+## 畜産仕様監査：フタコブラクダの羊毛産出を公式実装で確定（2026-11-29）
+- 公式 `BactrianCamel.java` を確認。フタコブラクダは `IShearable` を実装し、成体かつ産出準備完了時に羊毛を採取できる。
+- 公式産出クールダウンは `168 * PLAYER_TICKS_PER_DEFAULT_HOUR`（このプロジェクトの換算では7日）。なつき度は0.15超が条件。
+- 公式 `getWoolItem()` は通常1個、なつき度0.99超で2個。Bedrockランタイムの0〜100スケールでは100超の比較に対応させた既存処理を維持。
+- 以前の「産出種別未確認」マーカーを解除し、公式ライフサイクル表を `kind: wool` に修正。羊毛ランタイム接続を回帰テストで固定。
+- 公式参照：[BactrianCamel.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/entities/livestock/camel/BactrianCamel.java)、[ServerConfig.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/config/ServerConfig.java)。
+- 実機でのハサミ操作、産出アイテム、クールダウン保存は未確認。
