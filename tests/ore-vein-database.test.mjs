@@ -86,7 +86,8 @@ test("weighted ore replacement mirrors TFC IWeighted selection and supports sing
 test("all 52 source veins preserve their exact replacement groups and weighted outputs",()=>{
  for(const source of database.veins){
   const runtime=getOreVeinProfile(source.id);
-  assert.deepEqual(runtime.replacementGroups,source.replacementGroups??[],source.id+" replacement groups");
+  const expected=(source.replacementGroups??[]).map(group=>({...group,with:group.with.map(entry=>({...entry,weight:entry.weight??1}))}));
+  assert.deepEqual(runtime.replacementGroups,expected,source.id+" replacement groups");
   for(const group of runtime.replacementGroups){
    assert.ok(group.replace.length>0,source.id+" empty replace list");
    assert.ok(group.with.length>0,source.id+" empty weighted outputs");
