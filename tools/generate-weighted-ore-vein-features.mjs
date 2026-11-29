@@ -63,7 +63,7 @@ export function compileWeightedOreVeinFeatureChain(profile) {
     ? Math.max(1, Math.ceil(Number(profile.height ?? 1) / 2))
     : profile.size;
   features[`${scatterName}.json`] = {
-    format_version: "1.13.0",
+    format_version: "1.21.20",
     "minecraft:scatter_feature": {
       description: { identifier: scatterId },
       places_feature: aggregateId,
@@ -76,6 +76,35 @@ export function compileWeightedOreVeinFeatureChain(profile) {
       },
     },
   };
+  if (profile.project === true) {
+    if (!Number.isInteger(profile.minY) || !Number.isInteger(profile.maxY) || profile.minY > profile.maxY) {
+      throw new TypeError(`profile ${profile.id} has invalid surface-relative Y bounds`);
+    }
+    const offsetName = `ore_vein_${profile.id}_surface_offset_feature`;
+    const offsetId = `tfc:${offsetName}`;
+    const projectName = `ore_vein_${profile.id}_surface_project_feature`;
+    features[`${offsetName}.json`] = {
+      format_version: "1.21.20",
+      "minecraft:scatter_feature": {
+        description: { identifier: offsetId },
+        places_feature: scatterId,
+        distribution: {
+          iterations: 1, x: 0,
+          y: { distribution: "uniform", extent: [profile.minY, profile.maxY] },
+          z: 0,
+        },
+      },
+    };
+    features[`${projectName}.json`] = {
+      format_version: "1.21.20",
+      "minecraft:scatter_feature": {
+        description: { identifier: `tfc:${projectName}` },
+        places_feature: offsetId,
+        project_input_to_floor: true,
+        distribution: { iterations: 1, x: 0, y: 0, z: 0 },
+      },
+    };
+  }
   return features;
 }
 
