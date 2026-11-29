@@ -9,7 +9,10 @@ test("compatibility report covers every official 1.21.x vein profile without cla
   assert.equal(report.entries.length, 52);
   assert.equal(report.exactParityCount, 0);
   assert.equal(report.generationConnected, false);
-  assert.equal(report.counts.approximation_only + report.counts.unsupported_exact_shape, 52);
+  assert.equal(report.counts.approximation_only, 19);
+  assert.equal(report.counts.unsupported_exact_shape, 5);
+  assert.equal(report.counts.requires_weighted_replacement_strategy, 27);
+  assert.equal(report.counts.requires_indicator_or_special_generation, 1);
 });
 
 test("TFC pipe veins are not incorrectly mapped to native blob ore features", () => {
@@ -17,15 +20,15 @@ test("TFC pipe veins are not incorrectly mapped to native blob ore features", ()
   assert.equal(result.sourceType, "pipe");
   assert.equal(result.nativeFeature, null);
   assert.equal(result.status, "unsupported_exact_shape");
-  assert.equal(result.exactParity, false);
 });
 
-test("disc and cluster veins are marked approximation-only", () => {
-  const report = buildOreVeinFeatureCompatibilityReport();
-  const disc = report.entries.find(entry => entry.sourceType === "disc");
-  const cluster = report.entries.find(entry => entry.sourceType === "cluster");
-  assert.equal(disc.status, "approximation_only");
-  assert.equal(cluster.status, "approximation_only");
-  assert.equal(disc.nativeFeature, "minecraft:ore_feature");
-  assert.equal(cluster.nativeFeature, "minecraft:ore_feature");
+test("weighted output profiles and indicator-only deposits are withheld from simple ore features", () => {
+  assert.equal(classifyOreVeinFeatureCompatibility("normal_native_gold").status, "requires_weighted_replacement_strategy");
+  assert.equal(classifyOreVeinFeatureCompatibility("kaolin_disc").status, "requires_indicator_or_special_generation");
+});
+
+test("single-output disc and cluster profiles are marked approximation-only", () => {
+  assert.equal(classifyOreVeinFeatureCompatibility("amethyst").nativeFeature, "minecraft:ore_feature");
+  assert.equal(classifyOreVeinFeatureCompatibility("amethyst").status, "approximation_only");
+  assert.equal(classifyOreVeinFeatureCompatibility("cryolite").status, "approximation_only");
 });
