@@ -695,7 +695,8 @@ const BARREL_FLUID_VESSELS=Object.freeze({
  "tfc:vinegar_vessel":{fluidId:"tfc:vinegar",defaultAmount:100,emptyItem:"tfc:fired_vessel"},
  "tfc:milk_bottle":{fluidId:"tfc:milk",defaultAmount:900,emptyItem:"minecraft:glass_bottle"},
  "tfc:milk_vinegar_vessel":{fluidId:"tfc:milk_vinegar",defaultAmount:1000,emptyItem:"tfc:fired_vessel"},
- "tfc:curdled_milk_vessel":{fluidId:"tfc:curdled_milk",defaultAmount:1000,emptyItem:"tfc:fired_vessel"}
+ "tfc:curdled_milk_vessel":{fluidId:"tfc:curdled_milk",defaultAmount:1000,emptyItem:"tfc:fired_vessel"},
+ "tfc:tannin_vessel":{fluidId:"tfc:tannin",defaultAmount:1000,emptyItem:"tfc:fired_vessel"}
 });
 const BARREL_TRAIT_MARKER="§0TFCBARRELTRAITS:";
 function readBarrelTraits(lore=[]){
@@ -724,7 +725,8 @@ function barrelFluidVesselFor(fluidId){
   fluidId==="tfc:alcohol"?"tfc:alcohol_vessel":
   fluidId==="tfc:milk"?"tfc:milk_bottle":
   fluidId==="tfc:milk_vinegar"?"tfc:milk_vinegar_vessel":
-  fluidId==="tfc:curdled_milk"?"tfc:curdled_milk_vessel":null;
+  fluidId==="tfc:curdled_milk"?"tfc:curdled_milk_vessel":
+  fluidId==="tfc:tannin"?"tfc:tannin_vessel":null;
 }
 async function barrelInteract(player,block){
  if(!player||!block)return;
