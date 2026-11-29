@@ -25,8 +25,8 @@
       "tfc:barrel_tick": {},
       "minecraft:tick": {
         "interval_range": [
-          20,
-          20
+          200,
+          200
         ],
         "looping": true
       }
