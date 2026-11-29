@@ -120,3 +120,26 @@ test("sealed pickled food gains vinegar preservation and loses it when opened",(
  state=toggleBarrelSeal(state).state;
  assert.ok(!state.item.traits.includes("preserved_in_vinegar"));
 });
+
+
+test("TFC brine is mixed from saltwater and vinegar at a 9:1 ratio",()=>{
+ let state=addBarrelFluid(createBarrelState(),"tfc:salt_water",450).state;
+ const mixed=addBarrelFluid(state,"tfc:vinegar",50);
+ assert.equal(mixed.ok,true);
+ assert.equal(mixed.mixed,true);
+ assert.equal(mixed.state.fluidId,"tfc:brine");
+ assert.equal(mixed.state.fluidAmount,500);
+ const invalid=addBarrelFluid(createBarrelState({fluidId:"tfc:salt_water",fluidAmount:450}),"tfc:vinegar",40);
+ assert.equal(invalid.ok,false);
+ assert.equal(invalid.reason,"ratio");
+ const reverse=addBarrelFluid(createBarrelState({fluidId:"tfc:vinegar",fluidAmount:50}),"tfc:salt_water",450);
+ assert.equal(reverse.state.fluidId,"tfc:brine");
+ assert.equal(reverse.state.fluidAmount,500);
+});
+
+test("fruit and melon can both ferment into alcohol vessel output",()=>{
+ for(const id of ["tfc:fruit","tfc:melon"]){
+  const state=createBarrelState({item:{id,amount:1},fluidId:"tfc:water",fluidAmount:500,sealed:true});
+  assert.equal(findBarrelRecipe(state).id,"tfc:ferment_fruit");
+ }
+});
