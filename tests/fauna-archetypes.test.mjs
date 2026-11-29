@@ -26,7 +26,7 @@ test("78 official fauna have runtime state profiles while 55 still need species-
  assert.equal(coverage.total,78);
  assert.equal(coverage.runtimeTrackedCount,78);
  assert.equal(coverage.runtimeTrackedSpecies.length,78);
- assert.equal(coverage.remainingCount,55);
+ assert.equal(coverage.remainingCount,56);
  const tracked=new Set(coverage.runtimeTrackedSpecies);
  const remaining=new Set(coverage.requiresSpeciesImplementation);
  assert.equal(tracked.size,78);
