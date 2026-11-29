@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "TFC: Verify",
+      "type": "shell",
+      "command": "npm run verify",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TFC: Build Add-on",
+      "type": "shell",
+      "command": "npm run build",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "TFC: Clean Build",
+      "type": "shell",
+      "command": "npm run clean",
+      "problemMatcher": []
+    }
+  ]
+}
