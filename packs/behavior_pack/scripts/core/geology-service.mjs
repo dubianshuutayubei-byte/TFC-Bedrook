@@ -1,3 +1,4 @@
+import { getOreVeinProfile, getOreVeinProfiles, getEligibleOreVeinProfiles } from "./ore-vein-profiles.mjs";
 export function selectRockLayer(profile, depth) {
   const layers = [...(profile.layers ?? [])].sort((a, b) => a.minDepth - b.minDepth);
   const layer = layers.find((entry) => depth >= entry.minDepth && depth <= entry.maxDepth);
@@ -46,3 +47,21 @@ export function selectRockColumnLayer(profile, depth){
  const layer=ordered.find(entry=>value>=Number(entry.minDepth)&&value<=Number(entry.maxDepth));
  return layer?.rock??profile?.defaultRock??"minecraft:stone";
 }
+
+/** Evaluate source-data eligibility only; this is not a Bedrock placement roll. */
+export function evaluateOreVeinPlacement(veinId, sample = {}) {
+  const profile = getOreVeinProfile(veinId);
+  if (!profile) return { eligible: false, reason: "unknown_vein", profile: null };
+  const sourceY = Number(sample.sourceY);
+  if (!Number.isFinite(sourceY)) return { eligible: false, reason: "missing_source_y", profile };
+  if (sourceY < profile.minY || sourceY > profile.maxY) return { eligible: false, reason: "outside_vertical_range", profile };
+  if (profile.hostRocks.length > 0) {
+    const hostRock = String(sample.hostRock ?? "").toLowerCase();
+    if (!profile.hostRocks.includes(hostRock)) return { eligible: false, reason: "unsupported_host_rock", profile };
+  } else {
+    const tags = new Set(Array.isArray(sample.biomeTags) ? sample.biomeTags.map(String) : []);
+    if (!profile.biomeTags?.some(tag => tags.has(tag))) return { eligible: false, reason: "missing_biome_tag", profile };
+  }
+  return { eligible: true, reason: null, profile };
+}
+export { getOreVeinProfile, getOreVeinProfiles, getEligibleOreVeinProfiles };
