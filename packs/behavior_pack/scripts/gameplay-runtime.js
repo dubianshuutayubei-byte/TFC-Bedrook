@@ -15,6 +15,7 @@ import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "./core/official-livestock-lifecycl
 import { addNestBoxEgg, advanceNestBoxIncubation, takeNestBoxEgg } from "./core/nest-box-service.mjs";
 import { getStationRecipes } from "./core/processing-recipes.mjs";
 import { addCompostInput, advanceComposterState, calculateComposterReadyTicks, classifyCompostInput, createComposterState, extractComposterOutput, getComposterStage } from "./core/composter-service.mjs";
+import { addBarrelFluid, addBarrelItem, advanceBarrelState, collectBarrelFluid, collectBarrelOutput, createBarrelState, startBarrelJob, toggleBarrelSeal } from "./core/barrel-service.mjs";
 import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armadillo-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
 import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
@@ -26,7 +27,7 @@ import { summarizeOreSamples } from "./core/geology-service.mjs";
 const STATE_KEY="tfc:player_state",PROGRESS_KEY="tfc:knapping_progress";
 const TRACKED_FOOD_CONTAINERS_KEY="tfc:tracked_food_containers";
 const trackedFoodContainers=new Map();
-const FOOD_DECAY_PROFILES={"tfc:raw_meat":0.16,"tfc:cooked_meat":0.12,"tfc:salted_meat":0.025,"tfc:smoked_meat":0.03,"tfc:grain":0.025,"tfc:maize":0.025,"tfc:potato":0.1,"tfc:vegetable":0.1,"tfc:fruit":0.11,"tfc:milk_bottle":0.18,"tfc:dried_meat":0.04,"tfc:dried_fruit":0.03,"tfc:dried_vegetables":0.03,"tfc:bread":0.05,"tfc:barley":0.025,"tfc:oat":0.025,"tfc:rye":0.025,"tfc:beet":0.1,"tfc:cabbage":0.1,"tfc:carrot":0.1,"tfc:garlic":0.1,"tfc:onion":0.1,"tfc:squash":0.1,"tfc:lentils":0.08,"tfc:soybean":0.08,"tfc:peanuts":0.08,"tfc:rice":0.025,"tfc:cassava":0.1,"tfc:green_beans":0.1,"tfc:pumpkin":0.1,"tfc:melon":0.11,"tfc:tomato":0.1,"tfc:green_bell_pepper":0.1,"tfc:radish":0.1};
+const FOOD_DECAY_PROFILES={"tfc:raw_meat":0.16,"tfc:cooked_meat":0.12,"tfc:salted_meat":0.025,"tfc:smoked_meat":0.03,"tfc:grain":0.025,"tfc:maize":0.025,"tfc:potato":0.1,"tfc:vegetable":0.1,"tfc:fruit":0.11,"tfc:milk_bottle":0.18,"tfc:cheese":0.06,"tfc:dried_meat":0.04,"tfc:dried_fruit":0.03,"tfc:dried_vegetables":0.03,"tfc:bread":0.05,"tfc:barley":0.025,"tfc:oat":0.025,"tfc:rye":0.025,"tfc:beet":0.1,"tfc:cabbage":0.1,"tfc:carrot":0.1,"tfc:garlic":0.1,"tfc:onion":0.1,"tfc:squash":0.1,"tfc:lentils":0.08,"tfc:soybean":0.08,"tfc:peanuts":0.08,"tfc:rice":0.025,"tfc:cassava":0.1,"tfc:green_beans":0.1,"tfc:pumpkin":0.1,"tfc:melon":0.11,"tfc:tomato":0.1,"tfc:green_bell_pepper":0.1,"tfc:radish":0.1};
 const ITEM_TEMPERATURE_KEY="tfc:temperature_c",ITEM_HEAT_TICK_KEY="tfc:heat_updated_tick";
 const HEATED_METAL_PROFILES=Object.freeze({
  "tfc:heated_copper_ingot":{initialTemperatureC:1080,heatCapacity:2.857,forgingTemperatureC:648},
@@ -50,7 +51,7 @@ function tickMetalHeat(player,nowTick){
   if(next!==current||last!==nowTick||rawTemperature===undefined){stack.setDynamicProperties({[ITEM_TEMPERATURE_KEY]:next,[ITEM_HEAT_TICK_KEY]:nowTick});container.setItem(i,stack);}
  }
 }
-const ITEM_LABELS={"tfc:raw_meat":"生肉","tfc:cooked_meat":"焼いた肉","tfc:clay_vessel":"未焼成土器","tfc:fired_vessel":"焼成土器","tfc:unfired_ingot_mold":"未焼成鋳型","tfc:fired_ingot_mold":"焼成鋳型","tfc:copper_ore":"銅鉱石","tfc:heated_copper_ingot":"加熱銅インゴット","tfc:copper_ingot":"銅インゴット","tfc:tin_ore":"錫鉱石","tfc:heated_tin_ingot":"加熱錫インゴット","tfc:tin_ingot":"錫インゴット","tfc:heated_bronze_ingot":"加熱青銅インゴット","tfc:bronze_ingot":"青銅インゴット","tfc:fruit":"果物","tfc:vegetable":"野菜","tfc:dried_meat":"干し肉","tfc:dried_fruit":"干し果物","tfc:dried_vegetables":"干し野菜","tfc:food/dried_kelp":"乾燥ケルプ","tfc:food/dried_seaweed":"乾燥海藻","tfc:salted_meat":"塩漬け肉","tfc:smoked_meat":"燻製肉","tfc:salt":"塩","tfc:brine_vessel":"塩水入り土器","tfc:unfired_crucible":"未焼成るつぼ","tfc:fired_crucible":"焼成済みるつぼ","tfc:tin_sheet":"錫板","tfc:smokehouse":"燻製設備","tfc:compost":"堆肥","tfc:rotten_compost":"腐敗堆肥","minecraft:oak_leaves":"落ち葉","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:quern":"石臼","tfc:handstone":"上臼石","tfc:flour":"小麦粉","tfc:dough":"生地","tfc:bread":"パン","tfc:large_vessel":"大型食品壺","tfc:unfired_large_vessel":"未焼成大型食品壺","tfc:small_vessel":"小型食品壺","tfc:unfired_small_vessel":"未焼成小型食品壺"};
+const ITEM_LABELS={"tfc:raw_meat":"生肉","tfc:cooked_meat":"焼いた肉","tfc:clay_vessel":"未焼成土器","tfc:fired_vessel":"焼成土器","tfc:unfired_ingot_mold":"未焼成鋳型","tfc:fired_ingot_mold":"焼成鋳型","tfc:copper_ore":"銅鉱石","tfc:heated_copper_ingot":"加熱銅インゴット","tfc:copper_ingot":"銅インゴット","tfc:tin_ore":"錫鉱石","tfc:heated_tin_ingot":"加熱錫インゴット","tfc:tin_ingot":"錫インゴット","tfc:heated_bronze_ingot":"加熱青銅インゴット","tfc:bronze_ingot":"青銅インゴット","tfc:fruit":"果物","tfc:vegetable":"野菜","tfc:dried_meat":"干し肉","tfc:dried_fruit":"干し果物","tfc:dried_vegetables":"干し野菜","tfc:food/dried_kelp":"乾燥ケルプ","tfc:food/dried_seaweed":"乾燥海藻","tfc:salted_meat":"塩漬け肉","tfc:smoked_meat":"燻製肉","tfc:salt":"塩","tfc:brine_vessel":"塩水入り土器","tfc:vinegar_vessel":"酢入り土器","tfc:alcohol_vessel":"発酵液入り土器","tfc:curdled_milk_vessel":"凝乳入り土器","tfc:cheese":"チーズ","tfc:barrel":"樽","tfc:unfired_crucible":"未焼成るつぼ","tfc:fired_crucible":"焼成済みるつぼ","tfc:tin_sheet":"錫板","tfc:smokehouse":"燻製設備","tfc:compost":"堆肥","tfc:rotten_compost":"腐敗堆肥","minecraft:oak_leaves":"落ち葉","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:quern":"石臼","tfc:handstone":"上臼石","tfc:flour":"小麦粉","tfc:dough":"生地","tfc:bread":"パン","tfc:large_vessel":"大型食品壺","tfc:unfired_large_vessel":"未焼成大型食品壺","tfc:small_vessel":"小型食品壺","tfc:unfired_small_vessel":"未焼成小型食品壺"};
 const WILD_SEED_DROPS=Object.freeze({
  "minecraft:seagrass":["tfc:rice_seed","tfc:papyrus_seed","tfc:sugarcane_seed"],
  "minecraft:dead_bush":["tfc:cassava_seed"],
@@ -687,6 +688,132 @@ async function composterStation(player,block){
   catch(error){writeWorldState(key,state);player.sendMessage("§c回収に失敗したためコンポスター状態を復元しました。");}
  }
 }
+const BARREL_FLUID_VESSELS=Object.freeze({
+ "tfc:water_vessel":{fluidId:"tfc:water",defaultAmount:500},
+ "tfc:brine_vessel":{fluidId:"tfc:brine",defaultAmount:250},
+ "tfc:vinegar_vessel":{fluidId:"tfc:vinegar",defaultAmount:250}
+});
+const BARREL_TRAIT_MARKER="§0TFCBARRELTRAITS:";
+function readBarrelTraits(lore=[]){
+ const line=(Array.isArray(lore)?lore:[]).find(value=>typeof value==="string"&&value.startsWith(BARREL_TRAIT_MARKER));
+ if(!line)return[];
+ try{const parsed=JSON.parse(line.slice(BARREL_TRAIT_MARKER.length));return Array.isArray(parsed)?parsed.filter(x=>typeof x==="string").slice(0,16):[];}catch{return[];}
+}
+function writeBarrelTraits(lore=[],traits=[]){
+ const base=(Array.isArray(lore)?lore:[]).filter(line=>typeof line==="string"&&!line.startsWith(BARREL_TRAIT_MARKER));
+ return traits.length?[...base,BARREL_TRAIT_MARKER+JSON.stringify(traits)]:base;
+}
+function barrelKey(block){return posKey(block,"barrel");}
+function barrelTick(block){
+ try{
+  const key=barrelKey(block),state=createBarrelState(readWorldState(key,{}));
+  if(!state.job)return;
+  const next=advanceBarrelState(state,system.currentTick);
+  if(next.job!==state.job)writeWorldState(key,next);
+ }catch(error){console.warn("[TFC-Bedrook] barrel tick failed:",error);}
+}
+function barrelFluidVesselFor(fluidId){
+ return fluidId==="tfc:water"?"tfc:water_vessel":fluidId==="tfc:brine"?"tfc:brine_vessel":fluidId==="tfc:vinegar"?"tfc:vinegar_vessel":null;
+}
+async function barrelInteract(player,block){
+ if(!player||!block)return;
+ const key=barrelKey(block),now=system.currentTick;
+ let state=advanceBarrelState(createBarrelState(readWorldState(key,{})),now);
+ if(!writeWorldState(key,state)){player.sendMessage("§c樽の状態を読み込めませんでした。");return;}
+ const remaining=state.job?Math.max(0,state.job.endsAtTick-now):0;
+ const recipe=state.job?.recipeId??null;
+ const itemLine=state.item?(ITEM_LABELS[state.item.id]??state.item.id)+" ×"+state.item.amount+"（"+state.item.traits.join("・")+"）":"なし";
+ const outputLine=state.output?(ITEM_LABELS[state.output.id]??state.output.id)+" ×"+state.output.amount:"なし";
+ const fluidLine=state.fluidId?state.fluidId+" "+state.fluidAmount+" mB":"なし";
+ const body="内容物: "+itemLine+"\n液体: "+fluidLine+"\n封印: "+(state.sealed?"§b封印中":"§e開封中")+"\n加工結果: "+outputLine+
+  (state.job?"\n\n§e加工中: "+recipe+"\n残り: "+Math.ceil(remaining/20)+"秒":"")+
+  "\n\n果物の発酵は60時間、塩漬け・酢漬けは3時間、凝乳は12時間、チーズは24時間が基準です。";
+ const form=new ActionFormData().title("TFC 樽").body(body)
+  .button("手持ちアイテムを投入")
+  .button("液体入り土器を投入")
+  .button(state.sealed?"封印を開く":"樽を封印")
+  .button("密封加工を開始")
+  .button("完成品を回収")
+  .button("残った液体を回収")
+  .button("閉じる");
+ let response;try{response=await form.show(player);}catch{player.sendMessage("§c樽の画面を開けませんでした。");return;}
+ if(response.canceled||response.selection===6)return;
+ if(response.selection===0){
+  const held=inv(player)?.getItem(player.selectedSlotIndex);
+  if(!held){player.sendMessage("§e加工材料を手に持ってください。");return;}
+  if(BARREL_FLUID_VESSELS[held.typeId]){player.sendMessage("§e液体入り土器は「液体入り土器を投入」から入れてください。");return;}
+  const lore=held.getLore?.()??[];
+  const result=addBarrelItem(state,{id:held.typeId,amount:1,traits:readBarrelTraits(lore),freshness:readStackFreshness(lore).freshness});
+  if(!result.ok){player.sendMessage("§c投入できません: "+result.reason);return;}
+  if(!writeWorldState(key,result.state)){player.sendMessage("§c樽の保存に失敗しました。");return;}
+  if(!take(player,held.typeId,1)){writeWorldState(key,state);player.sendMessage("§c材料を取り出せず投入を取り消しました。");return;}
+  player.sendMessage("§a樽に材料を投入しました。");return;
+ }
+ if(response.selection===1){
+  const held=inv(player)?.getItem(player.selectedSlotIndex),profile=BARREL_FLUID_VESSELS[held?.typeId];
+  if(!held||!profile){player.sendMessage("§e水・塩水・酢のいずれかが入った土器を手に持ってください。");return;}
+  const amount=Number(held.getDynamicProperty("tfc:fluid_amount")??profile.defaultAmount);
+  const result=addBarrelFluid(state,profile.fluidId,amount);
+  if(!result.ok){player.sendMessage("§c液体を投入できません: "+result.reason);return;}
+  if(!writeWorldState(key,result.state)){player.sendMessage("§c樽の保存に失敗しました。");return;}
+  if(!take(player,held.typeId,1)){writeWorldState(key,state);player.sendMessage("§c土器を取り出せず投入を取り消しました。");return;}
+  give(player,"tfc:fired_vessel",1);player.sendMessage("§b液体を "+amount+" mB 投入しました。空の土器が戻りました。");return;
+ }
+ if(response.selection===2){
+  if(state.job){player.sendMessage("§c加工中は封印を変更できません。");return;}
+  const toggled=toggleBarrelSeal(state);
+  if(!writeWorldState(key,toggled.state)){player.sendMessage("§c封印状態を保存できませんでした。");return;}
+  player.sendMessage(toggled.state.sealed?"§b樽を封印しました。":"§e樽を開封しました。");return;
+ }
+ if(response.selection===3){
+  const started=startBarrelJob(state,now);
+  if(!started.ok){player.sendMessage("§c加工を開始できません: "+started.reason);return;}
+  if(!writeWorldState(key,started.state)){player.sendMessage("§c加工状態を保存できませんでした。");return;}
+  player.sendMessage("§a密封加工を開始しました: "+started.recipe.id+"（"+Math.ceil(started.recipe.durationTicks/20)+"秒）");return;
+ }
+ if(response.selection===4){
+  if(!state.output){player.sendMessage("§e回収できる完成品はありません。");return;}
+  const collected=collectBarrelOutput(state);
+  if(!collected.ok)return;
+  if(!writeWorldState(key,collected.state)){player.sendMessage("§c樽の状態を保存できませんでした。");return;}
+  try{
+   const stack=createOutputStack(collected.output.id,collected.output.amount);
+   let lore=collected.output.id in FOOD_DECAY_PROFILES?writeStackFreshness([],collected.output.freshness,now):[];
+   lore=writeBarrelTraits(lore,collected.output.traits);
+   if(lore.length)stack.setLore(lore);
+   const rest=inv(player)?.addItem(stack);if(rest)player.dimension.spawnItem(rest,player.location);
+   player.sendMessage("§a"+(ITEM_LABELS[collected.output.id]??collected.output.id)+"を回収しました。");
+  }catch(error){writeWorldState(key,state);player.sendMessage("§c回収に失敗しました。状態を復元しました。");console.warn("[TFC-Bedrook] barrel output:",error);}
+  return;
+ }
+ if(response.selection===5){
+  const extracted=collectBarrelFluid(state);
+  if(!extracted.ok){player.sendMessage("§e回収できる液体がありません。封印を開いてください。");return;}
+  const vesselId=barrelFluidVesselFor(extracted.fluid.id);
+  if(!vesselId){player.sendMessage("§cこの液体を入れる土器がありません: "+extracted.fluid.id);return;}
+  if(!writeWorldState(key,extracted.state)){player.sendMessage("§c樽の状態を保存できませんでした。");return;}
+  try{
+   const vessel=createOutputStack(vesselId,1);vessel.setDynamicProperty("tfc:fluid_amount",extracted.fluid.amount);
+   const rest=inv(player)?.addItem(vessel);if(rest)player.dimension.spawnItem(rest,player.location);
+   player.sendMessage("§b液体 "+extracted.fluid.amount+" mB を回収しました。");
+  }catch(error){writeWorldState(key,state);player.sendMessage("§c液体回収に失敗しました。状態を復元しました。");}
+ }
+}
+function dropBarrelContents(block){
+ if(!block)return;
+ const key=barrelKey(block),state=createBarrelState(readWorldState(key,{}));
+ try{
+  for(const item of [state.item,state.output])if(item){
+   const stack=createOutputStack(item.id,item.amount);
+   const lore=writeBarrelTraits(item.id in FOOD_DECAY_PROFILES?writeStackFreshness([],item.freshness,system.currentTick):[],item.traits);
+   if(lore.length)stack.setLore(lore);
+   block.dimension.spawnItem(stack,block.location);
+  }
+  const vesselId=barrelFluidVesselFor(state.fluidId);
+  if(vesselId&&state.fluidAmount>0){const vessel=createOutputStack(vesselId,1);vessel.setDynamicProperty("tfc:fluid_amount",state.fluidAmount);block.dimension.spawnItem(vessel,block.location);}
+  writeWorldState(key,null);
+ }catch(error){console.warn("[TFC-Bedrook] barrel contents recovery failed:",error);}
+}
 async function station(player,id,block){
  const recipes=getStationRecipes(id);if(!recipes.length)return;
  const key=stationJobKey(block),existing=readWorldState(key,null);
@@ -1250,7 +1377,7 @@ event.itemComponentRegistry.registerCustomComponent("tfc:consume_food",{onConsum
 event.itemComponentRegistry.registerCustomComponent("tfc:fill_water_vessel",{onUseOn:a=>{if(a.source?.typeId==="minecraft:player")fillWaterVessel(a.source,a.block);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:drink_water",{onUse:a=>{if(a.source?.typeId==="minecraft:player")drinkWaterVessel(a.source);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:mix_dough",{onUse:a=>{if(a.source?.typeId==="minecraft:player")mixDough(a.source);}});
-event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player)void station(a.player,a.block.typeId.split(":")[1],a.block);}});\nevent.blockComponentRegistry.registerCustomComponent("tfc:composter_tick",{onTick:a=>composterTick(a.block)});
+event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player)void station(a.player,a.block.typeId.split(":")[1],a.block);}});\nevent.blockComponentRegistry.registerCustomComponent("tfc:composter_tick",{onTick:a=>composterTick(a.block)});\nevent.blockComponentRegistry.registerCustomComponent("tfc:barrel_interaction",{onPlayerInteract:a=>{if(a.player)void barrelInteract(a.player,a.block);},onBreak:a=>dropBarrelContents(a.block)});\nevent.blockComponentRegistry.registerCustomComponent("tfc:barrel_tick",{onTick:a=>barrelTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:large_vessel_interaction",{onPlayerInteract:a=>{if(a.player)void largeVesselInteract(a.player,a.block);},onBreak:a=>dropLargeVesselContents(a.block)});event.blockComponentRegistry.registerCustomComponent("tfc:heated_station_tick",{onTick:a=>fireTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:farmland_interaction",{onPlayerInteract:a=>void farmlandInteract(a.player,a.block),onTick:a=>soilTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:nest_box_interaction",{onPlayerInteract:a=>{if(a.player)void nestBoxInteract(a.player,a.block);},onTick:a=>nestBoxTick(a.block)});
