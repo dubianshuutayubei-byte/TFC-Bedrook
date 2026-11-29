@@ -34,7 +34,13 @@
       ],
       "placementGroups": [
         "river"
-      ]
+      ],
+      "height": 4,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "amethyst",
+      "replacementGroupCount": 14
     },
     {
       "id": "bituminous_coal",
@@ -56,7 +62,13 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 3,
+      "project": true,
+      "projectOffset": true,
+      "nearLava": false,
+      "randomName": "bituminous_coal",
+      "replacementGroupCount": 8
     },
     {
       "id": "borax",
@@ -73,7 +85,13 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 3,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "borax",
+      "replacementGroupCount": 3
     },
     {
       "id": "cryolite",
@@ -89,7 +107,12 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "cryolite",
+      "replacementGroupCount": 2
     },
     {
       "id": "deep_ruby",
@@ -104,7 +127,12 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "deep_ruby",
+      "replacementGroupCount": 1
     },
     {
       "id": "diamond",
@@ -119,7 +147,19 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 60,
+      "radius": 5,
+      "minSkew": 5,
+      "maxSkew": 13,
+      "minSlant": 0,
+      "maxSlant": 2,
+      "sign": 0,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "diamond",
+      "replacementGroupCount": 1
     },
     {
       "id": "diorite_dike",
@@ -154,7 +194,19 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 150,
+      "radius": 18,
+      "minSkew": 7,
+      "maxSkew": 20,
+      "minSlant": 2,
+      "maxSlant": 5,
+      "sign": 0,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "diorite",
+      "replacementGroupCount": 2
     },
     {
       "id": "emerald",
@@ -171,7 +223,19 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 60,
+      "radius": 5,
+      "minSkew": 5,
+      "maxSkew": 13,
+      "minSlant": 0,
+      "maxSlant": 2,
+      "sign": 0,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "emerald",
+      "replacementGroupCount": 3
     },
     {
       "id": "fake_native_gold",
@@ -192,7 +256,12 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "fake_native_gold",
+      "replacementGroupCount": 7
     },
     {
       "id": "gabbro_dike",
@@ -227,7 +296,19 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 150,
+      "radius": 18,
+      "minSkew": 7,
+      "maxSkew": 20,
+      "minSlant": 2,
+      "maxSlant": 5,
+      "sign": 0,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "gabbro",
+      "replacementGroupCount": 2
     },
     {
       "id": "gabbro_garnierite",
@@ -251,7 +332,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "gabbro_garnierite",
+      "replacementGroupCount": 1
     },
     {
       "id": "granite_dike",
@@ -286,7 +372,19 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 150,
+      "radius": 18,
+      "minSkew": 7,
+      "maxSkew": 20,
+      "minSlant": 2,
+      "maxSlant": 5,
+      "sign": 0,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "granite",
+      "replacementGroupCount": 2
     },
     {
       "id": "graphite",
@@ -304,7 +402,12 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "graphite",
+      "replacementGroupCount": 4
     },
     {
       "id": "gravel",
@@ -339,7 +442,13 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 2,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "gravel",
+      "replacementGroupCount": 21
     },
     {
       "id": "gypsum",
@@ -361,7 +470,13 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 5,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "gypsum",
+      "replacementGroupCount": 8
     },
     {
       "id": "halite",
@@ -383,7 +498,13 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 4,
+      "project": true,
+      "projectOffset": true,
+      "nearLava": false,
+      "randomName": "halite",
+      "replacementGroupCount": 8
     },
     {
       "id": "kaolin_disc",
@@ -408,7 +529,11 @@
         "kaolin"
       ],
       "height": 6,
-      "project": true
+      "project": true,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "kaolin",
+      "replacementGroupCount": 0
     },
     {
       "id": "lapis_lazuli",
@@ -424,7 +549,12 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "lapis_lazuli",
+      "replacementGroupCount": 2
     },
     {
       "id": "lignite",
@@ -446,7 +576,13 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 2,
+      "project": true,
+      "projectOffset": true,
+      "nearLava": false,
+      "randomName": "lignite",
+      "replacementGroupCount": 8
     },
     {
       "id": "montane_bismuthinite",
@@ -478,7 +614,12 @@
       "placementGroups": [
         "veins",
         "montane"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "montane_bismuthinite",
+      "replacementGroupCount": 8
     },
     {
       "id": "montane_cassiterite",
@@ -505,7 +646,12 @@
       "placementGroups": [
         "veins",
         "montane"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "montane_cassiterite",
+      "replacementGroupCount": 3
     },
     {
       "id": "montane_cinnabar",
@@ -524,7 +670,12 @@
       "placementGroups": [
         "veins",
         "montane"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "montane_cinnabar",
+      "replacementGroupCount": 4
     },
     {
       "id": "montane_hematite",
@@ -552,7 +703,12 @@
       "placementGroups": [
         "veins",
         "montane"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "montane_hematite",
+      "replacementGroupCount": 4
     },
     {
       "id": "montane_limonite",
@@ -584,7 +740,12 @@
       "placementGroups": [
         "veins",
         "montane"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "montane_limonite",
+      "replacementGroupCount": 8
     },
     {
       "id": "montane_magnetite",
@@ -616,7 +777,12 @@
       "placementGroups": [
         "veins",
         "montane"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "montane_magnetite",
+      "replacementGroupCount": 8
     },
     {
       "id": "montane_malachite",
@@ -644,7 +810,12 @@
       "placementGroups": [
         "veins",
         "montane"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "montane_malachite",
+      "replacementGroupCount": 4
     },
     {
       "id": "montane_native_copper",
@@ -672,7 +843,12 @@
       "placementGroups": [
         "veins",
         "montane"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "montane_native_copper",
+      "replacementGroupCount": 4
     },
     {
       "id": "montane_native_silver",
@@ -698,7 +874,12 @@
       "placementGroups": [
         "veins",
         "montane"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "montane_native_silver",
+      "replacementGroupCount": 2
     },
     {
       "id": "montane_sphalerite",
@@ -726,7 +907,12 @@
       "placementGroups": [
         "veins",
         "montane"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "montane_sphalerite",
+      "replacementGroupCount": 4
     },
     {
       "id": "montane_tetrahedrite",
@@ -756,7 +942,12 @@
       "placementGroups": [
         "veins",
         "montane"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "montane_tetrahedrite",
+      "replacementGroupCount": 6
     },
     {
       "id": "normal_bismuthinite",
@@ -782,7 +973,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "normal_bismuthinite",
+      "replacementGroupCount": 3
     },
     {
       "id": "normal_cinnabar",
@@ -800,7 +996,12 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "normal_cinnabar",
+      "replacementGroupCount": 4
     },
     {
       "id": "normal_garnierite",
@@ -826,7 +1027,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "normal_garnierite",
+      "replacementGroupCount": 3
     },
     {
       "id": "normal_malachite",
@@ -853,7 +1059,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "normal_malachite",
+      "replacementGroupCount": 4
     },
     {
       "id": "normal_native_gold",
@@ -883,7 +1094,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "normal_native_gold",
+      "replacementGroupCount": 7
     },
     {
       "id": "normal_native_silver",
@@ -910,7 +1126,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "normal_native_silver",
+      "replacementGroupCount": 4
     },
     {
       "id": "normal_sphalerite",
@@ -936,7 +1157,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "normal_sphalerite",
+      "replacementGroupCount": 3
     },
     {
       "id": "normal_tetrahedrite",
@@ -965,7 +1191,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "normal_tetrahedrite",
+      "replacementGroupCount": 6
     },
     {
       "id": "opal",
@@ -990,7 +1221,13 @@
       ],
       "placementGroups": [
         "river"
-      ]
+      ],
+      "height": 4,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "opal",
+      "replacementGroupCount": 12
     },
     {
       "id": "rich_native_gold",
@@ -1016,7 +1253,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "rich_native_gold",
+      "replacementGroupCount": 3
     },
     {
       "id": "ruby_marble_belt",
@@ -1043,7 +1285,13 @@
       ],
       "placementGroups": [
         "collisional_mountains"
-      ]
+      ],
+      "height": 5,
+      "project": true,
+      "projectOffset": true,
+      "nearLava": false,
+      "randomName": "ruby_marble_belt",
+      "replacementGroupCount": 13
     },
     {
       "id": "saltpeter",
@@ -1065,7 +1313,13 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 5,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "saltpeter",
+      "replacementGroupCount": 8
     },
     {
       "id": "sulfur",
@@ -1088,7 +1342,13 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 5,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": true,
+      "randomName": "sulfur",
+      "replacementGroupCount": 9
     },
     {
       "id": "surface_bismuthinite",
@@ -1119,7 +1379,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "surface_bismuthinite",
+      "replacementGroupCount": 8
     },
     {
       "id": "surface_hematite",
@@ -1146,7 +1411,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "surface_hematite",
+      "replacementGroupCount": 4
     },
     {
       "id": "surface_limonite",
@@ -1177,7 +1447,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "surface_limonite",
+      "replacementGroupCount": 8
     },
     {
       "id": "surface_magnetite",
@@ -1208,7 +1483,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "surface_magnetite",
+      "replacementGroupCount": 8
     },
     {
       "id": "surface_malachite",
@@ -1235,7 +1515,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "surface_malachite",
+      "replacementGroupCount": 4
     },
     {
       "id": "surface_native_copper",
@@ -1262,7 +1547,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "surface_native_copper",
+      "replacementGroupCount": 4
     },
     {
       "id": "surface_sphalerite",
@@ -1289,7 +1579,12 @@
       },
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "surface_sphalerite",
+      "replacementGroupCount": 4
     },
     {
       "id": "sylvite",
@@ -1306,7 +1601,13 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 5,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "sylvite",
+      "replacementGroupCount": 3
     },
     {
       "id": "tuff_sulfur",
@@ -1321,7 +1622,13 @@
       ],
       "placementGroups": [
         "veins"
-      ]
+      ],
+      "height": 4,
+      "project": false,
+      "projectOffset": false,
+      "nearLava": false,
+      "randomName": "tuff_sulfur",
+      "replacementGroupCount": 1
     }
   ]
 }
