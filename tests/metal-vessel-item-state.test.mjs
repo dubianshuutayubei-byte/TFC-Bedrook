@@ -46,3 +46,14 @@ test("preserves cooling flag in per-item state",()=>{
  const cooled=coolMoldCasting(filled,{metals:[{id:"copper",solidificationTemperatureC:1080,meltTemperatureC:1080,specificHeatCapacity:1}]},20);
  if(cooled.cooled){writeMoldItemState(item,cooled.state);assert.equal(readMoldItemState(item).state.cooled,true);}
 });
+
+test("both mold item definitions are non-stackable",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {resolve,dirname,join}=await import("node:path");
+ const {fileURLToPath}=await import("node:url");
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+ for(const id of ["fired_ingot_mold","unfired_ingot_mold"]){
+  const item=JSON.parse(await readFile(join(root,"packs/behavior_pack/items",id+".json"),"utf8"));
+  assert.equal(item["minecraft:item"].components["minecraft:max_stack_size"],1);
+ }
+});
