@@ -1333,3 +1333,11 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 公式 `Fish.java` プロファイルの寸法に合わせ、ブルーギルを0.5×0.3、残る15種を0.7×0.4へ統一。
 - Behavior Entityの `minecraft:collision_box` を更新。サケを含む16種すべての幅/高さを公式プロファイルと照合するテストを追加。
 - これはEntityの当たり判定寸法の一致であり、モデル形状・見た目の実寸や実機での泳ぎやすさを保証するものではない。
+
+
+## 動物AI：淡水魚のスポーン規則から誤ったバイオーム制限を除去（2026-11-29）
+- 公式 `ClimatePlacement.java` を確認。`ignoreRivers()` は河川バイオームを避ける指定ではなく、平均地下水量の代わりに平均降水量を気候判定へ使うフラグ。
+- 淡水魚16種のBedrock Spawn Ruleから、暫定で付けていた `ocean` / `river` バイオームタグ制限を削除。水中配置は維持し、TFC側の温度・降水量・季節判定は既存の公式Habitat evaluatorへ委ねる。
+- Bedrock側で平均降水量/平均地下水量・季節を全地点で正確に測れるわけではないため、これを完全な自然スポーン再現とは扱わない。取得不能な値は推測せず未判定のまま残す。
+- テストを「バイオームタグ必須」から「TFC気候条件をバイオーム名で代用しない」へ変更。
+- 公式参照：[ClimatePlacement.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/world/placement/ClimatePlacement.java)、[BuiltinFauna.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/data/java/net/dries007/tfc/data/providers/BuiltinFauna.java)。
