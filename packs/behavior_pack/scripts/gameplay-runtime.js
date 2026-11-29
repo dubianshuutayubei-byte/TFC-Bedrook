@@ -691,7 +691,8 @@ async function composterStation(player,block){
 const BARREL_FLUID_VESSELS=Object.freeze({
  "tfc:water_vessel":{fluidId:"tfc:water",defaultAmount:500},
  "tfc:brine_vessel":{fluidId:"tfc:brine",defaultAmount:250},
- "tfc:vinegar_vessel":{fluidId:"tfc:vinegar",defaultAmount:250}
+ "tfc:vinegar_vessel":{fluidId:"tfc:vinegar",defaultAmount:250},
+ "tfc:alcohol_vessel":{fluidId:"tfc:alcohol",defaultAmount:500}
 });
 const BARREL_TRAIT_MARKER="§0TFCBARRELTRAITS:";
 function readBarrelTraits(lore=[]){
@@ -713,7 +714,7 @@ function barrelTick(block){
  }catch(error){console.warn("[TFC-Bedrook] barrel tick failed:",error);}
 }
 function barrelFluidVesselFor(fluidId){
- return fluidId==="tfc:water"?"tfc:water_vessel":fluidId==="tfc:brine"?"tfc:brine_vessel":fluidId==="tfc:vinegar"?"tfc:vinegar_vessel":null;
+ return fluidId==="tfc:water"?"tfc:water_vessel":fluidId==="tfc:brine"?"tfc:brine_vessel":fluidId==="tfc:vinegar"?"tfc:vinegar_vessel":fluidId==="tfc:alcohol"?"tfc:alcohol_vessel":null;
 }
 async function barrelInteract(player,block){
  if(!player||!block)return;
@@ -727,7 +728,7 @@ async function barrelInteract(player,block){
  const fluidLine=state.fluidId?state.fluidId+" "+state.fluidAmount+" mB":"なし";
  const body="内容物: "+itemLine+"\n液体: "+fluidLine+"\n封印: "+(state.sealed?"§b封印中":"§e開封中")+"\n加工結果: "+outputLine+
   (state.job?"\n\n§e加工中: "+recipe+"\n残り: "+Math.ceil(remaining/20)+"秒":"")+
-  "\n\n果物の発酵は60時間、塩漬け・酢漬けは3時間、凝乳は12時間、チーズは24時間が基準です。";
+  "\n\n果物の発酵は60時間、果物＋発酵液からの酢づくりは6時間、塩漬け・酢漬けは3時間、凝乳は12時間、チーズは24時間が基準です。";
  const form=new ActionFormData().title("TFC 樽").body(body)
   .button("手持ちアイテムを投入")
   .button("液体入り土器を投入")
@@ -752,7 +753,7 @@ async function barrelInteract(player,block){
  }
  if(response.selection===1){
   const held=inv(player)?.getItem(player.selectedSlotIndex),profile=BARREL_FLUID_VESSELS[held?.typeId];
-  if(!held||!profile){player.sendMessage("§e水・塩水・酢のいずれかが入った土器を手に持ってください。");return;}
+  if(!held||!profile){player.sendMessage("§e水・塩水・酢・発酵液のいずれかが入った土器を手に持ってください。");return;}
   const amount=Number(held.getDynamicProperty("tfc:fluid_amount")??profile.defaultAmount);
   const result=addBarrelFluid(state,profile.fluidId,amount);
   if(!result.ok){player.sendMessage("§c液体を投入できません: "+result.reason);return;}
