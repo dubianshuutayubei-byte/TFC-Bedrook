@@ -11,6 +11,10 @@ test("compost input tiers follow TFC and brown inputs take precedence",()=>{
   assert.deepEqual(classifyCompostInput("tfc:vegetable"),{type:"green",amount:4});
   assert.deepEqual(classifyCompostInput("tfc:wood_ash"),{type:"brown",amount:2});
   assert.deepEqual(classifyCompostInput("minecraft:bone_meal"),{type:"poison",amount:0});
+  assert.deepEqual(classifyCompostInput("minecraft:pale_oak_leaves"),{type:"brown",amount:1});
+  assert.deepEqual(classifyCompostInput("minecraft:flowering_azalea_leaves"),{type:"brown",amount:1});
+  assert.deepEqual(classifyCompostInput("minecraft:hanging_roots"),{type:"brown",amount:1});
+  assert.deepEqual(classifyCompostInput("tfc:smoked_meat"),{type:"poison",amount:0});
   assert.deepEqual(classifyCompostInput("minecraft:beef"),{type:"poison",amount:0});
 });
 
