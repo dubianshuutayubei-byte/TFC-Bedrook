@@ -30,11 +30,11 @@ export function addHeldHeatedIngotToCrucible(worldLike,dimensionId,location,stac
  return result.ok?{...result,metalId:input.metalId,consumedItemId:stack.typeId,consumedAmount:1}:result;
 }
 
-export function pourHeldMold(worldLike,dimensionId,crucibleLocation,moldStack,amountMb=100,moldCapacityMb=100,nowTick=0) {
- return pourCrucibleIntoMoldItemAt(worldLike,dimensionId,crucibleLocation,moldStack,amountMb,METAL_DATABASE,ALLOY_DATABASE,moldCapacityMb,nowTick);
+export function pourHeldMold(worldLike,dimensionId,crucibleLocation,moldStack,amountMb=100,moldCapacityMb=100) {
+ return pourCrucibleIntoMoldItemAt(worldLike,dimensionId,crucibleLocation,moldStack,amountMb,METAL_DATABASE,ALLOY_DATABASE,moldCapacityMb);
 }
-export function coolHeldMold(moldStack,nowTick,ambientTemperatureC=20) {
- return coolMoldItem(moldStack,METAL_DATABASE,nowTick,ambientTemperatureC);
+export function coolHeldMold(moldStack,ambientTemperatureC=20) {
+ return coolMoldItem(moldStack,METAL_DATABASE,ambientTemperatureC);
 }
 export function extractHeldMold(moldStack,ItemStackConstructor,nowTick) {
  return extractCooledMoldItem(moldStack,ItemStackConstructor,nowTick);

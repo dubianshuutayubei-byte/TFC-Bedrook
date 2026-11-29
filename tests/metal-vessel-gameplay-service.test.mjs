@@ -25,10 +25,10 @@ test("gameplay service integrates heated input, item mold pour, cooling and extr
  const input=new Stack("tfc:heated_copper_ingot",1200);
  assert.equal(addHeldHeatedIngotToCrucible(storage,dimensionId,location,input).ok,true);
  assert.equal(inspectCrucible(storage,dimensionId,location).state.components.copper,100);
- const poured=pourHeldMold(storage,dimensionId,location,mold,100);
+ const poured=pourHeldMold(storage,dimensionId,location,mold,100,100,100);
  assert.equal(poured.ok,true);
  assert.equal(readMoldItemState(mold).state.contents.amountMb,100);
- assert.equal(coolHeldMold(mold).ok,true);
+ assert.equal(coolHeldMold(mold,2000).ok,true);
  class OutputStack extends Stack {constructor(id,amount){super(id,0);this.amount=amount;}}
  const output=extractHeldMold(mold,OutputStack,200);
  assert.equal(output.ok,true);

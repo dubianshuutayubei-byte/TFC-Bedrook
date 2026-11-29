@@ -576,7 +576,7 @@ async function crucibleStation(player,block,state){
  if(stack?.typeId!=="tfc:fired_ingot_mold"){player.sendMessage("§c手持ちに焼成済みインゴット鋳型が必要です。");return;}
   if(stack.amount!==1){player.sendMessage("§e古いワールドの複数個スタックです。鋳型を1個ずつに分けてから操作してください。");return;}
  if(response.selection===1){
-  const result=pourHeldMold(world,block.dimension.id,block.location,stack,100,100,system.currentTick);
+  const result=pourHeldMold(world,block.dimension.id,block.location,stack,100);
   if(!result.ok){player.sendMessage("§c注湯できません: "+result.reason);return;}
   container.setItem(slot,stack);player.sendMessage("§a鋳型に溶融金属を注ぎました。冷却してください。");return;
  }

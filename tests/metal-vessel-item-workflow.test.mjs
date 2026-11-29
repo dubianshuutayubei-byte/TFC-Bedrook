@@ -12,14 +12,14 @@ const alloys={recipes:[{id:"bronze",components:{copper:[0.88,0.92],tin:[0.08,0.1
 test("pours crucible contents into one specific mold stack",()=>{
  const w=world(),mold=new Stack();
  addMetalToCrucibleAt(w,dimension,pos,{metalId:"copper",amountMb:100,temperatureC:1200},metals);
- const result=pourCrucibleIntoMoldItemAt(w,dimension,pos,mold,100,metals,alloys);
+ const result=pourCrucibleIntoMoldItemAt(w,dimension,pos,mold,100,metals,alloys,100,10);
  assert.equal(result.ok,true);assert.equal(readMoldItemState(mold).state.contents.amountMb,100);
 });
 test("prevents a second pour into the same occupied mold stack",()=>{
  const w=world(),mold=new Stack();
  addMetalToCrucibleAt(w,dimension,pos,{metalId:"copper",amountMb:100,temperatureC:1200},metals);
- assert.equal(pourCrucibleIntoMoldItemAt(w,dimension,pos,mold,50,metals,alloys).ok,true);
- assert.equal(pourCrucibleIntoMoldItemAt(w,dimension,pos,mold,10,metals,alloys).reason,"mold_occupied");
+ assert.equal(pourCrucibleIntoMoldItemAt(w,dimension,pos,mold,50,metals,alloys,100,10).ok,true);
+ assert.equal(pourCrucibleIntoMoldItemAt(w,dimension,pos,mold,10,metals,alloys,100,10).reason,"mold_occupied");
 });
 test("rolls back item payload when crucible save fails",()=>{
  const w=world(),mold=new Stack();
@@ -34,7 +34,7 @@ test("cooling and extraction return a heated ingot stack and empty mold",()=>{
  const w=world(),mold=new Stack();
  addMetalToCrucibleAt(w,dimension,pos,{metalId:"copper",amountMb:100,temperatureC:1200},metals);
  pourCrucibleIntoMoldItemAt(w,dimension,pos,mold,100,metals,alloys);
- assert.equal(coolMoldItem(mold,metals,20).ok,true);
+ assert.equal(coolMoldItem(mold,metals,1200,20).ok,true);
  class OutputStack extends Stack {setDynamicProperties(v){Object.assign(this.props,v);}}
  const result=extractCooledMoldItem(mold,OutputStack,120);
  assert.equal(result.ok,true);assert.equal(result.itemId,"tfc:heated_copper_ingot");
@@ -47,4 +47,25 @@ test("refuses extraction before cooling",()=>{
  class OutputStack extends Stack {}
  const result=extractCooledMoldItem(mold,OutputStack,120);
  assert.equal(result.ok,false);assert.equal(result.reason,"extraction_rejected");
+});
+
+test("casting cooling requires elapsed ticks and persists the cooling clock",()=>{
+ const w=world(),mold=new Stack();
+ addMetalToCrucibleAt(w,dimension,pos,{metalId:"copper",amountMb:100,temperatureC:1200},metals);
+ pourCrucibleIntoMoldItemAt(w,dimension,pos,mold,100,metals,alloys,100,100);
+ const immediate=coolMoldItem(mold,metals,100,20);
+ assert.equal(immediate.ok,false);
+ assert.equal(immediate.reason,"cooling_in_progress");
+ const after=coolMoldItem(mold,metals,1100,20);
+ assert.equal(after.ok,true);
+ assert.equal(after.reason,"cooled");
+});
+test("a tick counter reset never causes negative elapsed cooling",()=>{
+ const w=world(),mold=new Stack();
+ addMetalToCrucibleAt(w,dimension,pos,{metalId:"copper",amountMb:100,temperatureC:1200},metals);
+ pourCrucibleIntoMoldItemAt(w,dimension,pos,mold,100,metals,alloys,100,1000);
+ const reset=coolMoldItem(mold,metals,5,20);
+ assert.equal(reset.ok,false);
+ assert.equal(reset.reason,"cooling_in_progress");
+ assert.equal(reset.lastUpdatedTick,5);
 });

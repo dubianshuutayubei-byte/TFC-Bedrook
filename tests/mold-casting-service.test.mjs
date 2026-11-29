@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createMoldState, fillMold, coolMoldCasting, extractCooledCasting } from "../packs/behavior_pack/scripts/core/mold-casting-service.mjs";
+import { createMoldState, fillMold, coolMoldCasting, advanceMoldCooling, extractCooledCasting } from "../packs/behavior_pack/scripts/core/mold-casting-service.mjs";
 
 const metals={metals:[
  {id:"copper",meltTemperatureC:1080,solidificationTemperatureC:1080},
@@ -63,4 +63,21 @@ test("extraction does not mutate the cooled mold state",()=>{
  const result=extractCooledCasting(cooled);
  assert.equal(cooled.contents.amountMb,100);
  assert.equal(result.state.contents,null);
+});
+
+test("casting cools gradually using component heat capacity and elapsed ticks",()=>{
+ const filled=fillMold(createMoldState(100),copper);
+ const first=advanceMoldCooling(filled,metals,10,20);
+ assert.equal(first.cooled,false);
+ assert.equal(first.reason,"cooling_in_progress");
+ assert.ok(first.temperatureC<1100);
+ assert.ok(first.temperatureC>1080);
+ const enough=advanceMoldCooling(first.state,metals,1000,20);
+ assert.equal(enough.cooled,true);
+ assert.equal(enough.state.contents.temperatureC,1080);
+});
+test("mold cooling rejects invalid ticks and missing component heat capacity",()=>{
+ assert.throws(()=>advanceMoldCooling(fillMold(createMoldState(),copper),metals,-1),/non-negative/);
+ const missing={metals:[{id:"copper",meltTemperatureC:1080}]};
+ assert.throws(()=>advanceMoldCooling(fillMold(createMoldState(),copper),missing,10),/specific heat capacity/);
 });
