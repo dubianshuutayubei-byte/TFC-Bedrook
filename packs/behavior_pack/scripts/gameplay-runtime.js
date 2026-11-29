@@ -35,7 +35,8 @@ const trackedFoodContainers=new Map();
 const FOOD_DECAY_PROFILES={"tfc:raw_meat":0.16,"tfc:cooked_meat":0.12,"tfc:salted_meat":0.025,"tfc:smoked_meat":0.03,"tfc:grain":0.025,"tfc:maize":0.025,"tfc:potato":0.1,"tfc:vegetable":0.1,"tfc:fruit":0.11,"tfc:milk_bottle":0.18,"tfc:cheese":0.06,"tfc:dried_meat":0.04,"tfc:dried_fruit":0.03,"tfc:dried_vegetables":0.03,"tfc:bread":0.05,"tfc:barley":0.025,"tfc:oat":0.025,"tfc:rye":0.025,"tfc:beet":0.1,"tfc:cabbage":0.1,"tfc:carrot":0.1,"tfc:garlic":0.1,"tfc:onion":0.1,"tfc:squash":0.1,"tfc:lentils":0.08,"tfc:soybean":0.08,"tfc:peanuts":0.08,"tfc:rice":0.025,"tfc:cassava":0.1,"tfc:green_beans":0.1,"tfc:pumpkin":0.1,"tfc:melon":0.11,"tfc:tomato":0.1,"tfc:green_bell_pepper":0.1,"tfc:radish":0.1};
 const ITEM_TEMPERATURE_KEY="tfc:temperature_c",ITEM_HEAT_TICK_KEY="tfc:heat_updated_tick";
 function createOutputStack(id,amount=1){
- const stack=new ItemStack(id,amount),profile=HEATED_METAL_PROFILES[id];
+ const stack=new ItemStack(id,amount);
+ const profile=HEATED_METAL_PROFILES[id];
  if(profile)stack.setDynamicProperties({[ITEM_TEMPERATURE_KEY]:profile.initialTemperatureC,[ITEM_HEAT_TICK_KEY]:system.currentTick});
  return stack;
 }
