@@ -149,3 +149,16 @@ test("barrel processes jute, sugarcane and papyrus utility recipes",()=>{
   assert.equal(finished.output.id,recipe.output,recipe.item);
  }
 });
+
+test("sealed barrel converts jute and sugarcane using official water ratios",()=>{
+ let jute=createBarrelState({item:{id:"tfc:jute",amount:1},fluidId:"tfc:water",fluidAmount:200,sealed:true});
+ const juteStart=startBarrelJob(jute,0);
+ assert.equal(juteStart.recipe.id,"tfc:jute_fiber");
+ jute=advanceBarrelState(juteStart.state,6001);
+ assert.equal(jute.output.id,"tfc:jute_fiber");
+ let sugar=createBarrelState({item:{id:"tfc:sugarcane",amount:1},fluidId:"tfc:water",fluidAmount:600,sealed:true});
+ const sugarStart=startBarrelJob(sugar,0);
+ assert.equal(sugarStart.recipe.id,"tfc:sugar");
+ sugar=advanceBarrelState(sugarStart.state,6001);
+ assert.equal(sugar.output.id,"minecraft:sugar");
+});
