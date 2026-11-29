@@ -80,3 +80,12 @@ test("remaining barrel fluid can be recovered after opening",()=>{
  assert.deepEqual(result.fluid,{id:"tfc:vinegar",amount:125});
  assert.equal(result.state.fluidAmount,0);
 });
+
+test("unsealed barrel input can be removed before processing",()=>{
+ const state=createBarrelState({item:{id:"tfc:raw_meat",amount:1}});
+ const result=removeBarrelItem(state);
+ assert.equal(result.ok,true);
+ assert.equal(result.item.id,"tfc:raw_meat");
+ assert.equal(result.state.item,null);
+ assert.equal(removeBarrelItem({...state,sealed:true}).reason,"sealed");
+});
