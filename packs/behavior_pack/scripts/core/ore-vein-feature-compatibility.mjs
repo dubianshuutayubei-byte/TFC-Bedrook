@@ -22,7 +22,7 @@ export function classifyOreVeinFeatureCompatibility(profileOrId) {
       status: "requires_indicator_or_special_generation", exactParity: false,
       limitations: Object.freeze(["No replacement groups are present in the source profile", "This deposit depends on its indicator/special placement semantics"]) });
   }
-  const hasNonUnitWeights = groups.some(group => (group.with ?? []).some(output => Number(output.weight ?? 1) !== 1));
+  const hasNonUnitWeights = groups.some(group => (group.with ?? []).length !== 1 || (group.with ?? []).some(output => Number(output.weight ?? 1) !== 1));
   if (hasNonUnitWeights) {
     return Object.freeze({ veinId: profile.id, sourceType: profile.type, nativeFeature: null,
       status: "requires_weighted_replacement_strategy", exactParity: false,
