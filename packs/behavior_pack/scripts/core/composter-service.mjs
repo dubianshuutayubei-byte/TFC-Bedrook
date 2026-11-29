@@ -61,7 +61,7 @@ export function addCompostInput(state, itemId, options = {}) {
   const current = createComposterState(state);
   const input = classifyCompostInput(itemId, options);
   if (input.type === "none") return { state: current, accepted: false, reason: "unsupported" };
-  if (current.rotten && input.type === "poison") return { state: current, accepted: false, reason: "rotten" };
+  if (current.rotten) return { state: current, accepted: false, reason: "rotten" };
   if (input.type === "poison") return { state: { ...current, rotten: true, ready: false }, accepted: true, reason: "poison" };
   const key = input.type;
   if (current[key] >= COMPOSTER_CAPACITY) return { state: current, accepted: false, reason: "full" };
