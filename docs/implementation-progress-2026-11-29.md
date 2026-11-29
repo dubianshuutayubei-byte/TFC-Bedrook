@@ -802,14 +802,15 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 層の深さ幅・Bedrock地形との接続はまだ未実装。現状の depthBand は層順序を示すindexであり、ブロック座標や実際の厚さを意味しない。
 
 ### 鉱脈カタログ
-- TFC v3.2.26のconfigured_feature/veinから41種類をソース由来データとして追加。Disc / Cluster / Pipe / Kaolin Discの種別、rarity、density、Java側minY/maxY、size、host rock、KaolinのBiome Tagとindicatorを保持。
+- 旧版v3.2.26の41種類カタログは廃止し、公式TFC 1.21.x configured_feature/veinの52種類へ更新。Disc / Cluster / Pipe / Kaolin Disc、rarity、density、Java側minY/maxY、size、host rock、placement group、indicatorを保持。
+- JSONデータベースとScript runtime catalogueの52件全てについてID・生成パラメータ・母岩・placement groupの一致を自動監査。
 - evaluateOreVeinPlacement と getEligibleOreVeinProfiles を追加。Java側sourceY範囲、母岩、Biome Tagの条件だけを評価し、該当鉱脈候補を返す。
 - rarity / densityはTFC独自の抽選・配置アルゴリズムに渡す値であり、Bedrockの生成確率へ直接変換していない。Java Y座標をBedrock Y座標として直接使用していない。
 - 41件のID一意性、鉱脈タイプ、host rock、深度境界、KaolinのBiome Tagをテストに追加。
 
 ### 未完了
 - 21岩石種の実ブロック（raw / hardened / gravel / cobble等）と岩石層へのブロック配置は未接続。
-- 41鉱脈のBedrock Feature / Feature Rule、disc/cluster/pipeの形状生成、母岩置換、鉱石ブロック・露頭indicator、Prospectingとの統合は未実装。
+- 52鉱脈のBedrock Feature / Feature Rule、disc/cluster/pipeの形状生成、母岩置換、鉱石ブロック・露頭indicator、Prospectingとの統合は未実装。
 - Java座標とBedrock標高/地下深度の変換モデルは未決定。実際のTFC地形生成と整合するheight mappingが必要。
 - GitHub Actionsは複数回キャンセルされており、今回の鉱脈カタログを含む最終CI成功は未確認。Bedrock 26.60実機検証も未実施。
 
@@ -825,3 +826,9 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 公式JSONからDiscのheight/project/project_offset、Pipeのheight/radius/skew/slant/sign、Sulfurのnear_lava、Kaolinのindicator metadataを追加。
 - テストは形状別の配置確率、垂直範囲、密度、Pipe境界、Kaolinの例外処理を対象とする。
 - 実ブロックの母岩置換、チャンク跨ぎの近傍鉱脈共有、Feature Rule接続、露頭配置は未実装。
+
+
+### TFC 1.21.xデータ同期監査（追加）
+- 公式1.21.xの鉱脈定義52件とScript runtime catalogue 52件を比較。ID・形状・rarity・density・minY/maxY・size・host rock・placement groupの差分は0件。
+- 旧v3.2.26由来の41件テストが残っていたため、1.21.xの52件に更新。鉱脈配置グループの条件判定も旧Biome Tag前提からplacement group基準へ修正。
+- Java版の鉱脈配置結果と同一であること、Bedrock実際の生成ができることはまだ保証しない。
