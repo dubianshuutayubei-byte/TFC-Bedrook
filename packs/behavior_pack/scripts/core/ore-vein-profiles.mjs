@@ -25,7 +25,7 @@ export function getEligibleOreVeinProfiles({hostRock,sourceY,placementGroup,biom
  return TFC_ORE_VEIN_PROFILES.filter(profile=>{
   if(y<profile.minY||y>profile.maxY)return false;
   if(placementGroup&&!profile.placementGroups.includes(String(placementGroup)))return false;
-  if(profile.hostRocks.length===0)return profile.id==="kaolin_disc"&&(profile.placementGroups.includes("kaolin")||tags.has("tfc:kaolin_clay_spawns_in"));
+  if(profile.hostRocks.length===0)return profile.id==="kaolin_disc"&&(String(placementGroup??"")==="kaolin"||tags.has("tfc:kaolin_clay_spawns_in"));
   return profile.hostRocks.includes(rock);
  });
 }
