@@ -786,3 +786,8 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 
 ### 公式参照
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/crop/CropHelpers.java
+
+
+## CI修正メモ（2026-11-29）
+- 直近のGitHub Actions `TFC-Bedrook CI and Build` が失敗。原因は新規畜産ランタイム整合性テストの正規表現リテラル構文エラー（`tests/livestock-lifecycle-runtime-integrity.test.mjs`）で、アプリ本体の検査に到達する前に構文検査で停止していた。
+- milk/wool判定の正規表現を有効な条件式へ修正。次のpushでCIを再実行して結果を確認する。
