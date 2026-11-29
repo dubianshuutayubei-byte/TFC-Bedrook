@@ -42,6 +42,14 @@ function checkedRandom(random){
 }
 export function getRockCategory(rock){return TFC_ROCK_TYPES[String(rock??"").toLowerCase()]?.category??null;}
 export function getUnderlyingRockCandidates(rock){return [...(UNDERLYING_ROCKS[String(rock??"").toLowerCase()]??[])];}
+const ROCK_BLOCK_VARIANTS=new Set(["raw","hardened","gravel","cobble"]);
+export function getTfcRockBlockId(rock,variant="raw"){
+ const id=String(rock??"").toLowerCase(),kind=String(variant??"").toLowerCase();
+ if(!TFC_ROCK_TYPES[id])throw new RangeError("unknown TFC rock: "+id);
+ if(!ROCK_BLOCK_VARIANTS.has(kind))throw new RangeError("unsupported TFC rock block variant: "+kind);
+ return "tfc:rock/"+kind+"/"+id;
+}
+
 /** Depth is measured downward from the local surface (0 = surface). Thickness and candidate selection are Bedrock tuning values. */
 export function createRockStrataProfile(surfaceRock,{layerCount=3,layerThickness=48,thicknessVariance=16,random=Math.random}={}){
  const surface=String(surfaceRock??"").toLowerCase();
@@ -53,7 +61,7 @@ export function createRockStrataProfile(surfaceRock,{layerCount=3,layerThickness
  for(let index=0;index<count;index++){
   const variation=variance===0?0:Math.floor(checkedRandom(random)*(variance*2+1))-variance;
   const thickness=Math.max(1,baseThickness+variation);
-  layers.push({minDepth:depth,maxDepth:depth+thickness-1,rock:current,category:getRockCategory(current)});
+  layers.push({minDepth:depth,maxDepth:depth+thickness-1,rock:current,blockId:getTfcRockBlockId(current),category:getRockCategory(current)});
   depth+=thickness;
   if(index<count-1){const candidates=getUnderlyingRockCandidates(current);if(candidates.length)current=candidates[Math.floor(checkedRandom(random)*candidates.length)];}
  }
@@ -104,7 +112,7 @@ export function sampleTfcRockStrata(regionType,{layerCount=3,random=Math.random}
    if(!choices)throw new Error("invalid TFC rock layer group: "+group);
    const ids=Object.keys(choices);rock=pick(ids);nextGroup=choices[rock];
   }
-  layers.push({index,depthBand:index,rock,category:getRockCategory(rock)});
+  layers.push({index,depthBand:index,rock,blockId:getTfcRockBlockId(rock),category:getRockCategory(rock)});
   group=nextGroup;
  }
  return {regionType,layers};
@@ -147,7 +155,7 @@ export function createTfcRockColumnProfile(regionType,{
  const layers=source.layers.map((entry,index)=>{
   const offset=variance===0?0:Math.floor(checkedRandom(random)*(variance*2+1))-variance;
   const thickness=Math.max(1,base+offset);
-  const layer={index,minDepth:depth,maxDepth:depth+thickness-1,thickness,rock:entry.rock,category:entry.category,sourceDepthBand:entry.depthBand};
+  const layer={index,minDepth:depth,maxDepth:depth+thickness-1,thickness,rock:entry.rock,blockId:getTfcRockBlockId(entry.rock),category:entry.category,sourceDepthBand:entry.depthBand};
   depth+=thickness;
   return layer;
  });
