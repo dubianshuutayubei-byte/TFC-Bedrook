@@ -301,5 +301,19 @@
       "hasPowder": false,
       "grades": []
     }
+  ],
+  "smallOrePieceOres": [
+    "native_copper",
+    "native_gold",
+    "hematite",
+    "native_silver",
+    "cassiterite",
+    "bismuthinite",
+    "garnierite",
+    "malachite",
+    "magnetite",
+    "limonite",
+    "sphalerite",
+    "tetrahedrite"
   ]
 }
