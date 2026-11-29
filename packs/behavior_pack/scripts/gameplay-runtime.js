@@ -781,9 +781,9 @@ async function barrelInteract(player,block){
   const result=addBarrelFluid(state,profile.fluidId,amount);
   if(!result.ok){player.sendMessage(result.reason==="ratio"?"§eブラインは海水9に対して酢1の比率で混合してください。":"§c液体を投入できません: "+result.reason);return;}
   if(!writeWorldState(key,result.state)){player.sendMessage("§c樽の保存に失敗しました。");return;}
-  const remaining=currentAvailable-amount;
+  const consumedAmount=result.remainingAmount===undefined?amount:amount-result.remainingAmount;\n  const remaining=currentAvailable-consumedAmount;
   try{
-   container.setItem(heldSlot,remaining>0?(()=>{const partial=createOutputStack(held.typeId,1);partial.setDynamicProperty("tfc:fluid_amount",remaining);return partial;})():createOutputStack("tfc:fired_vessel",1));
+   container.setItem(heldSlot,remaining>0?(()=>{const partial=createOutputStack(held.typeId,1);partial.setDynamicProperty("tfc:fluid_amount",remaining);return partial;})():createOutputStack(profile.emptyItem??"tfc:fired_vessel",1));
   }catch(error){writeWorldState(key,state);player.sendMessage("§c土器を更新できなかったため投入を取り消しました。");return;}
   player.sendMessage(result.mixed?"§b海水と酢を混合し、塩水（ブライン） "+result.state.fluidAmount+" mB を作りました。":"§b液体を "+amount+" mB 投入しました。"+(remaining>0?"残量 "+remaining+" mB の土器が戻りました。":"空の土器が戻りました。"));return;
  }
