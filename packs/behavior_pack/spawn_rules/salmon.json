@@ -19,20 +19,6 @@
           "min_size": 3,
           "max_size": 8
         },
-        "minecraft:biome_filter": {
-          "any_of": [
-            {
-              "test": "has_biome_tag",
-              "operator": "==",
-              "value": "ocean"
-            },
-            {
-              "test": "has_biome_tag",
-              "operator": "==",
-              "value": "river"
-            }
-          ]
-        },
         "minecraft:spawns_underwater": {}
       }
     ]
