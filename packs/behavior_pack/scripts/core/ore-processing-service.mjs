@@ -12,7 +12,7 @@ export function getOreProcessingProfile(oreId){
 export function getOreDropItemId(oreId,grade=null){
  const ore=getOreProcessingProfile(oreId);
  if(!ore||!ore.hasBlock)return null;
- if(ore.type==="gem")return ore.gemItemId;
+ if(ore.type==="gem")return "tfc:ore/"+ore.id;
  if(ore.type==="graded"){
   const normalized=String(grade??"normal").toLowerCase();
   if(!GRADE_SET.has(normalized))return null;
