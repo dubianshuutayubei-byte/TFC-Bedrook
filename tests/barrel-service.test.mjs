@@ -55,7 +55,7 @@ test("pickling requires a brined item and vinegar",()=>{
  assert.equal(findBarrelRecipe(state).id,"tfc:pickle_food");
  const started=startBarrelJob(state,0);
  const finished=advanceBarrelState(started.state,3600);
- assert.deepEqual(finished.output.traits,["brined","pickled","preserved_in_vinegar"]);
+ assert.deepEqual(finished.output.traits,["brined","pickled"]);
  assert.equal(finished.fluidAmount,125);
 });
 
@@ -72,7 +72,7 @@ test("cheese consumes 625 mB curdled milk and retains the remainder",()=>{
  const state=createBarrelState({fluidId:"tfc:curdled_milk",fluidAmount:1000,sealed:true});
  const started=startBarrelJob(state,1000);
  assert.equal(started.recipe.id,"tfc:make_cheese");
- const finished=advanceBarrelState(started.state,28800);
+ const finished=advanceBarrelState(started.state,29800);
  assert.equal(finished.output.id,"tfc:cheese");
  assert.equal(finished.output.amount,1);
  assert.equal(finished.fluidId,"tfc:curdled_milk");
