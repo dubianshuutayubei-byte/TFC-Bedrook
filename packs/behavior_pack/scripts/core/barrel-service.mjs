@@ -132,6 +132,8 @@ export function startBarrelJob(input,nowTick) {
 }
 export function advanceBarrelState(input,nowTick) {
  const state=createBarrelState(input),now=Number(nowTick);
+ // Defensive migration for old or malformed saves: sealed work cannot progress while open.
+ if(!state.sealed&&state.job)return {...state,job:null};
  if(!state.job||!Number.isFinite(now)||now<state.job.endsAtTick)return state;
  const recipe=BARREL_RECIPES.find(r=>r.id===state.job.recipeId);
  if(!recipe)return {...state,job:null};
