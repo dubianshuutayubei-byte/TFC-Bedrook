@@ -31,7 +31,7 @@ test("aquatic column reports no water rather than guessing from biome or coordin
 
 test("sampling is bounded to at most forty blocks in each direction",()=>{
  let calls=0;
- const sample=sampleLocalWaterColumn(()=>{calls++;return{isLiquid:true};},{x:0,y:64,z:0,maxSteps:1000});
+ const sample=sampleLocalWaterColumn(()=>{calls++;return{typeId:"minecraft:water",isLiquid:true};},{x:0,y:64,z:0,maxSteps:1000});
  assert.equal(sample.depth,81);
  assert.equal(calls,81);
  assert.equal(sample.complete,false,"a capped sample must not claim the actual water-column boundary");
