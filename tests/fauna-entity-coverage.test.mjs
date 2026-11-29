@@ -36,7 +36,8 @@ test("all 56 custom-scaffold species have behavior, client and spawn definitions
 });
 test("every custom fauna geometry is registered in the shared archetype model",()=>{
  const ids=geometry["minecraft:geometry"].map(x=>x.description.identifier);
- for(const id of coverage.customEntitySpecies)assert.ok(ids.includes("geometry.tfc.fauna."+id),id+" geometry missing");
+ for(const id of coverage.customEntitySpecies.filter(id=>id!=="salmon"))assert.ok(ids.includes("geometry.tfc.fauna."+id),id+" geometry missing");
+ assert.ok(ids.includes("geometry.salmon"),"TFC salmon uses the Bedrock vanilla salmon geometry");
  assert.equal(geometry["minecraft:geometry"].length,55);
  assert.equal(archetypes.species.length,78);
 });
