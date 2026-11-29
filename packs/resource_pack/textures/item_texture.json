@@ -316,6 +316,12 @@
     },
     "tfc_small_vessel": {
       "textures": "textures/items/tfc_pottery"
+    },
+    "tfc_jute_fiber": {
+      "textures": "textures/items/tfc_pottery"
+    },
+    "tfc_soaked_papyrus_strip": {
+      "textures": "textures/items/tfc_pottery"
     }
   }
 }
