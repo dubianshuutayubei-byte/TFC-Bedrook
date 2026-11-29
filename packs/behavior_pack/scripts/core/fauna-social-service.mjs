@@ -2,10 +2,10 @@
 export const FAUNA_SOCIAL_SPECIES = Object.freeze([
  "alpaca","bison","boar","bongo","caribou","deer","gazelle","goat","grouse",
  "musk_ox","moose","peafowl","pheasant","quail","sheep","turkey","wildebeest",
- "yak","cow","chicken","duck","pig","horse","donkey","mule","bactrian_camel","dromedary_camel","rabbit"
+ "yak","cow","chicken","duck","penguin","pig","horse","donkey","mule","bactrian_camel","dromedary_camel","rabbit"
 ]);
 const socialSpeciesSet = new Set(FAUNA_SOCIAL_SPECIES);
-export const FAUNA_FLOCK_SPECIES = Object.freeze(["chicken","duck","grouse","peafowl","pheasant","quail","turkey"]);
+export const FAUNA_FLOCK_SPECIES = Object.freeze(["chicken","duck","grouse","peafowl","pheasant","quail","turkey","penguin"]);
 const flockSpeciesSet = new Set(FAUNA_FLOCK_SPECIES);
 
 export function getFaunaSocialRange(species) {
