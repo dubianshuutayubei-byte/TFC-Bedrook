@@ -570,7 +570,7 @@ async function crucibleStation(player,block,state){
   const result=addHeldHeatedIngotToCrucible(world,block.dimension.id,block.location,stack);
   if(!result.ok){player.sendMessage("§c投入できません: "+result.reason+(result.requiredTemperatureC?"（必要 "+result.requiredTemperatureC+"°C）":""));return;}
   if(stack.amount<=1)container.setItem(slot,undefined);else{stack.amount-=1;container.setItem(slot,stack);}
-  player.sendMessage("§a"+result.metalId+"を100 mB投入しました。");return;
+  player.sendMessage("§a"+result.consumedItemId.replace("tfc:heated_","").replace("_ingot","")+"を100 mB投入しました。");return;
  }
  if(stack?.typeId!=="tfc:fired_ingot_mold"){player.sendMessage("§c手持ちに焼成済みインゴット鋳型が必要です。");return;}
  if(response.selection===1){
@@ -617,7 +617,7 @@ async function legacyCrucibleStation(player,block,state){
  .button("投入金属を取り出す")
  .button("閉じる");
  let response;try{response=await form.show(player);}catch{player.sendMessage("§cるつぼUIを開けませんでした。");return;}
- if(response.canceled||response.selection===7)return;
+ if(response.canceled||response.selection===6)return;
  if(response.selection===0||response.selection===1){
   const recipe=response.selection===0?copperRecipe:tinRecipe;
   const oreId=Object.keys(recipe.inputs).find(id=>id.endsWith("_ore"));
