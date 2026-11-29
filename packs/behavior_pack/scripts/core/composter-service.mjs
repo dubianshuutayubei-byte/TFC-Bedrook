@@ -12,7 +12,7 @@ const GREEN_HIGH = new Set([
   "tfc:vegetable", "tfc:fruit", "tfc:beet", "tfc:cabbage", "tfc:carrot",
   "tfc:garlic", "tfc:onion", "tfc:squash", "tfc:potato", "tfc:lentils",
   "tfc:soybean", "tfc:peanuts", "tfc:cassava", "tfc:green_beans", "tfc:pumpkin",
-  "tfc:melon", "tfc:tomato", "tfc:green_bell_pepper", "tfc:red_bell_pepper",
+  "tfc:melon", "tfc:tomato", "tfc:green_bell_pepper",
   "tfc:radish"
 ]);
 const BROWN_LOW = new Set([
@@ -22,7 +22,7 @@ const BROWN_LOW = new Set([
   "minecraft:azalea_leaves", "minecraft:flowering_azalea_leaves", "minecraft:hanging_roots", "tfc:canola"
 ]);
 const BROWN_MEDIUM = new Set(["tfc:wood_ash", "tfc:jute"]);
-const BROWN_HIGH = new Set(["minecraft:paper", "tfc:jute_fiber", "tfc:jute_fiber"]);
+const BROWN_HIGH = new Set(["minecraft:paper", "tfc:jute_fiber"]);
 const POISONS = new Set(["minecraft:bone", "minecraft:bone_meal", "minecraft:bone_block", "tfc:raw_meat", "minecraft:beef", "minecraft:porkchop", "minecraft:chicken", "minecraft:mutton", "minecraft:rabbit",
   "tfc:cooked_meat", "tfc:dried_meat", "tfc:salted_meat", "tfc:smoked_meat"]);
 
