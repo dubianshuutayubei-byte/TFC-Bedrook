@@ -105,6 +105,14 @@
         "priority": 3,
         "speed_multiplier": 1.2,
         "track_target": true
+      },
+      "minecraft:behavior.tempt": {
+        "priority": 3,
+        "speed_multiplier": 1,
+        "items": [
+          "minecraft:cod",
+          "minecraft:salmon"
+        ]
       }
     }
   }
