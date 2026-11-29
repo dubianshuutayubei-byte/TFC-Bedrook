@@ -97,3 +97,8 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
  assert.ok(!runtime.includes("applyCropNutrientEffects(soil,profile.nutrientEffects"));
 });
+
+
+test("crop nutrient return scales with every elapsed growth stage up to maturity",()=>{
+ assert.ok(runtime.includes("Math.min(Math.max(0,3-age),growthPoints/100)"));
+});
