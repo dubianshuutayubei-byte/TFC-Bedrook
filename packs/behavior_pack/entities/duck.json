@@ -92,7 +92,7 @@
         "minecraft:scale": {
           "value": 0.55
         },
-        "minecraft:is_baby": {}
+        "minecraft:is_baby": {},
         "minecraft:behavior.follow_parent": {
           "priority": 5,
           "speed_multiplier": 1.1
