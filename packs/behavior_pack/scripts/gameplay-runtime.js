@@ -9,6 +9,7 @@ import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "
 import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { getFaunaPrey, getFaunaPredators } from "./core/fauna-ecology-service.mjs";
+import { getFaunaDietItems } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, FAUNA_SOCIAL_SPECIES } from "./core/fauna-social-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
 import { OFFICIAL_FAUNA_HABITATS_1_21 } from "./core/official-fauna-habitat-profiles.mjs";
@@ -1273,12 +1274,14 @@ function tickArmadilloScuteProduction(entity,state){
 function animalState(entity){const profile=ANIMAL_PROFILES[entity.typeId];try{const raw=entity.getDynamicProperty("tfc:animal_state");const base=typeof raw==="string"?JSON.parse(raw):{};const isBaby=entity.hasComponent("minecraft:is_baby");return initializeAnimalLifeStage({...base,species:profile?.speciesId??base.species??entity.typeId.replace(":","_")},{isBaby,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}catch{return initializeAnimalLifeStage({species:profile?.speciesId??entity.typeId.replace(":","_")},{isBaby:false,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}}
 function saveAnimal(entity,state){try{entity.setDynamicProperty("tfc:animal_state",JSON.stringify(state));}catch(error){console.warn("[TFC-Bedrook] animal state save:",error);}}
 function consumeDroppedAnimalFood(entity,profile,state){
- if(!profile.feedItems?.length||state.hunger<25)return state;
+ const officialDiet=getFaunaDietItems(profile.speciesId);
+ const acceptedItems=officialDiet.length?officialDiet:(profile.feedItems??[]);
+ if(!acceptedItems.length||state.hunger<25)return state;
  try{
   const items=entity.dimension.getEntities({type:"minecraft:item",location:entity.location,maxDistance:1.5});
   for(const dropped of items){
    const stack=dropped.getComponent("minecraft:item")?.itemStack;
-   if(!stack||stack.amount<1||!profile.feedItems.includes(stack.typeId))continue;
+   if(!stack||stack.amount<1||!acceptedItems.includes(stack.typeId))continue;
    if(stack.amount>1){
     try{entity.dimension.spawnItem(new ItemStack(stack.typeId,stack.amount-1),dropped.location);}catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
    }
