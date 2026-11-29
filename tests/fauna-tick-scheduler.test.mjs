@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
-const profileBlock=runtime.match(/const ANIMAL_PROFILES\\s*=\\s*\\{([\\s\\S]*?)\\n\\};/);
+const profileBlock=runtime.match(/const ANIMAL_PROFILES\s*=\s*\{([\s\S]*?)\n\\};/);
 assert.ok(profileBlock,"ANIMAL_PROFILES must exist");
-const profileIds=[...profileBlock[1].matchAll(/^\\s*"([^"]+)"\\s*:\\s*\\{/gm)].map(match=>match[1]);
+const profileIds=[...profileBlock[1].matchAll(/^\s*"([^"]+)"\s*:\s*\{/gm)].map(match=>match[1]);
 
 test("animal state scheduler batches custom and native fauna queries",()=>{
  const start=runtime.indexOf('system.runInterval(()=>{for(const dimensionId of ["overworld","nether","the_end"])');
@@ -19,7 +19,7 @@ test("animal state scheduler batches custom and native fauna queries",()=>{
  for(const id of ["minecraft:cod","minecraft:salmon","minecraft:tropicalfish","minecraft:pufferfish"]) {
   assert.ok(scheduler.includes('dimension.getEntities({type:"'+id+'"})'),id+" must be included outside the animal family query");
  }
- assert.equal((scheduler.match(/dimension\\.getEntities\\(/g)??[]).length,5,
+ assert.equal((scheduler.match(/dimension\.getEntities\(/g)??[]).length,5,
   "each dimension should use one animal-family query and four native-fish queries, not one query per species");
  assert.ok(scheduler.includes("const seen=new Set()"),"entities returned by overlapping queries must be deduplicated");
  assert.ok(scheduler.includes("const profile=ANIMAL_PROFILES[entity.typeId]"),"only registered fauna should receive animal state ticks");
