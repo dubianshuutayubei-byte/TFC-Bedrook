@@ -38,6 +38,22 @@ test("poisoned compost is rotten and produces rotten compost only from balanced 
   assert.equal(output.state.green,0);
 });
 
+test("rotten compost rejects every later input without consuming or changing state",()=>{
+  let state=createComposterState({green:8,brown:8});
+  state=addCompostInput(state,"minecraft:bone").state;
+  const before=structuredClone(state);
+  const green=addCompostInput(state,"tfc:vegetable",{nowTick:500});
+  const brown=addCompostInput(state,"minecraft:oak_leaves",{nowTick:500});
+  const poison=addCompostInput(state,"minecraft:bone_meal",{nowTick:500});
+  assert.equal(green.accepted,false);
+  assert.equal(brown.accepted,false);
+  assert.equal(poison.accepted,false);
+  assert.equal(green.reason,"rotten");
+  assert.deepEqual(green.state,before);
+  assert.deepEqual(brown.state,before);
+  assert.deepEqual(poison.state,before);
+});
+
 test("compost maturation uses TFC rainfall and adjacent composter modifiers",()=>{
   assert.equal(calculateComposterReadyTicks({averageRainfallMm:150}),240000);
   assert.equal(calculateComposterReadyTicks({averageRainfallMm:100}),480000);
