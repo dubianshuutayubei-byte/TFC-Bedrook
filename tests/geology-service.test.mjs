@@ -221,3 +221,18 @@ test("weighted ore replacement rules select poor, normal and rich blocks determi
  assert.equal(chooseOreReplacementBlock(profile,"tfc:rock/raw/chalk",()=>0.5),null);
  assert.throws(()=>chooseOreReplacementBlock(profile,host,()=>1),RangeError);
 });
+
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+test("all 21 TFC raw rock block identifiers are registered with texture atlas entries",()=>{
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+ const files=readdirSync(join(root,"packs/behavior_pack/blocks")).filter(name=>name.startsWith("rock_raw_")&&name.endsWith(".json"));
+ const ids=new Set(files.map(name=>JSON.parse(readFileSync(join(root,"packs/behavior_pack/blocks",name),"utf8"))["minecraft:block"].description.identifier));
+ const terrain=JSON.parse(readFileSync(join(root,"packs/resource_pack/textures/terrain_texture.json"),"utf8"));
+ assert.equal(files.length,21);
+ for(const rock of Object.keys(TFC_ROCK_TYPES)){
+  assert.ok(ids.has("tfc:rock/raw/"+rock),rock+" raw rock block missing");
+  assert.ok(terrain.texture_data["tfc_rock_raw_"+rock],rock+" texture atlas entry missing");
+ }
+});
