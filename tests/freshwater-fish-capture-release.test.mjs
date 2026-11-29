@@ -24,6 +24,15 @@ test("all 16 official TFC freshwater fish have a Bedrock capture/release path", 
     assert.deepEqual(components["minecraft:collision_box"], {width:profile.width,height:profile.height}, profile.id + " collision dimensions must match official TFC Fish enum");
     assert.ok((components["minecraft:type_family"]?.family ?? []).includes("tfc_aquatic"));
     assert.ok(existsSync(join(root, "packs/resource_pack/entity", profile.id + ".entity.json")), profile.id + " must have a client entity");
+    const family = components["minecraft:type_family"]?.family ?? [];
+    assert.ok(family.includes("tfc_small_fish"), profile.id + " must be targetable by aquatic predators");
+    assert.ok(family.includes("tfc_prey"), profile.id + " must be registered as prey");
+    if (profile.id === "salmon") {
+      const client = readJson("packs/resource_pack/entity/salmon.entity.json")["minecraft:client_entity"].description;
+      assert.equal(client.identifier, "tfc:salmon");
+      assert.equal(client.geometry.default, "geometry.salmon");
+      assert.equal(client.textures.default, "textures/entity/fish/salmon");
+    }
   }
 });
 
