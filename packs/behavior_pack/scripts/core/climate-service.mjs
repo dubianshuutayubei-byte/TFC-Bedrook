@@ -154,10 +154,25 @@ export function calculateAmbientTemperatureC({
   return seasonal + Math.cos(dailyPhase) * dailyAmplitude;
 }
 
-export function getSeasonName(dayOfYear) {
+const TFC_MONTHS_JA = Object.freeze(["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"]);
+const TFC_SEASONS_JA = Object.freeze(["冬","冬","春","春","春","夏","夏","夏","秋","秋","秋","冬"]);
+
+/** Map the 96-day Bedrock year to TFC's 12 eight-day months. */
+export function getTfcCalendarDate(dayOfYear) {
   const day = Math.floor(finite(dayOfYear, "dayOfYear"));
   const normalized = ((day % DEFAULTS.yearLengthDays) + DEFAULTS.yearLengthDays) % DEFAULTS.yearLengthDays;
-  return ["冬", "春", "夏", "秋"][Math.floor(normalized / 24)];
+  const monthIndex = Math.floor(normalized / 8);
+  return {
+    dayOfYear: normalized,
+    monthIndex,
+    monthName: TFC_MONTHS_JA[monthIndex],
+    dayOfMonth: (normalized % 8) + 1,
+    season: TFC_SEASONS_JA[monthIndex],
+  };
+}
+
+export function getSeasonName(dayOfYear) {
+  return getTfcCalendarDate(dayOfYear).season;
 }
 
 
