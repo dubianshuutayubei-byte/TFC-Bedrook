@@ -1389,7 +1389,8 @@ function animalTick(entity){
  state=consumeDroppedAnimalFood(entity,profile,state);
  // Predator/prey interactions are handled by the shared player-centered ecology scheduler.
  const forageNow=system.currentTick,lastForageScan=Number(entity.getDynamicProperty("tfc:forage_scan_at")??-100000);
- if(forageNow-lastForageScan>=200){
+ // Avoid 27 block reads per animal when both hunger and thirst are already satisfied.
+ if((state.hunger>=25||state.thirst>0)&&forageNow-lastForageScan>=200){
   try{entity.setDynamicProperty("tfc:forage_scan_at",forageNow);}catch{}
   try{
    const base={x:Math.floor(entity.location.x),y:Math.floor(entity.location.y),z:Math.floor(entity.location.z)};
