@@ -62,7 +62,7 @@ test("regional environment adds deterministic TFC rock strata for explicit land 
  assert.equal(a.geology.layers.length,4);
  assert.equal(a.geology.layers[0].minDepth,0);
  assert.equal(a.geology.layers[1].minDepth,a.geology.layers[0].maxDepth+1);
- assert.match(a.geology.layers[0].blockId,/^tfc:rock\\/raw\\//);
+ assert.ok(a.geology.layers[0].blockId.startsWith("tfc:rock/raw/"));
 });
 
 test("regional environment selects ocean-floor strata without inferring volcanic or uplift features",()=>{
