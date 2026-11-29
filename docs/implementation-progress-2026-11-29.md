@@ -479,3 +479,30 @@
 
 
 - 追加確認：公式タグに含まれる `tfc:flower_cutting` はBedrookの現行アイテム定義・登録一覧に存在しないため、入力対象には追加しない方針へ修正。公式タグの存在とBedrook側で投入可能なアイテムの存在を混同しないようにし、テストと説明書も登録済み素材限定に戻した。
+
+
+## 追加修正：樽の封印・中断・酢保存TraitをJava 1.21.xへ同期
+
+### 公式仕様照合
+- Java版公式 `BarrelRecipes.java` と 1.21.x レシピ仕様を再確認。
+- 密封加工は封印中だけ進行し、途中で開封すると加工進捗が中断される仕様へ修正。
+- 中断時は投入済み材料・液体を保持し、再封印後は加工時間を最初から計測する。
+- `preserved_in_vinegar` は独立した3時間レシピではなく、pickled食品と酢125mB以上がある状態で封印した際の on-seal Trait として付与し、開封時に解除する。
+- 旧来の誤った有限時間レシピを削除。
+- ゲーム内説明書を上記仕様に同期。
+
+### 変更ファイル
+- `packs/behavior_pack/scripts/core/barrel-service.mjs`
+- `tests/barrel-service.test.mjs`
+- `docs/manual/PLAYER_MANUAL_JA.md`
+
+### 検証状態
+- 変更ファイルはGitHub mainへコミット済み。
+- 新規回帰テスト：開封時の進捗中断、材料保持、再封印後のタイマー再開始、on-seal/on-unseal Trait。
+- 既存の樽テストも更新。
+- CIステータスは取得できていないため合格扱いにしない。
+- Bedrock 26.60実機での樽UI・保存復元・マルチプレイ動作は未検証。
+
+### 公式参照
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/data/java/net/dries007/tfc/data/recipes/BarrelRecipes.java
+- https://github.com/TerraFirmaCraft/Documentation/blob/main/1.21.x/recipes.md
