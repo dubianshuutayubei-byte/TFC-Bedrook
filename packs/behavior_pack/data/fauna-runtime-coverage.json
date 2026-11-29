@@ -297,10 +297,9 @@
     ],
     "freshwater_fish_16": [
       "official_java_inventory_has_16_custom_freshwater_fish_entities",
-      "15_custom_fish_entity_and_bucketable_components_present",
       "16_custom_bedrock_entities_and_bucketable_components_present",
       "TFC_player_avoidance_goal_approximated_with_Bedrock_avoid_mob_type",
-      "salmon_custom_entity_uses_vanilla_salmon_geometry_and_texture_as_visual_base",
+      "salmon_client_reuses_rainbow_trout_archetype_geometry_and_shared_fauna_atlas_temporarily",
       "TFCFishMoveControl_approximated_with_Bedrock_swim_float_wander_not_exact",
       "GetHookedGoal_fishing_bobber_response_not_yet_reproduced",
       "sneaking_and_stationary_player_exemption_not_yet_reproduced",
