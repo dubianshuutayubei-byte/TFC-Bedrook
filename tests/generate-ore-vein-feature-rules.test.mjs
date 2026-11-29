@@ -24,7 +24,7 @@ test("specific TFC placement groups take precedence over the general veins group
   assert.equal(rule.conditions["minecraft:biome_filter"][0].value, "tfc_montane_veins");
 });
 
-test("feature rule compiler rejects projected and invalid profiles", () => {
+test("Bedrock Overworld lower Y bound is clamped without changing valid source bounds", () => {\n  const rule = compileOreVeinFeatureRule({ id: "deep_ore", rarity: 8, minY: -70, maxY: -10, placementGroups: ["veins"] })["minecraft:feature_rules"];\n  assert.deepEqual(rule.distribution.y, { distribution: "uniform", extent: [-64, -10] });\n});\n\ntest("feature rule compiler rejects projected and invalid profiles", () => {
   assert.throws(() => compileOreVeinFeatureRule({
     id: "projected", rarity: 10, minY: -20, maxY: -5, project: true,
     placementGroups: ["veins"],
