@@ -641,6 +641,12 @@ function composterEnvironment(block){
  }
  return{averageRainfallMm:composterAverageRainfallMm(biomeId),adjacentComposters};
 }
+function syncComposterBlockState(block,state){
+ try{
+  const type=state.rotten?"rotten":state.ready?"ready":"normal";
+  block.setPermutation(block.permutation.withState("tfc:stage",getComposterStage(state)).withState("tfc:type",type));
+ }catch(error){console.warn("[TFC-Bedrook] composter visual state update failed:",error);}
+}
 function composterTick(block){
  try{
   const key=posKey(block,"composter"),now=world.getAbsoluteTime();
@@ -648,7 +654,7 @@ function composterTick(block){
   if(!state){writeWorldState(key,createComposterState({lastUpdateTick:now}));return;}
   const environment=composterEnvironment(block);
   const next=advanceComposterState(state,{nowTick:now,...environment});
-  if(next.ready!==state.ready)writeWorldState(key,next);
+  if(next.ready!==state.ready)writeWorldState(key,next);\n  syncComposterBlockState(block,next);
  }catch(error){console.warn("[TFC-Bedrook] composter tick failed:",error);}
 }
 async function composterStation(player,block){
@@ -676,14 +682,14 @@ async function composterStation(player,block){
   const result=addCompostInput(state,held.typeId,{itemRotten,nowTick:now});
   if(!result.accepted){player.sendMessage(result.reason==="full"?"§eその素材は既に最大量です。":"§c腐敗したコンポスターには追加投入できません。");return;}
   if(!take(player,held.typeId,1)){player.sendMessage("§c素材を取り出せませんでした。");return;}
-  if(!writeWorldState(key,result.state)){give(player,held.typeId,1);player.sendMessage("§c状態保存に失敗したため素材を返却しました。");return;}
+  if(!writeWorldState(key,result.state)){give(player,held.typeId,1);player.sendMessage("§c状態保存に失敗したため素材を返却しました。");return;}\n  syncComposterBlockState(block,result.state);
   player.sendMessage(input.type==="poison"?"§c有害素材が混入し、堆肥が腐敗しました。":"§a素材を投入しました。緑 "+result.state.green+"/16・茶 "+result.state.brown+"/16");
   return;
  }
  if(response.selection===1){
   const output=extractComposterOutput(state);
   if(!output.amount||!output.itemId){player.sendMessage("§eまだ回収できる堆肥はありません。緑・茶素材を各16まで投入してください。");return;}
-  if(!writeWorldState(key,createComposterState({lastUpdateTick:now}))){player.sendMessage("§c状態をリセットできませんでした。回収を中止しました。");return;}
+  if(!writeWorldState(key,createComposterState({lastUpdateTick:now}))){player.sendMessage("§c状態をリセットできませんでした。回収を中止しました。");return;}\n  syncComposterBlockState(block,createComposterState({lastUpdateTick:now}));
   try{block.dimension.spawnItem(createOutputStack(output.itemId,output.amount),{x:block.location.x,y:block.location.y+1,z:block.location.z});player.sendMessage("§a"+(output.itemId==="tfc:compost"?"堆肥":"腐敗堆肥")+"を "+output.amount+" 個回収しました。");}
   catch(error){writeWorldState(key,state);player.sendMessage("§c回収に失敗したためコンポスター状態を復元しました。");}
  }
