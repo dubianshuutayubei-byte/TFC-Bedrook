@@ -57,11 +57,15 @@ export function createRegionalOreVeinPlan(regionEnvironment, {
   });
   const plans = [];
   for (const profile of eligible) {
-    const random = makeRandom((Math.imul(Math.trunc(bounds.minX), 374761393) ^ Math.imul(Math.trunc(bounds.minZ), 668265263) ^ Math.imul(Math.trunc(seed), 1442695041) ^ profile.id.split("").reduce((sum, char) => Math.imul(sum ^ char.charCodeAt(0), 16777619), 2166136261)) >>> 0);
+    const random = makeRandom((Math.imul(origin.x, 374761393) ^ Math.imul(origin.y, 2246822519) ^ Math.imul(origin.z, 668265263) ^ Math.imul(Math.trunc(seed), 1442695041) ^ profile.id.split("").reduce((sum, char) => Math.imul(sum ^ char.charCodeAt(0), 16777619), 2166136261)) >>> 0);
     const shape = createOreVeinShape(profile, random);
     const candidates = enumerateOreVeinCandidates(profile, shape, bounds);
     const replacements = [];
     for (const candidate of candidates) {
+      // Geometry returns a per-block placement chance, not a binary mask.
+      // Apply the chance roll before host replacement, preserving density and
+      // edge/taper probabilities instead of filling every candidate voxel.
+      if (random() >= candidate.chance) continue;
       const worldY = origin.y + candidate.y;
       const localDepth = surface - worldY;
       if (localDepth < 0) continue;
@@ -69,7 +73,7 @@ export function createRegionalOreVeinPlan(regionEnvironment, {
       if (!hostRock || !profile.hostRocks.includes(hostRock)) continue;
       const hostBlock = `tfc:rock/raw/${hostRock}`;
       const outputBlock = chooseOreVeinReplacement(profile.id, hostBlock, random);
-      if (outputBlock) replacements.push({ x: origin.x + candidate.x, y: worldY, z: origin.z + candidate.z, local: { ...candidate }, hostRock, hostBlock, outputBlock });
+      if (outputBlock) replacements.push({ x: origin.x + candidate.x, y: worldY, z: origin.z + candidate.z, local: { ...candidate }, hostRock, hostBlock, outputBlock, placementChance: candidate.chance });
     }
     if (replacements.length) plans.push({
       veinId: profile.id,
