@@ -139,7 +139,7 @@ test("nearby predator-prey ecology runs on a separate player-centered 100-tick s
  assert.ok(scheduler.includes("if(dx*dx+dy*dy+dz*dz>24*24)continue"),"keep the active AI radius at 24 blocks while sampling a 12-block neighbor margin");
  assert.ok(scheduler.includes("const key=entity.id??entity"),"entities seen by multiple players must be processed once");
  assert.ok(scheduler.includes("ANIMAL_PROFILES[entity.typeId]"),"only registered TFC animal profiles may be processed");
- assert.ok(scheduler.includes("runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay())"));
+ assert.ok(scheduler.includes("runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay(),nearby)"),"predator-prey AI must consume the shared entity snapshot");
  assert.ok(gameplayRuntime.includes("system.runInterval(()=>{try{tickNearbyFaunaEcology();}catch(error){console.warn(\"[TFC-Bedrook] nearby fauna ecology scheduler failed:\",error);}},100);"));
 });
 
