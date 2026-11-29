@@ -39,7 +39,7 @@ test("barrel requires sealing and completes brining after three TFC hours",()=>{
  state=toggleBarrelSeal(state).state;
  const started=startBarrelJob(state,100);
  assert.equal(started.ok,true);
- state=advanceBarrelState(started.state,3100);
+ state=advanceBarrelState(started.state,3699);
  assert.ok(state.job);
  state=advanceBarrelState(state,3101);
  assert.equal(state.job,null);
@@ -54,7 +54,7 @@ test("pickling requires a brined item and vinegar",()=>{
  const state=createBarrelState({item:{id:"tfc:vegetable",amount:1,traits:["brined"]},fluidId:"tfc:vinegar",fluidAmount:250,sealed:true});
  assert.equal(findBarrelRecipe(state).id,"tfc:pickle_food");
  const started=startBarrelJob(state,0);
- const finished=advanceBarrelState(started.state,3001);
+ const finished=advanceBarrelState(started.state,3600);
  assert.deepEqual(finished.output.traits,["brined","pickled","preserved_in_vinegar"]);
  assert.equal(finished.fluidAmount,125);
 });
@@ -63,7 +63,7 @@ test("milk vinegar becomes curdled milk after twelve sealed hours",()=>{
  const state=createBarrelState({fluidId:"tfc:milk_vinegar",fluidAmount:1000,sealed:true});
  assert.equal(findBarrelRecipe(state).id,"tfc:curdle_milk");
  const started=startBarrelJob(state,0);
- const finished=advanceBarrelState(started.state,12001);
+ const finished=advanceBarrelState(started.state,14400);
  assert.equal(finished.fluidId,"tfc:curdled_milk");
  assert.equal(finished.fluidAmount,1000);
 });
@@ -72,7 +72,7 @@ test("cheese consumes 625 mB curdled milk and retains the remainder",()=>{
  const state=createBarrelState({fluidId:"tfc:curdled_milk",fluidAmount:1000,sealed:true});
  const started=startBarrelJob(state,1000);
  assert.equal(started.recipe.id,"tfc:make_cheese");
- const finished=advanceBarrelState(started.state,25001);
+ const finished=advanceBarrelState(started.state,28800);
  assert.equal(finished.output.id,"tfc:cheese");
  assert.equal(finished.output.amount,1);
  assert.equal(finished.fluidId,"tfc:curdled_milk");
@@ -114,12 +114,18 @@ test("barrel processes the maximum matching item and fluid multiplier",()=>{
  assert.equal(finished.fluidAmount,0);
 });
 
-test("sealed pickled food gains vinegar preservation and loses it when opened",()=>{
+test("vinegar preservation requires its own three-hour sealed recipe and is removed on opening",()=>{
  let state=createBarrelState({item:{id:"tfc:vegetable",amount:1,traits:["brined","pickled"]},fluidId:"tfc:vinegar",fluidAmount:125});
  state=toggleBarrelSeal(state).state;
- assert.ok(state.item.traits.includes("preserved_in_vinegar"));
- state=toggleBarrelSeal(state).state;
  assert.ok(!state.item.traits.includes("preserved_in_vinegar"));
+ const started=startBarrelJob(state,0);
+ assert.equal(started.recipe.id,"tfc:preserved_in_vinegar");
+ state=advanceBarrelState(started.state,3599);
+ assert.ok(state.job);
+ state=advanceBarrelState(state,3600);
+ assert.ok(state.output.traits.includes("preserved_in_vinegar"));
+ state=toggleBarrelSeal(state).state;
+ assert.ok(!state.output.traits.includes("preserved_in_vinegar"));
 });
 
 test("rotten food cannot enter brining recipes",()=>{
@@ -145,7 +151,7 @@ test("barrel processes jute, sugarcane and papyrus utility recipes",()=>{
   const state=createBarrelState({item:{id:recipe.item,amount:1},fluidId:"tfc:water",fluidAmount:recipe.fluid,sealed:true});
   assert.ok(findBarrelRecipe(state),recipe.item);
   const started=startBarrelJob(state,0);
-  const finished=advanceBarrelState(started.state,6001);
+  const finished=advanceBarrelState(started.state,7200);
   assert.equal(finished.output.id,recipe.output,recipe.item);
  }
 });
@@ -171,5 +177,19 @@ test("oak and birch logs produce tannin in a sealed barrel",()=>{
   const finished=advanceBarrelState(started.state,6001);
   assert.equal(finished.fluidId,"tfc:tannin");
   assert.equal(finished.fluidAmount,1000);
+ }
+});
+
+test("official TFC barrel durations use the 1200-tick game-hour scale",()=>{
+ const cases=[
+  [{item:{id:"tfc:raw_meat",amount:1},fluidId:"tfc:brine",fluidAmount:125,sealed:true},"tfc:brine_food",3600],
+  [{item:{id:"tfc:jute",amount:1},fluidId:"tfc:water",fluidAmount:200,sealed:true},"tfc:jute_fiber",7200],
+  [{fluidId:"tfc:milk_vinegar",fluidAmount:1000,sealed:true},"tfc:curdle_milk",14400],
+  [{fluidId:"tfc:curdled_milk",fluidAmount:625,sealed:true},"tfc:make_cheese",28800]
+ ];
+ for(const [input,id,duration] of cases){
+  const started=startBarrelJob(createBarrelState(input),100);
+  assert.equal(started.recipe.id,id);
+  assert.equal(started.state.job.endsAtTick,100+duration);
  }
 });
