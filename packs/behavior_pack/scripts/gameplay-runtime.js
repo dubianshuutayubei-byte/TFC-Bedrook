@@ -654,7 +654,8 @@ function composterTick(block){
   if(!state){writeWorldState(key,createComposterState({lastUpdateTick:now}));return;}
   const environment=composterEnvironment(block);
   const next=advanceComposterState(state,{nowTick:now,...environment});
-  if(next.ready!==state.ready)writeWorldState(key,next);\n  syncComposterBlockState(block,next);
+  if(next.ready!==state.ready)writeWorldState(key,next);
+  syncComposterBlockState(block,next);
  }catch(error){console.warn("[TFC-Bedrook] composter tick failed:",error);}
 }
 async function composterStation(player,block){
