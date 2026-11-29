@@ -39,3 +39,14 @@ test("runtime inventory cooling uses the shared metal vessel item bridge profile
  assert.match(runtime,/const profile=HEATED_METAL_PROFILES\[id\]/);
  assert.doesNotMatch(runtime,/const HEATED_METAL_PROFILES=Object\.freeze/);
 });
+
+test("heated casting outputs resolve to registered behavior-pack items",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {resolve,dirname,join}=await import("node:path");
+ const {fileURLToPath}=await import("node:url");
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+ for(const id of ["heated_copper_ingot","heated_tin_ingot","heated_bronze_ingot"]){
+  const item=JSON.parse(await readFile(join(root,"packs/behavior_pack/items",id+".json"),"utf8"));
+  assert.equal(item["minecraft:item"].description.identifier,"tfc:"+id);
+ }
+});
