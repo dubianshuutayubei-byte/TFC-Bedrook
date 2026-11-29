@@ -806,22 +806,22 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - JSONデータベースとScript runtime catalogueの52件全てについてID・生成パラメータ・母岩・placement groupの一致を自動監査。
 - evaluateOreVeinPlacement と getEligibleOreVeinProfiles を追加。Java側sourceY範囲、母岩、Biome Tagの条件だけを評価し、該当鉱脈候補を返す。
 - rarity / densityはTFC独自の抽選・配置アルゴリズムに渡す値であり、Bedrockの生成確率へ直接変換していない。Java Y座標をBedrock Y座標として直接使用していない。
-- 41件のID一意性、鉱脈タイプ、host rock、深度境界、KaolinのBiome Tagをテストに追加。
+- 52件のID一意性、鉱脈タイプ、host rock、深度境界、placement group、Kaolin条件をテストに追加。
 
 ### 未完了
 - 21岩石種の実ブロック（raw / hardened / gravel / cobble等）と岩石層へのブロック配置は未接続。
-- 52鉱脈のBedrock Feature / Feature Rule、disc/cluster/pipeの形状生成、母岩置換、鉱石ブロック・露頭indicator、Prospectingとの統合は未実装。
+- 52鉱脈のBedrock Feature / Feature Rule接続、母岩ブロック置換、鉱石ブロック・露頭indicatorの配置、チャンク生成イベントとの統合は未実装。形状確率と有限範囲内の候補座標列挙は純粋関数として実装済み。
 - Java座標とBedrock標高/地下深度の変換モデルは未決定。実際のTFC地形生成と整合するheight mappingが必要。
 - GitHub Actionsは複数回キャンセルされており、今回の鉱脈カタログを含む最終CI成功は未確認。Bedrock 26.60実機検証も未実施。
 
 ### 公式参照
-- https://github.com/TerraFirmaCraft/TerraFirmaCraft/tree/v3.2.26/src/main/resources/data/tfc/worldgen/configured_feature/vein
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/tree/1.21.x/src/main/resources/data/tfc/worldgen/configured_feature/vein
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/resources/data/tfc/worldgen/world_preset/overworld.json
 - https://terrafirmacraft.github.io/Field-Guide/20/en_us/the_world/geology.html
 
 
 ### 鉱脈形状サンプラー（追加実装）
-- 公式TFC v3.2.26のDisc / Cluster / Pipe / Kaolin Discの配置式を照合し、メタボール場・垂直減衰・Pipeの傾斜/偏りを純粋関数として実装。
+- 公式TFC 1.21.xのDisc / Cluster / Pipe / Kaolin Discの配置式を照合し、メタボール場・垂直減衰・Pipeの傾斜/偏りを純粋関数として実装。
 - 乱数関数を注入可能にし、決定的なシード付き乱数へ後から接続できる形にした。乱数の具体的な生成器とJava版Xoroshiroシード処理は未接続のため、現段階では形状式の移植であり、Java版と同一配置結果ではない。
 - 公式JSONからDiscのheight/project/project_offset、Pipeのheight/radius/skew/slant/sign、Sulfurのnear_lava、Kaolinのindicator metadataを追加。
 - テストは形状別の配置確率、垂直範囲、密度、Pipe境界、Kaolinの例外処理を対象とする。
