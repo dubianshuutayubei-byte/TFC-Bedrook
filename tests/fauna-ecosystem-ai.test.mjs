@@ -127,10 +127,10 @@ test("nearby predator-prey ecology runs on a separate player-centered 100-tick s
  const end=gameplayRuntime.indexOf("\nexport function initializeGameplay(){",start);
  assert.ok(start>=0&&end>start,"nearby fauna ecology scheduler must exist");
  const scheduler=gameplayRuntime.slice(start,end);
- assert.match(scheduler,/world\\.getAllPlayers\\(\\)/);
- assert.match(scheduler,/player\\.dimension\\.getEntities\\(\\{location:player\\.location,maxDistance:24,families:\\["animal"\\]\\}\\)/);
- assert.match(scheduler,/const key=entity\\.id\\?\\?entity/,"entities seen by multiple players must be processed once");
- assert.match(scheduler,/ANIMAL_PROFILES\\[entity\\.typeId\\]/,"only registered TFC animal profiles may be processed");
- assert.match(scheduler,/runFaunaPredatorPreyInteraction\\(entity,profile,animalState\\(entity\\),currentAnimalDay\\(\\)\\)/);
- assert.match(gameplayRuntime,/system\\.runInterval\\(\\(\\)=>\\{try\\{tickNearbyFaunaEcology\\(\\);\\}catch\\(error\\)\\{console\\.warn\\([^;]+\\);\\}\\},100\\)/);
+ assert.ok(scheduler.includes("world.getAllPlayers()"));
+ assert.ok(scheduler.includes('player.dimension.getEntities({location:player.location,maxDistance:24,families:["animal"]})'));
+ assert.ok(scheduler.includes("const key=entity.id??entity"),"entities seen by multiple players must be processed once");
+ assert.ok(scheduler.includes("ANIMAL_PROFILES[entity.typeId]"),"only registered TFC animal profiles may be processed");
+ assert.ok(scheduler.includes("runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay())"));
+ assert.ok(gameplayRuntime.includes("system.runInterval(()=>{try{tickNearbyFaunaEcology();}catch(error){console.warn(\"[TFC-Bedrook] nearby fauna ecology scheduler failed:\",error);}},100);"));
 });
