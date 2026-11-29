@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { isWaterBlock, sampleLocalWaterColumn } from "../packs/behavior_pack/scripts/core/aquatic-habitat-service.mjs";
 
 test("water block detection accepts observed liquid blocks and known vanilla water ids",()=>{
@@ -55,4 +56,13 @@ test("unavailable center and neighbor blocks remain unknown, not dry land or a m
  assert.equal(neighbor.complete,false);
  assert.equal(neighbor.surfaceKnown,false);
  assert.equal(neighbor.bottomKnown,false);
+});
+
+
+test("natural aquatic spawn validation rejects only measured dry placement and never treats lava as water",()=>{
+ const runtime=readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js",import.meta.url),"utf8");
+ assert.match(runtime,/import \{ isWaterBlock, sampleLocalWaterColumn \}/);
+ assert.match(runtime,/aquaticColumn\.inWater\?true:aquaticColumn\.complete\?false:null/);
+ assert.match(runtime,/official\.placement==="in_water"&&environment\.inWater===false/);
+ assert.doesNotMatch(runtime,/official\.placement==="in_water"&&environment\.inWater!==true/);
 });
