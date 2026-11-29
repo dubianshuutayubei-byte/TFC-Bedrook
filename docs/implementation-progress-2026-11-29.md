@@ -754,3 +754,11 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - `packs/behavior_pack/scripts/gameplay-runtime.js`
 - `tests/agriculture-service.test.mjs`
 - `tests/agriculture-runtime-integration.test.mjs`
+
+
+### NPKサイクル追加監査（同日）
+- 追加監査で、NPK要求量がゼロのアルファルファ等が土壌供給できない条件分岐を発見。要求量ゼロの場合の充足度を1.0とし、供給型作物が成長量に応じてNPKを戻せるよう修正。
+- 長時間チャンク非読み込み後に複数成長段階を一度に進めた場合、養分供給・品質の重みが最大1段階分で打ち切られる問題を修正。成長可能な残り段階数までgrowthDeltaを積算。
+- 収穫時の個体吸収量リセットは通常収穫・摘み取り型収穫の両方に実装済みであることをランタイム再取得で確認。
+- 追加テスト：要求量ゼロの供給型作物、複数段階成長の養分返還。
+- テスト実行・CI・Bedrock実機検証は引き続き未実施。
