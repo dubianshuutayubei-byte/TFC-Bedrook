@@ -16,11 +16,10 @@ test("animal state scheduler batches custom and native fauna queries",()=>{
  assert.ok(start>=0&&end>start,"periodic fauna state scheduler must exist");
  const scheduler=runtime.slice(start,end);
  assert.ok(scheduler.includes('dimension.getEntities({families:["animal"]})'));
- for(const id of ["minecraft:cod","minecraft:salmon","minecraft:tropicalfish","minecraft:pufferfish"]) {
-  assert.ok(scheduler.includes('dimension.getEntities({type:"'+id+'"})'),id+" must be included outside the animal family query");
- }
- assert.equal((scheduler.match(/dimension\.getEntities\(/g)??[]).length,5,
-  "each dimension should use one animal-family query and four native-fish queries, not one query per species");
+ assert.ok(scheduler.includes('for(const type of ["minecraft:cod","minecraft:salmon","minecraft:tropicalfish","minecraft:pufferfish"])'),
+  "all four native fish adapters must be queried as a bounded exception group");
+ assert.equal((scheduler.match(/dimension\.getEntities\(/g)??[]).length,2,
+  "each dimension should use one animal-family query and one looped native-fish query site");
  assert.ok(scheduler.includes("const seen=new Set()"),"entities returned by overlapping queries must be deduplicated");
  assert.ok(scheduler.includes("const profile=ANIMAL_PROFILES[entity.typeId]"),"only registered fauna should receive animal state ticks");
  assert.ok(!scheduler.includes("Object.keys(ANIMAL_PROFILES)"),"scheduler must not query every entity type separately");
