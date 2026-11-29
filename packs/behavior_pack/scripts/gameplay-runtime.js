@@ -864,6 +864,7 @@ function dropBarrelContents(block){
  }catch(error){console.warn("[TFC-Bedrook] barrel contents recovery failed:",error);}
 }
 async function station(player,id,block){
+ if(id==="composter"){await composterStation(player,block);return;}
  const recipes=getStationRecipes(id);if(!recipes.length)return;
  const key=stationJobKey(block),existing=readWorldState(key,null);
  if(existing&&["running","ready_to_claim","delivering"].includes(existing.status)){
