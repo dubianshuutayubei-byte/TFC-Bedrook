@@ -48,6 +48,69 @@
     },
     "tfc_barrel": {
       "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_granite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_diorite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_gabbro": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_shale": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_claystone": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_limestone": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_conglomerate": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_dolomite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_chert": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_chalk": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_tuff": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_rhyolite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_basalt": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_andesite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_dacite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_quartzite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_slate": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_phyllite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_schist": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_gneiss": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_raw_marble": {
+      "textures": "textures/blocks/tfc_pottery"
     }
   }
 }
