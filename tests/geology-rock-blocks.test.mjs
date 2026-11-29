@@ -29,7 +29,9 @@ test("all configured TFC vein output identifiers have matching Bedrock block def
   const file=id.startsWith("tfc:rock/raw/") ? path.join(root,"packs/behavior_pack/blocks","rock_raw_"+id.slice("tfc:rock/raw/".length)+".json") : path.join(root,"packs/behavior_pack/blocks","ore_"+slug+".json");
   const block=JSON.parse(await fs.readFile(file,"utf8"))["minecraft:block"];
   assert.equal(block.description.identifier,id,id+" identifier");
-  assert.equal(block.components["minecraft:material_instances"]["*"].texture,"tfc_pottery",id+" texture key");
+  const expectedTexture=id.startsWith("tfc:rock/raw/") ? "tfc_rock_raw_"+id.slice("tfc:rock/raw/".length) : "tfc_pottery";
+  assert.equal(block.components["minecraft:material_instances"]["*"].texture,expectedTexture,id+" texture key");
+  assert.ok(atlas[expectedTexture],id+" atlas registration");
   assert.ok(lang.includes("tile."+id+".name="),id+" Japanese display name");
  }
 });
