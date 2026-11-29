@@ -1524,7 +1524,7 @@ function runFaunaSocialCohesion(entity,profile){
  try{entity.setDynamicProperty("tfc:social_cohesion_at",now);}
  catch(error){console.warn("[TFC-Bedrook] fauna social cooldown unavailable:",species,error);return;}
  let nearby=[];
- try{nearby=entity.dimension.getEntities({location:entity.location,maxDistance:12,families:["animal"]});}
+ try{nearby=entity.dimension.getEntities({location:entity.location,maxDistance:getFaunaSocialRange(species).maximumDistance,families:["animal"]});}
  catch(error){console.warn("[TFC-Bedrook] fauna social query unavailable:",species,error);return;}
  const neighbors=[];
  for(const candidate of nearby){
