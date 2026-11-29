@@ -69,7 +69,8 @@ test("Bedrock runtime vein profiles stay byte-for-byte aligned on source paramet
 test("runtime ore profiles preserve every source replacement group and output block",()=>{
  for(const source of database.veins){
   const runtime=getOreVeinProfile(source.id);
-  assert.deepEqual(runtime.replacementGroups,source.replacementGroups??[],source.id+" replacement groups");
+  const expected=(source.replacementGroups??[]).map(group=>({...group,with:group.with.map(entry=>({...entry,weight:entry.weight??1}))}));
+  assert.deepEqual(runtime.replacementGroups,expected,source.id+" replacement groups");
   assert.equal(runtime.replacementGroups.length,source.replacementGroupCount,source.id+" replacement group count");
  }
 });
