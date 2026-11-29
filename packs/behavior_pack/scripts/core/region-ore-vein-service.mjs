@@ -45,8 +45,13 @@ export function createRegionalOreVeinPlan(regionEnvironment, {
   if (!bounds || !["minX", "maxX", "minY", "maxY", "minZ", "maxZ"].every(key => Number.isInteger(bounds[key]))) {
     throw new TypeError("integer candidate bounds are required");
   }
+  if (bounds.minX > bounds.maxX || bounds.minY > bounds.maxY || bounds.minZ > bounds.maxZ) {
+    throw new RangeError("candidate bounds minimum must not exceed maximum");
+  }
   const volume = (bounds.maxX - bounds.minX + 1) * (bounds.maxY - bounds.minY + 1) * (bounds.maxZ - bounds.minZ + 1);
-  if (volume <= 0 || volume > 4096) throw new RangeError("candidate bounds volume must be between 1 and 4096 blocks");
+  if (volume > 4096) throw new RangeError("candidate bounds volume must be between 1 and 4096 blocks");
+  if (!Number.isFinite(seed)) throw new TypeError("seed must be finite");
+  if (veinIds !== null && !Array.isArray(veinIds)) throw new TypeError("veinIds must be an array or null");
   const allowedIds = veinIds === null ? null : new Set(veinIds.map(String));
   const layers = regionEnvironment.geology.layers;
   const eligible = getOreVeinProfiles().filter(profile => {
