@@ -22,7 +22,7 @@ async function readJsonDirectory(directory) {
   return result;
 }
 
-export function auditWorldgen({ features, rules, blockIds, biomeTags }) {
+export function auditWorldgen({ features, rules, blockIds, biomeTags, biomes = [] }) {
   const errors = [];
   const warnings = [];
   const featureIds = new Map();
@@ -31,6 +31,36 @@ export function auditWorldgen({ features, rules, blockIds, biomeTags }) {
   const referencedBiomeTags = new Set();
   const fail = message => errors.push(message);
   const warn = message => warnings.push(message);
+  const biomeIds = new Map();
+  for (const file of biomes) {
+    const name = path.posix.basename(file.path, ".json");
+    const biome = file.data["minecraft:biome"];
+    if (!biome) { fail(`${file.path}: missing minecraft:biome`); continue; }
+    const id = biome.description?.identifier;
+    if (typeof id !== "string" || !/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id)) fail(`${file.path}: invalid namespaced biome identifier`);
+    else {
+      if (id.split(":").at(-1) !== name) fail(`${file.path}: biome identifier ${id} does not match filename`);
+      if (biomeIds.has(id)) fail(`duplicate biome identifier ${id}`);
+      else biomeIds.set(id, file.path);
+    }
+    const components = biome.components ?? {};
+    const tags = components["minecraft:tags"]?.tags;
+    if (!Array.isArray(tags) || tags.some(tag => typeof tag !== "string" || !/^[a-z0-9_.]+$/.test(tag))) {
+      fail(`${file.path}: minecraft:tags.tags must be an array of valid tag strings`);
+    }
+    const replacements = components["minecraft:replace_biomes"]?.replacements;
+    if (components["minecraft:replace_biomes"] && (!Array.isArray(replacements) || replacements.length === 0)) {
+      fail(`${file.path}: replace_biomes.replacements must be a non-empty array`);
+    }
+    for (const [index, replacement] of (replacements ?? []).entries()) {
+      if (!["minecraft:overworld", "minecraft:nether"].includes(replacement.dimension)) fail(`${file.path}: replacements[${index}] has invalid dimension`);
+      if (!Array.isArray(replacement.targets) || replacement.targets.length === 0 || replacement.targets.some(target => typeof target !== "string" || target.includes(":"))) {
+        fail(`${file.path}: replacements[${index}] requires unnamespaced targets`);
+      } else if (new Set(replacement.targets).size !== replacement.targets.length) fail(`${file.path}: replacements[${index}] has duplicate targets`);
+      if (!(replacement.amount > 0 && replacement.amount <= 1)) fail(`${file.path}: replacements[${index}] amount must be in (0, 1]`);
+      if (!(replacement.noise_frequency_scale > 0 && replacement.noise_frequency_scale <= 100)) fail(`${file.path}: replacements[${index}] noise_frequency_scale must be in (0, 100]`);
+    }
+  }
 
   for (const file of features) {
     const name = path.posix.basename(file.path, ".json");
@@ -147,13 +177,13 @@ async function main() {
   ]);
   const blockIds = new Set(blocks.map(file => file.data["minecraft:block"]?.description?.identifier).filter(Boolean));
   const biomeTags = new Set(biomes.flatMap(file => file.data["minecraft:biome"]?.components?.["minecraft:tags"]?.tags ?? []));
-  const report = auditWorldgen({ features, rules, blockIds, biomeTags });
-  console.log(`Worldgen references: ${report.featureCount} features, ${report.ruleCount} rules, ${report.referencedFeatureCount} attached features.`);
+  const report = auditWorldgen({ features, rules, blockIds, biomeTags, biomes });
+  console.log(`Worldgen references: ${report.featureCount} features, ${report.ruleCount} rules, ${report.referencedFeatureCount} attached features, ${report.biomeCount} custom biomes.`);
   console.log(`Biome tags: ${report.referencedBiomeTagCount} referenced, ${report.unresolvedBiomeTags.length} not yet declared by custom biomes.`);
   for (const warning of report.warnings) console.warn("WARNING:", warning);
   for (const error of report.errors) console.error("ERROR:", error);
   if (report.errors.length) process.exit(1);
-  console.log("Worldgen reference audit passed. Unresolved biome tags are warnings until custom biome definitions are added.");
+  console.log("Worldgen reference and biome definition audit passed.");
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
