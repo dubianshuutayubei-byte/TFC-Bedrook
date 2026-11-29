@@ -1,4 +1,4 @@
-name: Static Pack Validation
+name: TFC-Bedrook CI and Build
 
 on:
   push:
@@ -7,9 +7,17 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: tfc-bedrook-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  validate:
+  verify-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -17,18 +25,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate JSON and manifests
-        run: node tools/validate-pack.mjs --allow-empty
-      - name: Check JavaScript syntax
-        shell: bash
-        run: |
-          mapfile -t files < <(find packs tools -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \) 2>/dev/null || true)
-          if [ "${#files[@]}" -eq 0 ]; then
-            echo "No addon scripts found yet; syntax check will run when scripts are added."
-          else
-            for file in "${files[@]}"; do
-              node --check "$file"
-            done
-          fi
-      - name: Run Node.js unit tests
-        run: node --test tests/*.test.mjs
+      - name: Verify JSON, manifests, scripts, and unit tests
+        run: npm run verify
+      - name: Build Bedrock add-on packages
+        run: node tools/build-pack.mjs
+      - name: Upload distributable add-ons
+        uses: actions/upload-artifact@v4
+        with:
+          name: TFC-Bedrook-${{ github.sha }}
+          path: dist/*.mcaddon
+          if-no-files-found: error
+          retention-days: 14
