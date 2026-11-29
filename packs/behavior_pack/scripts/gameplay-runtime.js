@@ -722,7 +722,6 @@ function barrelFluidVesselFor(fluidId){
   fluidId==="tfc:salt_water"?"tfc:salt_water_vessel":
   fluidId==="tfc:brine"?"tfc:brine_vessel":
   fluidId==="tfc:vinegar"?"tfc:vinegar_vessel":
-  fluidId==="tfc:alcohol"?"tfc:alcohol_vessel":
   fluidId==="tfc:milk"?"tfc:milk_bottle":
   fluidId==="tfc:milk_vinegar"?"tfc:milk_vinegar_vessel":
   fluidId==="tfc:curdled_milk"?"tfc:curdled_milk_vessel":
@@ -740,8 +739,8 @@ async function barrelInteract(player,block){
  const fluidLine=state.fluidId?state.fluidId+" "+state.fluidAmount+" mB":"なし";
  const brineHint=state.fluidId==="tfc:salt_water"?"\nブライン生成には酢 "+(state.fluidAmount%9===0?state.fluidAmount/9+" mB":"海水量を9の倍数に調整") +" が必要です。":state.fluidId==="tfc:vinegar"?"\nブライン生成には海水 "+(state.fluidAmount*9)+" mB が必要です。":"";
  const body="内容物: "+itemLine+"\n液体: "+fluidLine+brineHint+"\n封印: "+(state.sealed?"§b封印中":"§e開封中")+"\n加工結果: "+outputLine+
-  (state.job?"\n\n§e加工中: "+recipe+"\n残り: "+Math.ceil(remaining/20)+"秒":"")+
-  "\n\n塩漬け・酢漬けは3時間、凝乳は12時間、チーズは24時間が基準です。";
+  (state.job?"\n\n§e加工中: "+recipe+"\n残り: "+Math.ceil(remaining/1200)+"時間":"")+
+  "\n\n塩漬け・酢漬けは3時間、ジュート・砂糖・タンニン・パピルス加工は6時間、凝乳は12時間、チーズは24時間が基準です。";
  const form=new ActionFormData().title("TFC 樽").body(body)
   .button("手持ちアイテムを投入")
   .button("液体入り土器を投入")
