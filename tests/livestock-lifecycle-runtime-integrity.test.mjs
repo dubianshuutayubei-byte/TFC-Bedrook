@@ -63,6 +63,11 @@ test("all runtime-supported livestock offspring counts match the official lifecy
   if(officialCount===undefined)continue;
   assert.equal(OFFICIAL_LIVESTOCK_LIFECYCLE[id].childCount,officialCount,id+" adapter child count");
   const line=runtimeProfile(id);
+  if(id==="mule"){
+   assert.ok(line.includes("customBreeding:false"),"mules remain non-breedable hybrids");
+   assert.ok(line.includes('fixedSex:"male"'),"mule offspring remain male");
+   continue;
+  }
   assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+id+".childCount"),id+" runtime child count must use official adapter");
  }
  const pig=lifecycle.species.find(value=>value.id==="pig");
