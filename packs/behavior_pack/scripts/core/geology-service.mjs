@@ -61,11 +61,11 @@ export function evaluateOreVeinPlacement(veinId, sample = {}) {
   }
   const biomeTags = Array.isArray(sample.biomeTags) ? sample.biomeTags.map(String) : [];
   const placementGroup = String(sample.placementGroup ?? "");
-  if (profile.placementGroups.includes("kaolin") && placementGroup !== "kaolin" && !biomeTags.includes("tfc:kaolin_clay_spawns_in")) {
-    return { eligible: false, reason: "missing_biome_tag", profile };
-  }
   if (placementGroup && !profile.placementGroups.includes(placementGroup)) {
     return { eligible: false, reason: "unsupported_placement_group", profile };
+  }
+  if (profile.placementGroups.includes("kaolin") && placementGroup !== "kaolin" && !biomeTags.includes("tfc:kaolin_clay_spawns_in")) {
+    return { eligible: false, reason: "missing_biome_tag", profile };
   }
   return { eligible: true, reason: null, profile };
 }
