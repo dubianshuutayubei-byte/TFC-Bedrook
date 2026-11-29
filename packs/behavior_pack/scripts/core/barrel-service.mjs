@@ -1,5 +1,7 @@
 export const BARREL_CAPACITY_MB = 1000;
 export const BARREL_RECIPES = Object.freeze([
+ Object.freeze({id:"tfc:jute_fiber",inputType:"tfc:jute",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:jute_fiber",outputItemAmount:1,durationTicks:6000,requiresSeal:true}),
+ Object.freeze({id:"tfc:sugar",inputType:"tfc:sugarcane",fluidId:"tfc:water",fluidAmount:600,requiredTraits:[],forbiddenTraits:[],outputType:"minecraft:sugar",outputItemAmount:1,durationTicks:6000,requiresSeal:true}),
  Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],requiresFresh:true,outputType:"same",outputTrait:"brined",durationTicks:3000,requiresSeal:true}),
  Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],requiresFresh:true,outputType:"same",outputTrait:"pickled",durationTicks:3000,requiresSeal:true}),
  Object.freeze({id:"tfc:curdle_milk",inputType:null,fluidId:"tfc:milk_vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:curdled_milk",outputFluidAmount:1,durationTicks:12000,requiresSeal:true}),
