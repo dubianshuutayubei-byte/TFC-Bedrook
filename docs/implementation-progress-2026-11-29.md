@@ -582,3 +582,13 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 ### 公式参照
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/data/java/net/dries007/tfc/data/recipes/BarrelRecipes.java
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/data/java/net/dries007/tfc/data/providers/BuiltinItemTags.java
+
+
+## 樽レシピカタログ構造監査（2026-11-29）
+
+- `validateBarrelRecipeCatalog()` を樽サービスへ追加。
+- レシピIDの形式・重複、入力液体ID/量、加工時間、封印必須、入力種別、出力種別と出力量を検査する。
+- 現行の樽レシピ一覧が構造検査を通ること、および重複ID/不正液量を検出する回帰テストを追加。
+- これはレシピ定義の構造検査であり、Bedrock実機での樽動作や素材IDの実在を保証するものではない。
+- 今回はCI実行結果を取得できていない（GitHub combined statusにチェック結果なし）。
+- 石灰水・革・膠・モルタル等は対応する素材/液体のBedrock定義が不足しているため、未実装のまま依存関係監査対象として維持。
