@@ -468,3 +468,11 @@
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/tree/1.21.x/src/generated/resources/data/tfc/tags/item
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/generated/resources/data/tfc/tfc/fertilizer/compost.json
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blockentities/ComposterBlockEntity.java
+
+
+## コンポスター公式タグ再照合（2026-11-29 追記）
+
+- Java版TFC 1.21.xの生成済みタグJSON（compost_greens/low,medium,high、compost_browns/low,medium,high、compost_poisons）を直接照合。
+- 照合で見つかった移植漏れを修正：tfc:flower_cutting は公式の緑・低Tier（1単位）。Bedrookの判定を修正し、回帰テストとゲーム内ガイドにも反映。
+- 公式タグ上の茶・高Tierには humus / driftwood / pinecone、茶・低Tierには複数の野草、緑・低Tierには大量の野草が含まれる。これらの多くはBedrookにアイテム自体がまだ登録されていないため、IDだけを先行追加せず「未登録素材」として残す。現時点ではBedrook登録済みアイテムの対応範囲に限定している。
+- 公式の毒タグは骨・骨粉・骨ブロックと共通食料タグ c:foods/meat。Bedrook側では現登録の肉系アイテムIDを対応させている。今後、肉アイテム追加時はこの対応表も同時更新する。
