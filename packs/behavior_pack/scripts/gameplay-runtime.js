@@ -24,6 +24,7 @@ import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalend
 import { findMatchingAlloys } from "./core/metal-service.mjs";
 import { classifyTemperature, coolItemTemperature } from "./core/heat-service.mjs";
 import { HEATED_METAL_PROFILES } from "./core/metal-vessel-item-bridge.mjs";
+import { addHeldHeatedIngotToCrucible, pourHeldMold, coolHeldMold, extractHeldMold, inspectCrucible } from "./core/metal-vessel-gameplay-service.mjs";
 import { summarizeOreSamples, getProspectingOreBlockMap } from "./core/geology-service.mjs";
 import { getOreBlockDropMap } from "./core/ore-drop-service.mjs";
 
@@ -550,6 +551,47 @@ async function shapePottery(player){
  give(player,choice.id,1);player.sendMessage("§a"+choice.name+"を成形しました。Pit Kilnで焼成できます。");
 }
 async function crucibleStation(player,block,state){
+ const key=posKey(block,"crucible_charge"),loaded=inspectCrucible(world,block.dimension.id,block.location);
+ const amount=loaded.ok?Object.values(loaded.state.components).reduce((sum,n)=>sum+n,0):0;
+ const body="§7新方式：個別鋳型・溶融金属の永続保存\nるつぼ内: "+amount.toFixed(1)+" mB\n金属温度: "+Math.floor(loaded.ok?loaded.state.temperatureC:20)+"°C\n設備温度: "+Math.floor(state.temperatureC)+"°C\n\n手持ちの加熱済みインゴットを投入し、焼成済み鋳型へ注湯します。鋳型は1個ずつ状態を保持します。\n\n旧式の投入データは別領域に保存されたままです。";
+ const form=new ActionFormData().title("るつぼ｜溶融・鋳造").body(body)
+  .button("手持ちの加熱インゴットを投入")
+  .button("手持ちの焼成済み鋳型に注湯")
+  .button("手持ちの鋳型を冷却")
+  .button("冷却済み鋳型から取り出す")
+  .button("旧式るつぼUI（旧保存データ）")
+  .button("閉じる");
+ let response;try{response=await form.show(player);}catch(error){player.sendMessage("§cるつぼUIを開けませんでした。");return;}
+ if(response.canceled||response.selection===5)return;
+ if(response.selection===4){await legacyCrucibleStation(player,block,state);return;}
+ const container=inv(player);if(!container){player.sendMessage("§cインベントリを開けません。");return;}
+ const slot=player.selectedSlotIndex,stack=container.getItem(slot);
+ if(response.selection===0){
+  const result=addHeldHeatedIngotToCrucible(world,block.dimension.id,block.location,stack);
+  if(!result.ok){player.sendMessage("§c投入できません: "+result.reason+(result.requiredTemperatureC?"（必要 "+result.requiredTemperatureC+"°C）":""));return;}
+  if(stack.amount<=1)container.setItem(slot,undefined);else{stack.amount-=1;container.setItem(slot,stack);}
+  player.sendMessage("§a"+result.metalId+"を100 mB投入しました。");return;
+ }
+ if(stack?.typeId!=="tfc:fired_ingot_mold"){player.sendMessage("§c手持ちに焼成済みインゴット鋳型が必要です。");return;}
+ if(response.selection===1){
+  const result=pourHeldMold(world,block.dimension.id,block.location,stack,100);
+  if(!result.ok){player.sendMessage("§c注湯できません: "+result.reason);return;}
+  container.setItem(slot,stack);player.sendMessage("§a鋳型に溶融金属を注ぎました。冷却してください。");return;
+ }
+ if(response.selection===2){
+  const result=coolHeldMold(stack,20);
+  if(!result.ok){player.sendMessage("§c冷却できません: "+result.reason);return;}
+  container.setItem(slot,stack);player.sendMessage("§b鋳型の金属が冷却されました。取り出せます。");return;
+ }
+ if(response.selection===3){
+  const result=extractHeldMold(stack,ItemStack,system.currentTick);
+  if(!result.ok){player.sendMessage("§c取り出せません: "+result.reason);return;}
+  container.setItem(slot,stack);
+  const rest=container.addItem(result.outputStack);if(rest)player.dimension.spawnItem(rest,player.location);
+  player.sendMessage("§a鋳造品を取り出しました: "+result.itemId);return;
+ }
+}
+async function legacyCrucibleStation(player,block,state){
  const key=posKey(block,"crucible_charge"),recipes=getStationRecipes("crucible");
  const copperRecipe=recipes.find(recipe=>recipe.outputs["tfc:heated_copper_ingot"]);
  const tinRecipe=recipes.find(recipe=>recipe.outputs["tfc:heated_tin_ingot"]);
