@@ -64,7 +64,7 @@ test("rock strata profile validates inputs and supports bounded layer counts",()
 test("TFC 1.21.x ore vein catalogue retains all 52 configured features",()=>{
  const profiles=getOreVeinProfiles();
  assert.equal(profiles.length,52);
- assert.equal(new Set(profiles.map(profile=>profile.id)).size,41);
+ assert.equal(new Set(profiles.map(profile=>profile.id)).size,52);
  assert.equal(profiles.find(profile=>profile.id==="diamond").type,"pipe");
  assert.equal(profiles.find(profile=>profile.id==="kaolin_disc").type,"kaolin_disc");
 });
