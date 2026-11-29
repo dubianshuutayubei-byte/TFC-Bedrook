@@ -1096,7 +1096,7 @@ function cropTick(block){
  const growing=evaluation.suitable&&hasWater&&hasSupport&&hasSpace&&age<3;
  const healthy=evaluation.healthy;
  const growthPoints=growing?25*elapsedHours*evaluation.growthMultiplier:0;
- const growthDelta=Math.min(1,growthPoints/100);
+ const growthDelta=Math.min(Math.max(0,3-age),growthPoints/100);
  const absorbedKey=posKey(block,"crop_absorbed_nutrients");
  const absorbed=readWorldState(absorbedKey,{nitrogen:0,phosphorus:0,potassium:0});
  const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed);
