@@ -37,6 +37,14 @@ export function addBarrelItem(input,item) {
  state.item=normalized;
  return {ok:true,state};
 }
+export function removeBarrelItem(input) {
+ const state=createBarrelState(input);
+ if(state.sealed)return {ok:false,reason:"sealed",state};
+ if(state.job)return {ok:false,reason:"processing",state};
+ if(!state.item)return {ok:false,reason:"empty",state};
+ const item=state.item;state.item=null;
+ return {ok:true,item,state};
+}
 export function addBarrelFluid(input,fluidId,amount) {
  const state=createBarrelState(input);
  if(state.sealed)return {ok:false,reason:"sealed",state};
