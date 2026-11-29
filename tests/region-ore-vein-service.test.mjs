@@ -41,7 +41,7 @@ test("regional ore plans are deterministic for the same region, bounds and seed"
 
 test("regional ore planning requires explicit Java source Y and Bedrock surface Y", () => {
   assert.throws(() => createRegionalOreVeinPlan(environment, { surfaceY: 64, bounds }), /sourceY must be finite/);
-  assert.throws(() => createRegionalOreVeinPlan(environment, { sourceY: -20, surfaceY: 64, origin, bounds }), /surfaceY must be finite/);
+  assert.throws(() => createRegionalOreVeinPlan(environment, { sourceY: -20, origin, bounds }), /surfaceY must be finite/);
 });
 
 test("regional ore planning rejects excessive candidate volumes", () => {
