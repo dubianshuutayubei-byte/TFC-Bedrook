@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": "tfc_pottery",
       "minecraft:display_name": {
-        "value": "塩水入り土器"
+        "value": "ブライン入り土器"
       },
       "minecraft:max_stack_size": 1
     }
