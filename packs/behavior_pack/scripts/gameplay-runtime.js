@@ -674,6 +674,15 @@ async function composterStation(player,block){
  ).button("手持ち素材を投入").button("堆肥を取り出す").button("閉じる");
  let response;try{response=await form.show(player);}catch{player.sendMessage("§cコンポスターUIを開けませんでした。");return;}
  if(response.canceled||response.selection===2)return;
+ const currentBlock=block.dimension.getBlock(block.location);
+ if(currentBlock?.typeId!=="tfc:composter"){player.sendMessage("§eコンポスターが見つかりません。");return;}
+ block=currentBlock;
+ now=world.getAbsoluteTime();
+ environment=composterEnvironment(block);
+ state=readWorldState(key,null)??createComposterState({lastUpdateTick:now});
+ state=advanceComposterState(state,{nowTick:now,...environment});
+ if(!writeWorldState(key,state)){player.sendMessage("§cコンポスター状態を再読み込みできませんでした。");return;}
+ syncComposterBlockState(block,state);
  if(response.selection===0){
   const held=inv(player)?.getItem(player.selectedSlotIndex);
   if(!held){player.sendMessage("§e投入する素材を手に持ってください。");return;}
