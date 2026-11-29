@@ -99,3 +99,4 @@ GitHub Free個人アカウントのCodespaces無料枠は月120 core-hours / 15 
 - Script APIの実機互換性、UI、描画、自然スポーン、ワールド生成、端末負荷はBedrock 26.60で確認する。
 - ZIP形式のパッケージを生成するだけで、未実装機能が完成するわけではない。
 - Codespacesは無料枠があるが、常時稼働の無料サーバーではない。
+\n\n## 強化された品質検査\n\n- `npm run fix`：JSONの整形のみを安全に自動修正します（値・キー・構造は変更しません）。\n- `npm run check:api`：manifestのScript API依存関係、バージョン形式、相対importを検査します。\n- `npm run audit:refs`：アイテム・ブロック・レシピ・テクスチャAtlas・日本語翻訳の参照関係を監査します。\n- `npm run test:runtime`：ゲーム起動エントリポイントのイベント接続契約をモック前提の静的スモークテストで確認します。Bedrock実機そのものを起動するテストではありません。\n- `npm run verify`：上記すべてと既存テストを一括実行します。\n
