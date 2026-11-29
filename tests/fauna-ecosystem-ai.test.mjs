@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getFaunaPrey } from "../packs/behavior_pack/scripts/core/fauna-ecology-service.mjs";
@@ -189,4 +189,43 @@ test("fauna cohesion ignores invalid coordinates and invalid distance thresholds
  assert.equal(getFaunaCohesionVector({x:NaN,z:0},[{species:"caribou",location:{x:8,z:0}}],{species:"caribou"}),null);
  assert.equal(getFaunaCohesionVector({x:0,z:0},[{species:"caribou",location:{x:Infinity,z:0}}],{species:"caribou"}),null);
  assert.equal(getFaunaCohesionVector({x:0,z:0},[{species:"caribou",location:{x:8,z:0}}],{species:"caribou",minimumDistance:14,maximumDistance:12}),null);
+});
+
+
+import { getFaunaDietItems, hasFaunaDietItem, getFaunaDietSpecies } from "../packs/behavior_pack/scripts/core/fauna-diet-service.mjs";
+const officialFoodTags=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-animal-food-tags-1.21.1-4.2.16.json"),"utf8"));
+
+test("Bedrock animal diets exactly mirror all explicit official TFC food-tag equivalents",()=>{
+ const expected={};
+ for(const diet of officialFoodTags.diets)for(const species of diet.species)expected[species]=[...new Set(diet.bedrockFeedItems)];
+ assert.deepEqual([...getFaunaDietSpecies()].sort(),Object.keys(expected).sort());
+ for(const [species,items] of Object.entries(expected)){
+  assert.deepEqual(getFaunaDietItems(species),items,species+" diet differs from official Bedrock equivalents");
+  for(const itemId of items){
+   assert.ok(itemId.startsWith("minecraft:")||itemId.startsWith("tfc:"),species+" has an unqualified item ID: "+itemId);
+   if(itemId.startsWith("tfc:")){
+    const file=join(root,"packs/behavior_pack/items",itemId.slice(4)+".json");
+    assert.ok(existsSync(file),species+" references missing TFC feed item "+itemId);
+   }
+  }
+ }
+});
+
+test("species food lookup is isolated and unknown species do not inherit another diet",()=>{
+ const chicken=getFaunaDietItems("chicken");
+ chicken.push("tfc:unknown_food");
+ assert.equal(hasFaunaDietItem("chicken","tfc:unknown_food"),false);
+ assert.deepEqual(getFaunaDietItems("unlisted_species"),[]);
+ assert.equal(hasFaunaDietItem("pig","minecraft:cod"),true);
+ assert.equal(hasFaunaDietItem("cow","minecraft:cod"),false);
+});
+
+test("animal dropped-food consumption prefers official species diet and retains legacy fallback for unlisted species",()=>{
+ const start=gameplayRuntime.indexOf("function consumeDroppedAnimalFood(entity,profile,state){");
+ const end=gameplayRuntime.indexOf("\nfunction findNearbyNestBox",start);
+ assert.ok(start>=0&&end>start,"animal food consumer must exist");
+ const handler=gameplayRuntime.slice(start,end);
+ assert.ok(handler.includes("getFaunaDietItems(profile.speciesId)"));
+ assert.ok(handler.includes("officialDiet.length?officialDiet:(profile.feedItems??[])"));
+ assert.ok(handler.includes("acceptedItems.includes(stack.typeId)"));
 });
