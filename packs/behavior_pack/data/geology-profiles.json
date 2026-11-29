@@ -1,12 +1,31 @@
 {
-  "default": {
-    "defaultRock": "minecraft:stone",
-    "layers": [
-      { "minDepth": -64, "maxDepth": -1, "rock": "minecraft:deepslate" },
-      { "minDepth": 0, "maxDepth": 24, "rock": "minecraft:stone" },
-      { "minDepth": 25, "maxDepth": 64, "rock": "minecraft:andesite" },
-      { "minDepth": 65, "maxDepth": 128, "rock": "minecraft:granite" }
-    ]
+  "sourceVersion": "1.21.x",
+  "status": "superseded_prototype_metadata",
+  "sourceModule": "packs/behavior_pack/scripts/core/rock-strata-profiles.mjs",
+  "sourceFiles": [
+    "src/generated/resources/data/tfc/worldgen/world_preset/overworld.json",
+    "src/main/java/net/dries007/tfc/world/settings/RockLayerSettings.java",
+    "src/main/java/net/dries007/tfc/world/region/ChooseRocks.java",
+    "src/main/java/net/dries007/tfc/common/blocks/rock/Rock.java"
+  ],
+  "rockTypesCount": 21,
+  "regionTypes": [
+    "land",
+    "ocean_floor",
+    "volcanic",
+    "uplift"
+  ],
+  "rockBlockIdPattern": "tfc:rock/{variant}/{rock}",
+  "rockBlockVariants": [
+    "raw",
+    "hardened",
+    "gravel",
+    "cobble"
+  ],
+  "bedrockAdaptation": {
+    "defaultLayerThickness": 48,
+    "defaultThicknessVariance": 0,
+    "note": "Bedrock tuning values, not Java TFC constants."
   },
-  "note": "Prototype profile only. Replace with TFC source-derived regional rock strata after terrain reference material is supplied."
+  "note": "The former minecraft:stone prototype strata are retired. The official TFC 1.21.x graph is maintained in rock-strata-profiles.mjs. This metadata file is not consumed by runtime world generation."
 }
