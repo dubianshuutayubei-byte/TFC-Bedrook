@@ -622,3 +622,15 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 公式Loot Tableの `tfc:not_predated` 条件（捕食済み個体の皮ドロップ抑制）はまだBedrock側に再現していない。
 - 現時点のドロップ監査はシカ・ウシ・ヒツジの3種のみ。残りの動物は種別ごとの公式Loot Table確認後に追加する。
 - Bedrock 26.60実機でのイベント発火・ドロップ確認は未実施。CIの実行結果もこの変更については未確認。
+
+
+## 追加監査：公式畜産ライフサイクル全種のランタイム結線
+
+- 公式 official-animal-lifecycle.json の18種すべてを、共通アダプター OFFICIAL_LIVESTOCK_LIFECYCLE とランタイム ANIMAL_PROFILES へ照合する自動テストを追加。
+- 成熟日数・最大使用回数の全種一致、繁殖対象種の妊娠日数、乳・羊毛の産出間隔、卵の産卵間隔・孵化日数が、公式アダプター経由で参照されていることを検査。
+- 乳・羊毛・卵について、TFC公式のなつき度しきい値（15%相当）と各生産経路の接続も検査。
+- 追加ファイル：tests/livestock-lifecycle-runtime-integrity.test.mjs
+
+### 検証上の注意
+- この追加は既存コードの参照整合性を強化する静的テストであり、畜産機能そのものを新たに完成させたものではない。
+- GitHub Actionsの実行結果は別途確認が必要。Bedrock 26.60実機での繁殖・産出・孵化・セーブ復元は引き続き未確認。
