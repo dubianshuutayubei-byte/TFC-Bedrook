@@ -303,7 +303,7 @@
       "GetHookedGoal_fishing_bobber_response_not_yet_reproduced",
       "sneaking_and_stationary_player_exemption_not_yet_reproduced",
       "exact_habitat_spawn_rules_and_in_game_capture_unverified",
-      "salmon_client_uses_vanilla_salmon_geometry_and_texture",
+      "salmon_client_uses_rainbow_trout_archetype_and_shared_atlas_as_temporary_visual_placeholder",
       "native_Bedrock_flocking_component_maps_inherited_Salmon_schooling"
     ],
     "all_78": [
@@ -355,7 +355,7 @@
       "fishing_bobber_response": "not_implemented",
       "water_only_ambient_sound": "not_implemented",
       "salmon_custom_entity": "tfc_salmon_entity_client_registration_and_coarse_spawn_rule_added",
-      "salmon_visual_resolution": "geometry.salmon_and_vanilla_salmon_texture_reference_unverified_in_game",
+      "salmon_visual_resolution": "rainbow_trout_geometry_and_shared_fauna_atlas_temporary_placeholder_not_species_authentic",
       "schooling": "native_minecraft_flocking_added_unverified_in_game"
     },
     "canonicality": {
