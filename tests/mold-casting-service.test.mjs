@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { createMoldState, fillMold, coolMoldCasting, advanceMoldCooling, extractCooledCasting } from "../packs/behavior_pack/scripts/core/mold-casting-service.mjs";
 
 const metals={metals:[
- {id:"copper",meltTemperatureC:1080,solidificationTemperatureC:1080},
- {id:"tin",meltTemperatureC:230,solidificationTemperatureC:230},
- {id:"bronze",meltTemperatureC:950,solidificationTemperatureC:950}
+ {id:"copper",meltTemperatureC:1080,solidificationTemperatureC:1080,specificHeatCapacity:1},
+ {id:"tin",meltTemperatureC:230,solidificationTemperatureC:230,specificHeatCapacity:2},
+ {id:"bronze",meltTemperatureC:950,solidificationTemperatureC:950,specificHeatCapacity:1}
 ]};
 const copper={alloyId:null,components:{copper:100},amountMb:100,temperatureC:1100};
 const bronze={alloyId:"bronze",components:{copper:90,tin:10},amountMb:100,temperatureC:1000};
