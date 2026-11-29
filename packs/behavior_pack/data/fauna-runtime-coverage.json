@@ -331,5 +331,31 @@
       "air_and_water_breathing",
       "in_game_hunting_and_navigation_unverified"
     ]
+  },
+  "freshwaterFishBehaviorAudit": {
+    "source": "TerraFirmaCraft 1.21.1-4.2.16 Fish.java + FreshwaterFish.java",
+    "sourceBehaviors": [
+      "TFC fish movement controller",
+      "fishing-bobber hooked response",
+      "player-avoidance goal",
+      "bucket pickup",
+      "water-only spawn placement",
+      "ambient sound only while in water"
+    ],
+    "bedrockStatus": {
+      "bucket_pickup": "component_added_unverified_in_game",
+      "water_only_spawn": "spawn_rules_added_unverified_in_game",
+      "player_avoidance": "avoid_mob_type_player_8_blocks_approximation",
+      "stationary_player_exemption": "not_implemented",
+      "sneaking_player_exemption_outside_water": "not_implemented",
+      "custom_fish_movement_controller": "not_implemented",
+      "fishing_bobber_response": "not_implemented",
+      "water_only_ambient_sound": "not_implemented"
+    },
+    "canonicality": {
+      "schooling_ai": "not_present_in_reviewed_shared_fish_classes; do_not_add_as_tfc_parity",
+      "predator_fleeing": "not_part_of_shared_freshwater_fish_avoidance_goal; predator_ecology_is_separate_bedrock_approximation"
+    },
+    "caveat": "This audit separates verified source behaviors from Bedrock approximations. Static presence of components does not verify in-game behavior, fish capture persistence, or fishing-bobber interaction."
   }
 }
