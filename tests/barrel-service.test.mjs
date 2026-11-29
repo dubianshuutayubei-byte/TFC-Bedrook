@@ -114,18 +114,13 @@ test("barrel processes the maximum matching item and fluid multiplier",()=>{
  assert.equal(finished.fluidAmount,0);
 });
 
-test("vinegar preservation requires its own three-hour sealed recipe and is removed on opening",()=>{
+test("vinegar preservation is applied on seal and removed immediately on opening",()=>{
  let state=createBarrelState({item:{id:"tfc:vegetable",amount:1,traits:["brined","pickled"]},fluidId:"tfc:vinegar",fluidAmount:125});
  state=toggleBarrelSeal(state).state;
- assert.ok(!state.item.traits.includes("preserved_in_vinegar"));
- const started=startBarrelJob(state,0);
- assert.equal(started.recipe.id,"tfc:preserved_in_vinegar");
- state=advanceBarrelState(started.state,3599);
- assert.ok(state.job);
- state=advanceBarrelState(state,3600);
- assert.ok(state.output.traits.includes("preserved_in_vinegar"));
+ assert.ok(state.item.traits.includes("preserved_in_vinegar"));
+ assert.equal(findBarrelRecipe(state),null);
  state=toggleBarrelSeal(state).state;
- assert.ok(!state.output.traits.includes("preserved_in_vinegar"));
+ assert.ok(!state.item.traits.includes("preserved_in_vinegar"));
 });
 
 test("rotten food cannot enter brining recipes",()=>{
@@ -189,4 +184,22 @@ test("barrel recipe durations match TFC hour timing",()=>{
  assert.equal(byId["tfc:sugar"],7200);
  assert.equal(byId["tfc:tannin_oak"],7200);
  assert.equal(byId["tfc:soak_papyrus"],7200);
+});
+
+test("opening a barrel interrupts a timed recipe without consuming inputs",()=>{
+ let state=createBarrelState({item:{id:"tfc:raw_meat",amount:2},fluidId:"tfc:brine",fluidAmount:250});
+ state=toggleBarrelSeal(state).state;
+ const started=startBarrelJob(state,100);
+ state=advanceBarrelState(started.state,2000);
+ assert.ok(state.job);
+ const opened=toggleBarrelSeal(state);
+ assert.equal(opened.ok,true);
+ assert.equal(opened.interrupted,true);
+ assert.equal(opened.state.job,null);
+ assert.equal(opened.state.sealed,false);
+ assert.equal(opened.state.item.amount,2);
+ assert.equal(opened.state.fluidAmount,250);
+ const resealed=toggleBarrelSeal(opened.state).state;
+ const restarted=startBarrelJob(resealed,3000);
+ assert.equal(restarted.state.job.endsAtTick,6600);
 });
