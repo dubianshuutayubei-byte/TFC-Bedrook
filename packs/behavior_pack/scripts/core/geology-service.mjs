@@ -77,6 +77,12 @@ export function evaluateOreVeinPlacement(veinId, sample = {}) {
 }
 export { getOreVeinProfile, getOreVeinProfiles, getEligibleOreVeinProfiles };
 
+export function resolveOreReplacementOptions(profile,hostBlockId){
+ if(!profile||!Array.isArray(profile.replacementGroups))return [];
+ const id=String(hostBlockId??"");
+ return profile.replacementGroups.filter(group=>group.replace.includes(id)).flatMap(group=>group.with);
+}
+
 /**
  * Resolve the host rock at a surface-relative depth, then apply the official
  * vein host/Java-Y/placement-group eligibility rules. This does not place blocks.
@@ -88,7 +94,8 @@ export function evaluateOreVeinInRockColumn(veinId,rockColumn,{
  const layer=(rockColumn?.layers??[]).find(entry=>depth>=entry.minDepth&&depth<=entry.maxDepth);
  const blockId=layer?.blockId??(rock==="minecraft:stone"?rock:getTfcRockBlockId(rock));
  const eligibility=evaluateOreVeinPlacement(veinId,{sourceY,hostRock:rock,placementGroup,biomeTags});
- return {...eligibility,host:{rock,blockId,depth:Number(depth),layerIndex:layer?.index??null}};
+ const replacementOptions=resolveOreReplacementOptions(eligibility.profile,blockId);
+ return {...eligibility,host:{rock,blockId,depth:Number(depth),layerIndex:layer?.index??null},replacementOptions};
 }
 
 /**
@@ -101,5 +108,7 @@ export function evaluateOreVeinBlockCandidate(veinId,shape,rockColumn,{
  const geology=evaluateOreVeinInRockColumn(veinId,rockColumn,{depth,sourceY,placementGroup,biomeTags});
  if(!geology.eligible)return {...geology,candidate:false,chance:0,reason:geology.reason};
  const chance=sampleOreVeinPlacementChance(veinId,shape,x,y,z,edgeNoise);
- return {...geology,candidate:chance>0,chance,reason:chance>0?null:"outside_vein_shape"};
+ const hasReplacement=geology.replacementOptions.length>0;
+ const candidate=chance>0&&hasReplacement;
+ return {...geology,candidate,chance,reason:candidate?null:chance===0?"outside_vein_shape":"missing_replacement_rule"};
 }
