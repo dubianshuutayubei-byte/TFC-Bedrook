@@ -278,12 +278,12 @@ const PROSPECTING_ORES=Object.freeze({
  "minecraft:emerald_ore":"エメラルド","minecraft:deepslate_emerald_ore":"エメラルド",
  "minecraft:nether_quartz_ore":"ネザークォーツ","minecraft:nether_gold_ore":"ネザー金"
 });
-const PROSPECTING_ABUNDANCE={trace:"痕跡",small:"少量",large:"豊富",very_large:"非常に豊富"};
+const PROSPECTING_ABUNDANCE={trace:"痕跡",small:"少量",medium:"中程度",large:"豊富",very_large:"非常に豊富"};
 function prospect(player,centerBlock){
  if(!player||!centerBlock)return;
- const center=centerBlock.location,counts={},radius=4;
+ const center=centerBlock.location,counts={},radius=12;
  let samples=0,hostRock=centerBlock.typeId;
- for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++)for(let dy=-2;dy<=2;dy++){
+ for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++)for(let dy=-radius;dy<=radius;dy++){
   try{
    const block=centerBlock.dimension.getBlock({x:Math.floor(center.x)+dx,y:Math.floor(center.y)+dy,z:Math.floor(center.z)+dz});
    if(!block)continue;samples++;
@@ -292,7 +292,7 @@ function prospect(player,centerBlock){
  }
  const summary=summarizeOreSamples(counts);
  const lines=summary.slice(0,5).map(entry=>entry.ore+": "+entry.count+"ブロック（"+PROSPECTING_ABUNDANCE[entry.abundance]+"）");
- const body="基準岩石: "+hostRock+"\n調査範囲: 水平"+radius+"ブロック / 上下2ブロック\n調査ブロック数: "+samples+"\n\n"+(lines.length?lines.join("\n"):"鉱石は検出されませんでした。")+"\n\nこれは周辺ブロックの簡易調査結果です。鉱脈の正確な形状・深度分布は地形/鉱脈生成の接続後に拡張します。";
+ const body="基準岩石: "+hostRock+"\n調査範囲: 25×25×25ブロック\n調査ブロック数: "+samples+"\n\n"+(lines.length?lines.join("\n"):"鉱石は検出されませんでした。")+"\n\nこれは周辺ブロックの簡易調査結果です。鉱脈の正確な形状・深度分布は地形/鉱脈生成の接続後に拡張します。";
  const form=new ActionFormData().title("地質調査結果").body(body).button("閉じる");
  void form.show(player).catch(()=>player.sendMessage("§6地質調査結果§r\n"+body));
 }
