@@ -107,3 +107,47 @@ test("worldgen audit resolves nested scatter, aggregate and weighted single-bloc
   assert.deepEqual(report.errors, []);
   assert.deepEqual(report.unattachedFeatures, ["features/scatter_feature.json"]);
 });
+
+const validBiome = {
+  path: "biomes/river.json",
+  data: {
+    format_version: "1.26.60",
+    "minecraft:biome": {
+      description: { identifier: "tfc:river" },
+      components: {
+        "minecraft:tags": { tags: ["tfc_veins", "tfc_river_veins"] },
+        "minecraft:replace_biomes": { replacements: [{
+          dimension: "minecraft:overworld", targets: ["river", "frozen_river"],
+          amount: 1, noise_frequency_scale: 4,
+        }] },
+      },
+    },
+  },
+};
+
+test("worldgen audit validates custom biome identifiers, tags and replacement rules", () => {
+  const report = auditWorldgen({
+    features: [feature], rules: [rule],
+    blockIds: new Set(["tfc:ore/sample", "tfc:rock/raw/shale"]),
+    biomeTags: new Set(["tfc_veins"]),
+    biomes: [validBiome],
+  });
+  assert.deepEqual(report.errors, []);
+  assert.equal(report.biomeCount, 1);
+  assert.deepEqual(report.unresolvedBiomeTags, []);
+});
+
+test("worldgen audit rejects malformed biome replacement targets and probabilities", () => {
+  const broken = structuredClone(validBiome);
+  const replacement = broken.data["minecraft:biome"].components["minecraft:replace_biomes"].replacements[0];
+  replacement.targets = ["minecraft:river"];
+  replacement.amount = 0;
+  const report = auditWorldgen({
+    features: [feature], rules: [rule],
+    blockIds: new Set(["tfc:ore/sample", "tfc:rock/raw/shale"]),
+    biomeTags: new Set(["tfc_veins"]),
+    biomes: [broken],
+  });
+  assert.ok(report.errors.some(message => message.includes("unnamespaced targets")));
+  assert.ok(report.errors.some(message => message.includes("amount must be in")));
+});
