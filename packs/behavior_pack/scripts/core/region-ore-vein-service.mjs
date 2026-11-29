@@ -31,12 +31,14 @@ function rockAtDepth(geology, depth) {
  */
 export function createRegionalOreVeinPlan(regionEnvironment, {
   sourceY,
+  surfaceY,
   placementGroup = "veins",
   bounds,
   seed = 0,
   veinIds = null,
 } = {}) {
   const y = finite(sourceY, "sourceY");
+  const surface = finite(surfaceY, "surfaceY");
   if (!regionEnvironment?.geology?.layers) throw new TypeError("regionEnvironment.geology is required");
   if (!bounds || !["minX", "maxX", "minY", "maxY", "minZ", "maxZ"].every(key => Number.isInteger(bounds[key]))) {
     throw new TypeError("integer candidate bounds are required");
@@ -58,7 +60,8 @@ export function createRegionalOreVeinPlan(regionEnvironment, {
     const candidates = enumerateOreVeinCandidates(profile, shape, bounds);
     const replacements = [];
     for (const candidate of candidates) {
-      const localDepth = Math.max(0, candidate.y - bounds.minY);
+      const localDepth = surface - candidate.y;
+      if (localDepth < 0) continue;
       const hostRock = rockAtDepth(regionEnvironment.geology, localDepth);
       if (!hostRock || !profile.hostRocks.includes(hostRock)) continue;
       const hostBlock = `tfc:rock/raw/${hostRock}`;
