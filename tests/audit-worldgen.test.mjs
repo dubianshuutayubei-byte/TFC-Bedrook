@@ -73,3 +73,37 @@ test("worldgen audit explicitly reports unresolved biome tags and unattached def
   assert.ok(report.warnings.some(message => message.includes("not defined in a custom biome")));
   assert.ok(report.warnings.some(message => message.includes("no feature rule attachment")));
 });
+
+test("worldgen audit resolves nested scatter, aggregate and weighted single-block feature references", () => {
+  const files = [
+    { path: "features/host_feature.json", data: {
+      format_version: "1.21.40",
+      "minecraft:single_block_feature": {
+        description: { identifier: "tfc:host_feature" },
+        places_block: [{ block: "tfc:ore/poor", weight: 3 }, { block: "tfc:ore/rich", weight: 1 }],
+        may_replace: ["tfc:rock/raw/granite"],
+      },
+    } },
+    { path: "features/aggregate_feature.json", data: {
+      format_version: "1.13.0",
+      "minecraft:aggregate_feature": {
+        description: { identifier: "tfc:aggregate_feature" },
+        features: ["tfc:host_feature"],
+      },
+    } },
+    { path: "features/scatter_feature.json", data: {
+      format_version: "1.13.0",
+      "minecraft:scatter_feature": {
+        description: { identifier: "tfc:scatter_feature" },
+        places_feature: "tfc:aggregate_feature",
+        distribution: { iterations: 4, x: { distribution: "uniform", extent: [-2, 2] },
+          y: { distribution: "uniform", extent: [-1, 1] }, z: { distribution: "uniform", extent: [-2, 2] } },
+      },
+    } },
+  ];
+  const report = auditWorldgen({ features: files, rules: [], blockIds: new Set([
+    "tfc:ore/poor", "tfc:ore/rich", "tfc:rock/raw/granite",
+  ]), biomeTags: new Set() });
+  assert.deepEqual(report.errors, []);
+  assert.deepEqual(report.unattachedFeatures, ["features/scatter_feature.json"]);
+});
