@@ -776,3 +776,13 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - Bedrookに `calculateCropNutrientSatisfaction` を追加し、利用可能養分/必要養分比を品質の入力に使用。成長量ゼロ時は1、必要養分ゼロ時は0とする公式分岐を反映。
 - 現在のBedrookはTFCの `totalGrowthDelta` に含まれる乱数・成長modifier・養分消費ボーナスをまだ完全再現していないため、比率のgrowth補正は実際のgrowthDeltaを使用する近似。
 - 単体テストとランタイム統合テストを追加/更新。未実行。
+
+
+## 農業修正：収穫品質の総成長量・養分吸収ボーナス（2026-11-29）
+- Java版TFC 1.21.x `CropHelpers.growthTickStep` を再照合。総成長量は基礎成長量に加え、実際の養分吸収量/作物の正の養分要求総量×0.5を加算し、実成長量との比率を収穫品質へ反映する。
+- Bedrookに `calculateCropTotalGrowthDelta` を追加。ランタイムは現在の成長モデルから得た基礎成長量と、実際のNPK吸収量・作物の正の養分要求総量を使い、総成長量を計算して収穫品質式へ渡す。
+- TFCの乱数0.9〜1.1、カレンダーtick、成長/expiry modifier、気候区間サンプリングはまだBedrook側で完全再現していない。基礎成長量はBedrook現行モデル由来の近似。
+- 単体テストとランタイム統合テストを追加。テスト・CI・Bedrock 26.60実機検証は未実行。
+
+### 公式参照
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/crop/CropHelpers.java
