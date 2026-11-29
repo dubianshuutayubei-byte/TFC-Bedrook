@@ -8,7 +8,7 @@ import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, a
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
 import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
-import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId } from "./core/fauna-ecology-service.mjs";
+import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscapeImpulse } from "./core/fauna-ecology-service.mjs";
 import { getFaunaDietItems } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, FAUNA_SOCIAL_SPECIES } from "./core/fauna-social-service.mjs";
 import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
@@ -1365,9 +1365,8 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbyS
   const threat=(bySpecies.get(predator)??[]).find(candidate=>distanceSquared(candidate)<=5*5);
   if(!threat)continue;
   try{
-   const dx=entity.location.x-threat.location.x,dz=entity.location.z-threat.location.z;
-   const length=Math.hypot(dx,dz)||1;
-   entity.applyKnockback({x:(dx/length)*0.55,z:(dz/length)*0.55},0.12);
+   const impulse=getFaunaEscapeImpulse(entity,threat);
+   if(impulse)entity.applyKnockback(impulse.horizontalForce,impulse.verticalStrength);
    entity.setDynamicProperty("tfc:ecology_action_at",now);
   }catch(error){console.warn("[TFC-Bedrook] fauna flee response unavailable:",species,predator,error);}
   break;
