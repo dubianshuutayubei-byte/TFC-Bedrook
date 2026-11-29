@@ -15,3 +15,21 @@ test("all 21 TFC raw rock blocks are registered with atlas and Japanese names",a
   assert.equal(block.description.identifier,id); assert.ok(atlas[key]); assert.ok(lang.includes("tile."+id+".name="));
  }
 });
+
+import veinDatabase from "../packs/behavior_pack/data/ore-vein-profiles-1.21x.json" with { type: "json" };
+
+test("all configured TFC vein output identifiers have matching Bedrock block definitions",async()=>{
+ const atlas=JSON.parse(await fs.readFile(path.join(root,"packs/resource_pack/textures/terrain_texture.json"),"utf8")).texture_data;
+ const lang=await fs.readFile(path.join(root,"packs/resource_pack/texts/ja_JP.lang"),"utf8");
+ const outputs=[...new Set(veinDatabase.veins.flatMap(vein=>(vein.replacementGroups??[]).flatMap(group=>group.with.map(entry=>entry.block))))].sort();
+ assert.equal(outputs.length,327);
+ assert.ok(atlas.tfc_pottery,"temporary shared ore texture atlas entry");
+ for(const id of outputs){
+  const slug=id.replace(/^tfc:/,"").replaceAll("/","_");
+  const file=path.join(root,"packs/behavior_pack/blocks","ore_"+slug+".json");
+  const block=JSON.parse(await fs.readFile(file,"utf8"))["minecraft:block"];
+  assert.equal(block.description.identifier,id,id+" identifier");
+  assert.equal(block.components["minecraft:material_instances"]["*"].texture,"tfc_pottery",id+" texture key");
+  assert.ok(lang.includes("tile."+id+".name="),id+" Japanese display name");
+ }
+});
