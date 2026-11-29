@@ -1319,16 +1319,18 @@ function layAnimalEgg(entity,state,profile,currentDay){
  if(!writeWorldState(key,next))return state;
  return recordEggLaid(state,currentDay,eggUseOptions);
 }
-function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay){
+function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbySnapshot=null){
  const species=profile.speciesId??entity.typeId.replace(/^tfc:/,"");
  const preySpecies=getFaunaPrey(species),predators=getFaunaPredators(species);
  if(!preySpecies.length&&!predators.length)return state;
  const now=system.currentTick,lastAction=Number(entity.getDynamicProperty("tfc:ecology_action_at")??-100000);
  if(now-lastAction<100)return state;
  // One bounded local query serves both hunting and fleeing; avoid one API scan per species.
- let nearby=[];
- try{nearby=entity.dimension.getEntities({location:entity.location,maxDistance:5});}
- catch(error){console.warn("[TFC-Bedrook] fauna local ecology query unavailable:",error);return state;}
+ let nearby=Array.isArray(nearbySnapshot)?nearbySnapshot:[];
+ if(!Array.isArray(nearbySnapshot)){
+  try{nearby=entity.dimension.getEntities({location:entity.location,maxDistance:5});}
+  catch(error){console.warn("[TFC-Bedrook] fauna local ecology query unavailable:",error);return state;}
+ }
  const bySpecies=new Map();
  for(const candidate of nearby){
   if(candidate.id===entity.id)continue;
@@ -1524,7 +1526,7 @@ async function animalInteract(player,entity){
  player.sendMessage("§a餌を与えました。なつき度: "+Math.floor(state.familiarity));
 }
 
-function runFaunaSocialCohesion(entity,profile){
+function runFaunaSocialCohesion(entity,profile,nearbySnapshot=null){
  const species=profile.speciesId??entity.typeId.replace(/^tfc:/,"");
  if(!FAUNA_SOCIAL_SPECIES.includes(species))return;
  const now=system.currentTick,last=Number(entity.getDynamicProperty("tfc:social_cohesion_at")??-100000);
@@ -1532,9 +1534,11 @@ function runFaunaSocialCohesion(entity,profile){
  try{entity.setDynamicProperty("tfc:social_cohesion_at",now);}
  catch(error){console.warn("[TFC-Bedrook] fauna social cooldown unavailable:",species,error);return;}
  const range=getFaunaSocialRange(species);
- let nearby=[];
- try{nearby=entity.dimension.getEntities({location:entity.location,maxDistance:range.maximumDistance,families:["animal"]});}
- catch(error){console.warn("[TFC-Bedrook] fauna social query unavailable:",species,error);return;}
+ let nearby=Array.isArray(nearbySnapshot)?nearbySnapshot:[];
+ if(!Array.isArray(nearbySnapshot)){
+  try{nearby=entity.dimension.getEntities({location:entity.location,maxDistance:range.maximumDistance,families:["animal"]});}
+  catch(error){console.warn("[TFC-Bedrook] fauna social query unavailable:",species,error);return;}
+ }
  const neighbors=[];
  for(const candidate of nearby){
   if(candidate.id===entity.id)continue;
@@ -1555,7 +1559,7 @@ function tickNearbyFaunaEcology(){
  const seen=new Set();
  for(const player of world.getAllPlayers()){
   let nearby=[];
-  try{nearby=player.dimension.getEntities({location:player.location,maxDistance:24,families:["animal"]});}
+  try{nearby=player.dimension.getEntities({location:player.location,maxDistance:36,families:["animal"]});}
   catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology query skipped:",error);continue;}
   for(const entity of nearby){
    const key=entity.id??entity;
@@ -1563,7 +1567,9 @@ function tickNearbyFaunaEcology(){
    seen.add(key);
    const profile=ANIMAL_PROFILES[entity.typeId];
    if(!profile)continue;
-   try{runFaunaSocialCohesion(entity,profile);runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay());}
+   const dx=entity.location.x-player.location.x,dy=entity.location.y-player.location.y,dz=entity.location.z-player.location.z;
+   if(dx*dx+dy*dy+dz*dz>24*24)continue;
+   try{runFaunaSocialCohesion(entity,profile,nearby);runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay(),nearby);}
    catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology tick failed:",entity.typeId,error);}
   }
  }
