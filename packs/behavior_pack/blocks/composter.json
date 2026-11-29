@@ -23,7 +23,15 @@
       "tfc:station_ui": {
         "station": "composter"
       },
-      "minecraft:display_name": "tile.tfc:composter.name"
+      "minecraft:display_name": "tile.tfc:composter.name",
+      "tfc:composter_tick": {},
+      "minecraft:tick": {
+        "interval_range": [
+          1200,
+          1200
+        ],
+        "looping": true
+      }
     }
   }
 }
