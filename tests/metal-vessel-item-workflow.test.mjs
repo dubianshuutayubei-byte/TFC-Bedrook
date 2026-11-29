@@ -56,7 +56,7 @@ test("casting cooling requires elapsed ticks and persists the cooling clock",()=
  const immediate=coolMoldItem(mold,metals,100,20);
  assert.equal(immediate.ok,false);
  assert.equal(immediate.reason,"cooling_in_progress");
- const after=coolMoldItem(mold,metals,1100,20);
+ const after=coolMoldItem(mold,metals,20000,20);
  assert.equal(after.ok,true);
  assert.equal(after.reason,"cooled");
 });

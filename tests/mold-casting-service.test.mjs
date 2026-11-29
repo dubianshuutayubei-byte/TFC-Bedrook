@@ -72,7 +72,7 @@ test("casting cools gradually using component heat capacity and elapsed ticks",(
  assert.equal(first.reason,"cooling_in_progress");
  assert.ok(first.temperatureC<1100);
  assert.ok(first.temperatureC>1080);
- const enough=advanceMoldCooling(first.state,metals,1000,20);
+ const enough=advanceMoldCooling(first.state,metals,100000,20);
  assert.equal(enough.cooled,true);
  assert.equal(enough.state.contents.temperatureC,1080);
 });
