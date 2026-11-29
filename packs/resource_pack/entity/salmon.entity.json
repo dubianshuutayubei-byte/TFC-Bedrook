@@ -7,10 +7,10 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/tfc_fauna_atlas"
+        "default": "textures/entity/fish/salmon"
       },
       "geometry": {
-        "default": "geometry.tfc.fauna.rainbow_trout"
+        "default": "geometry.salmon"
       },
       "render_controllers": [
         "controller.render.tfc_fauna"
