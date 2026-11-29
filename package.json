@@ -21,7 +21,8 @@
     "audit:refs": "node tools/audit-references.mjs",
     "test:runtime": "node --test tests/bedrock-runtime-contract.test.mjs",
     "typecheck": "tsc --project tsconfig.bedrock.json",
-    "audit:graph": "node tools/build-reference-graph.mjs --write"
+    "audit:graph": "node tools/build-reference-graph.mjs --write",
+    "scaffold:feature": "node tools/scaffold-feature.mjs"
   },
   "devDependencies": {
     "@minecraft/server": "2.11.0",
