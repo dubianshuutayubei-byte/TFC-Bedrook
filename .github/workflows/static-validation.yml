@@ -17,7 +17,7 @@ concurrency:
 jobs:
   verify-and-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -25,14 +25,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Verify JSON, manifests, scripts, and unit tests
         run: npm run verify
-      - name: Build Bedrock add-on packages
-        run: node tools/build-pack.mjs
-      - name: Upload distributable add-ons
+      - name: Build and verify Bedrock add-on packages
+        run: npm run build
+      - name: Upload all distributable add-on packages
         uses: actions/upload-artifact@v4
         with:
           name: TFC-Bedrook-${{ github.sha }}
-          path: dist/*.mcaddon
+          path: |
+            dist/*.mcaddon
+            dist/*.mcpack
           if-no-files-found: error
           retention-days: 14
