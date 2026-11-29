@@ -66,3 +66,26 @@ test("compost maturation uses TFC rainfall and adjacent composter modifiers",()=
   assert.equal(advanceComposterState(full,{nowTick:240101,averageRainfallMm:250}).ready,true);
   assert.equal(extractComposterOutput({...full,ready:true}).itemId,"tfc:compost");
 });
+
+test("compost tiers only expose items present in the Bedrock registry",()=>{
+  assert.deepEqual(classifyCompostInput("tfc:alfalfa"),{type:"green",amount:1});
+  assert.deepEqual(classifyCompostInput("tfc:grain"),{type:"green",amount:2});
+  assert.deepEqual(classifyCompostInput("tfc:fruit"),{type:"green",amount:4});
+  assert.deepEqual(classifyCompostInput("tfc:canola"),{type:"brown",amount:1});
+  assert.deepEqual(classifyCompostInput("tfc:wood_ash"),{type:"brown",amount:2});
+  assert.deepEqual(classifyCompostInput("tfc:jute_fiber"),{type:"brown",amount:4});
+  assert.deepEqual(classifyCompostInput("tfc:red_bell_pepper"),{type:"none",amount:0});
+  assert.deepEqual(classifyCompostInput("tfc:flower_cutting"),{type:"none",amount:0});
+});
+
+test("rotten high-tier plant matter contributes two units instead of four",()=>{
+  assert.deepEqual(classifyCompostInput("tfc:fruit",{itemRotten:true}),{type:"green",amount:2});
+  assert.deepEqual(classifyCompostInput("tfc:jute_fiber",{itemRotten:true}),{type:"brown",amount:2});
+  assert.deepEqual(classifyCompostInput("tfc:alfalfa",{itemRotten:true}),{type:"green",amount:1});
+});
+
+test("compost poisoning uses meat and bone inputs and cannot be reversed",()=>{
+  for(const id of ["minecraft:bone","minecraft:bone_meal","minecraft:bone_block","tfc:raw_meat","tfc:cooked_meat","tfc:dried_meat","tfc:salted_meat","tfc:smoked_meat"]){
+    assert.deepEqual(classifyCompostInput(id),{type:"poison",amount:0});
+  }
+});
