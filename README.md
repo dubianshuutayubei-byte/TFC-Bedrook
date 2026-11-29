@@ -91,3 +91,14 @@ GitHub ActionsでJSON・manifestの静的検査、JavaScript構文検査、Node.
 ## 現在の状態
 
 調査・仕様整理に加え、気候、金属・合金、熱・燃料、プレイヤー状態、加工工程（抽象インベントリの原子的処理を含む）、農業・土壌（水分収支・成長ポイント）、食品腐敗（鮮度区分・保存・栄養プロファイル）、動物・畜産（妊娠・産出クールダウン）、地質・地形プロファイルの基礎モジュールとNode単体テストを追加。Behavior Packのmanifest、プレイヤー参加時の状態初期化、`/scriptevent tfc:menu` で開く日本語UIを追加した。内部アイテムIDカタログと地形生成プロトタイプも追加済み。ただし、登録は初期セットに限られ、全TFCアイテム・レシピ・生態系を網羅していない。設備の燃料/温度、土壌水分・養分、シカの餌やり・繁殖・健康の初期ランタイムを追加済み。ただし雨/季節連動、複数種、完全なTFC熱処理、地形生成は未完成。完成アドオンやMinecraft実機検証済みビルドはまだ存在しない。
+
+
+## 無料の開発環境（iPad / iPhone）
+
+- [開発環境セットアップ手順（日本語）](docs/development/SETUP_JA.md)
+- Node.js 22以上を使用する。追加npm依存関係は原則導入せず、無料枠と再現性を優先する。
+- `npm run verify` でJSON・manifest・JavaScript構文・Node.js単体テストを一括検査する。
+- `npm run build` で検査後にBehavior Pack / Resource Packの.mcpackと統合.mcaddonを生成する。
+- GitHub Actionsはpush / pull request時に検査・ビルドし、生成した.mcaddonを14日間のArtifactとして保存する。
+- GitHub Codespacesは個人アカウントの無料枠内で利用し、利用後は必ず停止する。課金設定を有効にしない。
+- 自動検査・ビルドはMinecraft実機での動作保証ではない。最終確認はBedrock 26.60の実機で行う。
