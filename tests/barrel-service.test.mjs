@@ -149,14 +149,18 @@ test("sealed barrel converts jute and sugarcane using official water ratios",()=
  assert.equal(sugar.output.id,"minecraft:sugar");
 });
 
-test("oak and birch logs produce tannin in a sealed barrel",()=>{
- for(const log of ["minecraft:oak_log","minecraft:birch_log"]){
-  const state=createBarrelState({item:{id:log,amount:1},fluidId:"tfc:water",fluidAmount:1000,sealed:true});
-  const started=startBarrelJob(state,0);
-  assert.equal(started.ok,true);
-  const finished=advanceBarrelState(started.state,7201);
-  assert.equal(finished.fluidId,"tfc:tannin");
-  assert.equal(finished.fluidAmount,1000);
+test("all official TFC tannin log woods and wood blocks produce tannin",()=>{
+ const woods=["birch","chestnut","douglas_fir","hickory","maple","oak","sequoia"];
+ for(const wood of woods){
+  for(const form of ["log","wood"]){
+   const state=createBarrelState({item:{id:"tfc:wood/"+form+"/"+wood,amount:1},fluidId:"tfc:water",fluidAmount:1000,sealed:true});
+   assert.equal(findBarrelRecipe(state).id,"tfc:tannin_logs");
+   const started=startBarrelJob(state,0);
+   assert.equal(started.ok,true);
+   const finished=advanceBarrelState(started.state,7200);
+   assert.equal(finished.fluidId,"tfc:tannin");
+   assert.equal(finished.fluidAmount,1000);
+  }
  }
 });
 
@@ -223,9 +227,11 @@ test("barrel recipe catalog validator catches duplicate IDs and invalid quantiti
  const invalid=[
   {...BARREL_RECIPES[0]},
   {...BARREL_RECIPES[0],fluidAmount:0},
-  {...BARREL_RECIPES[0],id:BARREL_RECIPES[0].id}
+  {...BARREL_RECIPES[0],id:BARREL_RECIPES[0].id},
+  {...BARREL_RECIPES.find(recipe=>recipe.id==="tfc:tannin_logs"),inputItems:[]}
  ];
  const errors=validateBarrelRecipeCatalog(invalid);
  assert.ok(errors.some(error=>error.includes("duplicate recipe id")));
  assert.ok(errors.some(error=>error.includes("invalid input fluid amount")));
+ assert.ok(errors.some(error=>error.includes("invalid item input list")));
 });
