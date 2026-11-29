@@ -122,7 +122,7 @@ test("animals do not consume dropped feed when they are not hungry",()=>{
  const start=runtime.indexOf("function consumeDroppedAnimalFood");
  const end=runtime.indexOf("function animalTick",start);
  const pickup=runtime.slice(start,end);
- assert.match(pickup,/if\(!profile\.feedItems\?\.length\|\|state\.hunger<25\)return state/);
+ assert.match(pickup,/if\(!acceptedItems\.length\|\|state\.hunger<25\)return state/);
 });
 
 test("shared dairy interaction messages are species-neutral for cows and goats",()=>{
