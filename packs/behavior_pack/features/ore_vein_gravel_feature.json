@@ -1,5 +1,5 @@
 {
-  "format_version": "1.13.0",
+  "format_version": "1.21.20",
   "minecraft:ore_feature": {
     "description": {
       "identifier": "tfc:ore_vein_gravel_feature"
