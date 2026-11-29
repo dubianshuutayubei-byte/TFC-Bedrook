@@ -53,12 +53,23 @@ test("rule builder only emits rules for available feature definitions and suppor
   assert.deepEqual(Object.keys(files), ["ore_vein_plain_rule.json"]);
 });
 
+
+test("weighted profiles attach their scatter wrapper rather than a nonexistent direct ore feature", () => {
+  const files = buildOreVeinFeatureRuleFiles({ veins: [
+    { id: "weighted", rarity: 12, minY: -30, maxY: 10, type: "cluster",
+      placementGroups: ["veins"], replacementGroups: [{ replace: ["tfc:rock/raw/granite"],
+        with: [{ weight: 2, block: "tfc:ore/poor/granite" }, { weight: 1, block: "tfc:ore/rich/granite" }] }] },
+  ] }, ["ore_vein_weighted_scatter_feature.json"]);
+  const rule = JSON.parse(files["ore_vein_weighted_rule.json"])["minecraft:feature_rules"];
+  assert.equal(rule.description.places_feature, "tfc:ore_vein_weighted_scatter_feature");
+});
+
 test("official TFC catalogue emits only deterministic, matching feature rules", async () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const source = JSON.parse(await readFile(path.join(root, "packs/behavior_pack/data/ore-vein-profiles-1.21x.json"), "utf8"));
   const featureNames = await readdir(path.join(root, "packs/behavior_pack/features"));
   const generated = buildOreVeinFeatureRuleFiles(source, featureNames);
-  assert.equal(Object.keys(generated).length, 16);
+  assert.equal(Object.keys(generated).length, 42);
   const actualNames = (await readdir(path.join(root, "packs/behavior_pack/feature_rules"))).filter(name => name.startsWith("ore_vein_") && name.endsWith("_rule.json"));
   assert.deepEqual(actualNames.sort(), Object.keys(generated).sort());
   for (const [name, expected] of Object.entries(generated)) {
@@ -66,6 +77,6 @@ test("official TFC catalogue emits only deterministic, matching feature rules", 
     assert.equal(actual, expected, name);
     const rule = JSON.parse(actual)["minecraft:feature_rules"];
     assert.equal(rule.description.identifier, `tfc:${name.slice(0, -5)}`);
-    assert.match(rule.description.places_feature, /^tfc:ore_vein_[a-z0-9_]+_feature$/);
+    assert.match(rule.description.places_feature, /^tfc:ore_vein_[a-z0-9_]+_(?:feature|scatter_feature)$/);
   }
 });
