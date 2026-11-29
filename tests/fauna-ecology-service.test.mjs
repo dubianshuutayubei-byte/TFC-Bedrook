@@ -67,8 +67,9 @@ test("runtime predation uses bounded local targeting and real entity interaction
   const implementation = runtime.slice(start, end);
   assert.match(implementation, /getFaunaPrey\(species\)/);
   assert.match(implementation, /getFaunaPredators\(species\)/);
-  assert.match(implementation, /maxDistance:1\.8/);
-  assert.match(implementation, /maxDistance:5/);
+  assert.match(implementation, /getEntities\(\{location:entity\.location,maxDistance:5\}\)/);
+  assert.match(implementation, /distanceSquared\(candidate\)<=1\.8\*1\.8/);
+  assert.equal((implementation.match(/dimension\.getEntities\(/g) ?? []).length, 1);
   assert.match(implementation, /target\.applyDamage\(3\)/);
   assert.match(implementation, /entity\.applyKnockback/);
   assert.match(implementation, /tfc:ecology_action_at/);
