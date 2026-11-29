@@ -740,7 +740,7 @@ async function barrelInteract(player,block){
  const brineHint=state.fluidId==="tfc:salt_water"?"\nブライン生成には酢 "+(state.fluidAmount%9===0?state.fluidAmount/9+" mB":"海水量を9の倍数に調整") +" が必要です。":state.fluidId==="tfc:vinegar"?"\nブライン生成には海水 "+(state.fluidAmount*9)+" mB が必要です。":"";
  const body="内容物: "+itemLine+"\n液体: "+fluidLine+brineHint+"\n封印: "+(state.sealed?"§b封印中":"§e開封中")+"\n加工結果: "+outputLine+
   (state.job?"\n\n§e加工中: "+recipe+"\n残り: "+Math.ceil(remaining/20)+"秒":"")+
-  "\n\n果物の発酵は60時間、果物＋発酵液からの酢づくりは6時間、塩漬け・酢漬けは3時間、凝乳は12時間、チーズは24時間が基準です。";
+  "\n\n塩漬け・酢漬けは3時間、凝乳は12時間、チーズは24時間が基準です。";
  const form=new ActionFormData().title("TFC 樽").body(body)
   .button("手持ちアイテムを投入")
   .button("液体入り土器を投入")
@@ -765,7 +765,7 @@ async function barrelInteract(player,block){
  }
  if(response.selection===1){
   const held=inv(player)?.getItem(player.selectedSlotIndex),profile=BARREL_FLUID_VESSELS[held?.typeId];
-  if(!held||!profile){player.sendMessage("§e水・海水・塩水・酢・発酵液のいずれかが入った土器を手に持ってください。");return;}
+  if(!held||!profile){player.sendMessage("§e水・海水・塩水・酢のいずれかが入った土器を手に持ってください。");return;}
   const available=Number(held.getDynamicProperty("tfc:fluid_amount")??profile.defaultAmount);
   let amount=available;
   if(available>1){
