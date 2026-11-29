@@ -122,6 +122,7 @@ export function advanceBarrelState(input,nowTick) {
  if(!state.job||!Number.isFinite(now)||now<=state.job.endsAtTick)return state;
  const recipe=BARREL_RECIPES.find(r=>r.id===state.job.recipeId);
  if(!recipe)return {...state,job:null};
+ const sourceItem=state.item?{...state.item,traits:[...state.item.traits]}:null;
  const fluidMultiplier=recipe.fluidId===null?Infinity:Math.floor(state.fluidAmount/recipe.fluidAmount);
  const itemMultiplier=recipe.inputType===null?Infinity:Math.floor((state.item?.amount??0)/(recipe.inputItemAmount??1));
  const multiplier=Math.min(fluidMultiplier,itemMultiplier);
@@ -139,8 +140,7 @@ export function advanceBarrelState(input,nowTick) {
   if(state.fluidAmount===0)state.fluidId=null;
  }
  if(recipe.outputType==="same"){
-  const source=state.item;
-  state.output={...cleanItem(source),amount:multiplier*(recipe.outputItemAmount??1),traits:cleanTraits([...source.traits,recipe.outputTrait])};
+  state.output={...sourceItem,amount:multiplier*(recipe.outputItemAmount??1),traits:cleanTraits([...sourceItem.traits,recipe.outputTrait])};
  }else if(recipe.outputType){
   state.output={id:recipe.outputType,amount:multiplier*(recipe.outputItemAmount??1),traits:[],freshness:100};
  }
