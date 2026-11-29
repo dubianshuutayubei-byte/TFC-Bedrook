@@ -791,3 +791,29 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 ## CI修正メモ（2026-11-29）
 - 直近のGitHub Actions `TFC-Bedrook CI and Build` が失敗。原因は新規畜産ランタイム整合性テストの正規表現リテラル構文エラー（`tests/livestock-lifecycle-runtime-integrity.test.mjs`）で、アプリ本体の検査に到達する前に構文検査で停止していた。
 - milk/wool判定の正規表現を有効な条件式へ修正。次のpushでCIを再実行して結果を確認する。
+
+
+## 地質システム：TFC 1.21.x岩石層グラフと鉱脈カタログ（2026-11-29）
+
+### 岩石層
+- 公式1.21.x Overworld presetの層グラフを TFC_ROCK_LAYER_SETTINGS として移植。land / ocean_floor / volcanic / uplift のroot pool、岩石カテゴリ間の遷移、bottom poolを保持する。
+- sampleTfcRockStrata はroot poolの重みを配列の重複で保持し、指定乱数から深度順の岩石系列を生成する。
+- 従来の岩石間対応表はField Guideの説明を確認するために残す。実際の公式world presetの層遷移を表すのはgraph sampler側。
+- 層の深さ幅・Bedrock地形との接続はまだ未実装。現状の depthBand は層順序を示すindexであり、ブロック座標や実際の厚さを意味しない。
+
+### 鉱脈カタログ
+- TFC v3.2.26のconfigured_feature/veinから41種類をソース由来データとして追加。Disc / Cluster / Pipe / Kaolin Discの種別、rarity、density、Java側minY/maxY、size、host rock、KaolinのBiome Tagとindicatorを保持。
+- evaluateOreVeinPlacement と getEligibleOreVeinProfiles を追加。Java側sourceY範囲、母岩、Biome Tagの条件だけを評価し、該当鉱脈候補を返す。
+- rarity / densityはTFC独自の抽選・配置アルゴリズムに渡す値であり、Bedrockの生成確率へ直接変換していない。Java Y座標をBedrock Y座標として直接使用していない。
+- 41件のID一意性、鉱脈タイプ、host rock、深度境界、KaolinのBiome Tagをテストに追加。
+
+### 未完了
+- 21岩石種の実ブロック（raw / hardened / gravel / cobble等）と岩石層へのブロック配置は未接続。
+- 41鉱脈のBedrock Feature / Feature Rule、disc/cluster/pipeの形状生成、母岩置換、鉱石ブロック・露頭indicator、Prospectingとの統合は未実装。
+- Java座標とBedrock標高/地下深度の変換モデルは未決定。実際のTFC地形生成と整合するheight mappingが必要。
+- GitHub Actionsは複数回キャンセルされており、今回の鉱脈カタログを含む最終CI成功は未確認。Bedrock 26.60実機検証も未実施。
+
+### 公式参照
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/tree/v3.2.26/src/main/resources/data/tfc/worldgen/configured_feature/vein
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/resources/data/tfc/worldgen/world_preset/overworld.json
+- https://terrafirmacraft.github.io/Field-Guide/20/en_us/the_world/geology.html
