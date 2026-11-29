@@ -159,6 +159,7 @@ export function auditWorldgen({ features, rules, blockIds, biomeTags, biomes = [
   return Object.freeze({
     featureCount: features.length,
     ruleCount: rules.length,
+    biomeCount: biomes.length,
     referencedFeatureCount: referencedFeatures.size,
     referencedBiomeTagCount: referencedBiomeTags.size,
     unresolvedBiomeTags: Object.freeze([...referencedBiomeTags].filter(tag => !biomeTags.has(tag)).sort()),
