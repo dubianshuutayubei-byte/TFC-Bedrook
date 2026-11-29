@@ -26,6 +26,10 @@ test("rejects occupied molds, over-capacity pours and mismatched component total
  assert.throws(()=>fillMold(createMoldState(50),copper),/capacity/);
  assert.throws(()=>fillMold(createMoldState(100),{...copper,components:{copper:90}}),/does not equal/);
 });
+test("rejects zero and negative component amounts",()=>{
+ assert.throws(()=>fillMold(createMoldState(),{...copper,components:{copper:110,tin:-10}}),/must be positive/);
+ assert.throws(()=>fillMold(createMoldState(),{...copper,components:{copper:0}}),/must be positive/);
+});
 test("mixed metals require a resolved alloy id",()=>{
  assert.throws(()=>fillMold(createMoldState(100),{...bronze,alloyId:null}),/resolved alloy/);
  assert.equal(fillMold(createMoldState(100),bronze).contents.alloyId,"bronze");
