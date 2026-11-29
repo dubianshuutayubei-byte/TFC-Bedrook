@@ -36,3 +36,13 @@ export function summarizeOreSamples(counts) {
     })
     .sort((a, b) => b.count - a.count || a.ore.localeCompare(b.ore));
 }
+
+/** Select a local TFC rock layer by depth below the surface. */
+export function selectRockColumnLayer(profile, depth){
+ const value=Number(depth);
+ if(!Number.isFinite(value)||value<0)return profile?.defaultRock??"minecraft:stone";
+ const layers=Array.isArray(profile?.layers)?profile.layers:[];
+ const ordered=layers.filter(entry=>Number.isFinite(Number(entry.minDepth))&&Number.isFinite(Number(entry.maxDepth))&&Number(entry.maxDepth)>=Number(entry.minDepth)).sort((a,b)=>Number(a.minDepth)-Number(b.minDepth));
+ const layer=ordered.find(entry=>value>=Number(entry.minDepth)&&value<=Number(entry.maxDepth));
+ return layer?.rock??profile?.defaultRock??"minecraft:stone";
+}
