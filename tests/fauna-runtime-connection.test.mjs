@@ -199,7 +199,7 @@ test("custom breeding uses TFC 24-hour feeding and fractional mating cooldown",(
  assert.match(runtime,/const breedingDay=world\.getDay\(\),breedingTime=currentAnimalDay\(\)/);
  assert.match(runtime,/canBreed\(state,other,breedingProfile\)/);
  assert.match(runtime,/beginPregnancy\(state,other,breedingProfile\)/);
- assert.match(runtime,/other\.lastBreedAt=breedingTime;other\.lastFedDay=breedingDay-1;other\.lastFedAt=breedingTime-1/);
+ assert.match(runtime,/recordBreedingUse\(other,breedingTime,\{maxUses:partnerProfile\?\.maxUses\?\?Infinity,useCost:5,oldDayDelay:oldAgeDelay\}\)/);
 });
 
 
