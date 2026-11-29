@@ -702,3 +702,26 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 ### 公式参照
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/crop/CropHelpers.java
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/util/loot/CropYieldProvider.java
+
+
+## 農業修正：作物の健康帯・寿命（expiry）管理（2026-11-29）
+
+### 公式仕様との照合
+- Java版TFC 1.21.xの `CropHelpers.growthTickStep` を再確認。公式は「現在成長できる気候（growing）」と「まだ生存できる気候（healthy）」を別判定し、成長できない期間は成長進捗ではなくexpiryへ割り当てる。
+- 成熟後も作物は更新対象であり、成長上限到達後の余剰成長量はexpiryへ進む。expiry上限到達、またはhealthy条件を外れた場合は枯死する。
+- 公式の `EXPIRY_LIMIT=2`、`GROWTH_FACTOR=1/(24×CALENDAR_TICKS_IN_DAY)` を確認。
+
+### Bedrook今回の実装
+- `evaluateCropGrowth` に `growing/suitable` と `healthy` を分離して追加。healthy側の温度・水分許容帯は、公式ClimateRangeのwiggleをまだ移植していないため、現在は温度±max(2°C,範囲幅10%)・水分±max(5,範囲幅10%)の近似。
+- `advanceCropLifecycle` を追加。成長停止中および成熟後にexpiryを進め、healthy帯を外れた場合は即時枯死状態へ遷移。
+- ランタイムは成熟済み作物にもexpiry更新を適用。枯死状態は `crop_expired` として保存し、収穫UIを拒否。植え付け・通常収穫・摘み取り後にexpiryを初期化。
+- expiryの時間換算は1単位=約24ゲーム内日、上限2=約48ゲーム内日とするBedrook近似。公式Javaはカレンダーtick差分、成長modifier、ランダム係数、実際の養分吸収量から算出するため、現状は完全一致ではない。
+
+### 未完了
+- 枯死作物専用ブロック（公式のdead crop、成熟/未成熟表示）とドロップ処理は未実装。現状は作物ブロックを残したまま内部状態を枯死にし、操作時に枯死メッセージを表示する。見た目が枯れないため、表示面は明確な未完了。
+- 公式ClimateRangeのwiggle判定、天候/季節変動の区間サンプリング、養分吸収量ベースのexpiry連動は未移植。
+- Node.jsテストは追加したが未実行。CI未確認、Bedrock 26.60実機未確認。
+
+### 公式参照
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/crop/CropHelpers.java
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/crop/CropBlock.java
