@@ -997,3 +997,16 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 冷却は現状、呼び出し時の周囲温度と凝固温度を比較する状態遷移。時間経過に応じた徐冷・熱伝導は未実装。
 - るつぼ/鋳型の2キー間更新は補償ロールバック方式であり、Minecraftの単一トランザクションではない。同時操作の排他制御とクラッシュ中断への完全な原子性は未実装。
 - 実際のBedrock Dynamic Properties、26.60実機、CIの動作結果は未確認。
+
+
+## 鋳造品と加熱インゴットの接続（2026-11-29）
+
+- `metal-vessel-item-bridge.mjs` を追加。鋳型から取り出した金属/合金情報をBehavior Packに登録済みのインゴットIDへ変換する。
+- 銅・錫・青銅は既存の `heated_*_ingot` へ対応付け、既存の鍛造・冷却システムが使う温度Dynamic Property（`tfc:temperature_c` / `tfc:heat_updated_tick`）を付与するItemStack生成関数を実装。
+- 加熱インゴットの温度・熱容量・鍛造温度プロフィールを新ブリッジへ集約。既存 `gameplay-runtime.js` のインベントリ冷却処理は同じプロフィールをimportするよう変更し、定義重複を解消。
+- `tests/metal-vessel-item-bridge.test.mjs` に6ケースを追加。銅/錫/青銅の出力ID、未知プロフィール金属の通常インゴット名、未確定混合金属拒否、温度Dynamic Property、実アイテム定義との照合、runtime共有を検査する。
+
+### 接続範囲
+- 鋳造品→実アイテムID/温度プロフィールの変換層を既存runtimeの熱管理へ接続した。
+- ただし、新しい保存付きるつぼ/鋳型サービスそのものはまだ旧 `crucibleStation` UIから呼び出していない。既存の旧UI・旧保存データは保持している。次は互換性を壊さない段階移行と、焼成済み鋳型の消費/返却・実インベントリ操作・ブロック破壊回収を行う。
+- Bedrock 26.60実機、CI実行は未確認。
