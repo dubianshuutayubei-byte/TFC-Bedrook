@@ -82,6 +82,7 @@ export function sampleTfcRegionEnvironment(x, z, options = {}) {
   }
   return {
     terrain,
+    geology,
     climate: { ...regionalClimate, averageTemperatureC, averageGroundwater },
     provenance: {
       terrainModel: "deterministic_smooth_value_noise_prototype",
