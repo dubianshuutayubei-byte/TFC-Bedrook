@@ -150,9 +150,6 @@ const ANIMAL_PROFILES={
  "tfc:leopard_seal":{speciesId:"leopard_seal",displayName:"ヒョウアザラシ",requiredFamiliarity:0,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon"],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:8,thirstPerDay:0,healthLossPerDay:0,archetype:"leopard_seal"},
  "tfc:pond_turtle":{speciesId:"pond_turtle",displayName:"池のカメ",requiredFamiliarity:0,customBreeding:false,feedItems:["tfc:food/dried_kelp","tfc:food/dried_seaweed"],grazeBlocks:[],kind:"amphibian",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"turtle"},
 };
-const FAUNA_ENTITY_TYPE_BY_SPECIES=Object.freeze(Object.fromEntries(
- Object.entries(ANIMAL_PROFILES).map(([entityType,profile])=>[profile.speciesId??entityType.replace(/^tfc:/,""),entityType])
-));
 const inv=p=>p.getComponent("minecraft:inventory")?.container;
 function count(p,id){const c=inv(p);if(!c)return 0;let n=0;for(let i=0;i<c.size;i++){const s=c.getItem(i);if(s?.typeId===id)n+=s.amount;}return n;}
 function take(p,id,n){const c=inv(p);if(!c||count(p,id)<n)return false;for(let i=0;i<c.size&&n>0;i++){const s=c.getItem(i);if(!s||s.typeId!==id)continue;const k=Math.min(n,s.amount);if(k===s.amount)c.setItem(i,undefined);else{s.amount-=k;c.setItem(i,s);}n-=k;}return n===0;}
