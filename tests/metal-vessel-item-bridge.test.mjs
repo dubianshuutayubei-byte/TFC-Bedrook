@@ -1,14 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { HEATED_METAL_PROFILES, resolveCastingOutputItemId, createCastingOutputStack } from "../packs/behavior_pack/scripts/core/metal-vessel-item-bridge.mjs";
+import { HEATED_METAL_PROFILES, CASTING_OUTPUT_ITEMS, resolveCastingOutputItemId, createCastingOutputStack } from "../packs/behavior_pack/scripts/core/metal-vessel-item-bridge.mjs";
 
 test("maps copper, tin and bronze castings to existing heated ingot items",()=>{
  assert.deepEqual(resolveCastingOutputItemId({alloyId:null,components:{copper:100}}),{itemId:"tfc:heated_copper_ingot",heated:true,metalId:"copper"});
  assert.deepEqual(resolveCastingOutputItemId({alloyId:null,components:{tin:100}}),{itemId:"tfc:heated_tin_ingot",heated:true,metalId:"tin"});
  assert.deepEqual(resolveCastingOutputItemId({alloyId:"bronze",components:{copper:90,tin:10}}),{itemId:"tfc:heated_bronze_ingot",heated:true,metalId:"bronze"});
 });
-test("falls back to registered base-ingot naming for metals without heat profiles",()=>{
- assert.deepEqual(resolveCastingOutputItemId({alloyId:null,components:{silver:100}}),{itemId:"tfc:silver_ingot",heated:false,metalId:"silver"});
+test("rejects metals whose output item is not registered instead of creating phantom stacks",()=>{
+ assert.throws(()=>resolveCastingOutputItemId({alloyId:null,components:{silver:100}}),/unsupported_casting_output:silver/);
+ assert.throws(()=>resolveCastingOutputItemId({alloyId:"bismuth_bronze",components:{copper:55,zinc:25,bismuth:20}}),/unsupported_casting_output:bismuth_bronze/);
 });
 test("rejects ambiguous unresolved mixtures and malformed casting data",()=>{
  assert.throws(()=>resolveCastingOutputItemId({components:{copper:50,tin:50}}),/one metal or a resolved alloy/);
@@ -48,5 +49,20 @@ test("heated casting outputs resolve to registered behavior-pack items",async()=
  for(const id of ["heated_copper_ingot","heated_tin_ingot","heated_bronze_ingot"]){
   const item=JSON.parse(await readFile(join(root,"packs/behavior_pack/items",id+".json"),"utf8"));
   assert.equal(item["minecraft:item"].description.identifier,"tfc:"+id);
+ }
+});
+
+
+test("every declared casting output is backed by a real item definition and thermal profile",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {resolve,dirname,join}=await import("node:path");
+ const {fileURLToPath}=await import("node:url");
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+ for(const [metalId,itemId] of Object.entries(CASTING_OUTPUT_ITEMS)){
+  const file=join(root,"packs/behavior_pack/items",itemId.slice(4)+".json");
+  const item=JSON.parse(await readFile(file,"utf8"));
+  assert.equal(item["minecraft:item"].description.identifier,itemId);
+  assert.ok(HEATED_METAL_PROFILES[itemId],metalId+" must have a thermal profile");
+  assert.deepEqual(resolveCastingOutputItemId({alloyId:metalId,components:{[metalId]:100}}),{itemId,heated:true,metalId});
  }
 });
