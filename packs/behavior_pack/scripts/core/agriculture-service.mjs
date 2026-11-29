@@ -129,6 +129,47 @@ export function advanceCropGrowthProgress(currentProgress, growthMultiplier, gro
   return { progress: total % threshold, stageAdvanced: stagesAdvanced > 0, stagesAdvanced };
 }
 
+/**
+ * TFC-inspired nutrient exchange. Soil nutrient units are 0..100 in Bedrook;
+ * crop demand is a lifetime absorption budget. The 288-hour budget is a Bedrook
+ * time-scale approximation of TFC's 1/(12 calendar days) consumption constant.
+ */
+export function advanceCropNutrientCycle(soilInput, profile = {}, elapsedHours = 0, growthDelta = 0, absorbedInput = {}) {
+  const soil = createSoilState(soilInput);
+  const hours = Math.max(0, finiteOr(elapsedHours, 0));
+  const growth = Math.max(0, finiteOr(growthDelta, 0));
+  const demand = profile.nutrientDemand ?? {};
+  const effects = profile.nutrientEffects ?? {};
+  const absorbed = { nitrogen: 0, phosphorus: 0, potassium: 0 };
+  const consumed = { nitrogen: 0, phosphorus: 0, potassium: 0 };
+  const required = { nitrogen: 0, phosphorus: 0, potassium: 0 };
+  const available = { nitrogen: 0, phosphorus: 0, potassium: 0 };
+  const multiplier = getSoilFertilityMultiplier(soil);
+  let totalConsumed = 0, totalRequired = 0, totalAvailable = 0;
+  for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
+    const capacity = Math.max(0, finiteOr(demand[nutrient], 0));
+    const already = Math.min(capacity, Math.max(0, finiteOr(absorbedInput[nutrient], 0)));
+    const need = Math.min(Math.max(0, capacity - already), capacity * hours / 288);
+    const stock = soil[nutrient];
+    const taken = Math.min(stock, need);
+    soil[nutrient] = clamp(stock - taken, 0, 100);
+    absorbed[nutrient] = already + taken;
+    consumed[nutrient] = taken;
+    required[nutrient] = need;
+    available[nutrient] = stock;
+    totalConsumed += taken;
+    totalRequired += need;
+    totalAvailable += Math.min(stock, capacity);
+  }
+  const satisfaction = totalRequired > 0 ? clamp(totalConsumed / totalRequired, 0, 1) : 0;
+  // Positive profile effects replenish soil; negative effects are represented by demand/uptake above.
+  for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
+    const supplied = Math.max(0, finiteOr(effects[nutrient], 0)) * growth * multiplier * satisfaction;
+    soil[nutrient] = clamp(soil[nutrient] + supplied, 0, 100);
+  }
+  return { soil, absorbed, consumed, required, available, satisfaction, totalConsumed, totalRequired, totalAvailable };
+}
+
 export function applyCropNutrientEffects(soilInput, effects = {}, intensity = 1) {
   const soil = createSoilState(soilInput);
   const scale = Math.max(0, finiteOr(intensity, 1));
