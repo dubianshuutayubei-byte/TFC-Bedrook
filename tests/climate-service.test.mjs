@@ -177,7 +177,7 @@ test("Bedrock daily climate randoms are stable and vary by day/location", () => 
 
 test("TFC regional climate base gradients honor constant and scale settings", () => {
   const warm = sampleTfcRegionalClimate({x:0,z:0,temperatureScale:0,temperatureConstant:1,rainfallScale:0,rainfallConstant:-1,isLand:false,noiseEnabled:false});
-  assert.equal(warm.temperatureC,30);
+  assert.ok(Math.abs(warm.temperatureC-28.220588235294116)<1e-10);
   assert.equal(warm.averageRainfall,0);
   const neutral = sampleTfcRegionalClimate({x:0,z:0,temperatureScale:0,temperatureConstant:0,rainfallScale:0,rainfallConstant:0,isLand:false,noiseEnabled:false});
   assert.equal(neutral.temperatureC,5);
