@@ -52,3 +52,14 @@ test("official egg species share source-backed laying cooldown and hatch duratio
   assert.match(line,/"?productFamiliarityMin"?:15/,species.id+" familiarity threshold");
  }
 });
+
+
+test("supported livestock offspring defaults are sourced from the official lifecycle adapter",()=>{
+ for(const id of ["pig","donkey","horse","rabbit","cow","goat","sheep"]){
+  const species=lifecycle.species.find(value=>value.id===id);
+  assert.ok(species?.childCount!==undefined,id+" official child count missing");
+  assert.equal(OFFICIAL_LIVESTOCK_LIFECYCLE[id].childCount,species.childCount,id+" adapter child count");
+  const line=runtimeProfile(id);
+  assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+id+".childCount"),id+" runtime child count must use official adapter");
+ }
+});
