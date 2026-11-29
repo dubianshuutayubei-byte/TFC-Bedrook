@@ -32,7 +32,7 @@ for(const file of recipeFiles){
 for(const file of itemFiles){const data=await readJson(file);const id=data?.["minecraft:item"]?.description?.identifier;const target=data?.["minecraft:item"]?.components?.["minecraft:block_placer"]?.block;if(id&&target)addEdge(id,target,"places_block",file);}
 const rosterFile=path.join(bp,"data/fauna-roster.json");
 const roster=await readJson(rosterFile);
-for(const species of roster?.species??[]){const id="tfc:"+species.id;if(!entityIds.has(id))errors.push("Official fauna roster entry has no Bedrock entity: "+id);else addEdge("fauna_roster",id,"lists_species",rosterFile);}
+for(const species of roster?.species??[]){const id="tfc:"+species.id;if(entityIds.has(id))addEdge("fauna_roster",id,"lists_species",rosterFile);else if(species.status==="native_entity_state_adapter")addEdge("fauna_roster","minecraft:"+species.id,"uses_native_entity_adapter",rosterFile);else errors.push("Official fauna roster entry has no custom entity: "+id);}
 const report={generatedAt:new Date().toISOString(),target:"Bedrock 26.60 / Script API 2.11.0",summary:{items:itemIds.size,blocks:blockIds.size,entities:entityIds.size,spawnRules:spawnIds.size,recipes:recipeIds.size,nodes:nodes.length,edges:edges.length,errors:errors.length,warnings:warnings.length},nodes,edges,errors,warnings};
 console.log("Reference graph:",JSON.stringify(report.summary));
 for(const error of errors)console.error("ERROR:",error);
