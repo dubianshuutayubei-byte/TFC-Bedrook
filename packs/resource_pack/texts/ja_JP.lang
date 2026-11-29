@@ -175,3 +175,17 @@ item.tfc:jute_fiber.name=ジュート繊維
 item.tfc:soaked_papyrus_strip.name=浸漬パピルス片
 item.tfc:tannin_vessel.name=タンニン入り土器
 item.tfc:small_sheepskin_hide.name=小型羊皮
+
+# 皮革加工アイテム
+item.tfc:large_prepared_hide.name=大型下処理済みの皮
+item.tfc:large_raw_hide.name=大型生皮
+item.tfc:large_scraped_hide.name=大型削り皮
+item.tfc:large_soaked_hide.name=大型浸漬皮
+item.tfc:medium_prepared_hide.name=中型下処理済みの皮
+item.tfc:medium_raw_hide.name=中型生皮
+item.tfc:medium_scraped_hide.name=中型削り皮
+item.tfc:medium_soaked_hide.name=中型浸漬皮
+item.tfc:small_prepared_hide.name=小型下処理済みの皮
+item.tfc:small_raw_hide.name=小型生皮
+item.tfc:small_scraped_hide.name=小型削り皮
+item.tfc:small_soaked_hide.name=小型浸漬皮
