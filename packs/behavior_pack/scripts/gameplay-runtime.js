@@ -737,7 +737,7 @@ async function barrelInteract(player,block){
  const itemLine=state.item?(ITEM_LABELS[state.item.id]??state.item.id)+" ×"+state.item.amount+"（"+state.item.traits.join("・")+"）":"なし";
  const outputLine=state.output?(ITEM_LABELS[state.output.id]??state.output.id)+" ×"+state.output.amount:"なし";
  const fluidLine=state.fluidId?state.fluidId+" "+state.fluidAmount+" mB":"なし";
- const brineHint=state.fluidId==="tfc:salt_water"?"\nブライン生成には酢 "+Math.ceil(state.fluidAmount/9)+" mB が必要です。":state.fluidId==="tfc:vinegar"?"\nブライン生成には海水 "+(state.fluidAmount*9)+" mB が必要です。":"";
+ const brineHint=state.fluidId==="tfc:salt_water"?"\nブライン生成には酢 "+(state.fluidAmount%9===0?state.fluidAmount/9+" mB":"海水量を9の倍数に調整") +" が必要です。":state.fluidId==="tfc:vinegar"?"\nブライン生成には海水 "+(state.fluidAmount*9)+" mB が必要です。":"";
  const body="内容物: "+itemLine+"\n液体: "+fluidLine+brineHint+"\n封印: "+(state.sealed?"§b封印中":"§e開封中")+"\n加工結果: "+outputLine+
   (state.job?"\n\n§e加工中: "+recipe+"\n残り: "+Math.ceil(remaining/20)+"秒":"")+
   "\n\n果物の発酵は60時間、果物＋発酵液からの酢づくりは6時間、塩漬け・酢漬けは3時間、凝乳は12時間、チーズは24時間が基準です。";
