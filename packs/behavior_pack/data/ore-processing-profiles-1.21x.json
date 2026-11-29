@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "source": "TerraFirmaCraft 1.21.x Ore.java and TFCItems.java",
+  "sourceUrl": "https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/rock/Ore.java",
+  "gradeOrder": [
+    "poor",
+    "normal",
+    "rich"
+  ],
+  "ores": [
+    {
+      "id": "native_copper",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "copper"
+    },
+    {
+      "id": "native_gold",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "gold"
+    },
+    {
+      "id": "hematite",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "cast_iron"
+    },
+    {
+      "id": "native_silver",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "silver"
+    },
+    {
+      "id": "cassiterite",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "tin"
+    },
+    {
+      "id": "bismuthinite",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "bismuth"
+    },
+    {
+      "id": "garnierite",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "nickel"
+    },
+    {
+      "id": "malachite",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "copper"
+    },
+    {
+      "id": "magnetite",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "cast_iron"
+    },
+    {
+      "id": "limonite",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "cast_iron"
+    },
+    {
+      "id": "sphalerite",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "zinc"
+    },
+    {
+      "id": "tetrahedrite",
+      "type": "graded",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [
+        "poor",
+        "normal",
+        "rich"
+      ],
+      "metal": "copper"
+    },
+    {
+      "id": "gypsum",
+      "type": "normal",
+      "hasBlock": true,
+      "hasPowder": false,
+      "grades": []
+    },
+    {
+      "id": "cinnabar",
+      "type": "normal",
+      "hasBlock": true,
+      "hasPowder": false,
+      "grades": []
+    },
+    {
+      "id": "cryolite",
+      "type": "normal",
+      "hasBlock": true,
+      "hasPowder": false,
+      "grades": []
+    },
+    {
+      "id": "borax",
+      "type": "normal",
+      "hasBlock": true,
+      "hasPowder": false,
+      "grades": []
+    },
+    {
+      "id": "graphite",
+      "type": "normal_with_powder",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": []
+    },
+    {
+      "id": "saltpeter",
+      "type": "normal_with_powder",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": []
+    },
+    {
+      "id": "sulfur",
+      "type": "normal_with_powder",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": []
+    },
+    {
+      "id": "sylvite",
+      "type": "normal_with_powder",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": []
+    },
+    {
+      "id": "amethyst",
+      "type": "gem",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [],
+      "gemItemId": "tfc:gem/amethyst"
+    },
+    {
+      "id": "diamond",
+      "type": "gem",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [],
+      "gemItemId": "tfc:gem/diamond"
+    },
+    {
+      "id": "emerald",
+      "type": "gem",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [],
+      "gemItemId": "tfc:gem/emerald"
+    },
+    {
+      "id": "lapis_lazuli",
+      "type": "gem",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [],
+      "gemItemId": "tfc:gem/lapis_lazuli"
+    },
+    {
+      "id": "opal",
+      "type": "gem",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [],
+      "gemItemId": "tfc:gem/opal"
+    },
+    {
+      "id": "pyrite",
+      "type": "gem",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [],
+      "gemItemId": "tfc:gem/pyrite"
+    },
+    {
+      "id": "ruby",
+      "type": "gem",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [],
+      "gemItemId": "tfc:gem/ruby"
+    },
+    {
+      "id": "sapphire",
+      "type": "gem",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [],
+      "gemItemId": "tfc:gem/sapphire"
+    },
+    {
+      "id": "topaz",
+      "type": "gem",
+      "hasBlock": true,
+      "hasPowder": true,
+      "grades": [],
+      "gemItemId": "tfc:gem/topaz"
+    },
+    {
+      "id": "bituminous_coal",
+      "type": "item_only",
+      "hasBlock": false,
+      "hasPowder": false,
+      "grades": []
+    },
+    {
+      "id": "lignite",
+      "type": "item_only",
+      "hasBlock": false,
+      "hasPowder": false,
+      "grades": []
+    },
+    {
+      "id": "halite",
+      "type": "item_only",
+      "hasBlock": false,
+      "hasPowder": false,
+      "grades": []
+    }
+  ]
+}

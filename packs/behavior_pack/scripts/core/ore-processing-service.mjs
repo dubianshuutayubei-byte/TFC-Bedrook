@@ -1,0 +1,47 @@
+import ORE_DATA from "../../data/ore-processing-profiles-1.21x.json" with { type: "json" };
+
+const BY_ID=new Map(ORE_DATA.ores.map(ore=>[ore.id,ore]));
+const GRADE_SET=new Set(ORE_DATA.gradeOrder);
+
+/** Returns the official TFC 1.21.x ore classification, or null for unknown keys. */
+export function getOreProcessingProfile(oreId){
+ return BY_ID.get(String(oreId??"").toLowerCase())??null;
+}
+
+/** Resolve the item obtained from a mined ore block, using TFC's item registry naming. */
+export function getOreDropItemId(oreId,grade=null){
+ const ore=getOreProcessingProfile(oreId);
+ if(!ore||!ore.hasBlock)return null;
+ if(ore.type==="gem")return ore.gemItemId;
+ if(ore.type==="graded"){
+  const normalized=String(grade??"normal").toLowerCase();
+  if(!GRADE_SET.has(normalized))return null;
+  return "tfc:ore/"+normalized+"_"+ore.id;
+ }
+ return "tfc:ore/"+ore.id;
+}
+
+/** Resolve the metal family produced by smelting a metal-bearing ore. */
+export function getOreMetalProduct(oreId){
+ const ore=getOreProcessingProfile(oreId);
+ return ore?.metal??null;
+}
+
+/** Enumerate the item ids registered by TFCItems for this ore family. */
+export function getOreRegisteredItemIds(oreId){
+ const ore=getOreProcessingProfile(oreId);
+ if(!ore)return [];
+ const ids=[];
+ if(ore.type==="graded"){
+  for(const grade of ORE_DATA.gradeOrder)ids.push("tfc:ore/"+grade+"_"+ore.id);
+ }else{
+  ids.push("tfc:ore/"+ore.id);
+ }
+ if(ore.gemItemId)ids.push(ore.gemItemId);
+ if(ore.hasPowder)ids.push("tfc:powder/"+ore.id);
+ return ids;
+}
+
+export function getOreProcessingCatalog(){
+ return ORE_DATA.ores;
+}
