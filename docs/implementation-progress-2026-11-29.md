@@ -832,3 +832,8 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 公式1.21.xの鉱脈定義52件とScript runtime catalogue 52件を比較。ID・形状・rarity・density・minY/maxY・size・host rock・placement groupの差分は0件。
 - 旧v3.2.26由来の41件テストが残っていたため、1.21.xの52件に更新。鉱脈配置グループの条件判定も旧Biome Tag前提からplacement group基準へ修正。
 - Java版の鉱脈配置結果と同一であること、Bedrock実際の生成ができることはまだ保証しない。
+
+### 鉱脈形状の候補座標列挙
+- `enumerateOreVeinCandidates` を追加。Disc / Cluster / Pipe / Kaolin Discの形状サンプラーを指定した有限範囲で走査し、配置chanceが0より大きい座標だけを返す。
+- 境界の整数検証、min/max逆転検証、範囲外アクセス防止、同一入力での決定性をテスト。
+- これは候補座標とchanceの計算まで。ワールドSeed RNG、母岩の置換タグ、実際のブロック配置、チャンク生成イベントへの接続は別工程。
