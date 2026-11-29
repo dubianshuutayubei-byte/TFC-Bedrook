@@ -1,0 +1,1156 @@
+{
+  "source": {
+    "repository": "TerraFirmaCraft/TerraFirmaCraft",
+    "branch": "1.21.x",
+    "directory": "src/main/resources/data/tfc/worldgen/configured_feature/vein",
+    "fieldGuide": "src/main/resources/assets/tfc/patchouli_books/field_guide/en_us/entries/the_world/geology.json"
+  },
+  "coordinateNote": "Java minY/maxY are preserved as source values. Bedrock conversion to surface-relative depth/world height is not yet applied.",
+  "veins": [
+    {
+      "id": "amethyst",
+      "type": "disc",
+      "rarity": 25,
+      "density": 0.2,
+      "minY": 40,
+      "maxY": 60,
+      "size": 8,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff",
+        "quartzite",
+        "slate",
+        "phyllite",
+        "schist",
+        "gneiss",
+        "marble"
+      ]
+    },
+    {
+      "id": "bituminous_coal",
+      "type": "disc",
+      "rarity": 210,
+      "density": 0.9,
+      "minY": -35,
+      "maxY": -12,
+      "size": 50,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff"
+      ]
+    },
+    {
+      "id": "borax",
+      "type": "disc",
+      "rarity": 40,
+      "density": 0.2,
+      "minY": 40,
+      "maxY": 100,
+      "size": 23,
+      "hosts": [
+        "claystone",
+        "limestone",
+        "shale"
+      ]
+    },
+    {
+      "id": "cryolite",
+      "type": "cluster",
+      "rarity": 16,
+      "density": 0.7,
+      "minY": -70,
+      "maxY": -10,
+      "size": 18,
+      "hosts": [
+        "granite",
+        "diorite"
+      ]
+    },
+    {
+      "id": "deep_ruby",
+      "type": "cluster",
+      "rarity": 80,
+      "density": 0.2,
+      "minY": -70,
+      "maxY": -10,
+      "size": 22,
+      "hosts": [
+        "marble"
+      ]
+    },
+    {
+      "id": "diamond",
+      "type": "pipe",
+      "rarity": 30,
+      "density": 0.15,
+      "minY": -64,
+      "maxY": 100,
+      "size": null,
+      "hosts": [
+        "gabbro"
+      ]
+    },
+    {
+      "id": "diorite_dike",
+      "type": "pipe",
+      "rarity": 300,
+      "density": 0.98,
+      "minY": -64,
+      "maxY": 180,
+      "size": null,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gabbro",
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff",
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite",
+        "quartzite",
+        "slate",
+        "phyllite",
+        "schist",
+        "gneiss",
+        "marble"
+      ]
+    },
+    {
+      "id": "emerald",
+      "type": "pipe",
+      "rarity": 80,
+      "density": 0.15,
+      "minY": -64,
+      "maxY": 100,
+      "size": null,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gabbro"
+      ]
+    },
+    {
+      "id": "fake_native_gold",
+      "type": "cluster",
+      "rarity": 16,
+      "density": 0.35,
+      "minY": -50,
+      "maxY": 70,
+      "size": 15,
+      "hosts": [
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite",
+        "granite",
+        "diorite",
+        "gabbro"
+      ]
+    },
+    {
+      "id": "gabbro_dike",
+      "type": "pipe",
+      "rarity": 300,
+      "density": 0.98,
+      "minY": -64,
+      "maxY": 180,
+      "size": null,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gabbro",
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff",
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite",
+        "quartzite",
+        "slate",
+        "phyllite",
+        "schist",
+        "gneiss",
+        "marble"
+      ]
+    },
+    {
+      "id": "gabbro_garnierite",
+      "type": "cluster",
+      "rarity": 20,
+      "density": 0.6,
+      "minY": -80,
+      "maxY": 0,
+      "size": 30,
+      "hosts": [
+        "gabbro"
+      ],
+      "indicator": {
+        "rarity": 0,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 7,
+        "blocks": [
+          "tfc:ore/small_garnierite"
+        ]
+      }
+    },
+    {
+      "id": "granite_dike",
+      "type": "pipe",
+      "rarity": 300,
+      "density": 0.98,
+      "minY": -64,
+      "maxY": 180,
+      "size": null,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gabbro",
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff",
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite",
+        "quartzite",
+        "slate",
+        "phyllite",
+        "schist",
+        "gneiss",
+        "marble"
+      ]
+    },
+    {
+      "id": "graphite",
+      "type": "cluster",
+      "rarity": 20,
+      "density": 0.4,
+      "minY": -30,
+      "maxY": 60,
+      "size": 20,
+      "hosts": [
+        "gneiss",
+        "marble",
+        "quartzite",
+        "schist"
+      ]
+    },
+    {
+      "id": "gravel",
+      "type": "disc",
+      "rarity": 30,
+      "density": 0.98,
+      "minY": -64,
+      "maxY": 100,
+      "size": 44,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gabbro",
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff",
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite",
+        "quartzite",
+        "slate",
+        "phyllite",
+        "schist",
+        "gneiss",
+        "marble"
+      ]
+    },
+    {
+      "id": "gypsum",
+      "type": "disc",
+      "rarity": 70,
+      "density": 0.3,
+      "minY": 40,
+      "maxY": 100,
+      "size": 25,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff"
+      ]
+    },
+    {
+      "id": "halite",
+      "type": "disc",
+      "rarity": 110,
+      "density": 0.85,
+      "minY": -45,
+      "maxY": -12,
+      "size": 35,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff"
+      ]
+    },
+    {
+      "id": "kaolin_disc",
+      "type": "kaolin_disc",
+      "rarity": 50,
+      "density": 1,
+      "minY": -7,
+      "maxY": 1,
+      "size": 18,
+      "hosts": [],
+      "indicator": {
+        "rarity": 10,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:plant/blood_lily"
+        ]
+      }
+    },
+    {
+      "id": "lapis_lazuli",
+      "type": "cluster",
+      "rarity": 30,
+      "density": 0.12,
+      "minY": -20,
+      "maxY": 80,
+      "size": 30,
+      "hosts": [
+        "limestone",
+        "marble"
+      ]
+    },
+    {
+      "id": "lignite",
+      "type": "disc",
+      "rarity": 160,
+      "density": 0.85,
+      "minY": -20,
+      "maxY": -8,
+      "size": 40,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff"
+      ]
+    },
+    {
+      "id": "montane_bismuthinite",
+      "type": "cluster",
+      "rarity": 24,
+      "density": 0.3,
+      "minY": 100,
+      "maxY": 220,
+      "size": 20,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff"
+      ],
+      "indicator": {
+        "rarity": 14,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_bismuthinite"
+        ]
+      }
+    },
+    {
+      "id": "montane_cassiterite",
+      "type": "cluster",
+      "rarity": 2,
+      "density": 0.4,
+      "minY": 80,
+      "maxY": 300,
+      "size": 15,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gabbro"
+      ],
+      "indicator": {
+        "rarity": 12,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_cassiterite"
+        ]
+      }
+    },
+    {
+      "id": "montane_cinnabar",
+      "type": "cluster",
+      "rarity": 14,
+      "density": 0.6,
+      "minY": 120,
+      "maxY": 280,
+      "size": 14,
+      "hosts": [
+        "quartzite",
+        "phyllite",
+        "gneiss",
+        "schist"
+      ]
+    },
+    {
+      "id": "montane_hematite",
+      "type": "cluster",
+      "rarity": 25,
+      "density": 0.4,
+      "minY": 90,
+      "maxY": 250,
+      "size": 20,
+      "hosts": [
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite"
+      ],
+      "indicator": {
+        "rarity": 24,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_hematite"
+        ]
+      }
+    },
+    {
+      "id": "montane_limonite",
+      "type": "cluster",
+      "rarity": 45,
+      "density": 0.4,
+      "minY": 90,
+      "maxY": 250,
+      "size": 20,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff"
+      ],
+      "indicator": {
+        "rarity": 24,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_limonite"
+        ]
+      }
+    },
+    {
+      "id": "montane_magnetite",
+      "type": "cluster",
+      "rarity": 45,
+      "density": 0.4,
+      "minY": 90,
+      "maxY": 250,
+      "size": 20,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff"
+      ],
+      "indicator": {
+        "rarity": 24,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_magnetite"
+        ]
+      }
+    },
+    {
+      "id": "montane_malachite",
+      "type": "cluster",
+      "rarity": 11,
+      "density": 0.25,
+      "minY": 40,
+      "maxY": 300,
+      "size": 20,
+      "hosts": [
+        "marble",
+        "limestone",
+        "chalk",
+        "dolomite"
+      ],
+      "indicator": {
+        "rarity": 14,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_malachite"
+        ]
+      }
+    },
+    {
+      "id": "montane_native_copper",
+      "type": "cluster",
+      "rarity": 16,
+      "density": 0.25,
+      "minY": 100,
+      "maxY": 300,
+      "size": 20,
+      "hosts": [
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite"
+      ],
+      "indicator": {
+        "rarity": 14,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_native_copper"
+        ]
+      }
+    },
+    {
+      "id": "montane_native_silver",
+      "type": "cluster",
+      "rarity": 7,
+      "density": 0.2,
+      "minY": 90,
+      "maxY": 280,
+      "size": 10,
+      "hosts": [
+        "granite",
+        "diorite"
+      ],
+      "indicator": {
+        "rarity": 12,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_native_silver"
+        ]
+      }
+    },
+    {
+      "id": "montane_sphalerite",
+      "type": "cluster",
+      "rarity": 20,
+      "density": 0.3,
+      "minY": 100,
+      "maxY": 220,
+      "size": 20,
+      "hosts": [
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite"
+      ],
+      "indicator": {
+        "rarity": 12,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_sphalerite"
+        ]
+      }
+    },
+    {
+      "id": "montane_tetrahedrite",
+      "type": "cluster",
+      "rarity": 3,
+      "density": 0.25,
+      "minY": 90,
+      "maxY": 270,
+      "size": 20,
+      "hosts": [
+        "quartzite",
+        "slate",
+        "phyllite",
+        "schist",
+        "gneiss",
+        "marble"
+      ],
+      "indicator": {
+        "rarity": 8,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_tetrahedrite"
+        ]
+      }
+    },
+    {
+      "id": "normal_bismuthinite",
+      "type": "cluster",
+      "rarity": 45,
+      "density": 0.6,
+      "minY": -80,
+      "maxY": 20,
+      "size": 40,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gabbro"
+      ],
+      "indicator": {
+        "rarity": 0,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 4,
+        "blocks": [
+          "tfc:ore/small_bismuthinite"
+        ]
+      }
+    },
+    {
+      "id": "normal_cinnabar",
+      "type": "cluster",
+      "rarity": 14,
+      "density": 0.6,
+      "minY": -70,
+      "maxY": 10,
+      "size": 18,
+      "hosts": [
+        "quartzite",
+        "phyllite",
+        "gneiss",
+        "schist"
+      ]
+    },
+    {
+      "id": "normal_garnierite",
+      "type": "cluster",
+      "rarity": 25,
+      "density": 0.3,
+      "minY": -80,
+      "maxY": 0,
+      "size": 18,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gabbro"
+      ],
+      "indicator": {
+        "rarity": 12,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_garnierite"
+        ]
+      }
+    },
+    {
+      "id": "normal_malachite",
+      "type": "cluster",
+      "rarity": 45,
+      "density": 0.5,
+      "minY": -30,
+      "maxY": 70,
+      "size": 30,
+      "hosts": [
+        "marble",
+        "limestone",
+        "chalk",
+        "dolomite"
+      ],
+      "indicator": {
+        "rarity": 25,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_malachite"
+        ]
+      }
+    },
+    {
+      "id": "normal_native_gold",
+      "type": "cluster",
+      "rarity": 90,
+      "density": 0.25,
+      "minY": 0,
+      "maxY": 70,
+      "size": 15,
+      "hosts": [
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite",
+        "granite",
+        "diorite",
+        "gabbro"
+      ],
+      "indicator": {
+        "rarity": 40,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_native_gold"
+        ]
+      }
+    },
+    {
+      "id": "normal_native_silver",
+      "type": "cluster",
+      "rarity": 25,
+      "density": 0.6,
+      "minY": -80,
+      "maxY": 20,
+      "size": 25,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gneiss",
+        "schist"
+      ],
+      "indicator": {
+        "rarity": 0,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 9,
+        "blocks": [
+          "tfc:ore/small_native_silver"
+        ]
+      }
+    },
+    {
+      "id": "normal_sphalerite",
+      "type": "cluster",
+      "rarity": 45,
+      "density": 0.6,
+      "minY": -80,
+      "maxY": 20,
+      "size": 40,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gabbro"
+      ],
+      "indicator": {
+        "rarity": 0,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 5,
+        "blocks": [
+          "tfc:ore/small_sphalerite"
+        ]
+      }
+    },
+    {
+      "id": "normal_tetrahedrite",
+      "type": "cluster",
+      "rarity": 40,
+      "density": 0.5,
+      "minY": -30,
+      "maxY": 70,
+      "size": 30,
+      "hosts": [
+        "quartzite",
+        "slate",
+        "phyllite",
+        "schist",
+        "gneiss",
+        "marble"
+      ],
+      "indicator": {
+        "rarity": 25,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_tetrahedrite"
+        ]
+      }
+    },
+    {
+      "id": "opal",
+      "type": "disc",
+      "rarity": 25,
+      "density": 0.2,
+      "minY": 40,
+      "maxY": 60,
+      "size": 8,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite"
+      ]
+    },
+    {
+      "id": "rich_native_gold",
+      "type": "cluster",
+      "rarity": 50,
+      "density": 0.5,
+      "minY": -80,
+      "maxY": 20,
+      "size": 40,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gabbro"
+      ],
+      "indicator": {
+        "rarity": 0,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 4,
+        "blocks": [
+          "tfc:ore/small_native_gold"
+        ]
+      }
+    },
+    {
+      "id": "ruby_marble_belt",
+      "type": "disc",
+      "rarity": 16,
+      "density": 1,
+      "minY": -40,
+      "maxY": -4,
+      "size": 50,
+      "hosts": [
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite",
+        "granite",
+        "diorite",
+        "gabbro",
+        "quartzite",
+        "slate",
+        "phyllite",
+        "schist",
+        "gneiss",
+        "marble"
+      ]
+    },
+    {
+      "id": "saltpeter",
+      "type": "disc",
+      "rarity": 110,
+      "density": 0.4,
+      "minY": 40,
+      "maxY": 100,
+      "size": 35,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff"
+      ]
+    },
+    {
+      "id": "sulfur",
+      "type": "disc",
+      "rarity": 4,
+      "density": 0.25,
+      "minY": -64,
+      "maxY": -45,
+      "size": 18,
+      "hosts": [
+        "granite",
+        "diorite",
+        "gabbro",
+        "quartzite",
+        "slate",
+        "phyllite",
+        "schist",
+        "gneiss",
+        "marble"
+      ]
+    },
+    {
+      "id": "surface_bismuthinite",
+      "type": "cluster",
+      "rarity": 48,
+      "density": 0.3,
+      "minY": 40,
+      "maxY": 100,
+      "size": 20,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff"
+      ],
+      "indicator": {
+        "rarity": 14,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_bismuthinite"
+        ]
+      }
+    },
+    {
+      "id": "surface_hematite",
+      "type": "cluster",
+      "rarity": 45,
+      "density": 0.4,
+      "minY": 10,
+      "maxY": 90,
+      "size": 20,
+      "hosts": [
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite"
+      ],
+      "indicator": {
+        "rarity": 24,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_hematite"
+        ]
+      }
+    },
+    {
+      "id": "surface_limonite",
+      "type": "cluster",
+      "rarity": 90,
+      "density": 0.4,
+      "minY": 10,
+      "maxY": 90,
+      "size": 20,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff"
+      ],
+      "indicator": {
+        "rarity": 24,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_limonite"
+        ]
+      }
+    },
+    {
+      "id": "surface_magnetite",
+      "type": "cluster",
+      "rarity": 90,
+      "density": 0.4,
+      "minY": 10,
+      "maxY": 90,
+      "size": 20,
+      "hosts": [
+        "shale",
+        "claystone",
+        "limestone",
+        "conglomerate",
+        "dolomite",
+        "chert",
+        "chalk",
+        "tuff"
+      ],
+      "indicator": {
+        "rarity": 24,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_magnetite"
+        ]
+      }
+    },
+    {
+      "id": "surface_malachite",
+      "type": "cluster",
+      "rarity": 48,
+      "density": 0.25,
+      "minY": 40,
+      "maxY": 100,
+      "size": 20,
+      "hosts": [
+        "marble",
+        "limestone",
+        "chalk",
+        "dolomite"
+      ],
+      "indicator": {
+        "rarity": 14,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_malachite"
+        ]
+      }
+    },
+    {
+      "id": "surface_native_copper",
+      "type": "cluster",
+      "rarity": 36,
+      "density": 0.25,
+      "minY": 40,
+      "maxY": 100,
+      "size": 20,
+      "hosts": [
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite"
+      ],
+      "indicator": {
+        "rarity": 14,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_native_copper"
+        ]
+      }
+    },
+    {
+      "id": "surface_sphalerite",
+      "type": "cluster",
+      "rarity": 40,
+      "density": 0.3,
+      "minY": 40,
+      "maxY": 100,
+      "size": 20,
+      "hosts": [
+        "rhyolite",
+        "basalt",
+        "andesite",
+        "dacite"
+      ],
+      "indicator": {
+        "rarity": 12,
+        "depth": 35,
+        "undergroundRarity": 1,
+        "undergroundCount": 0,
+        "blocks": [
+          "tfc:ore/small_sphalerite"
+        ]
+      }
+    },
+    {
+      "id": "sylvite",
+      "type": "disc",
+      "rarity": 60,
+      "density": 0.35,
+      "minY": 40,
+      "maxY": 100,
+      "size": 35,
+      "hosts": [
+        "shale",
+        "claystone",
+        "chert"
+      ]
+    },
+    {
+      "id": "tuff_sulfur",
+      "type": "disc",
+      "rarity": 2,
+      "density": 0.45,
+      "minY": 40,
+      "maxY": 200,
+      "size": 18,
+      "hosts": [
+        "tuff"
+      ]
+    }
+  ]
+}
