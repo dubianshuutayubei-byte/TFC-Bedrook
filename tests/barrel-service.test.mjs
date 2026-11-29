@@ -23,7 +23,8 @@ test("salt water and vinegar mix at the official 9:1 ratio to make brine",()=>{
  assert.equal(result.state.fluidId,"tfc:brine");
  assert.equal(result.state.fluidAmount,1000);
  assert.equal(result.remainingAmount,150);
- const partial=addBarrelFluid(initial,"tfc:vinegar",99);\n assert.equal(partial.state.fluidId,"tfc:brine");\n assert.equal(partial.state.fluidAmount,990);
+ const partial=addBarrelFluid(initial,"tfc:vinegar",99);
+ assert.equal(partial.state.fluidId,"tfc:brine");\n assert.equal(partial.state.fluidAmount,990);
 });
 
 test("milk and vinegar mix at the official 9:1 ratio to make milk vinegar",()=>{
