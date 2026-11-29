@@ -27,7 +27,7 @@ test("composter is a passive station with long-duration preserved jobs",()=>{
  assert.match(runtime,/"tfc:compost":\{name:"堆肥",nutrients:\{nitrogen:20,potassium:20\}\}/);
  assert.match(runtime,/const fertilizer=FERTILIZER_PROFILES\[held\?\.typeId\]/);
  assert.match(runtime,/applyFertilizer\(soil,fertilizer\.nutrients\)/);
- assert.equal(getStationRecipes("composter").length,2);
+ assert.equal(getStationRecipes("composter").length,24);
  assert.ok(getStationRecipes("composter").every(r=>r.durationTicks===240000));
 });
 
