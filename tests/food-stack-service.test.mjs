@@ -25,3 +25,15 @@ test("invalid or negative stack metadata safely defaults to fresh",()=>{
  assert.equal(readStackFreshness(["§0TFCFRESH:bad"]).freshness,100);
  assert.equal(readStackFreshness([]).freshness,100);
 });
+
+test("brined and pickled traits reduce food freshness decay",()=>{
+ const brined=writeStackFreshness(["§0TFCBARRELTRAITS:[\"brined\"]"],100,72000);
+ const pickled=writeStackFreshness(["§0TFCBARRELTRAITS:[\"brined\",\"pickled\"]"],100,72000);
+ const plain=writeStackFreshness([],100,72000);
+ const env={temperatureC:20,baseDecayPerHour:10};
+ const plainNext=advanceStackFreshness(plain,144000,env);
+ const brinedNext=advanceStackFreshness(brined,144000,env);
+ const pickledNext=advanceStackFreshness(pickled,144000,env);
+ assert.ok(brinedNext.food.freshness>plainNext.food.freshness);
+ assert.ok(pickledNext.food.freshness>brinedNext.food.freshness);
+});
