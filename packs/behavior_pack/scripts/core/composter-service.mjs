@@ -6,7 +6,7 @@
 export const COMPOSTER_CAPACITY = 16;
 export const DEFAULT_COMPOSTER_READY_TICKS = 240000;
 
-const GREEN_LOW = new Set(["tfc:alfalfa", "tfc:flower_cutting"]);
+const GREEN_LOW = new Set(["tfc:alfalfa"]);
 const GREEN_MEDIUM = new Set(["tfc:grain", "tfc:maize", "tfc:barley", "tfc:oat", "tfc:rye", "tfc:rice"]);
 const GREEN_HIGH = new Set([
   "tfc:vegetable", "tfc:fruit", "tfc:beet", "tfc:cabbage", "tfc:carrot",
