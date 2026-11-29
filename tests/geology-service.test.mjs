@@ -74,6 +74,7 @@ test("ore vein eligibility enforces source vertical range and host rock",()=>{
  assert.equal(evaluateOreVeinPlacement("missing",{sourceY:20,hostRock:"granite"}).reason,"unknown_vein");
 });
 test("kaolin vein requires the official biome tag rather than a host rock",()=>{
+ assert.deepEqual(getEligibleOreVeinProfiles({sourceY:0}),[]);
  assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:0,placementGroup:"veins"}).reason,"unsupported_placement_group");
  assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:0,placementGroup:"kaolin"}).eligible,true);
  assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:2,placementGroup:"kaolin"}).reason,"outside_vertical_range");
