@@ -12,8 +12,7 @@ const GREEN_HIGH = new Set([
   "tfc:vegetable", "tfc:fruit", "tfc:beet", "tfc:cabbage", "tfc:carrot",
   "tfc:garlic", "tfc:onion", "tfc:squash", "tfc:potato", "tfc:lentils",
   "tfc:soybean", "tfc:peanuts", "tfc:cassava", "tfc:green_beans", "tfc:pumpkin",
-  "tfc:melon", "tfc:tomato", "tfc:green_bell_pepper", "tfc:radish",
-  "tfc:maize", "tfc:barley", "tfc:oat", "tfc:rye", "tfc:rice"
+  "tfc:melon", "tfc:tomato", "tfc:green_bell_pepper", "tfc:radish"
 ]);
 const BROWN_LOW = new Set([
   "minecraft:oak_leaves", "minecraft:spruce_leaves", "minecraft:birch_leaves",
