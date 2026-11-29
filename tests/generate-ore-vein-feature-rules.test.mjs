@@ -80,3 +80,11 @@ test("official TFC catalogue emits only deterministic, matching feature rules", 
     assert.match(rule.description.places_feature, /^tfc:ore_vein_[a-z0-9_]+_(?:feature|scatter_feature)$/);
   }
 });
+
+test("weighted profiles attach their scatter wrapper rather than a nonexistent direct ore feature", () => {
+  const files = buildOreVeinFeatureRuleFiles({ veins: [
+    { id: "weighted", rarity: 12, minY: 10, maxY: 80, placementGroups: ["veins"] },
+  ] }, ["ore_vein_weighted_scatter_feature.json"]);
+  const rule = JSON.parse(files["ore_vein_weighted_rule.json"])["minecraft:feature_rules"];
+  assert.equal(rule.description.places_feature, "tfc:ore_vein_weighted_scatter_feature");
+});
