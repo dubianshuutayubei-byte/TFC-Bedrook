@@ -87,6 +87,8 @@ GitHub ActionsでJSON・manifestの静的検査、JavaScript構文検査、Node.
 - [金属容器位置キーのテスト](tests/metal-vessel-key.test.mjs)
 - [るつぼ・鋳型の保存付き統合サービス](packs/behavior_pack/scripts/core/metal-vessel-runtime-service.mjs)
 - [るつぼ・鋳型統合サービスのテスト](tests/metal-vessel-runtime-service.test.mjs)
+- [鋳造品と加熱インゴットの接続](packs/behavior_pack/scripts/core/metal-vessel-item-bridge.mjs)
+- [鋳造品アイテム接続テスト](tests/metal-vessel-item-bridge.test.mjs)
 - [焚き火・燃焼ランタイムモデル](packs/behavior_pack/scripts/core/firepit-service.mjs)
 - [焚き火・燃焼テスト](tests/firepit-service.test.mjs)
 - [GitHub Actions workflow](.github/workflows/static-validation.yml)
