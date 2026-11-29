@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -83,6 +83,27 @@ test("weighted ore replacement mirrors TFC IWeighted selection and supports sing
  assert.equal(chooseOreVeinReplacement("normal_native_gold","tfc:rock/raw/marble",()=>0),null);
  assert.throws(()=>chooseOreVeinReplacement("normal_native_gold","tfc:rock/raw/granite",()=>1),RangeError);
 });
+test("every configured ore vein replacement target has a registered Bedrock block definition",()=>{
+ const blockRoot=join(root,"packs/behavior_pack/blocks");
+ const identifiers=new Set();
+ const visit=directory=>{
+  for(const entry of readdirSync(directory,{withFileTypes:true})){
+   const path=join(directory,entry.name);
+   if(entry.isDirectory()){visit(path);continue;}
+   if(!entry.isFile()||!entry.name.endsWith(".json"))continue;
+   const definition=JSON.parse(readFileSync(path,"utf8"));
+   const id=definition?.["minecraft:block"]?.description?.identifier;
+   if(typeof id==="string")identifiers.add(id);
+  }
+ };
+ visit(blockRoot);
+ const missing=[];
+ for(const vein of database.veins)for(const group of vein.replacementGroups??[])for(const output of group.with??[]){
+  if(!identifiers.has(output.block))missing.push(vein.id+": "+output.block);
+ }
+ assert.deepEqual(missing,[]);
+});
+
 test("all 52 source veins preserve their exact replacement groups and weighted outputs",()=>{
  for(const source of database.veins){
   const runtime=getOreVeinProfile(source.id);
