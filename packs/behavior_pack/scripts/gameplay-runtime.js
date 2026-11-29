@@ -656,7 +656,8 @@ async function composterStation(player,block){
  state=advanceComposterState(state,{nowTick:now,...environment});
  writeWorldState(key,state);
  const readyTicks=calculateComposterReadyTicks(environment),elapsed=Math.max(0,now-state.lastUpdateTick);
- const progress=state.rotten?0:state.ready?100:Math.min(99,Math.floor(elapsed/readyTicks*100));
+ const full=state.green>=16&&state.brown>=16;
+ const progress=state.rotten?0:state.ready?100:full?Math.min(99,Math.floor(elapsed/readyTicks*100)):0;
  const status=state.rotten?"§c腐敗":state.ready?"§a熟成完了":state.green===16&&state.brown===16?"§e熟成中":"§7素材投入待ち";
  const form=new ActionFormData().title("コンポスター").body(
   status+"\n緑素材: "+state.green+" / 16\n茶素材: "+state.brown+" / 16\n熟成進捗: "+progress+"%\n必要時間: 約"+Math.ceil(readyTicks/24000)+"日"+
