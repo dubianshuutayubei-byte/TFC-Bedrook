@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { evaluateOfficialFaunaHabitat } from "../packs/behavior_pack/scripts/core/fauna-service.mjs";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const habitat=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-fauna-habitat-1.21x.json"),"utf8"));
 const roster=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/fauna-roster.json"),"utf8"));
@@ -118,4 +119,20 @@ test("freshwater fish season and river-ignoring flags are preserved separately f
  for(const id of ["isopod","lobster","horseshoe_crab","cod","pufferfish","tropical_fish","jellyfish","orca","dolphin","manatee","squid","octopoteuthis"]){
   assert.notEqual(byId[id].ignoreRivers,true,id+" marine/deep-water habitat must not inherit freshwater seasonal semantics");
  }
+});
+
+
+test("official habitat evaluator treats empty strings, booleans, and non-finite measurements as missing",()=>{
+ const profile={minTemperatureC:0,maxTemperatureC:30};
+ for(const value of ["", "   ", true, false, NaN, Infinity, null]){
+  const result=evaluateOfficialFaunaHabitat(profile,{temperatureC:value});
+  assert.deepEqual(result.missing,["temperatureC"],String(value));
+  assert.equal(result.suitable,false,String(value));
+ }
+});
+
+test("official habitat evaluator accepts finite numeric strings without coercing booleans",()=>{
+ const profile={minTemperatureC:0,maxTemperatureC:30};
+ assert.equal(evaluateOfficialFaunaHabitat(profile,{temperatureC:"12.5"}).suitable,true);
+ assert.deepEqual(evaluateOfficialFaunaHabitat(profile,{temperatureC:"-1"}).failures,["temperature_low"]);
 });
