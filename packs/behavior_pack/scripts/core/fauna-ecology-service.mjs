@@ -70,3 +70,26 @@ export function getFaunaEscapeImpulse(origin, threat, horizontalStrength = 0.55,
     verticalStrength: signedVertical
   });
 }
+
+/** Select the nearest valid candidate in 3D space within the supplied radius. */
+export function getNearestFaunaCandidate(origin, candidates, maximumDistance) {
+  if (!origin?.location || !Array.isArray(candidates)) return null;
+  const radius = Number(maximumDistance);
+  if (!Number.isFinite(radius) || radius < 0) return null;
+  const limitSquared = radius * radius;
+  let nearest = null;
+  let nearestDistanceSquared = limitSquared;
+  for (const candidate of candidates) {
+    if (!candidate?.location) continue;
+    const dx = Number(candidate.location.x) - Number(origin.location.x);
+    const dy = Number(candidate.location.y) - Number(origin.location.y);
+    const dz = Number(candidate.location.z) - Number(origin.location.z);
+    if (![dx, dy, dz].every(Number.isFinite)) continue;
+    const distanceSquared = dx * dx + dy * dy + dz * dz;
+    if (distanceSquared <= nearestDistanceSquared) {
+      nearest = candidate;
+      nearestDistanceSquared = distanceSquared;
+    }
+  }
+  return nearest;
+}
