@@ -36,12 +36,6 @@ export const PROCESSING_RECIPES = Object.freeze({
  smokehouse:Object.freeze([
   Object.freeze({id:"tfc:smoked_meat",station:"smokehouse",title:"肉を燻製",description:"隣接する焚き火の煙と落ち葉で肉を燻製保存します。",inputs:Object.freeze({"tfc:raw_meat":1,"minecraft:oak_leaves":2}),outputs:Object.freeze({"tfc:smoked_meat":1}),minimumTemperatureC:20,durationTicks:18000})
  ]),
- composter:Object.freeze([
-  Object.freeze({id:"tfc:compost_from_vegetables",station:"composter",title:"野菜から堆肥を作る",description:"緑の素材と茶色の素材を長時間発酵させます。",inputs:Object.freeze({"tfc:vegetable":4,"minecraft:oak_leaves":16}),outputs:Object.freeze({"tfc:compost":1}),minimumTemperatureC:0,durationTicks:240000}),
-  Object.freeze({id:"tfc:compost_from_fruit",station:"composter",title:"果物から堆肥を作る",description:"果物と落ち葉を長時間発酵させます。",inputs:Object.freeze({"tfc:fruit":4,"minecraft:oak_leaves":16}),outputs:Object.freeze({"tfc:compost":1}),minimumTemperatureC:0,durationTicks:240000}),
-  ...["tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:lentils","tfc:soybean","tfc:peanuts","tfc:cassava","tfc:green_beans","tfc:pumpkin","tfc:tomato","tfc:green_bell_pepper","tfc:radish"].map(item=>Object.freeze({id:"tfc:compost_from_"+item.slice(4),station:"composter",title:item.slice(4)+"から堆肥を作る",description:"収穫した野菜4個と落ち葉16個を長時間発酵させます。",inputs:Object.freeze({[item]:4,"minecraft:oak_leaves":16}),outputs:Object.freeze({"tfc:compost":1}),minimumTemperatureC:0,durationTicks:240000})),
-  ...["tfc:grain","tfc:maize","tfc:barley","tfc:oat","tfc:rye","tfc:rice"].map(item=>Object.freeze({id:"tfc:compost_from_"+item.slice(4),station:"composter",title:item.slice(4)+"から堆肥を作る",description:"穀物8個と落ち葉16個を長時間発酵させます。",inputs:Object.freeze({[item]:8,"minecraft:oak_leaves":16}),outputs:Object.freeze({"tfc:compost":1}),minimumTemperatureC:0,durationTicks:240000}))
- ]),
  anvil:Object.freeze([
   Object.freeze({id:"tfc:copper_sheet",station:"anvil",title:"銅板を成形",description:"鍛造温度以上の加熱済み銅インゴットを成形します。",inputs:Object.freeze({"tfc:heated_copper_ingot":1}),outputs:Object.freeze({"tfc:copper_sheet":1}),minimumTemperatureC:648,durationTicks:60}),
   Object.freeze({id:"tfc:bronze_sheet",station:"anvil",title:"青銅板を成形",description:"鍛造温度以上の加熱済み青銅インゴットを成形します。",inputs:Object.freeze({"tfc:heated_bronze_ingot":1}),outputs:Object.freeze({"tfc:bronze_sheet":1}),minimumTemperatureC:570,durationTicks:60}),
