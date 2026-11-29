@@ -49,3 +49,13 @@ test("soil runtime scales rain, evaporation and irrigation by elapsed in-game ti
   assert.match(runtime,/next\.hydration\+0\.5\*elapsedHours/);
   assert.match(runtime,/next\.lastUpdateGameTick=nowGameTick/);
 });
+
+test("crop growth, soil water use and nutrient effects are scaled by elapsed in-game hours",()=>{
+  assert.match(runtime,/const nowGameTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
+  assert.match(runtime,/calculateElapsedSoilHours\(lastUpdate,nowGameTick\)/);
+  assert.match(runtime,/advanceCropGrowthProgress\(Number\(readWorldState\(progressKey,0\)\),evaluation\.growthMultiplier,25\*elapsedHours\)/);
+  assert.match(runtime,/soil\.hydration-2\*evaluation\.growthMultiplier\*elapsedHours/);
+  assert.match(runtime,/applyCropNutrientEffects\(soil,profile\.nutrientEffects,evaluation\.growthMultiplier\*elapsedHours\)/);
+  assert.match(runtime,/posKey\(top,"crop_last_update"\)/);
+  assert.match(runtime,/posKey\(block,"crop_last_update"\)/);
+});
