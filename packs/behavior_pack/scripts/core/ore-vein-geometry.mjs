@@ -66,7 +66,6 @@ function inside3D(balls,x,y,z){
  let field=0;
  for(const ball of balls){
   const dx=x-ball.x,dy=y-ball.y,dz=z-ball.z,distanceSquared=dx*dx+dy*dy+dz*dz;
-  if(distanceSquared===0)return true;
   field+=ball.weight*Math.abs(ball.weight)/distanceSquared;
   if(field>1)return true;
  }
