@@ -27,6 +27,7 @@ test("prospecting summary classifies ore samples by count",()=>{
  assert.throws(()=>summarizeOreSamples([]),TypeError);
 });
 
+import { createTfcRockColumnProfile } from "../packs/behavior_pack/scripts/core/rock-strata-profiles.mjs";
 import { TFC_ROCK_TYPES, TFC_ROCK_LAYER_SETTINGS, getRockCategory, getUnderlyingRockCandidates, createRockStrataProfile, sampleTfcRockStrata } from "../packs/behavior_pack/scripts/core/rock-strata-profiles.mjs";
 import { selectRockColumnLayer } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
 
@@ -157,4 +158,19 @@ test("TFC ChooseRocks region selection prioritizes nearest volcanic and uplift p
 test("uplift strata follow the official uplift to low-grade to high-grade path",()=>{
  const uplift=sampleTfcRockStrata("uplift",{layerCount:3,random:()=>0});
  assert.deepEqual(uplift.layers.map(layer=>layer.rock),["diorite","phyllite","gneiss"]);
+});
+
+test("regional TFC rock graph produces contiguous depth-addressable columns",()=>{
+ const column=createTfcRockColumnProfile("land",{layerCount:3,layerThickness:32,thicknessVariance:0,random:()=>0});
+ assert.deepEqual(column.layers.map(layer=>[layer.minDepth,layer.maxDepth,layer.rock]),[[0,31,"chalk"],[32,63,"marble"],[64,95,"gneiss"]]);
+ assert.equal(column.surfaceRock,"chalk");
+ assert.equal(column.depth,95);
+ assert.equal(selectRockColumnLayer(column,0),"chalk");
+ assert.equal(selectRockColumnLayer(column,32),"marble");
+ assert.equal(selectRockColumnLayer(column,95),"gneiss");
+ assert.equal(selectRockColumnLayer(column,96),"minecraft:stone");
+});
+test("regional rock columns validate thickness settings",()=>{
+ assert.throws(()=>createTfcRockColumnProfile("land",{layerThickness:0}),RangeError);
+ assert.throws(()=>createTfcRockColumnProfile("land",{thicknessVariance:-1}),RangeError);
 });
