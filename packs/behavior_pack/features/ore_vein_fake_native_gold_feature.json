@@ -1,0 +1,53 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_fake_native_gold_feature"
+    },
+    "count": 15,
+    "replace_rules": [
+      {
+        "places_block": "tfc:ore/pyrite/rhyolite",
+        "may_replace": [
+          "tfc:rock/raw/rhyolite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/pyrite/basalt",
+        "may_replace": [
+          "tfc:rock/raw/basalt"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/pyrite/andesite",
+        "may_replace": [
+          "tfc:rock/raw/andesite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/pyrite/dacite",
+        "may_replace": [
+          "tfc:rock/raw/dacite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/pyrite/granite",
+        "may_replace": [
+          "tfc:rock/raw/granite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/pyrite/diorite",
+        "may_replace": [
+          "tfc:rock/raw/diorite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/pyrite/gabbro",
+        "may_replace": [
+          "tfc:rock/raw/gabbro"
+        ]
+      }
+    ]
+  }
+}
