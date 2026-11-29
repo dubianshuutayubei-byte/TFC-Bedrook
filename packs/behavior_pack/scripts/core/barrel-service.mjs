@@ -2,7 +2,7 @@ export const BARREL_CAPACITY_MB = 1000;
 export const BARREL_RECIPES = Object.freeze([
  Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],outputType:"same",outputTrait:"brined",durationTicks:3000,requiresSeal:true}),
  Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],outputType:"same",outputTrait:"pickled",durationTicks:3000,requiresSeal:true}),
- Object.freeze({id:"tfc:ferment_fruit",inputType:"tfc:fruit",fluidId:"tfc:water",fluidAmount:500,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:alcohol_vessel",outputTrait:null,durationTicks:60000,requiresSeal:true}),
+ Object.freeze({id:"tfc:ferment_fruit",inputType:"food",inputItems:["tfc:fruit","tfc:melon"],fluidId:"tfc:water",fluidAmount:500,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:alcohol_vessel",outputTrait:null,durationTicks:60000,requiresSeal:true}),
  Object.freeze({id:"tfc:make_vinegar",inputType:"food",inputItems:["tfc:fruit","tfc:melon"],fluidId:"tfc:alcohol",fluidAmount:250,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:vinegar_vessel",outputTrait:null,durationTicks:6000,requiresSeal:true}),
  Object.freeze({id:"tfc:curdle_milk",inputType:"tfc:milk_bottle",fluidId:"tfc:vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:curdled_milk_vessel",outputTrait:null,durationTicks:12000,requiresSeal:true}),
  Object.freeze({id:"tfc:make_cheese",inputType:"tfc:curdled_milk_vessel",fluidId:null,fluidAmount:0,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputTrait:null,durationTicks:24000,requiresSeal:true})
@@ -55,7 +55,16 @@ export function addBarrelFluid(input,fluidId,amount) {
  if(state.job)return {ok:false,reason:"processing",state};
  if(state.output)return {ok:false,reason:"output_waiting",state};
  if(typeof fluidId!=="string"||!fluidId.includes(":")||!Number.isInteger(amount)||amount<1)return {ok:false,reason:"invalid_fluid",state};
- if(state.fluidId&&state.fluidId!==fluidId)return {ok:false,reason:"different_fluid",state};
+ if(state.fluidId&&state.fluidId!==fluidId){
+  const saltWaterAmount=state.fluidId==="tfc:salt_water"?state.fluidAmount:fluidId==="tfc:salt_water"?amount:0;
+  const vinegarAmount=state.fluidId==="tfc:vinegar"?state.fluidAmount:fluidId==="tfc:vinegar"?amount:0;
+  if(!saltWaterAmount||!vinegarAmount)return {ok:false,reason:"different_fluid",state};
+  if(saltWaterAmount!==vinegarAmount*9)return {ok:false,reason:"ratio",state};
+  const brineAmount=saltWaterAmount+vinegarAmount;
+  if(brineAmount>BARREL_CAPACITY_MB)return {ok:false,reason:"full",state};
+  state.fluidId="tfc:brine";state.fluidAmount=brineAmount;
+  return {ok:true,state,mixed:true};
+ }
  if(state.fluidAmount+amount>BARREL_CAPACITY_MB)return {ok:false,reason:"full",state};
  state.fluidId=fluidId;state.fluidAmount+=amount;
  return {ok:true,state};
