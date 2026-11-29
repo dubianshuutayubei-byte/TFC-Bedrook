@@ -21,7 +21,7 @@ test("weather changes feed regional rainfall into soil hydration", () => {
 
 test("crop growth consumes hydration and applies each crop's NPK effects", () => {
   assert.match(runtime, /soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*elapsedHours\)/);
-  assert.match(runtime, /applyCropNutrientEffects\(soil,profile\.nutrientEffects,evaluation\.growthMultiplier\*elapsedHours\)/);
+  assert.match(runtime, /advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
   assert.match(profiles, /"lentils":\s*\{[\s\S]*?"nitrogen": 0\.8/);
   assert.match(profiles, /"soybean":\s*\{[\s\S]*?"nitrogen": 0\.8/);
 });
