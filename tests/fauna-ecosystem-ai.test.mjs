@@ -426,3 +426,17 @@ test("crocodile retains its predator combat AI while gaining amphibious movement
  assert.equal(c["minecraft:navigation.walk"],undefined);
  assert.equal(c["minecraft:movement.basic"],undefined);
 });
+
+
+test("orca is registered as an aquatic predator with marine prey targeting",()=>{
+ const orca=entities.find(entry=>entry.name==="orca.json");
+ assert.ok(orca,"orca entity definition must exist");
+ assert.ok(familyOf(orca).includes("tfc_predator"));
+ const components=orca.entity.components;
+ const targets=components["minecraft:behavior.nearest_attackable_target"]?.entity_types??[];
+ for(const family of ["tfc_small_fish","fish","squid","dolphin"]){
+  assert.ok(targets.some(entry=>entry.filters?.value===family),`orca must target ${family}`);
+ }
+ assert.ok(components["minecraft:behavior.melee_attack"],"orca needs pursuit/attack behavior");
+ assert.ok(getFaunaPrey("orca").includes("dolphin"));
+});
