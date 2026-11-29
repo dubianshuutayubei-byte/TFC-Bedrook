@@ -5,9 +5,9 @@ import {
  getOreRegisteredItemIds,getOreProcessingCatalog
 } from "../packs/behavior_pack/scripts/core/ore-processing-service.mjs";
 
-test("official TFC ore catalogue covers all 31 Ore enum entries",()=>{
+test("official TFC ore catalogue covers all 32 Ore enum entries",()=>{
  const catalog=getOreProcessingCatalog();
- assert.equal(catalog.length,31);
+ assert.equal(catalog.length,32);
  assert.equal(new Set(catalog.map(x=>x.id)).size,31);
  assert.equal(getOreProcessingProfile("native_copper").type,"graded");
  assert.equal(getOreProcessingProfile("gypsum").type,"normal");
