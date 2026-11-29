@@ -1,0 +1,23 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_cryolite_feature"
+    },
+    "count": 18,
+    "replace_rules": [
+      {
+        "places_block": "tfc:ore/cryolite/granite",
+        "may_replace": [
+          "tfc:rock/raw/granite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/cryolite/diorite",
+        "may_replace": [
+          "tfc:rock/raw/diorite"
+        ]
+      }
+    ]
+  }
+}
