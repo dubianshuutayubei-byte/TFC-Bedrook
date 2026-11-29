@@ -909,3 +909,10 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - getOreHeatingProfile() と getOreHeatingProfiles() を追加。合計48通りの鉱石×入力形態を検証するテストを追加。
 - 現段階はレシピ計算データのみ。Bedrockのるつぼ/液体容量/鋳型/金属流体へのランタイム接続は未実装。JavaのFluidStackとBedrock側の表現差も残る。
 - 公式参照: https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/data/java/net/dries007/tfc/data/recipes/HeatRecipes.java
+
+
+### 鉱石加熱温度の公式レシピ同期（2026-11-29）
+- TFC 1.21.x生成済み heating/ore レシピ48件（12金属鉱石×小鉱石片/poor/normal/rich）を照合。
+- 出力量は小鉱石片10 mB、poor 15 mB、normal 25 mB、rich 35 mB。鉱石別加熱温度を鉱石データへ明示し、旧 metals.json の温度値に暗黙依存しない構造へ変更。
+- 鉱石ごとの加熱温度：native_copper 1080°C、native_gold 1060°C、hematite/magnetite/limonite 1535°C、native_silver 961°C、cassiterite 230°C、bismuthinite 270°C、garnierite 1453°C、malachite/tetrahedrite 1080°C、sphalerite 420°C。
+- 現状は加熱レシピデータと純粋な結果解決まで。Bedrock内のるつぼブロックUI・溶融流体の保管/合金化/鋳型への注入は未接続。
