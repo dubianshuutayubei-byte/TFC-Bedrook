@@ -41,7 +41,7 @@ export function chooseOreVeinReplacement(veinId,hostBlock,random=Math.random){
   cumulative+=weight;
   if(target<cumulative)return entry.block;
  }
- return group.with.filter(entry=>weightOf(entry)>0).at(-1)?.block??null;
+ return group.with.filter(entry=>weightOf(entry)>0).slice(-1)[0]?.block??null;
 }
 /** sourceY is original Java TFC Y; never pass Bedrock Y without a conversion. */
 export function getEligibleOreVeinProfiles({hostRock,sourceY,placementGroup,biomeTags=[]}={}){
@@ -51,7 +51,7 @@ export function getEligibleOreVeinProfiles({hostRock,sourceY,placementGroup,biom
  return TFC_ORE_VEIN_PROFILES.filter(profile=>{
   if(y<profile.minY||y>profile.maxY)return false;
   if(placementGroup&&!profile.placementGroups.includes(String(placementGroup)))return false;
-  if(profile.hostRocks.length===0)return profile.id==="kaolin_disc"&&(profile.placementGroups.includes("kaolin")||tags.has("tfc:kaolin_clay_spawns_in"));
+  if(profile.hostRocks.length===0)return profile.id==="kaolin_disc"&&(String(placementGroup??"")==="kaolin"||tags.has("tfc:kaolin_clay_spawns_in"));
   return profile.hostRocks.includes(rock);
  });
 }
