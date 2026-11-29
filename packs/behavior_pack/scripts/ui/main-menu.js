@@ -45,8 +45,8 @@ async function showFieldGuide(player) {
     .button("焚き火・燃料・温度")
     .button("設備・加工ジョブ")
     .button("金属の加熱・冷却")
-    .button("実装状況・トラブル対応")
     .button("皮素材・革加工")
+    .button("実装状況・トラブル対応")
     .button("戻る");
   const response = await showForm(player, form);
   if (!response || response.canceled) return;
