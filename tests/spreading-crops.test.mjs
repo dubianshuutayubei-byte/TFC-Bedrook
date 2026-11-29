@@ -10,7 +10,7 @@ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runti
 test("pumpkin and melon mature crops can spread up to two fruit blocks",()=>{
  assert.match(runtime,/function trySpreadFruit\(block,profile\)/);
  assert.match(runtime,/if\(existing>=2\|\|candidates\.length===0\|\|Math\.random\(\)>=0\.2\)return/);
- assert.match(runtime,/if\(age>=3\)\{if\(profile\.spreading\)trySpreadFruit\(block,profile\);return;\}/);
+ assert.match(runtime,/if\(age>=3\)\{writeWorldState\(soilKey\(block\.below\(\)\),soil\);if\(profile\.spreading\)trySpreadFruit\(block,profile\);return;\}/);
  assert.equal(read("packs/behavior_pack/data/crops.json").pumpkin.fruitBlock,"tfc:pumpkin_fruit");
  assert.equal(read("packs/behavior_pack/data/crops.json").melon.fruitBlock,"tfc:melon_fruit");
 });
