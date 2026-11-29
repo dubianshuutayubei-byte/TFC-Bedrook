@@ -50,11 +50,8 @@ test("egg laying uses a nearby nest box and commits only when its state update s
 
 
 test("every hatchable bird egg maps to a real juvenile entity with matching lifecycle events",()=>{
- const fs=require("node:fs");
- const path=require("node:path");
  for(const species of ["chicken","duck","quail"]){
-  const entityPath=path.join(root,"packs/behavior_pack/entities/"+species+".json");
-  const entity=JSON.parse(fs.readFileSync(entityPath,"utf8"))["minecraft:entity"];
+  const entity=JSON.parse(readFileSync(join(root,"packs/behavior_pack/entities/"+species+".json"),"utf8"))["minecraft:entity"];
   assert.equal(entity.description.identifier,"tfc:"+species,species+" entity identifier");
   assert.ok(entity.component_groups?.["tfc:juvenile"],species+" juvenile component group");
   assert.deepEqual(entity.events?.["tfc:spawn_baby"]?.add?.component_groups,["tfc:juvenile"],species+" hatch event");
