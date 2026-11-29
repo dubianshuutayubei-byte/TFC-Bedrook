@@ -91,7 +91,7 @@ export function chooseOreReplacementBlock(profile,hostBlockId,random=Math.random
  const total=options.reduce((sum,option)=>sum+Number(option.weight??1),0);
  let cursor=roll*total;
  for(const option of options){cursor-=Number(option.weight??1);if(cursor<0)return option.block;}
- return options.at(-1).block;
+ return options[options.length-1].block;
 }
 
 /**
