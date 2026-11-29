@@ -117,3 +117,10 @@ test("sealed pickled food gains vinegar preservation and loses it when opened",(
  state=toggleBarrelSeal(state).state;
  assert.ok(!state.item.traits.includes("preserved_in_vinegar"));
 });
+
+test("rotten food cannot enter brining or alcohol fermentation recipes",()=>{
+ const rottenFruit=createBarrelState({item:{id:"tfc:fruit",amount:1,freshness:0},fluidId:"tfc:water",fluidAmount:500,sealed:true});
+ assert.equal(findBarrelRecipe(rottenFruit),null);
+ const rottenMeat=createBarrelState({item:{id:"tfc:raw_meat",amount:1,freshness:0},fluidId:"tfc:brine",fluidAmount:125,sealed:true});
+ assert.equal(findBarrelRecipe(rottenMeat),null);
+});
