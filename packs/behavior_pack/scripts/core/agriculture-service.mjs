@@ -152,11 +152,22 @@ export function inferSoilFertilityClassFromBiomeId(biomeId) {
   return "entisol";
 }
 
-/** Convert the weakest nutrient sufficiency recorded during a crop's life into a conservative harvest count. */
+/** Accumulate nutrient satisfaction weighted by actual crop growth, as TFC does for yield. */
+export function accumulateCropYieldQuality(previousQuality, previousWeight, nutrientSatisfaction, growthWeight) {
+  const weight = Math.max(0, finiteOr(previousWeight, 0));
+  const addedWeight = Math.max(0, finiteOr(growthWeight, 0));
+  const quality = clamp(finiteOr(nutrientSatisfaction, 0), 0, 1);
+  if (addedWeight <= 0) return { quality: clamp(finiteOr(previousQuality, 1), 0, 1), weight };
+  const totalWeight = weight + addedWeight;
+  const totalQuality = clamp(finiteOr(previousQuality, 1), 0, 1) * weight + quality * addedWeight;
+  return { quality: totalQuality / totalWeight, weight: totalWeight };
+}
+
+/** TFC's crop yield factor interpolates from 20% to 100% based on accumulated nutrient satisfaction. */
 export function calculateCropYield(baseYield, nutrientFactor) {
   const base = Math.max(1, Math.floor(finiteOr(baseYield, 1)));
   const quality = clamp(finiteOr(nutrientFactor, 1), 0, 1);
-  return Math.max(1, Math.floor(base * (0.4 + 0.6 * quality)));
+  return Math.max(1, Math.floor(base * (0.2 + 0.8 * quality)));
 }
 
 
