@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+
+function sectionBetween(start,end){
+ const from=runtime.indexOf(start);
+ const to=runtime.indexOf(end,from);
+ assert.ok(from>=0,"missing section: "+start);
+ assert.ok(to>from,"missing end section: "+end);
+ return runtime.slice(from,to);
+}
+
+test("nest box block component connects incubation tick and player interaction",()=>{
+ assert.match(runtime,/registerCustomComponent\("tfc:nest_box_interaction",\{onPlayerInteract:a=>\{if\(a\.player\)void nestBoxInteract\(a\.player,a\.block\);\},onTick:a=>nestBoxTick\(a\.block\)\}\)/);
+ assert.match(runtime,/function nestBoxTick\(block\)/);
+ assert.match(runtime,/advanceNestBoxIncubation\(stored,elapsed\)/);
+});
+
+test("nest box incubation only hatches fertilized supported bird eggs",()=>{
+ const tick=sectionBetween("function nestBoxTick(block){","async function nestBoxInteract(player,block){");
+ assert.match(tick,/!egg\.fertilized\|\|!egg\.hatchReady/);
+ assert.match(tick,/\["chicken","duck","quail"\]\.includes\(egg\.species\)/);
+ assert.match(tick,/spawnEntity\(entityType,hatchLocation\)/);
+ assert.match(tick,/createAnimalOffspringState\(\{familiarity:0\},egg\.species,"unknown",day\)/);
+});
+
+test("egg collection reloads authoritative nest state after the asynchronous form closes",()=>{
+ const interaction=sectionBetween("async function nestBoxInteract(player,block){","function tickArmadilloScuteProduction");
+ const awaited=interaction.indexOf("await form.show(player)");
+ const reload=interaction.indexOf("const current=readWorldState",awaited);
+ const removal=interaction.indexOf("takeNestBoxEgg(current,available.id)",reload);
+ assert.ok(awaited>=0&&reload>awaited&&removal>reload,"must reread after UI await and remove from latest state");
+ assert.match(interaction,/find\(egg=>!egg\.fertilized\)/);
+ assert.match(interaction,/writeWorldState\(key,next\)/);
+});
+
+test("egg laying uses a nearby nest box and commits only when its state update succeeds",()=>{
+ const laying=sectionBetween("function layAnimalEgg(entity,state,profile,currentDay){","function runFaunaPredatorPreyInteraction");
+ assert.match(laying,/findNearbyNestBox\(entity,4\)/);
+ assert.match(laying,/addNestBoxEgg\(stored/);
+ assert.match(laying,/nearbyBreedingPair\(nest,entity\.typeId\)/);
+ assert.match(laying,/if\(!writeWorldState\(key,next\)\)return state/);
+ assert.match(laying,/recordEggLaid\(state,currentDay,eggUseOptions\)/);
+});
