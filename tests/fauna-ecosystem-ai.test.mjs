@@ -90,3 +90,34 @@ test("predator and prey runtime uses one bounded local entity query for both dir
  assert.match(handler,/bySpecies\.get\(predator\)/);
  assert.doesNotMatch(handler,/for\(const (?:prey|predator)[^}]*getEntities/s,"must not query the world separately for each species");
 });
+
+test("all custom freshwater fish implement the shared TFC fish water and bucket contract", () => {
+ const source=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json"),"utf8"));
+ assert.equal(source.entries.length,16,"official freshwater fish source inventory must remain complete");
+ const custom=source.entries.filter(entry=>entry.id!=="salmon");
+ assert.equal(custom.length,15,"salmon is intentionally supplied by the vanilla adapter");
+ for(const fish of custom){
+  const entity=JSON.parse(readFileSync(join(folder,fish.id+".json"),"utf8"))["minecraft:entity"];
+  const components=entity.components??{};
+  const family=components["minecraft:type_family"]?.family??[];
+  assert.ok(family.includes("tfc_aquatic"),fish.id+" must be in the aquatic family");
+  assert.ok(family.includes("tfc_small_fish"),fish.id+" must be in the shared small-fish family");
+  assert.ok(components["minecraft:navigation.swim"],fish.id+" lacks swim navigation");
+  assert.ok(components["minecraft:movement.swim"],fish.id+" lacks swim movement");
+  assert.equal(components["minecraft:breathable"]?.breathes_air,false,fish.id+" must not breathe air");
+  assert.equal(components["minecraft:breathable"]?.breathes_water,true,fish.id+" must breathe water");
+  assert.ok(components["minecraft:bucketable"],fish.id+" lacks the shared fish bucket interaction");
+  const spawn=JSON.parse(readFileSync(join(root,"packs/behavior_pack/spawn_rules",fish.id+".json"),"utf8"))["minecraft:spawn_rules"];
+  const condition=spawn.conditions?.[0]??{};
+  assert.ok(condition["minecraft:spawns_underwater"],fish.id+" must spawn underwater");
+  assert.ok(condition["minecraft:biome_filter"],fish.id+" must retain freshwater biome placement");
+ }
+});
+
+test("freshwater fish profile inventory and Bedrock spawn registry have no missing custom species", () => {
+ const source=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json"),"utf8"));
+ for(const fish of source.entries.filter(entry=>entry.id!=="salmon")){
+  assert.ok(entities.some(entry=>entry.name===fish.id+".json"),"missing entity "+fish.id);
+  assert.ok(readFileSync(join(root,"packs/behavior_pack/spawn_rules",fish.id+".json"),"utf8"),"missing spawn rule "+fish.id);
+ }
+});
