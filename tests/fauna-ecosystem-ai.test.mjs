@@ -402,3 +402,11 @@ test("aquatic wildlife temptation follows official fish and turtle food tags",()
   assert.deepEqual(tempt.items,getFaunaDietItems(species));
  }
 });
+
+
+test("penguins use the bird-specific social flock range",()=>{
+ assert.ok(FAUNA_SOCIAL_SPECIES.includes("penguin"));
+ assert.ok(FAUNA_FLOCK_SPECIES.includes("penguin"));
+ assert.deepEqual(getFaunaSocialRange("penguin"),{minimumDistance:2,maximumDistance:8,impulseScale:0.018});
+ assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile)"));
+});
