@@ -1324,10 +1324,10 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 
 ## 動物AI：TFCサケを独自Entityとして登録（2026-11-29）
 - 公式TFC 4.2.16の16種すべてが `FreshwaterFish` 系の独自Entityであることを確認し、サケも `tfc:salmon` として登録。
-- `tfc:salmon` のBehavior Entity、Client Entity、`water_animal` Spawn Ruleを追加。クライアント側はBedrock標準の `geometry.salmon` と `textures/entity/fish/salmon` を参照し、モデル/テクスチャを重複コピーしない構成。
+- `tfc:salmon` のBehavior Entity、Client Entity、`water_animal` Spawn Ruleを追加。クライアント側は既存の `geometry.tfc.fauna.rainbow_trout` と `textures/entity/tfc_fauna_atlas` を暫定参照。サケ専用モデル/テクスチャではなく、見た目は未完成。
 - `ANIMAL_PROFILES` に `tfc:salmon` を追加。既存の `minecraft:salmon` はバニラEntity用アダプターとして残し、両者を混同しない。
 - サケの公式識別子、Entity/Client Entity/Spawn Rule、バケツ回収・水中移動・呼吸設定を自動テスト対象へ追加。カスタムEntity数は55から56へ更新し、サケの種固有AI未完成を残作業リストに含めた。
-- Bedrock実機で `geometry.salmon` / バニラテクスチャ参照がカスタムIDで解決するか、スポーン・バケツ回収・放流・個体データ保持が成立するかは未確認。
+- Bedrock実機で共有トラウト形状/アトラスがカスタムIDで正しく描画されるか、スポーン・バケツ回収・放流・個体データ保持が成立するかは未確認。
 
 
 ## 動物AI：淡水魚16種の当たり判定寸法を公式値へ同期（2026-11-29）
