@@ -190,7 +190,7 @@ test("TFC regional climate is deterministic and coastal bias modifies climate", 
   assert.deepEqual(sampleTfcRegionalClimate({x:12000,z:5000,seed:42,distanceToEdge:6,distanceToOcean:6,distanceToWestCoast:40,isLand:true,noiseEnabled:false}),nearCoast);
   assert.equal(nearCoast.coastalBias,1);
   assert.equal(interior.coastalBias,0);
-  assert.notEqual(nearCoast.temperatureC,interior.temperatureC);
+  assert.ok(nearCoast.temperatureC<interior.temperatureC);
   assert.ok(nearCoast.averageRainfall>interior.averageRainfall);
   assert.ok(nearCoast.rainfallVariance>interior.rainfallVariance);
 });

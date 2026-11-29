@@ -427,7 +427,7 @@ export function sampleTfcRegionalClimate({ x, z, seed = 0, temperatureScale = 20
   let averageRainfall = scaleFromSignedNoise(rainBase, 0, 500) + scaleFromSignedNoise(rainNoise, -80, 40);
   let rainfallVariance = clampMap(west + scaleFromSignedNoise(varianceNoise, 0, 20), 0, 80, -1, 1);
   const bias = isLand ? Math.min(clampMap(edge, 2, 6, 0, 1), clampMap(ocean, 2, 6, 0, 1)) : 0;
-  const targetTemperature = 5 + (temperatureC - 5) * bias;
+  const targetTemperature = temperatureC + (5 - temperatureC) * bias;
   const targetRainfall = averageRainfall + (Math.min(averageRainfall + 350, 500) - averageRainfall) * bias;
   const oldTemperature = temperatureC;
   const temperatureDelta = clampMap(oceanNoise, -0.8, 0.9, -0.07, 0.23);
