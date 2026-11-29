@@ -83,7 +83,7 @@ export function sampleOreVeinPlacementChance(profileOrId,shape,x,y,z,edgeNoise=0
   if(field<=1)return 0;
   if(profile.type==="kaolin_disc")return profile.density*clampedMap(field,2,1,1,0.6);
   return profile.density*
-   clampedMap(Math.abs(dy-profile.height),0.7*profile.height,profile.height,1,0.4)*
+   clampedMap(Math.abs(dy),0.7*profile.height,profile.height,1,0.4)*
    clampedMap(field,2,1,1,0.6);
  }
  const yScaled=dy/profile.height;
