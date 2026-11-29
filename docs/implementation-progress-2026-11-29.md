@@ -1311,3 +1311,11 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - Bedrock側の標準AIコンポーネントでは、静止/スニーク条件と釣り針状態による停止条件までは再現していないため、現時点では近似実装として記録。速度倍率もBedrock向けの控えめな値で、JavaのfarSpeed/nearSpeedを完全再現したものではない。
 - 15種のプレイヤー回避対象と距離をテスト。陸上家畜・野生動物の捕食者回避テストとは分離した。
 - 公式参照：[FreshwaterFish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/FreshwaterFish.java)、[TFCAvoidEntityGoal.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/ai/TFCAvoidEntityGoal.java)、[EntityHelpers.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/EntityHelpers.java)。
+
+
+## 公式サケEntityの登録漏れを修正対象として明示（2026-11-29）
+- 公式 `Fish.java` の16種すべてが `FreshwaterFish` を使うことを確認。`BuiltinEntityTags.java` は `TFCEntities.FRESHWATER_FISH.get(Fish.SALMON).get()` を参照し、公式IDは `tfc:salmon`。
+- 既存の「サケはバニラEntityで代用」という記録は誤り。Bedrock側の `minecraft:salmon` ランタイムアダプターは残すが、TFC独自 `tfc:salmon` と同等扱いしない。
+- `fauna-roster.json` のサケ状態を `missing_custom_entity` に変更し、16種中15種のカスタムEntity実装済み、サケのカスタムEntity/Client Entity/Spawn Ruleが未実装であることをカバレッジとテストへ反映。
+- 公式 `TFCSalmonRenderer` は `SalmonRenderer` を継承し、サケの音もバニラ音イベントを使う。モデル・音の再利用は可能性があるが、BedrockのカスタムEntityとして登録する作業は別途必要。
+- 公式参照：[Fish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/Fish.java)、[FreshwaterFish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/FreshwaterFish.java)、[BuiltinEntityTags.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/data/java/net/dries007/tfc/data/providers/BuiltinEntityTags.java)、[TFCSalmonRenderer.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/client/render/entity/TFCSalmonRenderer.java)。
