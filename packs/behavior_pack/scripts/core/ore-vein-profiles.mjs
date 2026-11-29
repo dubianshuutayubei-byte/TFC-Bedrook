@@ -1,90 +1,36 @@
 /**
- * TFC v3.2.26 configured-feature vein catalogue.
- * Source parameters are retained verbatim for auditing. They are NOT Bedrock
- * spawn probabilities; Bedrock placement requires a separately calibrated
- * world-height mapping and feature attempt model.
+ * TFC 1.21.x configured-feature vein catalogue.
+ * Data is mirrored from data/ore-vein-profiles-1.21x.json for Bedrock Script
+ * runtime compatibility. Java Y coordinates and rarity values are preserved,
+ * not interpreted as Bedrock placement probabilities.
  */
-const SEDIMENTARY = Object.freeze(["shale","claystone","limestone","conglomerate","dolomite","chert","chalk"]);
-const INTRUSIVE = Object.freeze(["granite","diorite","gabbro"]);
-const EXTRUSIVE = Object.freeze(["rhyolite","basalt","andesite","dacite"]);
-const METAMORPHIC = Object.freeze(["quartzite","slate","phyllite","schist","gneiss","marble"]);
-const ALL_ROCKS = Object.freeze([...INTRUSIVE,...EXTRUSIVE,...SEDIMENTARY,...METAMORPHIC]);
-const make = (id,type,rarity,density,minY,maxY,size,hostRocks,extra={}) => Object.freeze({
-  id,type,rarity,density,minY,maxY,size,hostRocks:Object.freeze([...hostRocks]),...extra
-});
-const BASE_ORE_VEIN_PROFILES = [
- make("amethyst","disc",25,0.20,40,60,8,[...SEDIMENTARY,...METAMORPHIC]),
- make("bituminous_coal","disc",210,0.90,-35,-12,50,SEDIMENTARY),
- make("borax","disc",40,0.20,40,100,23,["claystone","limestone","shale"]),
- make("cinnabar","cluster",14,0.60,-70,10,18,["quartzite","phyllite","gneiss","schist"]),
- make("cryolite","cluster",16,0.70,-70,-10,18,["granite","diorite"]),
- make("diamond","pipe",30,0.15,-64,100,null,["gabbro"]),
- make("diorite_dike","pipe",300,0.98,-64,180,null,ALL_ROCKS,{intrusionRock:"diorite"}),
- make("emerald","pipe",80,0.15,-64,100,null,["granite","diorite","gabbro"]),
- make("fake_native_gold","cluster",16,0.35,-50,70,15,[...EXTRUSIVE,...INTRUSIVE]),
- make("gabbro_dike","pipe",300,0.98,-64,180,null,ALL_ROCKS,{intrusionRock:"gabbro"}),
- make("gabbro_garnierite","cluster",20,0.60,-80,0,30,["gabbro"]),
- make("granite_dike","pipe",300,0.98,-64,180,null,ALL_ROCKS,{intrusionRock:"granite"}),
- make("graphite","cluster",20,0.40,-30,60,20,["gneiss","marble","quartzite","schist"]),
- make("gravel","disc",30,0.98,-64,100,44,ALL_ROCKS),
- make("gypsum","disc",70,0.30,40,100,25,SEDIMENTARY),
- make("halite","disc",110,0.85,-45,-12,35,SEDIMENTARY),
- make("kaolin_disc","kaolin_disc",40,1.00,75,110,18,[],{biomeTags:["tfc:kaolin_clay_spawns_in"],indicator:{depth:35,spread:5,rarity:10,undergroundRarity:1,undergroundCount:0,blocks:[{block:"tfc:plant/blood_lily"}]}}),
- make("lapis_lazuli","cluster",30,0.12,-20,80,30,["limestone","marble"]),
- make("lignite","disc",160,0.85,-20,-8,40,SEDIMENTARY),
- make("normal_bismuthinite","cluster",45,0.60,-80,20,40,INTRUSIVE),
- make("normal_garnierite","cluster",25,0.30,-80,0,18,INTRUSIVE),
- make("normal_malachite","cluster",45,0.50,-30,70,30,["marble","limestone","chalk","dolomite"]),
- make("normal_native_gold","cluster",90,0.25,0,70,15,[...EXTRUSIVE,...INTRUSIVE]),
- make("normal_native_silver","cluster",25,0.60,-80,20,25,["granite","diorite","gneiss","schist"]),
- make("normal_sphalerite","cluster",45,0.60,-80,20,40,INTRUSIVE),
- make("normal_tetrahedrite","cluster",40,0.50,-30,70,30,["quartzite","slate","phyllite","schist","gneiss","marble"]),
- make("opal","disc",25,0.20,40,60,8,[...SEDIMENTARY,...EXTRUSIVE]),
- make("rich_native_gold","cluster",50,0.50,-80,20,40,INTRUSIVE),
- make("saltpeter","disc",110,0.40,40,100,35,SEDIMENTARY),
- make("sulfur","disc",4,0.25,-64,-45,18,[...INTRUSIVE,...METAMORPHIC]),
- make("surface_bismuthinite","cluster",32,0.30,40,130,20,SEDIMENTARY),
- make("surface_cassiterite","cluster",5,0.40,80,180,15,INTRUSIVE),
- make("surface_hematite","cluster",45,0.40,10,90,20,EXTRUSIVE),
- make("surface_limonite","cluster",90,0.40,10,90,20,SEDIMENTARY),
- make("surface_magnetite","cluster",90,0.40,10,90,20,SEDIMENTARY),
- make("surface_malachite","cluster",32,0.25,40,130,20,["marble","limestone","chalk","dolomite"]),
- make("surface_native_copper","cluster",24,0.25,40,130,20,EXTRUSIVE),
- make("surface_native_silver","cluster",15,0.20,90,180,10,["granite","diorite"]),
- make("surface_sphalerite","cluster",30,0.30,40,130,20,EXTRUSIVE),
- make("surface_tetrahedrite","cluster",7,0.25,90,170,20,["quartzite","slate","phyllite","schist","gneiss","marble"]),
- make("sylvite","disc",60,0.35,40,100,35,["shale","claystone","chert"])
-];
-const SOURCE_GEOMETRY = Object.freeze({
- amethyst:{height:4}, bituminous_coal:{height:3,projectToSurface:true,projectOffset:true},
- borax:{height:3}, cinnabar:{}, cryolite:{},
- diamond:{height:60,radius:5,minSkew:5,maxSkew:13,minSlant:0,maxSlant:2,sign:0},
- diorite_dike:{height:150,radius:18,minSkew:7,maxSkew:20,minSlant:2,maxSlant:5,sign:0},
- emerald:{height:60,radius:5,minSkew:5,maxSkew:13,minSlant:0,maxSlant:2,sign:0},
- fake_native_gold:{},gabbro_dike:{height:150,radius:18,minSkew:7,maxSkew:20,minSlant:2,maxSlant:5,sign:0},
- gabbro_garnierite:{},granite_dike:{height:150,radius:18,minSkew:7,maxSkew:20,minSlant:2,maxSlant:5,sign:0},
- graphite:{},gravel:{height:2},gypsum:{height:5},halite:{height:4,projectToSurface:true,projectOffset:true},
- kaolin_disc:{height:6},lapis_lazuli:{},lignite:{height:2,projectToSurface:true,projectOffset:true},
- normal_bismuthinite:{},normal_garnierite:{},normal_malachite:{},normal_native_gold:{},normal_native_silver:{},normal_sphalerite:{},normal_tetrahedrite:{},
- opal:{height:4},rich_native_gold:{},saltpeter:{height:5},sulfur:{height:5,nearLava:true},
- surface_bismuthinite:{},surface_cassiterite:{},surface_hematite:{},surface_limonite:{},surface_magnetite:{},surface_malachite:{},
- surface_native_copper:{},surface_native_silver:{},surface_sphalerite:{},surface_tetrahedrite:{},sylvite:{height:5}
-});
-export const TFC_ORE_VEIN_PROFILES = Object.freeze(BASE_ORE_VEIN_PROFILES.map(profile => Object.freeze({...profile,...SOURCE_GEOMETRY[profile.id]})));
-const BY_ID = new Map(TFC_ORE_VEIN_PROFILES.map(profile=>[profile.id,profile]));
+const SOURCE_VERSION = "1.21.x";
+const RAW = [{"id":"amethyst","type":"disc","rarity":25,"density":0.2,"minY":40,"maxY":60,"size":8,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff","quartzite","slate","phyllite","schist","gneiss","marble"],"placementGroups":["river"]},{"id":"bituminous_coal","type":"disc","rarity":210,"density":0.9,"minY":-35,"maxY":-12,"size":50,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff"],"placementGroups":["veins"]},{"id":"borax","type":"disc","rarity":40,"density":0.2,"minY":40,"maxY":100,"size":23,"hosts":["claystone","limestone","shale"],"placementGroups":["veins"]},{"id":"cryolite","type":"cluster","rarity":16,"density":0.7,"minY":-70,"maxY":-10,"size":18,"hosts":["granite","diorite"],"placementGroups":["veins"]},{"id":"deep_ruby","type":"cluster","rarity":80,"density":0.2,"minY":-70,"maxY":-10,"size":22,"hosts":["marble"],"placementGroups":["veins"]},{"id":"diamond","type":"pipe","rarity":30,"density":0.15,"minY":-64,"maxY":100,"size":null,"hosts":["gabbro"],"placementGroups":["veins"]},{"id":"diorite_dike","type":"pipe","rarity":300,"density":0.98,"minY":-64,"maxY":180,"size":null,"hosts":["granite","diorite","gabbro","shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff","rhyolite","basalt","andesite","dacite","quartzite","slate","phyllite","schist","gneiss","marble"],"placementGroups":["veins"]},{"id":"emerald","type":"pipe","rarity":80,"density":0.15,"minY":-64,"maxY":100,"size":null,"hosts":["granite","diorite","gabbro"],"placementGroups":["veins"]},{"id":"fake_native_gold","type":"cluster","rarity":16,"density":0.35,"minY":-50,"maxY":70,"size":15,"hosts":["rhyolite","basalt","andesite","dacite","granite","diorite","gabbro"],"placementGroups":["veins"]},{"id":"gabbro_dike","type":"pipe","rarity":300,"density":0.98,"minY":-64,"maxY":180,"size":null,"hosts":["granite","diorite","gabbro","shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff","rhyolite","basalt","andesite","dacite","quartzite","slate","phyllite","schist","gneiss","marble"],"placementGroups":["veins"]},{"id":"gabbro_garnierite","type":"cluster","rarity":20,"density":0.6,"minY":-80,"maxY":0,"size":30,"hosts":["gabbro"],"indicator":{"rarity":0,"depth":35,"undergroundRarity":1,"undergroundCount":7,"blocks":["tfc:ore/small_garnierite"]},"placementGroups":["veins"]},{"id":"granite_dike","type":"pipe","rarity":300,"density":0.98,"minY":-64,"maxY":180,"size":null,"hosts":["granite","diorite","gabbro","shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff","rhyolite","basalt","andesite","dacite","quartzite","slate","phyllite","schist","gneiss","marble"],"placementGroups":["veins"]},{"id":"graphite","type":"cluster","rarity":20,"density":0.4,"minY":-30,"maxY":60,"size":20,"hosts":["gneiss","marble","quartzite","schist"],"placementGroups":["veins"]},{"id":"gravel","type":"disc","rarity":30,"density":0.98,"minY":-64,"maxY":100,"size":44,"hosts":["granite","diorite","gabbro","shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff","rhyolite","basalt","andesite","dacite","quartzite","slate","phyllite","schist","gneiss","marble"],"placementGroups":["veins"]},{"id":"gypsum","type":"disc","rarity":70,"density":0.3,"minY":40,"maxY":100,"size":25,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff"],"placementGroups":["veins"]},{"id":"halite","type":"disc","rarity":110,"density":0.85,"minY":-45,"maxY":-12,"size":35,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff"],"placementGroups":["veins"]},{"id":"kaolin_disc","type":"kaolin_disc","rarity":50,"density":1,"minY":-7,"maxY":1,"size":18,"hosts":[],"indicator":{"rarity":10,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:plant/blood_lily"],"spread":5},"placementGroups":["kaolin"],"height":6,"project":true},{"id":"lapis_lazuli","type":"cluster","rarity":30,"density":0.12,"minY":-20,"maxY":80,"size":30,"hosts":["limestone","marble"],"placementGroups":["veins"]},{"id":"lignite","type":"disc","rarity":160,"density":0.85,"minY":-20,"maxY":-8,"size":40,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff"],"placementGroups":["veins"]},{"id":"montane_bismuthinite","type":"cluster","rarity":24,"density":0.3,"minY":100,"maxY":220,"size":20,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff"],"indicator":{"rarity":14,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_bismuthinite"]},"placementGroups":["veins","montane"]},{"id":"montane_cassiterite","type":"cluster","rarity":2,"density":0.4,"minY":80,"maxY":300,"size":15,"hosts":["granite","diorite","gabbro"],"indicator":{"rarity":12,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_cassiterite"]},"placementGroups":["veins","montane"]},{"id":"montane_cinnabar","type":"cluster","rarity":14,"density":0.6,"minY":120,"maxY":280,"size":14,"hosts":["quartzite","phyllite","gneiss","schist"],"placementGroups":["veins","montane"]},{"id":"montane_hematite","type":"cluster","rarity":25,"density":0.4,"minY":90,"maxY":250,"size":20,"hosts":["rhyolite","basalt","andesite","dacite"],"indicator":{"rarity":24,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_hematite"]},"placementGroups":["veins","montane"]},{"id":"montane_limonite","type":"cluster","rarity":45,"density":0.4,"minY":90,"maxY":250,"size":20,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff"],"indicator":{"rarity":24,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_limonite"]},"placementGroups":["veins","montane"]},{"id":"montane_magnetite","type":"cluster","rarity":45,"density":0.4,"minY":90,"maxY":250,"size":20,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff"],"indicator":{"rarity":24,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_magnetite"]},"placementGroups":["veins","montane"]},{"id":"montane_malachite","type":"cluster","rarity":11,"density":0.25,"minY":40,"maxY":300,"size":20,"hosts":["marble","limestone","chalk","dolomite"],"indicator":{"rarity":14,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_malachite"]},"placementGroups":["veins","montane"]},{"id":"montane_native_copper","type":"cluster","rarity":16,"density":0.25,"minY":100,"maxY":300,"size":20,"hosts":["rhyolite","basalt","andesite","dacite"],"indicator":{"rarity":14,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_native_copper"]},"placementGroups":["veins","montane"]},{"id":"montane_native_silver","type":"cluster","rarity":7,"density":0.2,"minY":90,"maxY":280,"size":10,"hosts":["granite","diorite"],"indicator":{"rarity":12,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_native_silver"]},"placementGroups":["veins","montane"]},{"id":"montane_sphalerite","type":"cluster","rarity":20,"density":0.3,"minY":100,"maxY":220,"size":20,"hosts":["rhyolite","basalt","andesite","dacite"],"indicator":{"rarity":12,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_sphalerite"]},"placementGroups":["veins","montane"]},{"id":"montane_tetrahedrite","type":"cluster","rarity":3,"density":0.25,"minY":90,"maxY":270,"size":20,"hosts":["quartzite","slate","phyllite","schist","gneiss","marble"],"indicator":{"rarity":8,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_tetrahedrite"]},"placementGroups":["veins","montane"]},{"id":"normal_bismuthinite","type":"cluster","rarity":45,"density":0.6,"minY":-80,"maxY":20,"size":40,"hosts":["granite","diorite","gabbro"],"indicator":{"rarity":0,"depth":35,"undergroundRarity":1,"undergroundCount":4,"blocks":["tfc:ore/small_bismuthinite"]},"placementGroups":["veins"]},{"id":"normal_cinnabar","type":"cluster","rarity":14,"density":0.6,"minY":-70,"maxY":10,"size":18,"hosts":["quartzite","phyllite","gneiss","schist"],"placementGroups":["veins"]},{"id":"normal_garnierite","type":"cluster","rarity":25,"density":0.3,"minY":-80,"maxY":0,"size":18,"hosts":["granite","diorite","gabbro"],"indicator":{"rarity":12,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_garnierite"]},"placementGroups":["veins"]},{"id":"normal_malachite","type":"cluster","rarity":45,"density":0.5,"minY":-30,"maxY":70,"size":30,"hosts":["marble","limestone","chalk","dolomite"],"indicator":{"rarity":25,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_malachite"]},"placementGroups":["veins"]},{"id":"normal_native_gold","type":"cluster","rarity":90,"density":0.25,"minY":0,"maxY":70,"size":15,"hosts":["rhyolite","basalt","andesite","dacite","granite","diorite","gabbro"],"indicator":{"rarity":40,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_native_gold"]},"placementGroups":["veins"]},{"id":"normal_native_silver","type":"cluster","rarity":25,"density":0.6,"minY":-80,"maxY":20,"size":25,"hosts":["granite","diorite","gneiss","schist"],"indicator":{"rarity":0,"depth":35,"undergroundRarity":1,"undergroundCount":9,"blocks":["tfc:ore/small_native_silver"]},"placementGroups":["veins"]},{"id":"normal_sphalerite","type":"cluster","rarity":45,"density":0.6,"minY":-80,"maxY":20,"size":40,"hosts":["granite","diorite","gabbro"],"indicator":{"rarity":0,"depth":35,"undergroundRarity":1,"undergroundCount":5,"blocks":["tfc:ore/small_sphalerite"]},"placementGroups":["veins"]},{"id":"normal_tetrahedrite","type":"cluster","rarity":40,"density":0.5,"minY":-30,"maxY":70,"size":30,"hosts":["quartzite","slate","phyllite","schist","gneiss","marble"],"indicator":{"rarity":25,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_tetrahedrite"]},"placementGroups":["veins"]},{"id":"opal","type":"disc","rarity":25,"density":0.2,"minY":40,"maxY":60,"size":8,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","rhyolite","basalt","andesite","dacite"],"placementGroups":["river"]},{"id":"rich_native_gold","type":"cluster","rarity":50,"density":0.5,"minY":-80,"maxY":20,"size":40,"hosts":["granite","diorite","gabbro"],"indicator":{"rarity":0,"depth":35,"undergroundRarity":1,"undergroundCount":4,"blocks":["tfc:ore/small_native_gold"]},"placementGroups":["veins"]},{"id":"ruby_marble_belt","type":"disc","rarity":16,"density":1,"minY":-40,"maxY":-4,"size":50,"hosts":["rhyolite","basalt","andesite","dacite","granite","diorite","gabbro","quartzite","slate","phyllite","schist","gneiss","marble"],"placementGroups":["collisional_mountains"]},{"id":"saltpeter","type":"disc","rarity":110,"density":0.4,"minY":40,"maxY":100,"size":35,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff"],"placementGroups":["veins"]},{"id":"sulfur","type":"disc","rarity":4,"density":0.25,"minY":-64,"maxY":-45,"size":18,"hosts":["granite","diorite","gabbro","quartzite","slate","phyllite","schist","gneiss","marble"],"placementGroups":["veins"]},{"id":"surface_bismuthinite","type":"cluster","rarity":48,"density":0.3,"minY":40,"maxY":100,"size":20,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff"],"indicator":{"rarity":14,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_bismuthinite"]},"placementGroups":["veins"]},{"id":"surface_hematite","type":"cluster","rarity":45,"density":0.4,"minY":10,"maxY":90,"size":20,"hosts":["rhyolite","basalt","andesite","dacite"],"indicator":{"rarity":24,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_hematite"]},"placementGroups":["veins"]},{"id":"surface_limonite","type":"cluster","rarity":90,"density":0.4,"minY":10,"maxY":90,"size":20,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff"],"indicator":{"rarity":24,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_limonite"]},"placementGroups":["veins"]},{"id":"surface_magnetite","type":"cluster","rarity":90,"density":0.4,"minY":10,"maxY":90,"size":20,"hosts":["shale","claystone","limestone","conglomerate","dolomite","chert","chalk","tuff"],"indicator":{"rarity":24,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_magnetite"]},"placementGroups":["veins"]},{"id":"surface_malachite","type":"cluster","rarity":48,"density":0.25,"minY":40,"maxY":100,"size":20,"hosts":["marble","limestone","chalk","dolomite"],"indicator":{"rarity":14,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_malachite"]},"placementGroups":["veins"]},{"id":"surface_native_copper","type":"cluster","rarity":36,"density":0.25,"minY":40,"maxY":100,"size":20,"hosts":["rhyolite","basalt","andesite","dacite"],"indicator":{"rarity":14,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_native_copper"]},"placementGroups":["veins"]},{"id":"surface_sphalerite","type":"cluster","rarity":40,"density":0.3,"minY":40,"maxY":100,"size":20,"hosts":["rhyolite","basalt","andesite","dacite"],"indicator":{"rarity":12,"depth":35,"undergroundRarity":1,"undergroundCount":0,"blocks":["tfc:ore/small_sphalerite"]},"placementGroups":["veins"]},{"id":"sylvite","type":"disc","rarity":60,"density":0.35,"minY":40,"maxY":100,"size":35,"hosts":["shale","claystone","chert"],"placementGroups":["veins"]},{"id":"tuff_sulfur","type":"disc","rarity":2,"density":0.45,"minY":40,"maxY":200,"size":18,"hosts":["tuff"],"placementGroups":["veins"]}];
+export const TFC_ORE_VEIN_PROFILES = Object.freeze(RAW.map(profile=>Object.freeze({
+ ...profile,
+ hostRocks:Object.freeze([...(profile.hosts??[])]),
+ placementGroups:Object.freeze([...(profile.placementGroups??[])]),
+ indicator:profile.indicator?Object.freeze({...profile.indicator,blocks:Object.freeze([...(profile.indicator.blocks??[])])}):null
+})));
+const BY_ID=new Map(TFC_ORE_VEIN_PROFILES.map(profile=>[profile.id,profile]));
 export function getOreVeinProfile(id){return BY_ID.get(String(id??"").toLowerCase())??null;}
 export function getOreVeinProfiles(){return TFC_ORE_VEIN_PROFILES;}
+export function getOreVeinProfilesForPlacementGroup(group){return TFC_ORE_VEIN_PROFILES.filter(profile=>profile.placementGroups.includes(String(group??"")));}
+export function getOreVeinSourceVersion(){return SOURCE_VERSION;}
 /**
- * sourceY is the Java TFC source-coordinate Y value from the v3.2.26 data.
- * Do not pass Bedrock Y directly: the two world-generation coordinate models
- * need an explicit project-level conversion before runtime generation.
+ * sourceY is Java TFC's original configured-feature coordinate, not Bedrock Y.
+ * A future Bedrock worldgen adapter must explicitly convert its height model.
  */
-export function getEligibleOreVeinProfiles({hostRock,sourceY,biomeTags=[]}={}){
+export function getEligibleOreVeinProfiles({hostRock,sourceY,placementGroup,biomeTags=[]}={}){
  const y=Number(sourceY),rock=String(hostRock??"").toLowerCase();
  if(!Number.isFinite(y))return [];
  const tags=new Set(Array.isArray(biomeTags)?biomeTags.map(String):[]);
- return TFC_ORE_VEIN_PROFILES.filter(profile=>
-  y>=profile.minY&&y<=profile.maxY&&
-  (profile.hostRocks.length===0?profile.biomeTags?.some(tag=>tags.has(tag)):profile.hostRocks.includes(rock))
- );
+ return TFC_ORE_VEIN_PROFILES.filter(profile=>{
+  if(y<profile.minY||y>profile.maxY)return false;
+  if(placementGroup&&!profile.placementGroups.includes(String(placementGroup)))return false;
+  if(profile.hostRocks.length===0){
+   return profile.id==="kaolin_disc"&&(profile.placementGroups.includes("kaolin")||tags.has("tfc:kaolin_clay_spawns_in"));
+  }
+  return profile.hostRocks.includes(rock);
+ });
 }
