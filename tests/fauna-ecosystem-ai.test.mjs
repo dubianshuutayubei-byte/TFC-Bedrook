@@ -204,7 +204,7 @@ test("Bedrock animal diets exactly mirror all explicit official TFC food-tag equ
   for(const itemId of items){
    assert.ok(itemId.startsWith("minecraft:")||itemId.startsWith("tfc:"),species+" has an unqualified item ID: "+itemId);
    if(itemId.startsWith("tfc:")){
-    const file=join(root,"packs/behavior_pack/items",itemId.slice(4)+".json");
+    const file=join(root,"packs/behavior_pack/items",itemId.slice(4).replaceAll("/", "_")+".json");
     assert.ok(existsSync(file),species+" references missing TFC feed item "+itemId);
    }
   }
