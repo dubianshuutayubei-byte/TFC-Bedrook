@@ -178,9 +178,9 @@ test("nearby fauna scheduler applies throttled low-strength cohesion only to reg
  assert.ok(handler.includes('getDynamicProperty("tfc:social_cohesion_at")'));
  assert.ok(handler.includes("now-last<200"));
  assert.ok(handler.indexOf('entity.setDynamicProperty("tfc:social_cohesion_at",now)')<handler.indexOf("entity.dimension.getEntities"),"cooldown must be saved before querying so isolated animals do not rescan every scheduler tick");
- assert.ok(handler.includes("maxDistance:12"));
+ assert.ok(handler.includes("maxDistance:range.maximumDistance"));
  assert.ok(handler.includes("getFaunaCohesionVector"));
- assert.ok(handler.includes("entity.applyImpulse({x:vector.x*0.025,y:0,z:vector.z*0.025})"));
+ assert.ok(handler.includes("entity.applyImpulse({x:vector.x*range.impulseScale,y:0,z:vector.z*range.impulseScale})"));
  assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile);runFaunaPredatorPreyInteraction"));
 });
 
