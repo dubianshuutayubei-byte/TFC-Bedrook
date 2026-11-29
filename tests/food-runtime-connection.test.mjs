@@ -45,3 +45,26 @@ test("smokehouse output is registered as smoked-preserved food, not merely cooke
   assert.match(runtime,/"tfc:smoked_meat":0\.03/);
   assert.match(processing,/id:"tfc:smoked_meat",station:"smokehouse"/);
 });
+
+
+test("every edible item is connected to one canonical food profile",()=>{
+  const {readdirSync}=await import("node:fs");
+  const itemDir=join(root,"packs/behavior_pack/items");
+  const files=readdirSync(itemDir).filter(name=>name.endsWith(".json"));
+  const missing=[];
+  const mismatched=[];
+  for(const file of files){
+    const item=JSON.parse(readFileSync(join(itemDir,file),"utf8"))["minecraft:item"];
+    const params=item?.components?.["tfc:consume_food"];
+    if(!params)continue;
+    const profileId=String(params.itemId??"").replace(/^tfc:/,"");
+    const profile=profiles.foods.find(food=>food.id===profileId);
+    if(!profile){missing.push(item.description.identifier);continue;}
+    const category=params.category;
+    if(!category||params.nutrition!==profile.nutrition?.[category]||params.hydration!==profile.hydration){
+      mismatched.push(item.description.identifier);
+    }
+  }
+  assert.deepEqual(missing,[],"edible items without canonical profiles");
+  assert.deepEqual(mismatched,[],"food item components differ from canonical nutrition profiles");
+});
