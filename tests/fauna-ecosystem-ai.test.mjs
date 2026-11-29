@@ -130,8 +130,8 @@ test("predator and prey runtime uses one bounded local entity query for both dir
  const handler=gameplayRuntime.slice(start,end);
  assert.equal((handler.match(/dimension\.getEntities\(/g)??[]).length,1,"one local query must serve both hunting and fleeing");
  assert.match(handler,/getEntities\(\{location:entity\.location,maxDistance:5\}\)/);
- assert.match(handler,/distanceSquared\(candidate\)<=1\.8\*1\.8/,"hunting must retain its short strike range");
- assert.match(handler,/distanceSquared\(candidate\)<=5\*5/,"flee response must retain its threat range");
+ assert.match(handler,/getNearestFaunaCandidate\(entity,bySpecies\.get\(prey\)\?\?\[\],1\.8\)/,"hunting must retain its short strike range");
+ assert.match(handler,/getNearestFaunaCandidate\(entity,bySpecies\.get\(predator\)\?\?\[\],5\)/,"flee response must retain its threat range");
  assert.match(handler,/bySpecies\.get\(prey\)/);
  assert.match(handler,/bySpecies\.get\(predator\)/);
  assert.doesNotMatch(handler,/for\(const (?:prey|predator)[^}]*getEntities/s,"must not query the world separately for each species");
