@@ -63,7 +63,7 @@
             "filters": {
               "test": "is_family",
               "subject": "other",
-              "value": "tfc_prey"
+              "value": "tfc_fauna_gazelle"
             },
             "max_dist": 16
           },
@@ -71,7 +71,23 @@
             "filters": {
               "test": "is_family",
               "subject": "other",
-              "value": "tfc_livestock"
+              "value": "tfc_fauna_wildebeest"
+            },
+            "max_dist": 16
+          },
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "tfc_fauna_deer"
+            },
+            "max_dist": 16
+          },
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "tfc_fauna_boar"
             },
             "max_dist": 16
           }
