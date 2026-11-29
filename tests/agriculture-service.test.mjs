@@ -220,3 +220,13 @@ test("legume-style positive nutrient effects replenish soil according to soil gr
  assert.equal(advanceCropNutrientCycle({nitrogen:20,phosphorus:0,potassium:0},profile,288,0.5).soil.nitrogen,20);
 });
 
+
+
+test("zero-demand cover crops retain TFC baseline soil nutrient production",()=>{
+ const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
+ const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
+ assert.equal(result.satisfaction,0);
+ assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
+ assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
+ assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
+});
