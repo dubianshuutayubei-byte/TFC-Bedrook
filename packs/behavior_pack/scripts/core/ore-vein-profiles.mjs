@@ -12,7 +12,7 @@ const ALL_ROCKS = Object.freeze([...INTRUSIVE,...EXTRUSIVE,...SEDIMENTARY,...MET
 const make = (id,type,rarity,density,minY,maxY,size,hostRocks,extra={}) => Object.freeze({
   id,type,rarity,density,minY,maxY,size,hostRocks:Object.freeze([...hostRocks]),...extra
 });
-export const TFC_ORE_VEIN_PROFILES = Object.freeze([
+const BASE_ORE_VEIN_PROFILES = [
  make("amethyst","disc",25,0.20,40,60,8,[...SEDIMENTARY,...METAMORPHIC]),
  make("bituminous_coal","disc",210,0.90,-35,-12,50,SEDIMENTARY),
  make("borax","disc",40,0.20,40,100,23,["claystone","limestone","shale"]),
@@ -54,7 +54,23 @@ export const TFC_ORE_VEIN_PROFILES = Object.freeze([
  make("surface_sphalerite","cluster",30,0.30,40,130,20,EXTRUSIVE),
  make("surface_tetrahedrite","cluster",7,0.25,90,170,20,["quartzite","slate","phyllite","schist","gneiss","marble"]),
  make("sylvite","disc",60,0.35,40,100,35,["shale","claystone","chert"])
-]);
+];
+const SOURCE_GEOMETRY = Object.freeze({
+ amethyst:{height:4}, bituminous_coal:{height:3,projectToSurface:true,projectOffset:true},
+ borax:{height:3}, cinnabar:{}, cryolite:{},
+ diamond:{height:60,radius:5,minSkew:5,maxSkew:13,minSlant:0,maxSlant:2,sign:0},
+ diorite_dike:{height:150,radius:18,minSkew:7,maxSkew:20,minSlant:2,maxSlant:5,sign:0},
+ emerald:{height:60,radius:5,minSkew:5,maxSkew:13,minSlant:0,maxSlant:2,sign:0},
+ fake_native_gold:{},gabbro_dike:{height:150,radius:18,minSkew:7,maxSkew:20,minSlant:2,maxSlant:5,sign:0},
+ gabbro_garnierite:{},granite_dike:{height:150,radius:18,minSkew:7,maxSkew:20,minSlant:2,maxSlant:5,sign:0},
+ graphite:{},gravel:{height:2},gypsum:{height:5},halite:{height:4,projectToSurface:true,projectOffset:true},
+ kaolin_disc:{height:6},lapis_lazuli:{},lignite:{height:2,projectToSurface:true,projectOffset:true},
+ normal_bismuthinite:{},normal_garnierite:{},normal_malachite:{},normal_native_gold:{},normal_native_silver:{},normal_sphalerite:{},normal_tetrahedrite:{},
+ opal:{height:4},rich_native_gold:{},saltpeter:{height:5},sulfur:{height:5,nearLava:true},
+ surface_bismuthinite:{},surface_cassiterite:{},surface_hematite:{},surface_limonite:{},surface_magnetite:{},surface_malachite:{},
+ surface_native_copper:{},surface_native_silver:{},surface_sphalerite:{},surface_tetrahedrite:{},sylvite:{height:5}
+});
+export const TFC_ORE_VEIN_PROFILES = Object.freeze(BASE_ORE_VEIN_PROFILES.map(profile => Object.freeze({...profile,...SOURCE_GEOMETRY[profile.id]})));
 const BY_ID = new Map(TFC_ORE_VEIN_PROFILES.map(profile=>[profile.id,profile]));
 export function getOreVeinProfile(id){return BY_ID.get(String(id??"").toLowerCase())??null;}
 export function getOreVeinProfiles(){return TFC_ORE_VEIN_PROFILES;}
