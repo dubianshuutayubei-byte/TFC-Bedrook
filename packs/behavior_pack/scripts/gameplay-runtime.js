@@ -1430,12 +1430,24 @@ function animalTick(entity){
      const offset=Math.max(0,state.birthsTotal||getOffspringCount(profile))-state.birthsRemaining;
      const offspringEntityType=state.pregnancyOffspringEntityType??entity.typeId;
      const offspringSpecies=state.pregnancyOffspringSpecies??profile.speciesId;
-     const baby=entity.dimension.spawnEntity(offspringEntityType,{x:entity.location.x+1+(offset%2)*0.8,y:entity.location.y,z:entity.location.z+Math.floor(offset/2)*0.8});
-     const birthEvent=offspringEntityType.startsWith("tfc:")?"tfc:spawn_baby":"minecraft:entity_born";
-     try{baby.triggerEvent(birthEvent);}catch(error){console.warn("[TFC-Bedrook] juvenile event unavailable for",offspringSpecies,error);}
-     state.birthsRemaining-=1;saveAnimal(entity,state);
-     const offspringSex=ANIMAL_PROFILES[offspringEntityType]?.fixedSex??(offspringSpecies==="mule"?"male":Math.random()<0.5?"male":"female");
+     const birthToken=String(entity.id)+":"+String(state.lastBreedAt)+":"+String(offset);
+     const birthLocation={x:entity.location.x+1+(offset%2)*0.8,y:entity.location.y,z:entity.location.z+Math.floor(offset/2)*0.8};
+     // Reuse an already-created offspring if a retry follows an interrupted parent save.
+     let baby=null;
+     try{
+      const nearby=entity.dimension.getEntities({type:offspringEntityType,location:entity.location,maxDistance:8});
+      baby=nearby.find(candidate=>candidate.getDynamicProperty("tfc:birth_token")===birthToken)??null;
+     }catch(error){console.warn("[TFC-Bedrook] birth duplicate check unavailable; delivery deferred:",error);break;}
+     if(!baby){
+      baby=entity.dimension.spawnEntity(offspringEntityType,birthLocation);
+      try{baby.setDynamicProperty("tfc:birth_token",birthToken);}
+      catch(error){try{baby.remove();}catch{}throw error;}
+      const birthEvent=offspringEntityType.startsWith("tfc:")?"tfc:spawn_baby":"minecraft:entity_born";
+      try{baby.triggerEvent(birthEvent);}catch(error){console.warn("[TFC-Bedrook] juvenile event unavailable for",offspringSpecies,error);}
+      const offspringSex=ANIMAL_PROFILES[offspringEntityType]?.fixedSex??(offspringSpecies==="mule"?"male":Math.random()<0.5?"male":"female");
       saveAnimal(baby,createAnimalOffspringState(state,offspringSpecies,offspringSex,currentDay));
+     }
+     state.birthsRemaining-=1;saveAnimal(entity,state);
     }catch(error){console.warn("[TFC-Bedrook] animal birth deferred:",error);break;}
    }
    if(state.birthsRemaining===0){state.pregnancyDays=0;state.fertilized=false;state.pregnancyOffspringSpecies=null;state.pregnancyOffspringEntityType=null;state.birthsTotal=0;}
