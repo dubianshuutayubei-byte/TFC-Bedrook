@@ -4,7 +4,7 @@ import { createMoldState, fillMold, coolMoldCasting } from "../packs/behavior_pa
 import { readMoldItemState, writeMoldItemState, clearMoldItemState, MOLD_ITEM_STATE_KEY } from "../packs/behavior_pack/scripts/core/metal-vessel-item-state.mjs";
 
 class FakeItemStack {
- constructor(){this.props={};this.failRead=false;this.failWrite=false;}
+ constructor(){this.amount=1;this.props={};this.failRead=false;this.failWrite=false;}
  getDynamicProperty(key){if(this.failRead)throw Error("read");return this.props[key];}
  setDynamicProperties(values){if(this.failWrite)throw Error("write");Object.assign(this.props,values);}
 }
@@ -54,6 +54,13 @@ test("both mold item definitions are non-stackable",async()=>{
  const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
  for(const id of ["fired_ingot_mold","unfired_ingot_mold"]){
   const item=JSON.parse(await readFile(join(root,"packs/behavior_pack/items",id+".json"),"utf8"));
-  assert.equal(item["minecraft:item"].components["minecraft:max_stack_size"],1);
+  assert.equal(item["minecraft:item"].components["minecraft:max_stack_size"],id==="fired_ingot_mold"?1:64);
  }
+});
+
+test("legacy multi-count fired mold stacks cannot receive shared payloads",()=>{
+ const item=new FakeItemStack();item.amount=2;
+ assert.equal(readMoldItemState(item).reason,"mold_must_be_single");
+ assert.equal(writeMoldItemState(item,createMoldState()).reason,"mold_must_be_single");
+ assert.equal(clearMoldItemState(item).reason,"mold_must_be_single");
 });
