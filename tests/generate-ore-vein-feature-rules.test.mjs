@@ -1,8 +1,8 @@
 import test from "node:test";
+import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import assert from "node:assert/strict";
 import { compileOreVeinFeatureRule, buildOreVeinFeatureRuleFiles } from "../tools/generate-ore-vein-feature-rules.mjs";
 
 test("feature rule preserves TFC chunk rarity as a one-over-N scatter chance", () => {
@@ -27,7 +27,14 @@ test("specific TFC placement groups take precedence over the general veins group
   assert.equal(rule.conditions["minecraft:biome_filter"][0].value, "tfc_montane_veins");
 });
 
-test("Bedrock Overworld lower Y bound is clamped without changing valid source bounds", () => {\n  const rule = compileOreVeinFeatureRule({ id: "deep_ore", rarity: 8, minY: -70, maxY: -10, placementGroups: ["veins"] })["minecraft:feature_rules"];\n  assert.deepEqual(rule.distribution.y, { distribution: "uniform", extent: [-64, -10] });\n});\n\ntest("feature rule compiler rejects projected and invalid profiles", () => {
+test("Bedrock Overworld lower Y bound is clamped without changing valid source bounds", () => {
+  const rule = compileOreVeinFeatureRule({
+    id: "deep_ore", rarity: 8, minY: -70, maxY: -10, placementGroups: ["veins"],
+  })["minecraft:feature_rules"];
+  assert.deepEqual(rule.distribution.y, { distribution: "uniform", extent: [-64, -10] });
+});
+
+test("feature rule compiler rejects projected and invalid profiles", () => {
   assert.throws(() => compileOreVeinFeatureRule({
     id: "projected", rarity: 10, minY: -20, maxY: -5, project: true,
     placementGroups: ["veins"],
@@ -57,8 +64,7 @@ test("official TFC catalogue emits only deterministic, matching feature rules", 
   for (const [name, expected] of Object.entries(generated)) {
     const actual = await readFile(path.join(root, "packs/behavior_pack/feature_rules", name), "utf8");
     assert.equal(actual, expected, name);
-    const json = JSON.parse(actual);
-    const rule = json["minecraft:feature_rules"];
+    const rule = JSON.parse(actual)["minecraft:feature_rules"];
     assert.equal(rule.description.identifier, `tfc:${name.slice(0, -5)}`);
     assert.match(rule.description.places_feature, /^tfc:ore_vein_[a-z0-9_]+_feature$/);
   }
