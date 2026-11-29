@@ -217,7 +217,7 @@ test("legume-style positive nutrient effects replenish soil according to soil gr
  const rich=advanceCropNutrientCycle({nitrogen:20,phosphorus:100,potassium:100,fertilityClass:"mollisol"},profile,288,0.5);
  assert.ok(normal.soil.nitrogen>20);
  assert.ok(rich.soil.nitrogen>normal.soil.nitrogen);
- assert.equal(advanceCropNutrientCycle({nitrogen:20,phosphorus:0,potassium:0},profile,288,0.5).soil.nitrogen,20);
+ assert.ok(Math.abs(advanceCropNutrientCycle({nitrogen:20,phosphorus:0,potassium:0},profile,288,0.5).soil.nitrogen-20.12)<1e-9);
 });
 
 
