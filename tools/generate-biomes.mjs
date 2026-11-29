@@ -45,7 +45,7 @@ export function buildBiomeFiles(source) {
   for (const profile of source.profiles ?? []) {
     if (ids.has(profile.id)) throw new TypeError(`Duplicate biome profile ${profile.id}`);
     ids.add(profile.id);
-    files[`${profile.id}.json`] = JSON.stringify(compileBiomeDefinition(profile), null, 2) + "\\n";
+    files[`${profile.id}.json`] = JSON.stringify(compileBiomeDefinition(profile), null, 2) + "\n";
   }
   return files;
 }
