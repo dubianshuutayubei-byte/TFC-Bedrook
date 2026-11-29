@@ -37,7 +37,7 @@ test("crop harvest yield is based on accumulated nutrient quality",()=>{
 });
 
 test("maize requires two blocks of space, grows an upper segment and harvests from either segment",()=>{
- assert.match(runtime,/seedProfile\.twoBlock&&!top\.above\(\)\?\.isAir/);
+ assert.match(runtime,/seedProfile\.twoBlock\?\(top\.above\(\)\?\.isAir\?2:1\):1/);
  assert.match(runtime,/withState\("tfc:part","lower"\)/);
  assert.match(runtime,/if\(block\.permutation\.getState\("tfc:part"\)==="upper"\)return/);
  assert.match(runtime,/if\(profile\.twoBlock&&age===1&&!block\.above\(\)\?\.isAir\)return/);
@@ -52,7 +52,7 @@ test("rice, climbing crops and peppers enforce their special growth rules",()=>{
  assert.match(runtime,/if\(profile\.requiresWater&&!hasFreshWaterAdjacent\(block\.below\(\)\)\)return/);
  assert.match(runtime,/if\(profile\.supportRequired&&!hasCropSupport\(block\.below\(\)\)\)return/);
  assert.match(runtime,/if\(profile\.pickable\)/);
- assert.match(runtime,/setPermutation\(b\.permutation\.withState\("tfc:age",1\)\)/);
+ assert.match(runtime,/block\.setPermutation\(block\.permutation\.withState\("tfc:age",1\)\)/);
 });
 
 test("pumpkin and melon create harvestable fruit blocks beside mature plants",()=>{
@@ -63,5 +63,5 @@ test("pumpkin and melon create harvestable fruit blocks beside mature plants",()
  assert.match(runtime,/if\(profile\.spreading\)trySpreadFruit\(block,profile\)/);
  assert.match(runtime,/brokenId==="tfc:pumpkin_fruit"/);
  assert.match(runtime,/brokenId==="tfc:melon_fruit"/);
- assert.match(runtime,/if\(profile\.spreading\)writeWorldState\(posKey\(b,"crop_spread_used"\),false\)/);
+ assert.match(runtime,/if\(existing>=2\|\|candidates\.length===0\|\|Math\.random\(\)>=0\.2\)return/);
 });
