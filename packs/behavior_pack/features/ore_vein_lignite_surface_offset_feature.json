@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.20",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_lignite_surface_offset_feature"
+    },
+    "places_feature": "tfc:ore_vein_lignite_feature",
+    "distribution": {
+      "iterations": 1,
+      "x": 0,
+      "y": {
+        "distribution": "uniform",
+        "extent": [
+          -20,
+          -8
+        ]
+      },
+      "z": 0
+    }
+  }
+}
