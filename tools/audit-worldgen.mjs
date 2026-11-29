@@ -46,17 +46,42 @@ export function auditWorldgen({ features, rules, blockIds, biomeTags }) {
     if (kind === "minecraft:ore_feature") {
       if (!Number.isInteger(feature.count) || feature.count < 1) fail(`${file.path}: ore count must be a positive integer`);
       if (!Array.isArray(feature.replace_rules) || feature.replace_rules.length === 0) fail(`${file.path}: ore feature requires replace_rules`);
-      for (const [index, replacement] of (feature.replace_rules ?? []).entries()) {
-        if (typeof replacement.places_block !== "string") fail(`${file.path}: replace_rules[${index}] missing places_block`);
-        else if (replacement.places_block.startsWith("tfc:") && !blockIds.has(replacement.places_block)) fail(`${file.path}: unknown placed block ${replacement.places_block}`);
-        if (!Array.isArray(replacement.may_replace) || replacement.may_replace.length === 0) fail(`${file.path}: replace_rules[${index}] requires may_replace`);
-        for (const block of replacement.may_replace ?? []) {
+      for (const [index, entry] of (feature.replace_rules ?? []).entries()) {
+        if (typeof entry.places_block !== "string") fail(`${file.path}: replace_rules[${index}] missing places_block`);
+        else if (entry.places_block.startsWith("tfc:") && !blockIds.has(entry.places_block)) fail(`${file.path}: unknown placed block ${entry.places_block}`);
+        if (!Array.isArray(entry.may_replace) || entry.may_replace.length === 0) fail(`${file.path}: replace_rules[${index}] requires may_replace`);
+        for (const block of entry.may_replace ?? []) {
           if (typeof block !== "string") fail(`${file.path}: replace_rules[${index}] has a non-string host block`);
           else if (block.startsWith("tfc:") && !blockIds.has(block)) fail(`${file.path}: unknown host block ${block}`);
         }
       }
     }
+    if (kind === "minecraft:single_block_feature") {
+      const outputs = Array.isArray(feature.places_block) ? feature.places_block : [feature.places_block];
+      if (!outputs.length) fail(`${file.path}: single block feature has no places_block outputs`);
+      for (const [index, output] of outputs.entries()) {
+        const block = typeof output === "string" ? output : output?.block;
+        const weight = typeof output === "object" ? output.weight : 1;
+        if (typeof block !== "string" || (block.startsWith("tfc:") && !blockIds.has(block))) fail(`${file.path}: invalid or unknown weighted block at places_block[${index}]`);
+        if (typeof weight !== "number" || !Number.isFinite(weight) || weight <= 0) fail(`${file.path}: invalid weight at places_block[${index}]`);
+      }
+      for (const block of feature.may_replace ?? []) {
+        if (block.startsWith("tfc:") && !blockIds.has(block)) fail(`${file.path}: unknown single-block host ${block}`);
+      }
+    }
+    const nestedReferences = kind === "minecraft:aggregate_feature"
+      ? feature.features
+      : kind === "minecraft:scatter_feature" ? [feature.places_feature] : [];
+    for (const nestedId of nestedReferences ?? []) {
+      if (typeof nestedId !== "string") fail(`${file.path}: invalid nested feature reference`);
+      else {
+        referencedFeatures.add(nestedId);
+        // Resolution is checked after all feature files have been indexed.
+      }
+    }
   }
+
+  for (const id of referencedFeatures) if (!featureIds.has(id)) fail(`unresolved nested feature reference ${id}`);
 
   for (const file of rules) {
     const name = path.posix.basename(file.path, ".json");
