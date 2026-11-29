@@ -1484,3 +1484,22 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - Y座標を持たない既存の純粋関数呼び出しとの互換性も維持し、実Entityでは高度差判定を適用。
 - 回帰テストで同じ高度帯の個体は群れに含め、8ブロック上の同種個体は無視することを検証。
 - Node.jsテスト・CIとBedrock 26.60実機での挙動は、更新後のActions結果を確認する。
+
+
+## 捕食・逃走AIのバニラEntity種別ID正規化（2026-11-30）
+
+### 監査で見つかった不整合
+- 生態系グラフは `cod`, `salmon`, `tropical_fish`, `turtle`, `squid`, `dolphin` のような種名キーを使用する一方、Bedrock標準Entityの `typeId` は `minecraft:cod` 等の名前空間付きID。
+- 既存の候補登録は `tfc:` だけを除去していたため、バニラ魚・カメ・イカ・イルカが生態系グラフの種名と一致せず、スクリプト側の狩猟/逃走候補から漏れる経路があった。
+- バニラ熱帯魚はID表記 `tropicalfish` と生態系キー `tropical_fish` の差もあった。
+
+### 修正
+- `normalizeFaunaSpeciesId` を追加し、`tfc:` / `minecraft:` の名前空間を除去。
+- `minecraft:tropicalfish` は生態系キー `tropical_fish` に正規化。
+- 捕食者自身と周囲候補Entityの両方で同じ正規化関数を使用。カスタムTFC種は既存の `speciesId` を優先する。
+- 捕食範囲・空腹条件・攻撃力・逃走範囲・共有スナップショット・クールダウンは変更しない。
+
+### 回帰テスト
+- cod / salmon / tropicalfish / pufferfish / turtle / squid / dolphin のバニラID変換を検査。
+- カスタム種の明示 `speciesId` が優先されること、ランタイムの捕食/逃走候補構築で正規化関数が使われることを検査。
+- Bedrock 26.60実機での標準魚・海洋生物の狩猟/逃走は引き続き実機確認待ち。
