@@ -1387,7 +1387,7 @@ function animalTick(entity){
  if(profile.maxUses>0&&state.uses>profile.maxUses&&state.oldDay<0)state.oldDay=currentDay+1+Math.floor(Math.random()*5);
  if(state.oldDay>=0&&currentDay>state.oldDay)state.lifeStage="old";
  state=consumeDroppedAnimalFood(entity,profile,state);
- state=runFaunaPredatorPreyInteraction(entity,profile,state,currentDay);
+ // Predator/prey interactions are handled by the shared player-centered ecology scheduler.
  const forageNow=system.currentTick,lastForageScan=Number(entity.getDynamicProperty("tfc:forage_scan_at")??-100000);
  if(forageNow-lastForageScan>=200){
   try{entity.setDynamicProperty("tfc:forage_scan_at",forageNow);}catch{}
@@ -1561,6 +1561,10 @@ function tickNearbyFaunaEcology(){
   let nearby=[];
   try{nearby=player.dimension.getEntities({location:player.location,maxDistance:36,families:["animal"]});}
   catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology query skipped:",error);continue;}
+  // Vanilla fish are not guaranteed to carry the animal family; include their shared fish family
+  // so TFC predators can still recognize cod, salmon, tropical fish and pufferfish.
+  try{nearby.push(...player.dimension.getEntities({location:player.location,maxDistance:36,families:["fish"]}));}
+  catch(error){console.warn("[TFC-Bedrook] nearby native fish ecology query skipped:",error);}
   for(const entity of nearby){
    const key=entity.id??entity;
    if(seen.has(key))continue;
