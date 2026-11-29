@@ -58,3 +58,12 @@ test("every hatchable bird egg maps to a real juvenile entity with matching life
   assert.deepEqual(entity.events?.["tfc:grow_up"]?.remove?.component_groups,["tfc:juvenile"],species+" growth event");
  }
 });
+
+test("hatching fails closed when duplicate detection is unavailable and requires a persisted egg marker",()=>{
+ const tick=sectionBetween("function nestBoxTick(block){","async function nestBoxInteract(player,block){");
+ assert.match(tick,/duplicateCheckAvailable=false/);
+ assert.match(tick,/if\(!duplicateCheckAvailable\)continue/);
+ assert.match(tick,/baby\.setDynamicProperty\("tfc:hatched_egg_id",egg\.id\)/);
+ assert.match(tick,/catch\(error\)\{try\{baby\.remove\(\)\}catch\{\}throw error\}/);
+ assert.ok(tick.indexOf("duplicateCheckAvailable=true")<tick.indexOf("if(!duplicateCheckAvailable)continue"));
+});
