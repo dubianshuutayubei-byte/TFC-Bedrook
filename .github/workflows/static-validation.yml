@@ -32,12 +32,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+      - name: Install pinned development and Bedrock API typings
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check dependency security advisories
+        run: npm audit --audit-level=high
       - name: Apply safe JSON formatting fixes
         run: npm run fix
       - name: Verify JSON, manifests, scripts, API baseline, references, and tests
         run: npm run verify
       - name: Build and verify Bedrock add-on packages
         run: npm run build
+      - name: Build machine-readable reference graph
+        run: npm run audit:graph
       - name: Upload distributable add-on packages (Node.js 22)
         if: matrix.node-version == 22
         uses: actions/upload-artifact@v4
@@ -46,5 +52,6 @@ jobs:
           path: |
             dist/*.mcaddon
             dist/*.mcpack
+            dist/reference-graph.json
           if-no-files-found: error
           retention-days: 14
