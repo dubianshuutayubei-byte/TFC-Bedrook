@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve,dirname,join } from "node:path";
+import { fileURLToPath } from "node:url";
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const read=p=>JSON.parse(readFileSync(join(root,p),"utf8"));
+test("barrel block registers interaction and persistent processing tick",()=>{
+ const block=read("packs/behavior_pack/blocks/barrel.json")["minecraft:block"];
+ assert.equal(block.description.identifier,"tfc:barrel");
+ assert.deepEqual(block.components["minecraft:tick"].interval_range,[20,20]);
+ assert.deepEqual(block.components["tfc:barrel_tick"],{});
+ assert.deepEqual(block.components["tfc:barrel_interaction"],{});
+});
+test("barrel runtime exposes item, fluid, seal, process and output actions",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ assert.match(runtime,/async function barrelInteract\(player,block\)/);
+ assert.match(runtime,/function barrelTick\(block\)/);
+ assert.match(runtime,/tfc:barrel_interaction/);
+ assert.match(runtime,/tfc:barrel_tick/);
+ assert.match(runtime,/collectBarrelFluid/);
+});
+test("barrel preservation vessels and cheese are registered and localized",()=>{
+ const lang=readFileSync(join(root,"packs/resource_pack/texts/ja_JP.lang"),"utf8");
+ for(const id of ["vinegar_vessel","alcohol_vessel","curdled_milk_vessel","cheese"]) {
+  const item=read("packs/behavior_pack/items/"+id+".json")["minecraft:item"];
+  assert.equal(item.description.identifier,"tfc:"+id);
+  assert.ok(lang.includes("item.tfc:"+id+".name="));
+ }
+ assert.ok(lang.includes("tile.tfc:barrel.name="));
+});
