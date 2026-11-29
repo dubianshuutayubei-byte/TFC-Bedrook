@@ -109,3 +109,24 @@ export function sampleTfcRockStrata(regionType,{layerCount=3,random=Math.random}
  }
  return {regionType,layers};
 }
+
+/**
+ * Mirrors ChooseRocks.findClosestType from TFC 1.21.x.
+ * neighborhood points use integer offsets from the center region point.
+ */
+export function chooseTfcRockRegionType(center={},neighborhood=[]){
+ let type=center.land===true?"land":"ocean_floor";
+ let minDistance=Number.MAX_SAFE_INTEGER;
+ for(const point of neighborhood){
+  if(!point||!Number.isInteger(point.dx)||!Number.isInteger(point.dz))continue;
+  if(Math.abs(point.dx)>2||Math.abs(point.dz)>2)continue;
+  const distance=Math.abs(point.dx)+Math.abs(point.dz);
+  if(distance>=minDistance)continue;
+  if((point.island===true&&distance<4)||Number(point.hotSpotAge??0)>0||point.volcanic===true){
+   type="volcanic";minDistance=distance;
+  }else if((point.mountain===true||point.coastalMountain===true)&&distance<3){
+   type="uplift";minDistance=distance;
+  }
+ }
+ return type;
+}
