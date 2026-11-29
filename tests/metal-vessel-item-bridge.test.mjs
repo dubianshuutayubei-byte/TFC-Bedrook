@@ -28,3 +28,14 @@ test("rejects invalid ItemStack constructor and tick",()=>{
  class FakeItemStack {}
  assert.throws(()=>createCastingOutputStack({components:{copper:1}},FakeItemStack,-1),/nowTick/);
 });
+
+test("runtime inventory cooling uses the shared metal vessel item bridge profiles",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {resolve,dirname,join}=await import("node:path");
+ const {fileURLToPath}=await import("node:url");
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+ const runtime=await readFile(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ assert.match(runtime,/import \{ HEATED_METAL_PROFILES \} from "\.\/core\/metal-vessel-item-bridge\.mjs"/);
+ assert.match(runtime,/const profile=HEATED_METAL_PROFILES\[id\]/);
+ assert.doesNotMatch(runtime,/const HEATED_METAL_PROFILES=Object\.freeze/);
+});
