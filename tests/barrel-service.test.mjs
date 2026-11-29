@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
- addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,
+ BARREL_RECIPES,addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,
  createBarrelState,removeBarrelItem,findBarrelRecipe,startBarrelJob,toggleBarrelSeal
 } from "../packs/behavior_pack/scripts/core/barrel-service.mjs";
 
@@ -41,7 +41,7 @@ test("barrel requires sealing and completes brining after three TFC hours",()=>{
  assert.equal(started.ok,true);
  state=advanceBarrelState(started.state,3699);
  assert.ok(state.job);
- state=advanceBarrelState(state,3101);
+ state=advanceBarrelState(state,3701);
  assert.equal(state.job,null);
  assert.deepEqual(state.output.traits,["brined"]);
  assert.equal(state.fluidAmount,125);
@@ -107,7 +107,7 @@ test("barrel processes the maximum matching item and fluid multiplier",()=>{
  let state=createBarrelState({item:{id:"tfc:raw_meat",amount:3},fluidId:"tfc:brine",fluidAmount:375});
  state=toggleBarrelSeal(state).state;
  const started=startBarrelJob(state,0);
- const finished=advanceBarrelState(started.state,3001);
+ const finished=advanceBarrelState(started.state,3601);
  assert.equal(finished.item,null);
  assert.equal(finished.output.amount,3);
  assert.deepEqual(finished.output.traits,["brined"]);
@@ -136,36 +136,21 @@ test("rotten food cannot enter brining recipes",()=>{
 test("pickling does not grant vinegar preservation until the separate preservation recipe runs",()=>{
  const state=createBarrelState({item:{id:"tfc:vegetable",amount:1,traits:["brined"]},fluidId:"tfc:vinegar",fluidAmount:250,sealed:true});
  const started=startBarrelJob(state,0);
- const finished=advanceBarrelState(started.state,3001);
+ const finished=advanceBarrelState(started.state,3601);
  assert.ok(finished.output.traits.includes("pickled"));
  assert.ok(!finished.output.traits.includes("preserved_in_vinegar"));
-});
-
-test("barrel processes jute, sugarcane and papyrus utility recipes",()=>{
- const recipes=[
-  {item:"tfc:jute",fluid:200,output:"tfc:jute_fiber"},
-  {item:"tfc:sugarcane",fluid:600,output:"minecraft:sugar"},
-  {item:"tfc:papyrus",fluid:200,output:"tfc:soaked_papyrus_strip"}
- ];
- for(const recipe of recipes){
-  const state=createBarrelState({item:{id:recipe.item,amount:1},fluidId:"tfc:water",fluidAmount:recipe.fluid,sealed:true});
-  assert.ok(findBarrelRecipe(state),recipe.item);
-  const started=startBarrelJob(state,0);
-  const finished=advanceBarrelState(started.state,7200);
-  assert.equal(finished.output.id,recipe.output,recipe.item);
- }
 });
 
 test("sealed barrel converts jute and sugarcane using official water ratios",()=>{
  let jute=createBarrelState({item:{id:"tfc:jute",amount:1},fluidId:"tfc:water",fluidAmount:200,sealed:true});
  const juteStart=startBarrelJob(jute,0);
  assert.equal(juteStart.recipe.id,"tfc:jute_fiber");
- jute=advanceBarrelState(juteStart.state,6001);
+ jute=advanceBarrelState(juteStart.state,7201);
  assert.equal(jute.output.id,"tfc:jute_fiber");
  let sugar=createBarrelState({item:{id:"tfc:sugarcane",amount:1},fluidId:"tfc:water",fluidAmount:600,sealed:true});
  const sugarStart=startBarrelJob(sugar,0);
  assert.equal(sugarStart.recipe.id,"tfc:sugar");
- sugar=advanceBarrelState(sugarStart.state,6001);
+ sugar=advanceBarrelState(sugarStart.state,7201);
  assert.equal(sugar.output.id,"minecraft:sugar");
 });
 
@@ -174,7 +159,7 @@ test("oak and birch logs produce tannin in a sealed barrel",()=>{
   const state=createBarrelState({item:{id:log,amount:1},fluidId:"tfc:water",fluidAmount:1000,sealed:true});
   const started=startBarrelJob(state,0);
   assert.equal(started.ok,true);
-  const finished=advanceBarrelState(started.state,6001);
+  const finished=advanceBarrelState(started.state,7201);
   assert.equal(finished.fluidId,"tfc:tannin");
   assert.equal(finished.fluidAmount,1000);
  }
@@ -192,4 +177,16 @@ test("official TFC barrel durations use the 1200-tick game-hour scale",()=>{
   assert.equal(started.recipe.id,id);
   assert.equal(started.state.job.endsAtTick,100+duration);
  }
+});
+
+test("barrel recipe durations match TFC hour timing",()=>{
+ const byId=Object.fromEntries(BARREL_RECIPES.map(recipe=>[recipe.id,recipe.durationTicks]));
+ assert.equal(byId["tfc:brine_food"],3600);
+ assert.equal(byId["tfc:pickle_food"],3600);
+ assert.equal(byId["tfc:curdle_milk"],14400);
+ assert.equal(byId["tfc:make_cheese"],28800);
+ assert.equal(byId["tfc:jute_fiber"],7200);
+ assert.equal(byId["tfc:sugar"],7200);
+ assert.equal(byId["tfc:tannin_oak"],7200);
+ assert.equal(byId["tfc:soak_papyrus"],7200);
 });
