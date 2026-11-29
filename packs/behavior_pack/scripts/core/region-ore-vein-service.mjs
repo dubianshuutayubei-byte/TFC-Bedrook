@@ -32,6 +32,7 @@ function rockAtDepth(geology, depth) {
 export function createRegionalOreVeinPlan(regionEnvironment, {
   sourceY,
   surfaceY,
+  origin,
   placementGroup = "veins",
   bounds,
   seed = 0,
@@ -39,6 +40,7 @@ export function createRegionalOreVeinPlan(regionEnvironment, {
 } = {}) {
   const y = finite(sourceY, "sourceY");
   const surface = finite(surfaceY, "surfaceY");
+  if (!origin || ![origin.x, origin.y, origin.z].every(Number.isInteger)) throw new TypeError("integer vein origin x, y and z are required");
   if (!regionEnvironment?.geology?.layers) throw new TypeError("regionEnvironment.geology is required");
   if (!bounds || !["minX", "maxX", "minY", "maxY", "minZ", "maxZ"].every(key => Number.isInteger(bounds[key]))) {
     throw new TypeError("integer candidate bounds are required");
@@ -60,13 +62,14 @@ export function createRegionalOreVeinPlan(regionEnvironment, {
     const candidates = enumerateOreVeinCandidates(profile, shape, bounds);
     const replacements = [];
     for (const candidate of candidates) {
-      const localDepth = surface - candidate.y;
+      const worldY = origin.y + candidate.y;
+      const localDepth = surface - worldY;
       if (localDepth < 0) continue;
       const hostRock = rockAtDepth(regionEnvironment.geology, localDepth);
       if (!hostRock || !profile.hostRocks.includes(hostRock)) continue;
       const hostBlock = `tfc:rock/raw/${hostRock}`;
       const outputBlock = chooseOreVeinReplacement(profile.id, hostBlock, random);
-      if (outputBlock) replacements.push({ ...candidate, hostRock, hostBlock, outputBlock });
+      if (outputBlock) replacements.push({ x: origin.x + candidate.x, y: worldY, z: origin.z + candidate.z, local: { ...candidate }, hostRock, hostBlock, outputBlock });
     }
     if (replacements.length) plans.push({
       veinId: profile.id,
