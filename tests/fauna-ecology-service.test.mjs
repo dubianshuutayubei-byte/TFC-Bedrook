@@ -62,11 +62,11 @@ test("every predator and prey species resolves to an actual runtime entity profi
 test("runtime predator-prey lookup normalizes vanilla Bedrock entity IDs", () => {
   const runtime = readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
   const start = runtime.indexOf("function runFaunaPredatorPreyInteraction");
-  const end = runtime.indexOf("\\nfunction animalTick", start);
+  const end = runtime.indexOf("\nfunction animalTick", start);
   assert.ok(start >= 0 && end > start);
   const implementation = runtime.slice(start, end);
-  assert.match(implementation, /normalizeFaunaSpeciesId\\(entity\\.typeId,profile\\.speciesId\\)/);
-  assert.match(implementation, /normalizeFaunaSpeciesId\\(candidate\\.typeId,candidateProfile\\?\\.speciesId\\)/);
+  assert.match(implementation, /normalizeFaunaSpeciesId\(entity\.typeId,profile\.speciesId\)/);
+  assert.match(implementation, /normalizeFaunaSpeciesId\(candidate\.typeId,candidateProfile\?\.speciesId\)/);
 });
 
 test("runtime predation uses bounded local targeting and real entity interactions", async () => {
