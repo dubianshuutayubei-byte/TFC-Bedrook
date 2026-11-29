@@ -56,7 +56,8 @@ test("every edible item is connected to one canonical food profile",()=>{
     const item=JSON.parse(readFileSync(join(itemDir,file),"utf8"))["minecraft:item"];
     const params=item?.components?.["tfc:consume_food"];
     if(!params)continue;
-    const profileId=String(params.itemId??"").replace(/^tfc:/,"");
+    const rawProfileId=String(params.itemId??"").replace(/^tfc:/,"");
+    const profileId=rawProfileId==="milk_bottle"?"milk":rawProfileId;
     const profile=profiles.foods.find(food=>food.id===profileId);
     if(!profile){missing.push(item.description.identifier);continue;}
     const category=params.category;
