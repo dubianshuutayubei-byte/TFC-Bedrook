@@ -762,3 +762,10 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 収穫時の個体吸収量リセットは通常収穫・摘み取り型収穫の両方に実装済みであることをランタイム再取得で確認。
 - 追加テスト：要求量ゼロの供給型作物、複数段階成長の養分返還。
 - テスト実行・CI・Bedrock実機検証は引き続き未実施。
+
+
+### Java版TFCの養分供給式との追加照合
+- `IFarmland.produceNutrients` の実装を確認。土壌供給作物は `(0.3 + 0.7 × 他養分の充足率) × |crop nutrient coefficient| × growthDelta` を土壌へ戻す。
+- Bedrookの供給式をこの基礎30%＋充足率連動70%へ修正。養分要求量ゼロの被覆作物も基礎供給は行う一方、収穫品質用の養分充足率は0のまま（公式CropHelpersと同じ扱い）。
+- 追加テストでN/P/Kそれぞれの基礎供給値を確認するケースを追加。
+- なお、公式のyield satisfactionは `totalGrowthDelta / growthDelta × nutrientsAvailable / nutrientsRequired` であり、Bedrookの現在の簡略充足率とはまだ差がある。次の農業監査でここを合わせる。
