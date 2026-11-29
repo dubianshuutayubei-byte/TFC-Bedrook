@@ -1,0 +1,35 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_normal_cinnabar_feature"
+    },
+    "count": 18,
+    "replace_rules": [
+      {
+        "places_block": "tfc:ore/cinnabar/quartzite",
+        "may_replace": [
+          "tfc:rock/raw/quartzite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/cinnabar/phyllite",
+        "may_replace": [
+          "tfc:rock/raw/phyllite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/cinnabar/gneiss",
+        "may_replace": [
+          "tfc:rock/raw/gneiss"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/cinnabar/schist",
+        "may_replace": [
+          "tfc:rock/raw/schist"
+        ]
+      }
+    ]
+  }
+}
