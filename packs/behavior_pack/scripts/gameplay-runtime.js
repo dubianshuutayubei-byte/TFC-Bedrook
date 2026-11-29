@@ -6,7 +6,7 @@ import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, applyFertilizer, applyCropNutrientEffects, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, evaluateCropPlantingConditions } from "./core/agriculture-service.mjs";
+import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, applyFertilizer, applyCropNutrientEffects, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { getFaunaPrey, getFaunaPredators } from "./core/fauna-ecology-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
@@ -1029,7 +1029,7 @@ async function cropInteract(player,clicked){
  if(soil.hydration<profile.minHydration||soil.hydration>profile.maxHydration)failures.push("土壌水分が適正範囲外");
  if(profile.requiresWater&&!hasFreshWaterAdjacent(block.below()))failures.push("近くに淡水がない");
  if(profile.supportRequired&&!hasCropSupport(block.below()))failures.push("トレリスがない");
- const canHarvest=profile.pickable?age>=2:profile.spreading?false:age===3;
+ const canHarvest=canHarvestCrop(profile,age);
  const body=[
   "段階: "+(stageNames[Math.max(0,Math.min(3,age))]??"不明"),
   "次の成長まで: "+Math.floor(progress)+"%",
@@ -1053,7 +1053,9 @@ async function cropInteract(player,clicked){
  form.button("閉じる");
  let response;try{response=await form.show(player);}catch{return;}
  if(response.canceled||response.selection===undefined||!canHarvest||response.selection!==0)return;
+ if(block.typeId!=="tfc:crop"||(block.permutation.getState("tfc:crop_type")??"wheat")!==cropType){player.sendMessage("§e収穫前に作物が置き換わりました。");return;}
  const currentAge=Number(block.permutation.getState("tfc:age")??0);
+ if(!canHarvestCrop(profile,currentAge)){player.sendMessage("§e収穫前に作物の状態が変化しました。");return;}
  if(profile.pickable){
   const yieldCount=calculateCropYield(1,quality);
   give(player,profile.harvest,yieldCount);
@@ -1063,7 +1065,6 @@ async function cropInteract(player,clicked){
   return;
  }
  if(profile.spreading)return;
- if(currentAge!==3){player.sendMessage("§e収穫前に作物の状態が変化しました。");return;}
  const yieldCount=calculateCropYield(cropType==="potato"?2:3,quality);
  give(player,profile.harvest,yieldCount);give(player,profile.seed,1);
  if(profile.twoBlock){const upper=block.above();if(upper?.typeId==="tfc:crop"&&upper.permutation.getState("tfc:part")==="upper")upper.setType("minecraft:air");}
