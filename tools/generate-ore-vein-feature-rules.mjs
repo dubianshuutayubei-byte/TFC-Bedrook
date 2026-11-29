@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -70,7 +70,7 @@ async function main() {
   const checkOnly = process.argv.includes("--check");
   const source = JSON.parse(await readFile(path.join(projectRoot, "packs/behavior_pack/data/ore-vein-profiles-1.21x.json"), "utf8"));
   const featureDir = path.join(projectRoot, "packs/behavior_pack/features");
-  const featureNames = (await import("node:fs/promises")).readdir ? await (await import("node:fs/promises")).readdir(featureDir) : [];
+  const featureNames = await readdir(featureDir);
   const files = buildOreVeinFeatureRuleFiles(source, featureNames);
   const outputDir = path.join(projectRoot, "packs/behavior_pack/feature_rules");
   await mkdir(outputDir, { recursive: true });
