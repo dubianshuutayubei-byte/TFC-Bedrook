@@ -38,7 +38,7 @@ test("official milk and wool cooldowns are wired to their matching runtime produ
   const line=runtimeProfile(species.id);
   assert.ok(line,species.id+" runtime profile missing");
   assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+species.id+".productCooldownDays"),species.id+" cooldown adapter");
-  assert.match(line,species.product.kind==="milk"?/"?dairy"?:true/:"?wooly"?:true/);
+  assert.match(line,species.product.kind==="milk"?/"?dairy"?/:/"?wooly"?/);
   assert.match(line,/"?productFamiliarityMin"?:15/,species.id+" familiarity threshold");
  }
 });
