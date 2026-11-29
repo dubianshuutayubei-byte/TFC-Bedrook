@@ -68,7 +68,7 @@ test("habitat evaluation defers rather than guessing missing source measurements
 });
 
 test("water and ground placement are both enforced by the runtime adapter",()=>{
- assert.match(source,/official\.placement===\"in_water\"&&environment\.inWater!==true/);
+ assert.match(source,/official\.placement===\"in_water\"&&environment\.inWater===false/);
  assert.match(source,/official\.placement===\"on_ground\"&&environment\.onGround!==true/);
 });
 
@@ -92,6 +92,6 @@ test("aquatic runtime sampling is restricted to official in-water profiles and e
  assert.match(sampler,/aquaticColumnDepth:aquaticColumn\.depth/);
  assert.match(sampler,/aquaticSurfaceY:aquaticColumn\.surfaceY/);
  assert.match(sampler,/aquaticBottomY:aquaticColumn\.bottomY/);
- assert.match(sampler,/const inWater=aquaticColumn\.inWater\|\|currentBlock/);
- assert.match(source,/official\.placement===\"in_water\"&&environment\.inWater!==true/);
+ assert.match(sampler,/const inWater=profile\?\.placement===\"in_water\"\?\(aquaticColumn\.inWater\?true:aquaticColumn\.complete\?false:null\):isWaterBlock\(currentBlock\)/);
+ assert.match(source,/official\.placement===\"in_water\"&&environment\.inWater===false/);
 });
