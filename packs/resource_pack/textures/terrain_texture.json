@@ -111,6 +111,246 @@
     },
     "tfc_rock_raw_marble": {
       "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_bituminous_coal": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_deposit_cassiterite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_deposit_native_copper": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_halite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_lignite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_amethyst": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_borax": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_cinnabar": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_cryolite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_diamond": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_emerald": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_graphite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_gypsum": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_lapis_lazuli": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_bismuthinite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_cassiterite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_garnierite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_hematite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_limonite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_magnetite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_malachite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_native_copper": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_native_gold": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_native_silver": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_sphalerite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_normal_tetrahedrite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_opal": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_bismuthinite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_cassiterite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_garnierite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_hematite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_limonite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_magnetite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_malachite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_native_copper": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_native_gold": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_native_silver": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_sphalerite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_poor_tetrahedrite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_pyrite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_bismuthinite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_cassiterite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_garnierite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_hematite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_limonite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_magnetite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_malachite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_native_copper": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_native_gold": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_native_silver": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_sphalerite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_rich_tetrahedrite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_ruby": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_saltpeter": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_sulfur": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_ore_sylvite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_andesite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_basalt": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_chalk": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_chert": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_claystone": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_conglomerate": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_dacite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_diorite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_dolomite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_gabbro": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_gneiss": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_granite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_limestone": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_marble": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_phyllite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_quartzite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_rhyolite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_schist": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_shale": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_slate": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_gravel_tuff": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_hardened_diorite": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_hardened_gabbro": {
+      "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_rock_hardened_granite": {
+      "textures": "textures/blocks/tfc_pottery"
     }
   }
 }

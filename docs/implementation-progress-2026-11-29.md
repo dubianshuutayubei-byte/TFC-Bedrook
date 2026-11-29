@@ -858,3 +858,10 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 現段階のブロック表示テクスチャは共通の既存陶器atlas画像を仮参照している。鉱石ごとの専用テクスチャではなく、完成アセットではない。
 - 採掘loot table、鉱石ドロップ、採掘道具tier、露頭表示、実ワールドへのFeature/Feature Rule配置は未実装。ブロック定義の存在を鉱脈生成完成とは扱わない。
 - geology-rock-blocks.test.mjs に327出力IDすべてのJSON定義・identifier・atlas key・日本語表示名の一括監査を追加。
+
+
+## 鉱脈置換ブロック登録（2026-11-29）
+- 公式1.21.xの52鉱脈が参照する327種類の置換出力IDを抽出。raw rock 21種を含む全IDの登録を監査対象にする。
+- 既存raw rock以外の出力ブロック定義を追加し、公式日本語langから表示名を取得。terrain atlas keyも追加。
+- すべての置換先IDがブロック・atlas・日本語名に解決するテストを追加。
+- 専用テクスチャ、採掘/ドロップ、worldgenへの実配置は未完了。
