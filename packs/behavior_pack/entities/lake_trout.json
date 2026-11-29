@@ -14,7 +14,8 @@
           "mob",
           "tfc_aquatic",
           "tfc_fauna_lake_trout",
-          "tfc_small_fish"
+          "tfc_small_fish",
+          "tfc_prey"
         ]
       },
       "minecraft:nameable": {},
