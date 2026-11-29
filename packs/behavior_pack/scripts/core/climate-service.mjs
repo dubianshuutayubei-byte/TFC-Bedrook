@@ -375,3 +375,66 @@ export function sampleTfcDailyTemperatureRandoms(day, z, seed = 0) {
     randomB: (climateHash32(base ^ 0x85ebca6b) + 0.5) / 4294967296,
   };
 }
+
+function climateNoiseHash2D(x, z, seed) {
+  let n = Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263) + Math.imul(seed | 0, 1442695041);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+}
+
+function climateValueNoise2D(x, z, seed) {
+  const x0 = Math.floor(x), z0 = Math.floor(z);
+  const tx0 = x - x0, tz0 = z - z0;
+  const tx = tx0 * tx0 * (3 - 2 * tx0), tz = tz0 * tz0 * (3 - 2 * tz0);
+  const a = climateNoiseHash2D(x0, z0, seed), b = climateNoiseHash2D(x0 + 1, z0, seed);
+  const c = climateNoiseHash2D(x0, z0 + 1, seed), d = climateNoiseHash2D(x0 + 1, z0 + 1, seed);
+  const north = a + (b - a) * tx, south = c + (d - c) * tx;
+  return north + (south - north) * tz;
+}
+
+function climateFractalNoise2D(x, z, frequency, seed, octaves = 1) {
+  let total = 0, weight = 1, weightTotal = 0;
+  for (let octave = 0; octave < octaves; octave++) {
+    const noise = climateValueNoise2D(x * frequency * (2 ** octave), z * frequency * (2 ** octave), seed + octave * 1013) * 2 - 1;
+    total += noise * weight; weightTotal += weight; weight *= 0.5;
+  }
+  return weightTotal > 0 ? total / weightTotal : 0;
+}
+
+function scaleFromSignedNoise(noise, min, max) { return min + (noise + 1) * 0.5 * (max - min); }
+
+/**
+ * TFC RegionGenerator climate fields adapted to Bedrock coordinates.
+ * Large-scale triangular gradients and AnnotateClimate coastal rules mirror TFC 1.21.x.
+ * OpenSimplex2S is approximated with seeded smooth value-noise FBm until a compatible implementation is added.
+ * Distances are supplied in TFC grid units (128 blocks per grid unit).
+ */
+export function sampleTfcRegionalClimate({ x, z, seed = 0, temperatureScale = 20000, temperatureConstant = 0, rainfallScale = 20000, rainfallConstant = 0, isLand = true, distanceToEdge = 0, distanceToOcean = 0, distanceToWestCoast = 0, noiseEnabled = true }) {
+  const worldX = finite(x, "x"), worldZ = finite(z, "z");
+  const worldSeed = Math.trunc(finite(seed, "seed"));
+  const tempScale = finite(temperatureScale, "temperatureScale"), rainScale = finite(rainfallScale, "rainfallScale");
+  const tempConstant = finite(temperatureConstant, "temperatureConstant"), rainConstant = finite(rainfallConstant, "rainfallConstant");
+  const edge = finite(distanceToEdge, "distanceToEdge"), ocean = finite(distanceToOcean, "distanceToOcean"), west = finite(distanceToWestCoast, "distanceToWestCoast");
+  if (tempScale < 0 || rainScale < 0) throw new RangeError("climate scales must be >= 0");
+  const gridX = worldX / 128, gridZ = worldZ / 128;
+  const tempBase = tempScale === 0 ? tempConstant : tfcTriangle(1, 0, 128 / (2 * tempScale), gridZ);
+  const rainBase = rainScale === 0 ? rainConstant : tfcTriangle(1, 0, 128 / (2 * rainScale), gridX);
+  const tempNoise = noiseEnabled ? climateFractalNoise2D(gridX, gridZ, 0.075, worldSeed + 101, 2) : 0;
+  const rainNoise = noiseEnabled ? climateFractalNoise2D(gridX, gridZ, 0.075, worldSeed + 211, 2) : 0;
+  const oceanNoise = noiseEnabled ? climateFractalNoise2D(gridX, gridZ, 0.02, worldSeed + 307, 1) : 0;
+  const varianceNoise = noiseEnabled ? climateFractalNoise2D(gridX, gridZ, 0.05, worldSeed + 401, 2) : 0;
+  let temperatureC = scaleFromSignedNoise(tempBase, -20, 30) + tempNoise * 3;
+  let averageRainfall = scaleFromSignedNoise(rainBase, 0, 500) + scaleFromSignedNoise(rainNoise, -80, 40);
+  let rainfallVariance = clampMap(west + scaleFromSignedNoise(varianceNoise, 0, 20), 0, 80, -1, 1);
+  const bias = isLand ? Math.min(clampMap(edge, 2, 6, 0, 1), clampMap(ocean, 2, 6, 0, 1)) : 0;
+  const targetTemperature = 5 + (temperatureC - 5) * bias;
+  const targetRainfall = averageRainfall + (Math.min(averageRainfall + 350, 500) - averageRainfall) * bias;
+  const oldTemperature = temperatureC;
+  const temperatureDelta = clampMap(oceanNoise, -0.8, 0.9, -0.07, 0.23);
+  temperatureC = oldTemperature + (targetTemperature - oldTemperature) * temperatureDelta;
+  const rainfallDelta = clampMap(temperatureC - oldTemperature, -2, 2, 0, 0.25);
+  averageRainfall = clamp(averageRainfall + (targetRainfall - averageRainfall) * rainfallDelta, 0, 500);
+  const edgeVarianceScale = clampMap(edge, 0, 12, 1, 0);
+  rainfallVariance = clamp(rainfallVariance * (1 - edgeVarianceScale), -1, 1);
+  return { temperatureC, averageRainfall, rainfallVariance, oceanicInfluence: oceanNoise, coastalBias: bias, noiseModel: "bedrock_value_noise_approximation" };
+}

@@ -22,6 +22,7 @@ import {
   calculateTfcInstantRainfall,
   calculateTfcInstantGroundwater,
   sampleTfcDailyTemperatureRandoms,
+  sampleTfcRegionalClimate,
 } from "../packs/behavior_pack/scripts/core/climate-service.mjs";
 
 test("temperature follows season and elevation", () => {
@@ -172,4 +173,29 @@ test("Bedrock daily climate randoms are stable and vary by day/location", () => 
   assert.notDeepEqual(sampleTfcDailyTemperatureRandoms(12, 3457), first);
   assert.ok(first.randomA >= 0 && first.randomA < 1);
   assert.ok(first.randomB >= 0 && first.randomB < 1);
+});
+
+test("TFC regional climate base gradients honor constant and scale settings", () => {
+  const warm = sampleTfcRegionalClimate({x:0,z:0,temperatureScale:0,temperatureConstant:1,rainfallScale:0,rainfallConstant:-1,isLand:false,noiseEnabled:false});
+  assert.equal(warm.temperatureC,30);
+  assert.equal(warm.averageRainfall,0);
+  const neutral = sampleTfcRegionalClimate({x:0,z:0,temperatureScale:0,temperatureConstant:0,rainfallScale:0,rainfallConstant:0,isLand:false,noiseEnabled:false});
+  assert.equal(neutral.temperatureC,5);
+  assert.equal(neutral.averageRainfall,250);
+});
+
+test("TFC regional climate is deterministic and coastal bias modifies climate", () => {
+  const nearCoast = sampleTfcRegionalClimate({x:12000,z:5000,seed:42,distanceToEdge:6,distanceToOcean:6,distanceToWestCoast:40,isLand:true,noiseEnabled:false});
+  const interior = sampleTfcRegionalClimate({x:12000,z:5000,seed:42,distanceToEdge:0,distanceToOcean:0,distanceToWestCoast:40,isLand:true,noiseEnabled:false});
+  assert.deepEqual(sampleTfcRegionalClimate({x:12000,z:5000,seed:42,distanceToEdge:6,distanceToOcean:6,distanceToWestCoast:40,isLand:true,noiseEnabled:false}),nearCoast);
+  assert.equal(nearCoast.coastalBias,1);
+  assert.equal(interior.coastalBias,0);
+  assert.notEqual(nearCoast.temperatureC,interior.temperatureC);
+  assert.ok(nearCoast.averageRainfall>interior.averageRainfall);
+  assert.ok(nearCoast.rainfallVariance>interior.rainfallVariance);
+});
+
+test("TFC regional climate rejects invalid scales and coordinates", () => {
+  assert.throws(() => sampleTfcRegionalClimate({x:0,z:0,temperatureScale:-1}), RangeError);
+  assert.throws(() => sampleTfcRegionalClimate({x:NaN,z:0}), TypeError);
 });

@@ -889,3 +889,8 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 品位別鉱石アイテムID（poor/normal/rich）、通常鉱石ID、宝石アイテムID、粉末アイテム登録パス、金属系統を解決する ore-processing-service.mjs を追加。
 - 金属対応は公式 Ore.metal() の分岐を反映（例：hematite/magnetite/limonite→cast_iron、malachite/tetrahedrite/native_copper→copper）。
 - これはデータ分類・ID解決層。実際のブロック採掘ドロップ、ツール適性、粉砕・選鉱・加熱レシピのゲーム内接続は未完了。
+
+
+## 地域気候フィールド基盤（2026-11-29）
+- TFC 1.21.x RegionGeneratorの大域温度・降水三角波、沿岸補正、海洋影響、降水季節変動幅の計算を移植。
+- 地域ノイズはOpenSimplex2SではなくBedrock向けvalue-noise FBm近似。Region distance入力も未接続のため、Javaと同一気候分布ではない。

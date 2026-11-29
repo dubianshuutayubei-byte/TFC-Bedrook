@@ -32,3 +32,11 @@ Run the automated tests with `node --test tests/*.test.mjs`.
 - `gameplay-runtime.js` の現在気温計算をTFC 1.21.xの月温度・緯度/半球・太陽位置・標高/地下深度補正式へ切り替えた。
 - Bedrock側の日変動乱数は座標と日付から決定的に生成する。Java Xoroshiroと同じ乱数列ではない。
 - 年間平均気温の供給元は現状バニラBiome familyの暫定プロファイル。TFC RegionGeneratorのtemperatureNoise/oceanicInfluenceNoiseへの接続は未完了。
+
+
+### RegionGenerator気候フィールドのBedrock向け基盤
+
+- TFC 1.21.xのtemperature/rainfall三角波ベース、coastal bias、oceanic influence、rainfall variance、海岸端でのvariance減衰を純粋関数化。
+- 座標はブロックからTFC grid（128ブロック）へ変換。距離入力はTFC grid units。
+- FastNoiseLite OpenSimplex2Sはまだ移植していないため、seed付きsmooth value-noise FBmで代替し、出力にnoiseModelを明記。Javaと同じ気候マップにはならない。
+- `distanceToEdge` / `distanceToOcean` / `distanceToWestCoast` はRegionGenerator/Region partitionからの実測値を受け取る設計。現行runtimeはまだこの距離を供給しない。
