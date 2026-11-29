@@ -35,7 +35,7 @@ test("special veins retain their distinct geometry and indicators",()=>{
  assert.equal(byId.normal_native_gold.hosts.length,7);
 });
 
-import { TFC_ORE_VEIN_PROFILES, getOreVeinProfile, getOreVeinProfilesForPlacementGroup, getEligibleOreVeinProfiles, getOreVeinSourceVersion } from "../packs/behavior_pack/scripts/core/ore-vein-profiles.mjs";
+import { TFC_ORE_VEIN_PROFILES, getOreVeinProfile, getOreVeinProfilesForPlacementGroup, getEligibleOreVeinProfiles, getOreVeinSourceVersion, chooseOreVeinReplacement } from "../packs/behavior_pack/scripts/core/ore-vein-profiles.mjs";
 
 test("Bedrock runtime catalogue matches the 52 TFC 1.21.x configured veins",()=>{
  assert.equal(getOreVeinSourceVersion(),"1.21.x");
@@ -70,5 +70,25 @@ test("runtime ore profiles preserve every source replacement group and output bl
  for(const source of database.veins){
   const runtime=getOreVeinProfile(source.id);
   assert.deepEqual(runtime.replacementGroups,source.replacementGroups??[],source.id+" replacement groups");
+ }
+});
+
+test("weighted ore replacement mirrors TFC IWeighted selection and supports singleton outputs",()=>{
+ assert.equal(chooseOreVeinReplacement("normal_native_gold","tfc:rock/raw/granite",()=>0),"tfc:ore/poor_native_gold/granite");
+ assert.equal(chooseOreVeinReplacement("normal_native_gold","tfc:rock/raw/granite",()=>0.35),"tfc:ore/normal_native_gold/granite");
+ assert.equal(chooseOreVeinReplacement("normal_native_gold","tfc:rock/raw/granite",()=>0.9),"tfc:ore/rich_native_gold/granite");
+ assert.equal(chooseOreVeinReplacement("sulfur","tfc:rock/raw/granite",()=>0),"tfc:ore/sulfur/granite");
+ assert.equal(chooseOreVeinReplacement("normal_native_gold","tfc:rock/raw/marble",()=>0),null);
+ assert.throws(()=>chooseOreVeinReplacement("normal_native_gold","tfc:rock/raw/granite",()=>1),RangeError);
+});
+test("all 52 source veins preserve their exact replacement groups and weighted outputs",()=>{
+ for(const source of database.veins){
+  const runtime=getOreVeinProfile(source.id);
+  assert.deepEqual(runtime.replacementGroups,source.replacementGroups??[],source.id+" replacement groups");
+  for(const group of runtime.replacementGroups){
+   assert.ok(group.replace.length>0,source.id+" empty replace list");
+   assert.ok(group.with.length>0,source.id+" empty weighted outputs");
+   for(const entry of group.with)assert.ok(typeof entry.block==="string"&&entry.block.length>0,source.id+" invalid replacement block");
+  }
  }
 });
