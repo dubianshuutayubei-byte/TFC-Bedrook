@@ -46,7 +46,7 @@ test("regional ore planning requires explicit Java source Y and Bedrock surface 
 
 test("regional ore planning rejects excessive candidate volumes", () => {
   assert.throws(() => createRegionalOreVeinPlan(environment, {
-    sourceY: -20, surfaceY: 64,
+    sourceY: -20, surfaceY: 64, origin,
     bounds: { minX: 0, maxX: 20, minY: 0, maxY: 20, minZ: 0, maxZ: 20 },
   }), /volume must be between 1 and 4096/);
 });
