@@ -391,3 +391,14 @@ test("penguin has amphibious land-water movement and official fish attraction",(
  assert.equal(c["minecraft:navigation.walk"],undefined);
  assert.equal(c["minecraft:movement.basic"],undefined);
 });
+
+
+test("aquatic wildlife temptation follows official fish and turtle food tags",()=>{
+ for(const species of ["leopard_seal","pond_turtle"]){
+  const entity=JSON.parse(readFileSync(join(folder,species+".json"),"utf8"))["minecraft:entity"];
+  const tempt=entity.components?.["minecraft:behavior.tempt"];
+  assert.ok(tempt,species+" must have food attraction");
+  assert.equal(tempt.priority,3);
+  assert.deepEqual(tempt.items,getFaunaDietItems(species));
+ }
+});
