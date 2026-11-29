@@ -36,7 +36,8 @@
       "vinegar_vessel",
       "alcohol_vessel",
       "curdled_milk_vessel",
-      "salt_water_vessel"
+      "salt_water_vessel",
+      "milk_vinegar_vessel"
     ],
     "metals": [
       "copper_ingot",
@@ -246,6 +247,7 @@
     "tfc:melon_fruit",
     "tfc:melon_seed",
     "tfc:milk_bottle",
+    "tfc:milk_vinegar_vessel",
     "tfc:oat",
     "tfc:oat_seed",
     "tfc:onion",
@@ -304,7 +306,7 @@
   ],
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
-    "registeredItemCount": 123,
+    "registeredItemCount": 124,
     "registeredBlockCount": 16,
     "plannedButUnregistered": [
       "tfc:stone",
@@ -327,7 +329,8 @@
       "大型食品壺と未焼成大型食品壺を追加。9スロットの専用保管UIと粘土封印による食品鮮度低下の軽減に対応。",
       "小型食品壺を追加。4スロットのItemStack動的プロパティ保存と食品鮮度低下半減に対応。",
       "密封樽による発酵・塩漬け・酢漬け・凝乳・チーズ加工を追加。",
-      "樽の設置アイテムとクラフトレシピを登録。"
+      "樽の設置アイテムとクラフトレシピを登録。",
+      "乳＋酢の9:1混合による乳酢、凝乳、チーズの液体工程を追加。"
     ]
   }
 }
