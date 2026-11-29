@@ -20,7 +20,7 @@ function resolveProfile(profileOrId){
 }
 
 /**
- * Creates the shape parameters used by the TFC 3.2.26 vein families.
+ * Creates the shape parameters used by the TFC 1.21.x vein families.
  * Randomness is injected so callers can supply a world-seed-based generator.
  */
 export function createOreVeinShape(profileOrId,random=Math.random){
@@ -73,7 +73,7 @@ function inside3D(balls,x,y,z){
  return false;
 }
 /** Returns the source feature's per-block placement chance before host replacement. */
-export function sampleOreVeinPlacementChance(profileOrId,shape,x,y,z){
+export function sampleOreVeinPlacementChance(profileOrId,shape,x,y,z,edgeNoise=0){
  const profile=resolveProfile(profileOrId),dx=Number(x),dy=Number(y),dz=Number(z);
  if(!shape||shape.type!==profile.type||![dx,dy,dz].every(Number.isFinite))return 0;
  if(profile.type==="cluster")return inside3D(shape.balls,dx,dy,dz)?profile.density:0;
@@ -90,6 +90,14 @@ export function sampleOreVeinPlacementChance(profileOrId,shape,x,y,z){
  const shiftedX=dx+shape.skew*shape.skewX*yScaled;
  const shiftedZ=dz+shape.skew*shape.skewZ*yScaled;
  const yFactor=shape.sign*yScaled+0.5;
- const trueRadius=profile.radius*(1-yFactor)+(profile.radius-shape.slant)*yFactor;
- return Math.abs(dy)<profile.height&&shiftedX*shiftedX+shiftedZ*shiftedZ<trueRadius*trueRadius?profile.density:0;
+ let trueRadius=profile.radius*(1-yFactor)+(profile.radius-shape.slant)*yFactor+(Number.isFinite(Number(edgeNoise))?Number(edgeNoise):0);
+ const absY=Math.abs(dy);
+ if(absY>=(profile.height??0))return 0;
+ const taperStart=profile.height-3*profile.radius;
+ if(absY>taperStart){
+  const span=profile.height-taperStart;
+  const progress=span===0?1:(absY-taperStart)/span;
+  trueRadius=trueRadius+(-profile.radius-trueRadius)*progress;
+ }
+ return shiftedX*shiftedX+shiftedZ*shiftedZ<trueRadius*trueRadius?profile.density:0;
 }
