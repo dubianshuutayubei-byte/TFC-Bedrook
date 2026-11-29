@@ -49,7 +49,7 @@ system.runInterval(() => {
   recordRuntimeTask("player-needs-interval", startedAt, failed);
 }, NEEDS_UPDATE_INTERVAL_TICKS);
 
-world.afterEvents.scriptEventReceive.subscribe((event) => {
+system.afterEvents.scriptEventReceive.subscribe((event) => {
   const player = event.sourceEntity;
   if (!player || player.typeId !== "minecraft:player") return;
   if (event.id === "tfc:diagnostics") {
