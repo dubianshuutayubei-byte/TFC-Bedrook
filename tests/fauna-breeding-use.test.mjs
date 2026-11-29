@@ -107,7 +107,7 @@ test("breeding records mating time without rewriting the actual feeding history"
   const female = {
     species: "cow", sex: "female", lifeStage: "adult", ageDays: 100,
     familiarity: 50, health: 100, hunger: 0, thirst: 0,
-    lastFedAt: 199.2, lastFedDay: 199, lastBreedAt: 100,
+    lastFedAt: 199.8, lastFedDay: 199, lastBreedAt: 100,
     pregnancyDays: 0, fertilized: false
   };
   const male = {
@@ -122,7 +122,7 @@ test("breeding records mating time without rewriting the actual feeding history"
     breedingCooldownDays: 1
   });
   assert.equal(result.started, true);
-  assert.equal(result.animal.lastFedAt, 199.2);
+  assert.equal(result.animal.lastFedAt, 199.8);
   assert.equal(result.animal.lastFedDay, 199);
   assert.equal(result.animal.lastBreedAt, 200.5);
 });
