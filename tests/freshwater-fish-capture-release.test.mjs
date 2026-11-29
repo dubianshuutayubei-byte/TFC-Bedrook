@@ -20,6 +20,8 @@ test("all 16 official TFC freshwater fish have a Bedrock capture/release path", 
     assert.deepEqual(components["minecraft:bucketable"], {}, profile.id + " must support bucket pickup");
     assert.ok(components["minecraft:movement.swim"], profile.id + " must swim");
     assert.ok(components["minecraft:navigation.swim"], profile.id + " must use swim navigation");
+    assert.ok(components["minecraft:behavior.float"], profile.id + " must retain the native float approximation");
+    assert.ok(components["minecraft:behavior.swim_wander"], profile.id + " must retain aquatic wandering");
     assert.equal(components["minecraft:breathable"]?.breathes_water, true, profile.id + " must breathe water");
     assert.deepEqual(components["minecraft:collision_box"], {width:profile.width,height:profile.height}, profile.id + " collision dimensions must match official TFC Fish enum");
     assert.ok((components["minecraft:type_family"]?.family ?? []).includes("tfc_aquatic"));
