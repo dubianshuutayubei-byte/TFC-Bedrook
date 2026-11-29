@@ -402,7 +402,7 @@
       "id": "salmon",
       "group": "aquatic",
       "status": "custom_entity_state_adapter",
-      "note": "The TFC-specific tfc:salmon Behavior Entity, Client Entity and coarse water spawn rule are present using vanilla salmon geometry/texture as the visual base. Species-specific movement, fishing response, exact habitat placement and in-game validation remain incomplete."
+      "note": "TFC-specific tfc:salmon Bedrock Entity, client registration and coarse water spawn rule are present. The client currently reuses the rainbow-trout archetype geometry and shared TFC fauna atlas as a temporary visual placeholder; species-authentic model/texture, TFC-specific movement, fishing response, exact habitat placement and in-game validation remain incomplete."
     },
     {
       "id": "sheep",
