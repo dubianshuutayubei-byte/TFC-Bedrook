@@ -55,7 +55,7 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
   assert.match(runtime,/calculateElapsedSoilHours\(lastUpdate,nowGameTick\)/);
   assert.match(runtime,/advanceCropGrowthProgress\(Number\(readWorldState\(progressKey,0\)\),evaluation\.growthMultiplier,25\*elapsedHours\)/);
   assert.match(runtime,/soil\.hydration-2\*evaluation\.growthMultiplier\*elapsedHours/);
-  assert.match(runtime,/applyCropNutrientEffects\(soil,profile\.nutrientEffects,evaluation\.growthMultiplier\*elapsedHours\)/);
+  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
   assert.match(runtime,/posKey\(top,"crop_last_update"\)/);
   assert.match(runtime,/posKey\(block,"crop_last_update"\)/);
 });
@@ -75,7 +75,7 @@ test("crop harvest revalidates the same crop and live readiness after the async 
 test("crop yield quality accumulates over growth instead of taking the single worst tick",()=>{
  assert.ok(runtime.includes("accumulateCropYieldQuality("));
  assert.ok(runtime.includes('posKey(block,"crop_yield_weight")'));
- assert.ok(runtime.includes("const growthWeight=25*elapsedHours*evaluation.growthMultiplier"));
+ assert.ok(runtime.includes("growthDelta,totalGrowthDelta"));
  assert.ok(runtime.includes("writeWorldState(qualityKey,accumulated.quality)"));
 });
 
@@ -92,7 +92,7 @@ test("crop runtime advances expiry for immature and mature plants and blocks exp
 test("crop runtime uses accumulated NPK uptake for yield and persists absorption",()=>{
  assert.ok(runtime.includes("advanceCropNutrientCycle("));
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
- assert.ok(runtime.includes("calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta)"));
+ assert.ok(runtime.includes("calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,totalGrowthDelta)"));
  assert.ok(runtime.includes('posKey(top,"crop_absorbed_nutrients")'));
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
  assert.ok(!runtime.includes("applyCropNutrientEffects(soil,profile.nutrientEffects"));
