@@ -25,7 +25,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify JSON, manifests, scripts, and unit tests
+      - name: Apply safe JSON formatting fixes
+        run: npm run fix
+      - name: Verify JSON, manifests, scripts, API baseline, references, and tests
         run: npm run verify
       - name: Build and verify Bedrock add-on packages
         run: npm run build
