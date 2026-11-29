@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -48,7 +48,6 @@ test("smokehouse output is registered as smoked-preserved food, not merely cooke
 
 
 test("every edible item is connected to one canonical food profile",()=>{
-  const {readdirSync}=await import("node:fs");
   const itemDir=join(root,"packs/behavior_pack/items");
   const files=readdirSync(itemDir).filter(name=>name.endsWith(".json"));
   const missing=[];
