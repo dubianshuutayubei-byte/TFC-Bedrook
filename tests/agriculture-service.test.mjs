@@ -249,3 +249,17 @@ test("crop yield satisfaction follows nutrient availability and growth state",()
  assert.equal(calculateCropNutrientSatisfaction(0,0,0.5),0);
  assert.equal(calculateCropNutrientSatisfaction(0,0,0),1);
 });
+
+
+test("total crop growth delta includes the TFC nutrient uptake bonus",()=>{
+ assert.equal(calculateCropTotalGrowthDelta(0.25,0,10),0.25);
+ assert.equal(calculateCropTotalGrowthDelta(0.25,5,10),0.5);
+ assert.equal(calculateCropTotalGrowthDelta(0.25,5,0),0.25);
+ assert.equal(calculateCropTotalGrowthDelta(0,5,10),0.25);
+});
+
+test("yield satisfaction applies the total-growth to actual-growth ratio",()=>{
+ assert.equal(calculateCropNutrientSatisfaction(10,20,0.5,1),1);
+ assert.equal(calculateCropNutrientSatisfaction(5,20,0.5,1),0.5);
+ assert.equal(calculateCropNutrientSatisfaction(10,20,0.5,0.5),0.5);
+});
