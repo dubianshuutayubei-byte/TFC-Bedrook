@@ -24,7 +24,9 @@
 - `chooseTfcRockRegionType` はTFCのChooseRocks.findClosestTypeに合わせて、陸/海を基準に火山・ホットスポット・島・山岳近接から地域タイプを選ぶ。
 - `sampleTfcRockStrata` は地域タイプと乱数関数を受け取り、公式グラフに沿って深度ごとの岩石系列を返す。
 - `createTfcRockColumnProfile` は岩石系列をBedrock側の層厚パラメータで深度帯へ変換する。
-- `getTfcRockBlockId` は `tfc:rock/raw/<rock>` などのTFC標準ブロックIDを生成する。現段階ではID解決ヘルパーまでで、21岩種の実ブロック定義・テクスチャ・地形生成への接続は未完了。
+- `getTfcRockBlockId` は `tfc:rock/raw/<rock>` などのTFC標準ブロックIDを生成する。
+- 21岩種すべてのraw rockブロック定義とterrain texture atlas entryを追加。現在は仮テクスチャ（pottery共通）で、岩種別の専用テクスチャは最終調整工程に残す。
+- hardened / gravel / cobble variantsと、岩石を地形生成へ配置する接続は未完了。
 - `createRockStrataProfile` は任意の表層岩からのローカル試験用ヘルパー。実際の地域生成では公式グラフサンプラーを優先する。
 - 層厚・大陸スケールの地域境界・地形ノイズへの接続は別工程。現状は地質グラフのデータモデルと単体テストまでで、ゲーム内地形生成への接続完了ではない。
 
