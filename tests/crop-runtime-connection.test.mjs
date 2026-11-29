@@ -11,8 +11,8 @@ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runti
 test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
   assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},soil\)/);
   assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
-  assert.match(runtime,/if\(!evaluation\.suitable\)return/);
-  assert.match(runtime,/advanceCropGrowthProgress\(Number\(readWorldState\(progressKey,0\)\),evaluation\.growthMultiplier\)/);
+  assert.match(runtime,/const growing=evaluation\.suitable&&hasWater&&hasSupport&&hasSpace&&age<3/);
+  assert.match(runtime,/advanceCropGrowthProgress\(Number\(readWorldState\(progressKey,0\)\),evaluation\.growthMultiplier,25\*elapsedHours\)/);
 });
 
 test("crop profiles use TFC Field Guide temperature and hydration ranges",()=>{
@@ -41,7 +41,7 @@ test("maize requires two blocks of space, grows an upper segment and harvests fr
  assert.match(runtime,/withState\("tfc:part","lower"\)/);
  assert.match(runtime,/if\(block\.permutation\.getState\("tfc:part"\)==="upper"\)return/);
  assert.match(runtime,/const hasSpace=!profile\.twoBlock\|\|age>=2\|\|block\.above\(\)\?\.isAir===true/);
- assert.match(runtime,/if\(profile\.twoBlock&&nextAge===2\)/);
+ assert.match(runtime,/if\(profile\.twoBlock&&age<2&&nextAge>=2\)/);
  assert.match(runtime,/withState\("tfc:part","upper"\)/);
  assert.match(runtime,/clicked\.permutation\.getState\("tfc:part"\)==="upper"\?clicked\.below\(\):clicked/);
 });
