@@ -286,11 +286,12 @@
     "tfc:water_vessel",
     "tfc:wood_ash",
     "tfc:wool",
-    "tfc:yellow_bell_pepper_seed"
+    "tfc:yellow_bell_pepper_seed",
+    "tfc:rotten_compost"
   ],
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
-    "registeredItemCount": 116,
+    "registeredItemCount": 117,
     "registeredBlockCount": 15,
     "plannedButUnregistered": [
       "tfc:stone",
