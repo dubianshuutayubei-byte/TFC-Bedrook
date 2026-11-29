@@ -142,7 +142,9 @@ export function advanceBarrelState(input,nowTick) {
   if(state.fluidAmount===0)state.fluidId=null;
  }
  if(recipe.outputType==="same"){
-  state.output={...sourceItem,amount:multiplier*(recipe.outputItemAmount??1),traits:cleanTraits([...sourceItem.traits,recipe.outputTrait])};
+  const outputTraits=[...sourceItem.traits,recipe.outputTrait];
+  if(recipe.outputTrait==="pickled"&&state.sealed&&state.fluidId==="tfc:vinegar")outputTraits.push("preserved_in_vinegar");
+  state.output={...sourceItem,amount:multiplier*(recipe.outputItemAmount??1),traits:cleanTraits(outputTraits)};
  }else if(recipe.outputType){
   state.output={id:recipe.outputType,amount:multiplier*(recipe.outputItemAmount??1),traits:[],freshness:100};
  }
