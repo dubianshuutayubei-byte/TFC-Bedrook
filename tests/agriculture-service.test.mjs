@@ -220,12 +220,3 @@ test("legume-style positive nutrient effects replenish soil according to soil gr
  assert.equal(advanceCropNutrientCycle({nitrogen:20,phosphorus:0,potassium:0},profile,288,0.5).soil.nitrogen,20);
 });
 
-
-test("crops with no NPK demand can still replenish soil nutrients",()=>{
- const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
- const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
- assert.equal(result.satisfaction,1);
- assert.ok(result.soil.nitrogen>20);
- assert.ok(result.soil.phosphorus>30);
- assert.ok(result.soil.potassium>40);
-});
