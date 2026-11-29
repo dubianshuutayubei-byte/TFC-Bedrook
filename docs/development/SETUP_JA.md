@@ -48,6 +48,8 @@ npm run verify
 
 ```bash
 npm run build
+
+ビルド後は自動でZIP内部のCRC・ファイル構成・Behavior/Resource Packのmanifestを検査します（`npm run verify:build`）。
 ```
 
 成功すると `dist/` に次の3ファイルが生成される。
