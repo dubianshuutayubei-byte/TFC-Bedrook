@@ -35,5 +35,5 @@ test("TFC salmon custom entity is registered and tracked as a species-specific i
  assert.equal(salmon.status,"custom_entity_state_adapter");
  assert.ok(salmon.note.includes("tfc:salmon"));
  assert.ok(coverage.customEntitySpecies.includes("salmon"));
- assert.ok(coverage.speciesAudit.freshwater_fish_16.includes("salmon_client_reuses_rainbow_trout_archetype_geometry_and_shared_fauna_atlas_temporarily"));
+ assert.ok(coverage.speciesAudit.freshwater_fish_16.includes("salmon_client_uses_vanilla_salmon_geometry_and_texture"));
 });
