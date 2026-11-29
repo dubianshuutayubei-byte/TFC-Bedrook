@@ -1,0 +1,33 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_gabbro_garnierite_scatter_feature"
+    },
+    "places_feature": "tfc:ore_vein_gabbro_garnierite_aggregate_feature",
+    "distribution": {
+      "iterations": 30,
+      "x": {
+        "distribution": "gaussian",
+        "extent": [
+          -30,
+          30
+        ]
+      },
+      "y": {
+        "distribution": "gaussian",
+        "extent": [
+          -30,
+          30
+        ]
+      },
+      "z": {
+        "distribution": "gaussian",
+        "extent": [
+          -30,
+          30
+        ]
+      }
+    }
+  }
+}
