@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const runtime = readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+const profiles = readFileSync(new URL("../packs/behavior_pack/scripts/core/crop-profiles.mjs", import.meta.url), "utf8");
+
+test("fertilizer items are consumed only after a fertilizer profile is matched", () => {
+  assert.match(runtime, /const FERTILIZER_PROFILES=Object\.freeze\(/);
+  assert.match(runtime, /"minecraft:bone_meal":\{name:"骨粉",nutrients:\{phosphorus:10\}\}/);
+  assert.match(runtime, /"tfc:compost":\{name:"堆肥",nutrients:\{nitrogen:20,potassium:20\}\}/);
+  assert.match(runtime, /"tfc:wood_ash":\{name:"木灰",nutrients:\{phosphorus:10,potassium:20\}\}/);
+  assert.match(runtime, /if\(take\(player,held\.typeId,1\)\)\{writeWorldState\(soilKey\(block\),applyFertilizer\(soil,fertilizer\.nutrients\)\)/);
+});
+
+test("weather changes feed regional rainfall into soil hydration", () => {
+  assert.match(runtime, /world\.afterEvents\.weatherChange\.subscribe\(event=>\{const key=normalizeDimensionId\(event\.dimension\?\.id\);if\(key\)WEATHER_BY_DIMENSION\.set\(key,normalizeWeather\(event\.newWeather\)\);\}\)/);
+  assert.match(runtime, /getRainfallMm\(weather,0\.8,soil\.rainfallMultiplier\)/);
+  assert.match(runtime, /advanceSoilHydration\(soil,1\/60,\{rainfallMm/);
+});
+
+test("crop growth consumes hydration and applies each crop's NPK effects", () => {
+  assert.match(runtime, /soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\)/);
+  assert.match(runtime, /applyCropNutrientEffects\(soil,profile\.nutrientEffects,evaluation\.growthMultiplier\)/);
+  assert.match(profiles, /"lentils":\s*\{[\s\S]*?"nitrogen": 0\.8/);
+  assert.match(profiles, /"soybean":\s*\{[\s\S]*?"nitrogen": 0\.8/);
+});
+
+test("pumpkin and melon fruit blocks produce their harvest items when broken", () => {
+  assert.match(runtime, /if\(brokenId==="tfc:pumpkin_fruit"\)player\.dimension\.spawnItem\(new ItemStack\("tfc:pumpkin",1\)/);
+  assert.match(runtime, /if\(brokenId==="tfc:melon_fruit"\)player\.dimension\.spawnItem\(new ItemStack\("tfc:melon",1\)/);
+});
+
+test("two-block crop halves are removed together when either half is broken", () => {
+  assert.match(runtime, /if\(profile\?\.twoBlock\)\{const part=event\.brokenBlockPermutation\.getState\("tfc:part"\)\?\?"lower"/);
+  assert.match(runtime, /other\.permutation\.getState\("tfc:crop_type"\)===cropType\)other\.setType\("minecraft:air"\)/);
+});
+
+test("crop harvest UI rechecks maturity after the form closes", () => {
+  assert.match(runtime, /const currentAge=Number\(block\.permutation\.getState\("tfc:age"\)\?\?0\)/);
+  assert.match(runtime, /if\(currentAge!==3\)\{player\.sendMessage\("§e収穫前に作物の状態が変化しました。"\);return;\}/);
+});
