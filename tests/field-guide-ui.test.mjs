@@ -15,7 +15,7 @@ test("Japanese field guide exposes separate livestock basics and lifecycle pages
 });
 
 test("field guide return index matches its fifteen content pages", () => {
-  assert.match(source, /if \(response\\.selection === 15\) return void await showMainMenu\(player\);/);
+  assert.match(source, /if \(response\.selection === 15\) return void await showMainMenu\(player\);/);
   const pageArrayStart = source.indexOf("  const pages = [");
   const pageArrayEnd = source.indexOf("\n  ];", pageArrayStart);
   assert.ok(pageArrayStart >= 0 && pageArrayEnd > pageArrayStart);
