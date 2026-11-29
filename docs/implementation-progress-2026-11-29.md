@@ -1342,3 +1342,12 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - Bedrock側で平均降水量/平均地下水量・季節を全地点で正確に測れるわけではないため、これを完全な自然スポーン再現とは扱わない。取得不能な値は推測せず未判定のまま残す。
 - テストを「バイオームタグ必須」から「TFC気候条件をバイオーム名で代用しない」へ変更。
 - 公式参照：[ClimatePlacement.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/world/placement/ClimatePlacement.java)、[BuiltinFauna.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/data/java/net/dries007/tfc/data/providers/BuiltinFauna.java)。
+
+
+## 動物AI：淡水魚16種の継承AIを公式クラス階層に合わせて統一（2026-11-29）
+- 公式 `FreshwaterFish.java` は全種共通でバニラ `Salmon` を継承し、`super.registerGoals()` を呼び出す。したがってサケ由来の群泳AIも全16種へ継承される。
+- 以前の種ごとに不統一だった `minecraft:flocking` を16種すべてへ統一。水中群れ、最小4/最大8匹の設定を共通化し、公式継承元と整合させた。
+- `minecraft:behavior.avoid_mob_type` の速度倍率が一部Entityで誤った `entity_types` 内に置かれていたため、全16種でコンポーネント直下へ統一。プレイヤーのみ、8ブロック、歩行1.3/疾走1.6。
+- TFC独自の `TFCFishMoveControl` は水中浮力と3軸誘導を加えるが、Bedrockは標準の泳ぎ移動・水中ナビゲーション・遊泳AIによる近似。TFCの釣り針誘引 `GetHookedGoal` は対応する餌/釣り針エンティティが未実装のため保留。
+- `tests/freshwater-fish-capture-release.test.mjs` が16種すべての群泳、回避対象、回避距離、速度倍率、バケツ回収、水中移動を検証。実機での群泳・泳ぎ・バケツ往復は未確認。
+- 公式参照：[FreshwaterFish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/FreshwaterFish.java)、[TFCFishMoveControl.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/ai/TFCFishMoveControl.java)、[GetHookedGoal.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/ai/GetHookedGoal.java)。
