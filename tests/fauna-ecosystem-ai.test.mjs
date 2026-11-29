@@ -410,3 +410,19 @@ test("penguins use the bird-specific social flock range",()=>{
  assert.deepEqual(getFaunaSocialRange("penguin"),{minimumDistance:2,maximumDistance:8,impulseScale:0.018});
  assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile)"));
 });
+
+
+test("crocodile retains its predator combat AI while gaining amphibious movement",()=>{
+ const entity=JSON.parse(readFileSync(join(folder,"crocodile.json"),"utf8"))["minecraft:entity"];
+ const c=entity.components;
+ assert.deepEqual(c["minecraft:breathable"],{total_supply:15,suffocate_time:0,breathes_air:true,breathes_water:true});
+ assert.deepEqual(c["minecraft:movement.amphibious"],{max_turn:30});
+ assert.equal(c["minecraft:navigation.generic"].can_walk,true);
+ assert.equal(c["minecraft:navigation.generic"].can_swim,true);
+ assert.ok(c["minecraft:behavior.move_to_water"]);
+ assert.ok(c["minecraft:behavior.move_to_land"]);
+ assert.ok(c["minecraft:behavior.nearest_attackable_target"],"crocodile prey targeting must remain");
+ assert.ok(c["minecraft:behavior.melee_attack"],"crocodile melee behavior must remain");
+ assert.equal(c["minecraft:navigation.walk"],undefined);
+ assert.equal(c["minecraft:movement.basic"],undefined);
+});
