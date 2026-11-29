@@ -203,3 +203,15 @@ test("opening a barrel interrupts a timed recipe without consuming inputs",()=>{
  const restarted=startBarrelJob(resealed,3000);
  assert.equal(restarted.state.job.endsAtTick,6600);
 });
+
+test("an unsealed saved barrel cannot continue a timed recipe",()=>{
+ const state=createBarrelState({
+  item:{id:"tfc:raw_meat",amount:1},
+  fluidId:"tfc:brine",fluidAmount:125,
+  sealed:false,job:{recipeId:"tfc:brine_food",endsAtTick:5000}
+ });
+ const advanced=advanceBarrelState(state,6000);
+ assert.equal(advanced.job,null);
+ assert.equal(advanced.item.amount,1);
+ assert.equal(advanced.fluidAmount,125);
+});
