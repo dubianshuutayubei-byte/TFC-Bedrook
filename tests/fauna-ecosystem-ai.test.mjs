@@ -254,5 +254,8 @@ test("bird flocks use tighter cohesion distance and gentler impulses than large 
  assert.deepEqual(flock,{minimumDistance:2,maximumDistance:8,impulseScale:0.018});
  assert.deepEqual(herd,{minimumDistance:4,maximumDistance:12,impulseScale:0.025});
  assert.ok(gameplayRuntime.includes("getFaunaSocialRange(species)"));
+ assert.ok(gameplayRuntime.includes("maxDistance:getFaunaSocialRange(species).maximumDistance"),"nearby entity query must use the species-specific radius");
+ assert.ok(gameplayRuntime.includes("minimumDistance:range.minimumDistance,maximumDistance:range.maximumDistance"),"cohesion vector must use the same species-specific bounds");
  assert.ok(gameplayRuntime.includes("vector.x*range.impulseScale"));
+ assert.ok(gameplayRuntime.includes("vector.z*range.impulseScale"));
 });
