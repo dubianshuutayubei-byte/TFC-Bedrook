@@ -432,8 +432,8 @@ test("predator-prey runtime uses per-animal throttling and bounded local searche
  const section=runtime.slice(start,end);
  assert.match(section,/now-lastAction<100/,"each animal must be throttled");
  assert.match(section,/getEntities\(\{location:entity\.location,maxDistance:5\}\)/,"one local search must cover both directions");
- assert.match(section,/distanceSquared\(candidate\)<=1\.8\*1\.8/,"predation must stay close-range");
- assert.match(section,/distanceSquared\(candidate\)<=5\*5/,"flee response must stay local");
+ assert.match(section,/getNearestFaunaCandidate\(entity,bySpecies\.get\(prey\)\?\?\[\],1\.8\)/,"predation must stay close-range");
+ assert.match(section,/getNearestFaunaCandidate\(entity,bySpecies\.get\(predator\)\?\?\[\],5\)/,"flee response must stay local");
  assert.equal((section.match(/dimension\.getEntities\(/g)??[]).length,1,"only one entity query is allowed");
  assert.match(section,/getFaunaPrey\(species\)/);
  assert.match(section,/getFaunaPredators\(species\)/);
