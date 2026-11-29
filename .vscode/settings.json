@@ -1,0 +1,8 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "files.eol": "\n",
+  "json.validate.enable": true,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true
+}
