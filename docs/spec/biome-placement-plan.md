@@ -11,7 +11,11 @@
 - `tools/generate-ore-vein-feature-rules.mjs` はTFC Java 1.21.x由来の配置グループをBedrockの `has_biome_tag` 条件へ変換する。
 - 現在のFeature Ruleは `underground_pass` を使い、42ルールが生成済み。
 - `tools/audit-worldgen.mjs` はBiome Tagの参照とカスタムBiome定義を照合し、未定義タグを警告する。
-- Behavior Packにはまだ `biomes/` のカスタムBiome定義がない。したがって、鉱脈Feature Ruleは構文・参照監査を通過しても、現時点でワールド生成へ接続済みではない。
+- `packs/behavior_pack/data/biome-placement-profiles.json` を追加し、Java TFCの配置タグ所属を反映した8種類のBiomeプロファイルを定義した。
+- `tools/generate-biomes.mjs` がBedrock 1.26.60形式のBiome JSONを生成し、`npm run check:biomes` で生成物のドリフトを検出する。
+- `packs/behavior_pack/biomes/` に collisional_mountains / old_mountains / rolling_hills / highlands / plateau / mountains / glaciated_mountains / river を追加した。各Biomeは `minecraft:replace_biomes` によりOverworldの既存Biomeの一部を置換し、必要な鉱脈タグを付与する。
+- `tools/audit-worldgen.mjs` はBiome identifier、タグ形式、置換dimension/targets/amount/noise_frequency_scaleも検査する。
+- これらはJava版TFCの80以上のBiome完全移植ではなく、鉱脈タグ接続を検証する最初の代表Biome群である。置換先の対応はBedrock既存Biomeを使った近似であり、地形高・山脈形成・河川の侵食を再現するものではない。
 
 ## 必須タグと意味
 
@@ -35,14 +39,17 @@
 ## 生成接続の段階
 
 ### Stage A: 定義と静的監査
-- 公式TFCのBiome TagとBiome分類の対応表を完成させる。
-- カスタムBiome JSONのスキーマ・identifier・tags・surface builderを検査する。
-- 5タグの付与漏れ、誤付与、重複identifierを検査する。
+- [x] 公式TFCのBiome定義を照合し、代表Biomeのタグ所属を抽出する。
+- [x] Bedrock 1.26.60のBiome JSONを生成する仕組みを追加する。
+- [x] identifier、タグ、Biome Replacementの必須値をCIで監査する。
+- [ ] 追加Biomeを含めたTFC全Biomeのタグ対応表を完成させる。
+- [ ] 対象バージョンの公式スキーマファイルを使った完全なJSON Schema検証を追加する。
 
 ### Stage B: 部分置換
-- 最初は小さい置換率の検証用Biomeを用意する。
-- 置換対象・amount・noise_frequency_scaleを独立設定にし、元の地形分布を一気に上書きしない。
-- 同じseedでの生成再現性、Biome境界、河川・海岸の連続性を確認する。
+- [x] 代表8Biomeに置換プロファイルを設定した。
+- [x] 置換対象・amount・noise_frequency_scaleを独立設定にした。
+- [ ] Bedrock 26.60の新規ワールドで、同じseedでの再現性・Biome境界・河川の連続性を実機確認する。
+- [ ] 実機結果に基づいてamountとnoise_frequency_scaleを調整する。
 
 ### Stage C: 鉱脈接続
 - 各Biomeに適切な配置タグを付与する。
@@ -72,3 +79,26 @@
 ## 検証上の注意
 
 Biome ReplacementはBedrock 1.21.110以降で実験トグルなしに利用できる公式機能だが、置換対象の分布を部分的に取り替える仕組みであり、TFCの独自大陸・山脈ジェネレーターそのものではない。JSON検証・CI成功とゲーム内生成確認は別の完了条件として扱う。
+
+
+## Java TFC 1.21.xから確認したタグ所属
+
+| Java TFC biome | 共通タグ | 追加タグ |
+|---|---|---|
+| collisional_mountains | tfc_veins | tfc_montane_veins, tfc_collisional_mountains_veins |
+| old_mountains | tfc_veins | tfc_montane_veins, tfc_kaolin_veins |
+| rolling_hills | tfc_veins | tfc_kaolin_veins |
+| highlands | tfc_veins | tfc_kaolin_veins |
+| plateau | tfc_veins | tfc_kaolin_veins |
+| mountains | tfc_veins | tfc_montane_veins |
+| glaciated_mountains | tfc_veins | tfc_montane_veins |
+| river | tfc_veins | tfc_river_veins |
+
+Java TFCのBiome JSONでは、たとえば `collisional_mountains` が一般鉱脈・山岳鉱脈・衝突山脈鉱脈を参照し、`plateau` / `rolling_hills` / `highlands` が一般鉱脈とカオリン鉱脈を参照する。これはBiome名だけから推測したものではなく、1.21.xの各Biome定義のfeature listを照合した結果。
+
+## 現在の近似の限界
+
+- Bedrockの `minecraft:replace_biomes` は既存Biome領域の一部をカスタムBiomeへ置き換える仕組み。TFCの大陸ノイズ、地形高、山脈の隆起、河川侵食を再現しない。
+- 置換対象の選択はTFC Javaの地質・気候配置ロジックとの一対一対応ではない。代表的なBedrock地形Biomeへ近似配置したもの。
+- `river` は `river` / `frozen_river` を対象とするが、実機で水路連続性・凍結境界を確認するまでは確定値ではない。
+- 今回はBiome識別とFeature Ruleのタグ条件接続を優先し、Surface BuilderやTFC独自地層の完全実装は別工程に分けている。
