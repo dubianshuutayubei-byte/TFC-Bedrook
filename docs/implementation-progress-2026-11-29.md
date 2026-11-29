@@ -1514,3 +1514,12 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 純粋関数テストで水平逃走、真上/真下の脅威、位置データ欠落を検証。
 - 公式API参照：[Entity.applyKnockback](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/entity?view=minecraft-bedrock-stable)。
 - Bedrock 26.60実機で負の垂直強度が想定どおり反映されるかは未確認。CI成功と実機挙動は区別して扱う。
+
+
+## 捕食・逃走対象の最近傍選択（2026-11-30）
+
+- 生態系AIの対象選択が、APIから返るエンティティ配列の先頭一致（`.find()`）に依存していたため、最も近い獲物・捕食者を選ぶ保証がなかった。
+- 3D距離を使う共通関数 `getNearestFaunaCandidate` を追加し、捕食対象（1.8ブロック以内）と逃走対象（5ブロック以内）の双方で最近傍個体を選ぶよう変更。
+- 高度差も距離に含め、範囲外・位置データ不正の候補は除外。
+- 最近傍優先、高度差、距離上限、不正座標をテスト。
+- これはAIの対象選択改善であり、Bedrock実機での追跡経路探索や攻撃アニメーション追加ではない。
