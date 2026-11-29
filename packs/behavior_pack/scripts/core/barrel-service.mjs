@@ -7,6 +7,12 @@ export const BARREL_RECIPES = Object.freeze([
  Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],requiresFresh:true,outputType:"same",outputTrait:"pickled",durationTicks:3600,requiresSeal:true}),
  Object.freeze({id:"tfc:curdle_milk",inputType:null,fluidId:"tfc:milk_vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:curdled_milk",outputFluidAmount:1,durationTicks:14400,requiresSeal:true}),
  Object.freeze({id:"tfc:make_cheese",inputType:null,fluidId:"tfc:curdled_milk",fluidAmount:625,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputItemAmount:1,durationTicks:28800,requiresSeal:true}),
+ Object.freeze({id:"tfc:small_prepared_hide",inputType:"tfc:small_scraped_hide",fluidId:"tfc:water",fluidAmount:300,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:small_prepared_hide",outputItemAmount:1,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:medium_prepared_hide",inputType:"tfc:medium_scraped_hide",fluidId:"tfc:water",fluidAmount:400,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:medium_prepared_hide",outputItemAmount:1,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:large_prepared_hide",inputType:"tfc:large_scraped_hide",fluidId:"tfc:water",fluidAmount:500,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:large_prepared_hide",outputItemAmount:1,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:small_leather",inputType:"tfc:small_prepared_hide",fluidId:"tfc:tannin",fluidAmount:300,requiredTraits:[],forbiddenTraits:[],outputType:"minecraft:leather",outputItemAmount:1,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:medium_leather",inputType:"tfc:medium_prepared_hide",fluidId:"tfc:tannin",fluidAmount:400,requiredTraits:[],forbiddenTraits:[],outputType:"minecraft:leather",outputItemAmount:2,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:large_leather",inputType:"tfc:large_prepared_hide",fluidId:"tfc:tannin",fluidAmount:500,requiredTraits:[],forbiddenTraits:[],outputType:"minecraft:leather",outputItemAmount:3,durationTicks:7200,requiresSeal:true}),
  Object.freeze({id:"tfc:soak_papyrus",inputType:"tfc:papyrus",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:soaked_papyrus_strip",outputItemAmount:1,durationTicks:7200,requiresSeal:true})
 ]);
 
