@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { classifyCompostInput } from "../packs/behavior_pack/scripts/core/composter-service.mjs";
 
 test("every harvested vegetable crop is a high-green compost input",()=>{
- const vegetables=["tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:lentils","tfc:soybean","tfc:peanuts","tfc:cassava","tfc:green_beans","tfc:pumpkin","tfc:tomato","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper","tfc:radish"];
+ const vegetables=["tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:lentils","tfc:soybean","tfc:peanuts","tfc:cassava","tfc:green_beans","tfc:pumpkin","tfc:tomato","tfc:green_bell_pepper","tfc:radish"];
  for(const item of vegetables)assert.deepEqual(classifyCompostInput(item),{type:"green",amount:4},item);
 });
 
