@@ -1,5 +1,5 @@
 import { ItemStack, system, world } from "@minecraft/server";
-import { ActionFormData } from "@minecraft/server-ui";
+import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { deserializePlayerState, serializePlayerState } from "./core/player-state-service.mjs";
 import { consumeFood } from "./core/food-service.mjs";
 import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "./core/food-stack-service.mjs";
@@ -51,7 +51,7 @@ function tickMetalHeat(player,nowTick){
   if(next!==current||last!==nowTick||rawTemperature===undefined){stack.setDynamicProperties({[ITEM_TEMPERATURE_KEY]:next,[ITEM_HEAT_TICK_KEY]:nowTick});container.setItem(i,stack);}
  }
 }
-const ITEM_LABELS={"tfc:raw_meat":"生肉","tfc:cooked_meat":"焼いた肉","tfc:clay_vessel":"未焼成土器","tfc:fired_vessel":"焼成土器","tfc:unfired_ingot_mold":"未焼成鋳型","tfc:fired_ingot_mold":"焼成鋳型","tfc:copper_ore":"銅鉱石","tfc:heated_copper_ingot":"加熱銅インゴット","tfc:copper_ingot":"銅インゴット","tfc:tin_ore":"錫鉱石","tfc:heated_tin_ingot":"加熱錫インゴット","tfc:tin_ingot":"錫インゴット","tfc:heated_bronze_ingot":"加熱青銅インゴット","tfc:bronze_ingot":"青銅インゴット","tfc:fruit":"果物","tfc:vegetable":"野菜","tfc:dried_meat":"干し肉","tfc:dried_fruit":"干し果物","tfc:dried_vegetables":"干し野菜","tfc:food/dried_kelp":"乾燥ケルプ","tfc:food/dried_seaweed":"乾燥海藻","tfc:salted_meat":"塩漬け肉","tfc:smoked_meat":"燻製肉","tfc:salt":"塩","tfc:brine_vessel":"塩水入り土器","tfc:vinegar_vessel":"酢入り土器","tfc:alcohol_vessel":"発酵液入り土器","tfc:curdled_milk_vessel":"凝乳入り土器","tfc:cheese":"チーズ","tfc:barrel":"樽","tfc:unfired_crucible":"未焼成るつぼ","tfc:fired_crucible":"焼成済みるつぼ","tfc:tin_sheet":"錫板","tfc:smokehouse":"燻製設備","tfc:compost":"堆肥","tfc:rotten_compost":"腐敗堆肥","minecraft:oak_leaves":"落ち葉","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:quern":"石臼","tfc:handstone":"上臼石","tfc:flour":"小麦粉","tfc:dough":"生地","tfc:bread":"パン","tfc:large_vessel":"大型食品壺","tfc:unfired_large_vessel":"未焼成大型食品壺","tfc:small_vessel":"小型食品壺","tfc:unfired_small_vessel":"未焼成小型食品壺"};
+const ITEM_LABELS={"tfc:raw_meat":"生肉","tfc:cooked_meat":"焼いた肉","tfc:clay_vessel":"未焼成土器","tfc:fired_vessel":"焼成土器","tfc:unfired_ingot_mold":"未焼成鋳型","tfc:fired_ingot_mold":"焼成鋳型","tfc:copper_ore":"銅鉱石","tfc:heated_copper_ingot":"加熱銅インゴット","tfc:copper_ingot":"銅インゴット","tfc:tin_ore":"錫鉱石","tfc:heated_tin_ingot":"加熱錫インゴット","tfc:tin_ingot":"錫インゴット","tfc:heated_bronze_ingot":"加熱青銅インゴット","tfc:bronze_ingot":"青銅インゴット","tfc:fruit":"果物","tfc:vegetable":"野菜","tfc:dried_meat":"干し肉","tfc:dried_fruit":"干し果物","tfc:dried_vegetables":"干し野菜","tfc:food/dried_kelp":"乾燥ケルプ","tfc:food/dried_seaweed":"乾燥海藻","tfc:salted_meat":"塩漬け肉","tfc:smoked_meat":"燻製肉","tfc:salt":"塩","tfc:brine_vessel":"ブライン入り土器","tfc:salt_water_vessel":"海水入り土器","tfc:vinegar_vessel":"酢入り土器","tfc:alcohol_vessel":"発酵液入り土器","tfc:curdled_milk_vessel":"凝乳入り土器","tfc:cheese":"チーズ","tfc:barrel":"樽","tfc:unfired_crucible":"未焼成るつぼ","tfc:fired_crucible":"焼成済みるつぼ","tfc:tin_sheet":"錫板","tfc:smokehouse":"燻製設備","tfc:compost":"堆肥","tfc:rotten_compost":"腐敗堆肥","minecraft:oak_leaves":"落ち葉","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:quern":"石臼","tfc:handstone":"上臼石","tfc:flour":"小麦粉","tfc:dough":"生地","tfc:bread":"パン","tfc:large_vessel":"大型食品壺","tfc:unfired_large_vessel":"未焼成大型食品壺","tfc:small_vessel":"小型食品壺","tfc:unfired_small_vessel":"未焼成小型食品壺"};
 const WILD_SEED_DROPS=Object.freeze({
  "minecraft:seagrass":["tfc:rice_seed","tfc:papyrus_seed","tfc:sugarcane_seed"],
  "minecraft:dead_bush":["tfc:cassava_seed"],
@@ -160,7 +160,7 @@ function fillWaterVessel(player,block){
  if(!take(player,"tfc:fired_vessel",1)){player.sendMessage("§c空の焼成土器が必要です。");return;}
  let oceanWater=false;
  try{const biomeId=String(block.dimension.getBiome(block.location).id);oceanWater=/(?:^|:)(?:deep_)?(?:cold_|lukewarm_|warm_|frozen_)?ocean$/.test(biomeId);}catch{}
- if(oceanWater){give(player,"tfc:brine_vessel",1);player.sendMessage("§b海水を土器に汲みました。焚き火で煮詰めると塩を回収できます。");}
+ if(oceanWater){give(player,"tfc:salt_water_vessel",1);player.sendMessage("§b海水を土器に汲みました。樽で酢と9:1の割合で混ぜると塩水（ブライン）になります。");}
  else{give(player,"tfc:water_vessel",1);player.sendMessage("§b淡水を土器に汲みました。飲むと水分が回復します。");}
 }
 function drinkWaterVessel(player){
@@ -691,6 +691,7 @@ async function composterStation(player,block){
 const BARREL_FLUID_VESSELS=Object.freeze({
  "tfc:water_vessel":{fluidId:"tfc:water",defaultAmount:500},
  "tfc:brine_vessel":{fluidId:"tfc:brine",defaultAmount:250},
+ "tfc:salt_water_vessel":{fluidId:"tfc:salt_water",defaultAmount:500},
  "tfc:vinegar_vessel":{fluidId:"tfc:vinegar",defaultAmount:250},
  "tfc:alcohol_vessel":{fluidId:"tfc:alcohol",defaultAmount:500}
 });
@@ -714,7 +715,7 @@ function barrelTick(block){
  }catch(error){console.warn("[TFC-Bedrook] barrel tick failed:",error);}
 }
 function barrelFluidVesselFor(fluidId){
- return fluidId==="tfc:water"?"tfc:water_vessel":fluidId==="tfc:brine"?"tfc:brine_vessel":fluidId==="tfc:vinegar"?"tfc:vinegar_vessel":fluidId==="tfc:alcohol"?"tfc:alcohol_vessel":null;
+ return fluidId==="tfc:water"?"tfc:water_vessel":fluidId==="tfc:salt_water"?"tfc:salt_water_vessel":fluidId==="tfc:brine"?"tfc:brine_vessel":fluidId==="tfc:vinegar"?"tfc:vinegar_vessel":fluidId==="tfc:alcohol"?"tfc:alcohol_vessel":null;
 }
 async function barrelInteract(player,block){
  if(!player||!block)return;
@@ -753,13 +754,29 @@ async function barrelInteract(player,block){
  }
  if(response.selection===1){
   const held=inv(player)?.getItem(player.selectedSlotIndex),profile=BARREL_FLUID_VESSELS[held?.typeId];
-  if(!held||!profile){player.sendMessage("§e水・塩水・酢・発酵液のいずれかが入った土器を手に持ってください。");return;}
-  const amount=Number(held.getDynamicProperty("tfc:fluid_amount")??profile.defaultAmount);
+  if(!held||!profile){player.sendMessage("§e水・海水・塩水・酢・発酵液のいずれかが入った土器を手に持ってください。");return;}
+  const available=Number(held.getDynamicProperty("tfc:fluid_amount")??profile.defaultAmount);
+  let amount=available;
+  if(available>1){
+   const amountForm=new ModalFormData().title("液体の投入量").slider("樽に投入する量 (mB)",1,available,1,available);
+   let amountResponse;try{amountResponse=await amountForm.show(player);}catch{player.sendMessage("§c投入量を選択できませんでした。");return;}
+   if(!amountResponse||amountResponse.canceled)return;
+   amount=Math.floor(Number(amountResponse.formValues?.[0]));
+  }
+  const currentHeld=inv(player)?.getItem(player.selectedSlotIndex);
+  if(currentHeld?.typeId!==held.typeId){player.sendMessage("§c液体入り土器が手元からなくなりました。");return;}
+  const currentAvailable=Number(currentHeld.getDynamicProperty("tfc:fluid_amount")??profile.defaultAmount);
+  if(!Number.isInteger(amount)||amount<1||amount>currentAvailable){player.sendMessage("§c投入量が不正です。");return;}
   const result=addBarrelFluid(state,profile.fluidId,amount);
-  if(!result.ok){player.sendMessage("§c液体を投入できません: "+result.reason);return;}
+  if(!result.ok){player.sendMessage(result.reason==="ratio"?"§eブラインは海水9に対して酢1の比率で混合してください。":"§c液体を投入できません: "+result.reason);return;}
   if(!writeWorldState(key,result.state)){player.sendMessage("§c樽の保存に失敗しました。");return;}
   if(!take(player,held.typeId,1)){writeWorldState(key,state);player.sendMessage("§c土器を取り出せず投入を取り消しました。");return;}
-  give(player,"tfc:fired_vessel",1);player.sendMessage("§b液体を "+amount+" mB 投入しました。空の土器が戻りました。");return;
+  const remaining=currentAvailable-amount;
+  if(remaining>0){
+   const partial=createOutputStack(held.typeId,1);partial.setDynamicProperty("tfc:fluid_amount",remaining);
+   const rest=inv(player)?.addItem(partial);if(rest)player.dimension.spawnItem(rest,player.location);
+  }else give(player,"tfc:fired_vessel",1);
+  player.sendMessage(result.mixed?"§b海水と酢を混合し、塩水（ブライン） "+result.state.fluidAmount+" mB を作りました。":"§b液体を "+amount+" mB 投入しました。"+(remaining>0?"残量 "+remaining+" mB の土器が戻りました。":"空の土器が戻りました。"));return;
  }
  if(response.selection===2){
   if(state.job){player.sendMessage("§c加工中は封印を変更できません。");return;}
