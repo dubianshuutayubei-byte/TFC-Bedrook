@@ -8,7 +8,7 @@ import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, a
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
 import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
-import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscapeImpulse } from "./core/fauna-ecology-service.mjs";
+import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscapeImpulse, getNearestFaunaCandidate } from "./core/fauna-ecology-service.mjs";
 import { getFaunaDietItems } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, FAUNA_SOCIAL_SPECIES } from "./core/fauna-social-service.mjs";
 import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
@@ -1347,7 +1347,7 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbyS
  // Hungry predators make a short-range strike; no pathfinding or world-wide entity scan.
  if(preySpecies.length&&state.hunger>=40){
   for(const prey of preySpecies){
-   const target=(bySpecies.get(prey)??[]).find(candidate=>distanceSquared(candidate)<=1.8*1.8);
+   const target=getNearestFaunaCandidate(entity,bySpecies.get(prey)??[],1.8);
    if(!target)continue;
    try{
     const damaged=target.applyDamage(3);
@@ -1362,7 +1362,7 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbyS
  }
  // Prey use a brief knockback when a listed predator is close; throttled per entity.
  for(const predator of predators){
-  const threat=(bySpecies.get(predator)??[]).find(candidate=>distanceSquared(candidate)<=5*5);
+  const threat=getNearestFaunaCandidate(entity,bySpecies.get(predator)??[],5);
   if(!threat)continue;
   try{
    const impulse=getFaunaEscapeImpulse(entity,threat);
