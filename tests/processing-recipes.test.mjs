@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { PROCESSING_RECIPES, getStationRecipes, validateProcessingRecipes } from "../packs/behavior_pack/scripts/core/processing-recipes.mjs";
 
 test("canonical station recipes are valid and unique",()=>{
-  assert.deepEqual(validateProcessingRecipes(),{count:65});
+  assert.deepEqual(validateProcessingRecipes(),{count:41});
 });
 test("pit kiln exposes both vessel and ingot-mold firing",()=>{
   const ids=getStationRecipes("pit_kiln").map(r=>r.id);
@@ -54,14 +54,8 @@ test("drying rack preserves meat, fruit and vegetables",()=>{
  assert.equal(recipes.find(r=>r.id==="tfc:dried_meat").inputs["tfc:raw_meat"],1);
 });
 
-test("composter provides two green-and-brown compost recipes",()=>{
- const recipes=getStationRecipes("composter");
- assert.equal(recipes.length,24);
- assert.ok(recipes.some(r=>r.inputs["tfc:vegetable"]===4));
- assert.ok(recipes.some(r=>r.inputs["tfc:vegetable"]===4&&r.inputs["minecraft:oak_leaves"]===16));
- assert.ok(recipes.some(r=>r.inputs["tfc:fruit"]===4));
- assert.ok(recipes.every(r=>r.outputs["tfc:compost"]===1));
- assert.ok(recipes.every(r=>r.durationTicks===240000));
+test("composter uses stateful material classification instead of fixed recipes",()=>{
+ assert.deepEqual(getStationRecipes("composter"),[]);
 });
 
 test("quern grinds five grain crops into flour and returns its handstone",()=>{
