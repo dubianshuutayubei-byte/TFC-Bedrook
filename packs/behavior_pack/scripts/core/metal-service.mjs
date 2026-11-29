@@ -59,7 +59,7 @@ export function findMatchingAlloys(inputs, alloyDatabase) {
   const active = Object.entries(inputs).filter(([, amount]) => amount > 0);
   return alloyDatabase.recipes.filter(recipe => {
     const components = recipe.components;
-    if (active.some(([id]) => !Object.hasOwn(components, id))) return false;
+    if (active.some(([id]) => !Object.prototype.hasOwnProperty.call(components, id))) return false;
     return Object.entries(components).every(([id, [min, max]]) => {
       const fraction = (inputs[id] ?? 0) / total;
       return fraction >= min - 1e-9 && fraction <= max + 1e-9;
