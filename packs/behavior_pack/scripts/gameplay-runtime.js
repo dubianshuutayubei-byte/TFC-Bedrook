@@ -703,7 +703,7 @@ async function knap(player){
  }
 }
 function soilKey(block){return posKey(block,"soil");}
-function readSoil(block){const saved=readWorldState(soilKey(block),{});let substrate;try{substrate=block.below()?.typeId;}catch{}return createSoilState({...saved,soilType:saved.soilType??inferSoilTypeFromBlockId(substrate)});}
+function readSoil(block){const saved=readWorldState(soilKey(block),{});let substrate,biomeId="minecraft:plains";try{substrate=block.below()?.typeId;biomeId=block.dimension.getBiome({x:Math.floor(block.location.x),y:Math.floor(block.location.y),z:Math.floor(block.location.z)}).id;}catch{}return createSoilState({...saved,soilType:saved.soilType??inferSoilTypeFromBlockId(substrate),fertilityClass:saved.fertilityClass??inferSoilFertilityClassFromBiomeId(biomeId),rainfallMultiplier:saved.rainfallMultiplier??inferBiomeRainfallMultiplierFromBiomeId(biomeId)});}
 function soilTick(block){const soil=readSoil(block);let nearbyWater=false;for(let x=-2;x<=2&&!nearbyWater;x++)for(let z=-2;z<=2;z++){try{const b=block.dimension.getBlock({x:block.location.x+x,y:block.location.y,z:block.location.z+z});if(b&&b.typeId==="minecraft:water"){nearbyWater=true;break;}}catch{}}const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";const rainfallMm=getRainfallMm(weather,0.8,soil.rainfallMultiplier);const next=advanceSoilHydration(soil,1/60,{rainfallMm,evaporationPerHour:nearbyWater?0.02:0.15,shadeFactor:0.7});if(nearbyWater)next.hydration=Math.min(100,next.hydration+0.5);writeWorldState(soilKey(block),next);}
 
 function hasFreshWaterAdjacent(block){
