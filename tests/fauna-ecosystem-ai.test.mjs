@@ -27,6 +27,26 @@ test("all predator fauna have species-appropriate target selection and melee beh
 });
 
 
+test("custom predator target families exactly match the species ecology graph",()=>{
+ for(const entry of entities.filter(value=>familyOf(value).includes("tfc_predator"))){
+  const species=entry.entity.description.identifier.split(":").pop();
+  const expected=new Set(getFaunaPrey(species));
+  const target=entry.entity.components?.["minecraft:behavior.nearest_attackable_target"];
+  const customFamilies=(target?.entity_types??[]).map(value=>value.filters?.value).filter(value=>value?.startsWith("tfc_fauna_"));
+  for(const family of customFamilies){
+   const preySpecies=family.slice("tfc_fauna_".length);
+   assert.ok(expected.has(preySpecies),entry.name+" targets non-prey species "+preySpecies);
+  }
+  for(const preySpecies of expected){
+   const file=entities.find(value=>value.name===preySpecies+".json");
+   if(!file)continue;
+   if(familyOf(file).includes("tfc_fauna_"+preySpecies)){
+    assert.ok(customFamilies.includes("tfc_fauna_"+preySpecies),entry.name+" must target registered prey "+preySpecies);
+   }
+  }
+ }
+});
+
 test("predator target families avoid broad shared prey and livestock selectors",()=>{
  for(const entry of entities.filter(value=>familyOf(value).includes("tfc_predator"))){
   const target=entry.entity.components?.["minecraft:behavior.nearest_attackable_target"];
