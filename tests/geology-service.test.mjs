@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, evaluateOreVeinInRockColumn, evaluateOreVeinBlockCandidate, resolveOreVeinBlockPlacement, chooseOreReplacementBlock, getOreVeinProfiles, getEligibleOreVeinProfiles } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
+import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, evaluateOreVeinInRockColumn, evaluateOreVeinBlockCandidate, resolveOreVeinBlockPlacement, chooseOreReplacementBlock, getOreVeinProfiles, getEligibleOreVeinProfiles, getProspectingOreBlockMap } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
 import { createOreVeinShape, sampleOreVeinPlacementChance } from "../packs/behavior_pack/scripts/core/ore-vein-geometry.mjs";
 
 test("rock layer is selected by depth", () => {
@@ -238,6 +238,17 @@ test("all 21 TFC raw rock block identifiers are registered with texture atlas en
 });
 
 import { getProspectingOreBlockMap } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
+
+test("prospecting map includes official small-ore indicator blocks but excludes plant indicators",()=>{
+ const map=getProspectingOreBlockMap();
+ const indicators=getOreVeinProfiles().flatMap(vein=>vein.indicator?.blocks??[]);
+ const smallOres=[...new Set(indicators.filter(id=>id.startsWith("tfc:ore/small_")))];
+ assert.ok(smallOres.length>0);
+ for(const id of smallOres){
+  assert.equal(map[id],id.slice("tfc:ore/small_".length),id);
+ }
+ assert.equal(map["tfc:plant/blood_lily"],undefined);
+});
 
 test("TFC prospecting map includes registered ore grades and deposits but excludes rock dikes",()=>{
  const map=getProspectingOreBlockMap();
