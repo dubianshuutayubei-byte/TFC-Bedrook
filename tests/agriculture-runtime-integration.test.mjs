@@ -92,7 +92,7 @@ test("crop runtime advances expiry for immature and mature plants and blocks exp
 test("crop runtime uses accumulated NPK uptake for yield and persists absorption",()=>{
  assert.ok(runtime.includes("advanceCropNutrientCycle("));
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
- assert.ok(runtime.includes("nutrientCycle.satisfaction,growthDelta"));
+ assert.ok(runtime.includes("calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta)"));
  assert.ok(runtime.includes('posKey(top,"crop_absorbed_nutrients")'));
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
  assert.ok(!runtime.includes("applyCropNutrientEffects(soil,profile.nutrientEffects"));
