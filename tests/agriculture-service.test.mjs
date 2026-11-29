@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  calculateCropYield, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
+  calculateCropYield, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
   advanceCropGrowthProgress, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
@@ -153,4 +153,16 @@ test("crop progress carries every completed stage and keeps only the fractional 
  assert.deepEqual(result,{progress:0,stageAdvanced:true,stagesAdvanced:4});
  const cappedRuntimeStage=Math.min(3,1+result.stagesAdvanced);
  assert.equal(cappedRuntimeStage,3);
+});
+
+test("harvest readiness is re-evaluated from the live crop stage",()=>{
+ const normal={};
+ const pickable={pickable:true};
+ const spreading={spreading:true};
+ assert.equal(canHarvestCrop(normal,2),false);
+ assert.equal(canHarvestCrop(normal,3),true);
+ assert.equal(canHarvestCrop(normal,0),false);
+ assert.equal(canHarvestCrop(pickable,1),false);
+ assert.equal(canHarvestCrop(pickable,2),true);
+ assert.equal(canHarvestCrop(spreading,3),false);
 });
