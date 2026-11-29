@@ -346,7 +346,7 @@
     ],
     "bedrockStatus": {
       "bucket_pickup": "component_added_unverified_in_game",
-      "water_only_spawn": "spawn_rules_added_unverified_in_game",
+      "water_only_spawn": "underwater_spawn_rules_added_climate_sampling_incomplete_no_ocean_river_biome_shortcut",
       "player_avoidance": "avoid_mob_type_player_8_blocks_approximation",
       "stationary_player_exemption": "not_implemented",
       "sneaking_player_exemption_outside_water": "not_implemented",
@@ -360,6 +360,6 @@
       "schooling_ai": "not_present_in_reviewed_shared_fish_classes; do_not_add_as_tfc_parity",
       "predator_fleeing": "not_part_of_shared_freshwater_fish_avoidance_goal; predator_ecology_is_separate_bedrock_approximation"
     },
-    "caveat": "This audit separates verified source behaviors from Bedrock approximations. Static presence of components does not verify in-game behavior, fish capture persistence, or fishing-bobber interaction."
+    "caveat": "This audit separates verified source behaviors from Bedrock approximations. Fish spawn rules constrain placement to water but do not use ocean/river biome tags as substitutes for TFC ClimatePlacement; ignoreRivers uses average rainfall in the official source. Static components do not verify in-game spawning, capture persistence, or fishing-bobber interaction."
   }
 }
