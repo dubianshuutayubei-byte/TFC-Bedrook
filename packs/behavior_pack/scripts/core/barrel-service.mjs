@@ -6,7 +6,6 @@ export const BARREL_RECIPES = Object.freeze([
  Object.freeze({id:"tfc:tannin_birch",inputType:"minecraft:birch_log",fluidId:"tfc:water",fluidAmount:1000,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:tannin",outputFluidAmount:1000,durationTicks:7200,requiresSeal:true}),
  Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],requiresFresh:true,outputType:"same",outputTrait:"brined",durationTicks:3600,requiresSeal:true}),
  Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],requiresFresh:true,outputType:"same",outputTrait:"pickled",durationTicks:3600,requiresSeal:true}),
- Object.freeze({id:"tfc:preserved_in_vinegar",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["pickled"],forbiddenTraits:["preserved_in_vinegar"],requiresFresh:true,outputType:"same",outputTrait:"preserved_in_vinegar",durationTicks:3600,requiresSeal:true}),
  Object.freeze({id:"tfc:curdle_milk",inputType:null,fluidId:"tfc:milk_vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:curdled_milk",outputFluidAmount:1,durationTicks:14400,requiresSeal:true}),
  Object.freeze({id:"tfc:make_cheese",inputType:null,fluidId:"tfc:curdled_milk",fluidAmount:625,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputItemAmount:1,durationTicks:28800,requiresSeal:true}),
  Object.freeze({id:"tfc:soak_papyrus",inputType:"tfc:papyrus",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:soaked_papyrus_strip",outputItemAmount:1,durationTicks:7200,requiresSeal:true})
@@ -87,15 +86,23 @@ export function addBarrelFluid(input,fluidId,amount) {
 }
 export function toggleBarrelSeal(input) {
  const state=createBarrelState(input);
- if(state.job)return {ok:false,reason:"processing",state};
  if(state.sealed){
+  // TFC sealed recipes lose all progress when the barrel is opened.
+  // Keep the ingredients, but discard the in-progress timer.
+  state.job=null;
   if(state.item?.traits.includes("preserved_in_vinegar"))state.item.traits=state.item.traits.filter(trait=>trait!=="preserved_in_vinegar");
   if(state.output?.traits.includes("preserved_in_vinegar"))state.output.traits=state.output.traits.filter(trait=>trait!=="preserved_in_vinegar");
   state.sealed=false;
  }else{
   state.sealed=true;
+  // TFC's preserved_in_vinegar recipe is an on-seal modifier, not a timed output.
+  if(state.item&&FOOD_INPUTS.has(state.item.id)&&state.item.freshness>0&&
+     state.item.traits.includes("pickled")&&!state.item.traits.includes("preserved_in_vinegar")&&
+     state.fluidId==="tfc:vinegar"&&state.fluidAmount>=125){
+    state.item.traits=cleanTraits([...state.item.traits,"preserved_in_vinegar"]);
+  }
  }
- return {ok:true,state};
+ return {ok:true,state,interrupted:!state.sealed&&Boolean(createBarrelState(input).job)};
 }
 export function findBarrelRecipe(input) {
  const state=createBarrelState(input);
