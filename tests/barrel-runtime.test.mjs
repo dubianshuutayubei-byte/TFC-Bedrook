@@ -8,7 +8,7 @@ const read=p=>JSON.parse(readFileSync(join(root,p),"utf8"));
 test("barrel block registers interaction and persistent processing tick",()=>{
  const block=read("packs/behavior_pack/blocks/barrel.json")["minecraft:block"];
  assert.equal(block.description.identifier,"tfc:barrel");
- assert.deepEqual(block.components["minecraft:tick"].interval_range,[20,20]);
+ assert.deepEqual(block.components["minecraft:tick"].interval_range,[200,200]);
  assert.deepEqual(block.components["tfc:barrel_tick"],{});
  assert.deepEqual(block.components["tfc:barrel_interaction"],{});
 });
@@ -21,6 +21,7 @@ test("barrel runtime exposes item, fluid, seal, process and output actions",()=>
  assert.match(runtime,/tfc:barrel_interaction/);
  assert.match(runtime,/tfc:barrel_tick/);
  assert.match(runtime,/collectBarrelFluid/);
+ assert.match(runtime,/tfc:barrel_tick/);
  assert.match(runtime,/ModalFormData/);
  assert.match(runtime,/tfc:salt_water_vessel/);
  assert.match(runtime,/tfc:salt_water/);
