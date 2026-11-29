@@ -14,7 +14,7 @@ test("TFC 1.21 disc and cluster metaball shapes preserve source count and placem
 });
 test("TFC 1.21 disc height and kaolin-specific chance rules are enforced",()=>{
  const disc=createOreVeinShape("amethyst",()=>0.5);
- assert.equal(sampleOreVeinPlacementChance("amethyst",disc,0,4,0),0.08);
+ assert.ok(Math.abs(sampleOreVeinPlacementChance("amethyst",disc,0,4,0)-0.08)<1e-12);
  assert.equal(sampleOreVeinPlacementChance("amethyst",disc,0,5,0),0);
  const kaolin=createOreVeinShape("kaolin_disc",()=>0.5);
  assert.ok(sampleOreVeinPlacementChance("kaolin_disc",kaolin,0,0,0)>0);
