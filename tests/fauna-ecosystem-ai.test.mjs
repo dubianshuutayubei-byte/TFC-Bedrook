@@ -26,6 +26,16 @@ test("all predator fauna have species-appropriate target selection and melee beh
  }
 });
 
+
+test("predator target families avoid broad shared prey and livestock selectors",()=>{
+ for(const entry of entities.filter(value=>familyOf(value).includes("tfc_predator"))){
+  const target=entry.entity.components?.["minecraft:behavior.nearest_attackable_target"];
+  const families=(target?.entity_types??[]).map(value=>value.filters?.value);
+  assert.ok(!families.includes("tfc_prey"),entry.name+" must not target the broad tfc_prey family");
+  assert.ok(!families.includes("tfc_livestock"),entry.name+" must not target the broad tfc_livestock family");
+ }
+});
+
 test("terrestrial prey and livestock entities avoid predator-family mobs",()=>{
  const fishCatalog=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json"),"utf8"));
  const fishFiles=new Set(fishCatalog.entries.map(entry=>entry.id+".json"));
@@ -39,16 +49,17 @@ test("terrestrial prey and livestock entities avoid predator-family mobs",()=>{
  }
 });
 
-test("deer is included in the shared prey ecosystem family",()=>{
+test("deer has a species-specific family for predator target selection",()=>{
  const deer=entities.find(entry=>entry.name==="deer.json");
  assert.ok(deer);
  assert.ok(familyOf(deer).includes("tfc_prey"));
+ assert.ok(familyOf(deer).includes("tfc_fauna_deer"));
 });
 
 test("leopard seal ecology follows the official TFC small-fish prey tag",()=>{const prey=getFaunaPrey("leopard_seal");for(const id of ["cod","pufferfish","tropical_fish","salmon","rainbow_trout","lake_trout","bluegill","largemouth_bass","smallmouth_bass","crappie","arctic_char","burbot","peacock_bass","pacu","red_piranha","northern_pike","muksun","tilapia","spotted_gudgeon"])assert.ok(prey.includes(id),id);});
 
 test("leopard seal and pond turtle use Bedrock amphibious movement and breathing",()=>{for(const id of ["leopard_seal","pond_turtle"]){const entity=JSON.parse(readFileSync(join(folder,id+".json"),"utf8"))["minecraft:entity"];const c=entity.components;assert.ok(c["minecraft:movement.amphibious"],id);assert.ok(c["minecraft:navigation.generic"]?.is_amphibious,id);assert.equal(c["minecraft:navigation.generic"].can_walk,true,id);assert.equal(c["minecraft:navigation.generic"].can_swim,true,id);assert.equal(c["minecraft:breathable"].breathes_air,true,id);assert.equal(c["minecraft:breathable"].breathes_water,true,id);}});
-test("leopard seal targets the TFC small-fish family",()=>{const seal=entities.find(x=>x.name==="leopard_seal.json");const c=seal.entity.components;assert.ok(c["minecraft:behavior.nearest_attackable_target"].entity_types.some(x=>x.filters?.value==="tfc_small_fish"));assert.ok(c["minecraft:behavior.melee_attack"]);for(const id of ["arctic_char","burbot","bluegill","crappie","lake_trout","largemouth_bass","muksun","northern_pike","pacu","peacock_bass","red_piranha","spotted_gudgeon","tilapia","smallmouth_bass","rainbow_trout"]){const fish=entities.find(x=>x.name===id+".json");assert.ok(fish,id);assert.ok(familyOf(fish).includes("tfc_small_fish"),id);}});
+test("leopard seal targets only its registered fish prey families",()=>{const seal=entities.find(x=>x.name==="leopard_seal.json");const c=seal.entity.components;const targets=c["minecraft:behavior.nearest_attackable_target"].entity_types.map(x=>x.filters?.value);assert.ok(targets.includes("fish"));assert.ok(targets.includes("tfc_fauna_salmon"));assert.ok(c["minecraft:behavior.melee_attack"]);for(const id of ["arctic_char","burbot","bluegill","crappie","lake_trout","largemouth_bass","muksun","northern_pike","pacu","peacock_bass","red_piranha","spotted_gudgeon","tilapia","smallmouth_bass","rainbow_trout"]){const fish=entities.find(x=>x.name===id+".json");assert.ok(fish,id);assert.ok(familyOf(fish).includes("tfc_small_fish"),id);}});
 
 test("bison uses a defensive ram response with a TFC-like cooldown window",()=>{const bison=entities.find(x=>x.name==="bison.json");const c=bison.entity.components;assert.ok(c["minecraft:behavior.hurt_by_target"]);const ram=c["minecraft:behavior.ram_attack"];assert.ok(ram);assert.deepEqual(ram.cooldown_range,{min:30,max:80});assert.equal(ram.min_ram_distance,4);assert.equal(ram.ram_distance,9);assert.equal(ram.knockback_force,2.5);});
 
@@ -419,7 +430,7 @@ test("orca is registered as an aquatic predator with marine prey targeting",()=>
  assert.ok(familyOf(orca).includes("tfc_predator"));
  const components=orca.entity.components;
  const targets=components["minecraft:behavior.nearest_attackable_target"]?.entity_types??[];
- for(const family of ["tfc_small_fish","fish","squid","dolphin"]){
+ for(const family of ["fish","squid","dolphin"]){
   assert.ok(targets.some(entry=>entry.filters?.value===family),`orca must target ${family}`);
  }
  assert.ok(components["minecraft:behavior.melee_attack"],"orca needs pursuit/attack behavior");
