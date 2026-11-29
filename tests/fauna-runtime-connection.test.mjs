@@ -278,3 +278,11 @@ test("animal death is persisted before the Bedrock entity is removed and stops f
  assert.ok(!tick.slice(death,returnAt).includes("tickArmadilloScuteProduction"),"dead animals must not produce after death");
  assert.match(tick,/advanceAnimalNeeds\(state,elapsedAgeDays/);
 });
+
+test("native dolphin turtle frog and squid are included in both lifecycle and shared ecology scans",()=>{
+ for(const id of ["minecraft:dolphin","minecraft:turtle","minecraft:frog","minecraft:squid"]){
+  assert.ok(runtime.includes('"'+id+'":{speciesId:'),id+" profile must exist");
+  assert.ok(runtime.includes('"'+id+'"'),id+" must be explicitly queried");
+ }
+ assert.ok(runtime.includes('families:["fish"]'),"native fish family snapshot must remain");
+});
