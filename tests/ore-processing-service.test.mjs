@@ -8,7 +8,7 @@ import {
 test("official TFC ore catalogue covers all 32 Ore enum entries",()=>{
  const catalog=getOreProcessingCatalog();
  assert.equal(catalog.length,32);
- assert.equal(new Set(catalog.map(x=>x.id)).size,31);
+ assert.equal(new Set(catalog.map(x=>x.id)).size,32);
  assert.equal(getOreProcessingProfile("native_copper").type,"graded");
  assert.equal(getOreProcessingProfile("gypsum").type,"normal");
  assert.equal(getOreProcessingProfile("graphite").type,"normal_with_powder");
