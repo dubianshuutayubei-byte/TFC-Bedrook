@@ -123,3 +123,31 @@ export function evaluateOreVeinBlockCandidate(veinId,shape,rockColumn,{
  const candidate=chance>0&&hasReplacement;
  return {...geology,candidate,chance,reason:candidate?null:chance===0?"outside_vein_shape":"missing_replacement_rule"};
 }
+
+/**
+ * Maps registered TFC ore/deposit output blocks to their mineral key for
+ * prospecting. Rock dikes, gravel, and host-rock blocks are intentionally
+ * excluded so the survey reports ores rather than geology filler.
+ */
+export function getProspectingOreBlockMap(){
+ const result={};
+ const gradePrefix=/^(poor|normal|rich)_/;
+ for(const vein of getOreVeinProfiles()){
+  for(const group of vein.replacementGroups??[]){
+   for(const output of group.with??[]){
+    const block=String(output.block??"");
+    let mineral=null;
+    if(block.startsWith("tfc:ore/")){
+     const parts=block.split("/");
+     mineral=parts[2]?.replace(gradePrefix,"")??null;
+    }else if(block.startsWith("tfc:deposit/")){
+     mineral=block.split("/")[2]??null;
+    }else if(["tfc:bituminous_coal","tfc:lignite","tfc:halite"].includes(block)){
+     mineral=block.slice("tfc:".length);
+    }
+    if(mineral)result[block]=mineral;
+   }
+  }
+ }
+ return Object.freeze(result);
+}
