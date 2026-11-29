@@ -439,3 +439,32 @@
 
 - マルチプレイ時の競合対策：コンポスターUI表示中に他プレイヤーが素材投入・回収したり、ブロックを破壊したりする可能性があるため、フォーム応答後に対象ブロックの存在と種類を再確認し、最新の保存状態を読み直してから投入・回収するよう修正。
 - GitHub Actions run **46226759699**：**518/518テスト成功**。BP/RPデータ検証、Behavior Packスクリプト全体の構文検査、Node.jsテストすべて成功。
+
+
+## 追加監査：コンポスターの公式素材タグ・ランタイム接続（2026-11-29）
+
+### 公式1.21.xタグとの照合
+- Java版TFC 1.21.xの生成済みタグ compost_greens/{low,medium,high}.json、compost_browns/{low,medium,high}.json、compost_poisons.json を直接確認。
+- Bedrookに存在する作物アイテムのうち、穀物（grain / maize / barley / oat / rye / rice）は緑・中、登録済みの野菜・果物は緑・高として分類。
+- アルファルファは緑・低。カノーラと葉ブロックは茶・低、木灰とジュートは茶・中、紙とジュート繊維は茶・高。
+- Java版タグに含まれる大量の野草・植物アイテムは、Bedrook側に対応アイテム定義がないものを無理に追加せず、未実装として残す。
+- 骨・骨粉・骨ブロック・肉類は腐敗素材。腐敗した高ランク素材は4単位ではなく2単位。
+- 堆肥の肥料値は公式データ compost.json と一致（窒素0.2、カリウム0.2）。Bedrook内部の0〜100スケールでは各20として扱う。骨粉はリン0.1＝10。
+
+### ランタイム接続
+- コンポスターの操作イベントを汎用の固定レシピ処理から専用 composterStation へルーティング。
+- 専用tick処理が保存状態を読み、降水量・隣接台数に応じて熟成完了を判定し、ブロック状態（段階・通常/熟成完了/腐敗）を同期。
+- UI表示後に対象ブロックが残っているか再確認してから投入・回収を実行する。
+- 素材投入時はインベントリ消費とワールド状態保存を順に実施し、保存失敗時は素材を返却。回収失敗時は状態を復元する。
+- ブロック定義は1200 tick間隔で専用tickイベントを実行。降水量は現状Biome IDからの近似値であり、Java版の実気候データ再現ではない。
+
+### 検証
+- tests/composter-service.test.mjs に登録済み穀物・野菜・果物の素材ランク境界を追加。
+- tests/composter.test.mjs に専用UIルーティング、tick完了保存、ブロック状態同期、回収後リセットの静的接続監査を追加。
+- GitHub Actions run 46226908001：JSON/manifest検証、JavaScript構文検査、Node.jsテストすべて成功。520件成功、失敗0件。
+- この結果は自動検証であり、Bedrock 26.60実機での見た目、ワールド再起動、マルチプレイ、長時間tickの確認を代替しない。
+
+### 公式参照
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/tree/1.21.x/src/generated/resources/data/tfc/tags/item
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/generated/resources/data/tfc/tfc/fertilizer/compost.json
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blockentities/ComposterBlockEntity.java
