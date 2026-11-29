@@ -1474,3 +1474,13 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - Bedrock 26.60の `world.afterEvents.projectileHitEntity` と `ProjectileHitEntityAfterEvent.getEntityHit()` はAPI資料で確認。
 - バニラ釣り針Entityの識別子は `minecraft:fishing_hook`、ファミリーは `projectile` / `fishing_hook`。
 - ただし、釣り針が魚に接触した際にこのイベントが実際に発火するかは資料だけでは確定できない。実機でのイベント確認前に釣り針反応を実装しない。TFCの `GetHookedGoal` 相当は保留。
+
+
+## 群れAIの高度差フィルター（2026-11-30）
+
+- 同種個体の水平距離だけで群れ中心を計算していたため、洞窟の上下階・崖の上下など、垂直方向に離れた個体へ横方向に引き寄せられる可能性があった。
+- 群れ結束ベクトルの候補判定に高度差を追加し、上下4ブロックを超える個体は同じ群れ中心の計算から除外する。
+- 既存の水平距離、種別一致、群れの最小距離、インパルス強度、クールダウン、共有Entityスナップショットは維持。
+- Y座標を持たない既存の純粋関数呼び出しとの互換性も維持し、実Entityでは高度差判定を適用。
+- 回帰テストで同じ高度帯の個体は群れに含め、8ブロック上の同種個体は無視することを検証。
+- Node.jsテスト・CIとBedrock 26.60実機での挙動は、更新後のActions結果を確認する。
