@@ -26,3 +26,36 @@ test("prospecting summary classifies ore samples by count",()=>{
  assert.equal(summary[1].abundance,"small");
  assert.throws(()=>summarizeOreSamples([]),TypeError);
 });
+
+import { TFC_ROCK_TYPES, getRockCategory, getUnderlyingRockCandidates, createRockStrataProfile } from "../packs/behavior_pack/scripts/core/rock-strata-profiles.mjs";
+import { selectRockColumnLayer } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
+
+test("TFC 1.21 rock taxonomy includes all 21 official rock types",()=>{
+ assert.equal(Object.keys(TFC_ROCK_TYPES).length,21);
+ assert.equal(getRockCategory("granite"),"igneous_intrusive");
+ assert.equal(getRockCategory("shale"),"sedimentary");
+ assert.equal(getRockCategory("rhyolite"),"igneous_extrusive");
+ assert.equal(getRockCategory("marble"),"metamorphic");
+ assert.equal(getRockCategory("not_a_rock"),null);
+});
+test("Field Guide strata relationships connect extrusive, sedimentary and metamorphic rocks",()=>{
+ assert.deepEqual(getUnderlyingRockCandidates("basalt"),["gabbro"]);
+ assert.deepEqual(getUnderlyingRockCandidates("limestone"),["marble"]);
+ assert.deepEqual(getUnderlyingRockCandidates("chert"),["quartzite"]);
+ assert.ok(getUnderlyingRockCandidates("slate").includes("phyllite"));
+});
+test("rock strata profile creates contiguous depth bands and preserves source rock relationships",()=>{
+ const profile=createRockStrataProfile("basalt",{layerCount:3,layerThickness:32,thicknessVariance:0,random:()=>0});
+ assert.deepEqual(profile.layers.map(layer=>[layer.minDepth,layer.maxDepth,layer.rock]),[[0,31,"basalt"],[32,63,"gabbro"],[64,95,"gneiss"]]);
+ assert.equal(selectRockColumnLayer(profile,0),"basalt");
+ assert.equal(selectRockColumnLayer(profile,31),"basalt");
+ assert.equal(selectRockColumnLayer(profile,32),"gabbro");
+ assert.equal(selectRockColumnLayer(profile,64),"gneiss");
+ assert.equal(selectRockColumnLayer(profile,96),"minecraft:stone");
+});
+test("rock strata profile validates inputs and supports bounded layer counts",()=>{
+ assert.throws(()=>createRockStrataProfile("unknown"),RangeError);
+ assert.throws(()=>createRockStrataProfile("granite",{layerCount:3,thicknessVariance:3,random:()=>1}),RangeError);
+ assert.equal(createRockStrataProfile("granite",{layerCount:99,thicknessVariance:0}).layers.length,8);
+ assert.equal(selectRockColumnLayer({layers:[{minDepth:10,maxDepth:2,rock:"invalid"}]},5),"minecraft:stone");
+});
