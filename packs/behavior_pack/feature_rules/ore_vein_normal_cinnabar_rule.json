@@ -31,7 +31,7 @@
       "y": {
         "distribution": "uniform",
         "extent": [
-          -70,
+          -64,
           10
         ]
       },
