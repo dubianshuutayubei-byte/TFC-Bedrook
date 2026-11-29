@@ -248,6 +248,19 @@ test("animal forage scans and actual grazing have separate per-entity cooldowns"
 });
 
 
+test("duck and quail temptation AI uses the exact official species diet",()=>{
+ const official=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-animal-food-tags-1.21.1-4.2.16.json"),"utf8"));
+ for(const species of ["duck","quail"]){
+  const entity=JSON.parse(readFileSync(join(folder,species+".json"),"utf8"))["minecraft:entity"];
+  const tempt=entity.components["minecraft:behavior.tempt"];
+  assert.ok(tempt,species+" lacks food temptation behavior");
+  assert.equal(tempt.priority,3);
+  assert.equal(tempt.speed_multiplier,1);
+  const expected=official.diets.find(diet=>diet.species.includes(species)).bedrockFeedItems;
+  assert.deepEqual(tempt.items,expected,species+" temptation items must match official diet mapping");
+ }
+});
+
 test("bird flocks use tighter cohesion distance and gentler impulses than large herds",()=>{
  for(const species of ["chicken","duck","grouse","peafowl","pheasant","quail","turkey"])assert.ok(FAUNA_FLOCK_SPECIES.includes(species),species);
  const flock=getFaunaSocialRange("duck"),herd=getFaunaSocialRange("caribou");
