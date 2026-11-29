@@ -38,8 +38,8 @@ test("all 16 official TFC freshwater fish have a Bedrock capture/release path", 
     if (profile.id === "salmon") {
       const client = readJson("packs/resource_pack/entity/salmon.entity.json")["minecraft:client_entity"].description;
       assert.equal(client.identifier, "tfc:salmon");
-      assert.equal(client.geometry.default, "geometry.salmon");
-      assert.equal(client.textures.default, "textures/entity/fish/salmon");
+      assert.equal(client.geometry.default, "geometry.tfc.fauna.rainbow_trout");
+      assert.equal(client.textures.default, "textures/entity/tfc_fauna_atlas");
     }
   }
 });
