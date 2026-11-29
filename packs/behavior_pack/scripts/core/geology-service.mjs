@@ -1,3 +1,4 @@
+import { getTfcRockBlockId } from "./rock-strata-profiles.mjs";
 import { getOreVeinProfile, getOreVeinProfiles, getEligibleOreVeinProfiles } from "./ore-vein-profiles.mjs";
 export function selectRockLayer(profile, depth) {
   const layers = [...(profile.layers ?? [])].sort((a, b) => a.minDepth - b.minDepth);
@@ -74,3 +75,17 @@ export function evaluateOreVeinPlacement(veinId, sample = {}) {
   return { eligible: true, reason: null, profile };
 }
 export { getOreVeinProfile, getOreVeinProfiles, getEligibleOreVeinProfiles };
+
+/**
+ * Resolve the host rock at a surface-relative depth, then apply the official
+ * vein host/Java-Y/placement-group eligibility rules. This does not place blocks.
+ */
+export function evaluateOreVeinInRockColumn(veinId,rockColumn,{
+ depth,sourceY,placementGroup,biomeTags=[]
+}={}){
+ const rock=selectRockColumnLayer(rockColumn,depth);
+ const layer=(rockColumn?.layers??[]).find(entry=>depth>=entry.minDepth&&depth<=entry.maxDepth);
+ const blockId=layer?.blockId??(rock==="minecraft:stone"?rock:getTfcRockBlockId(rock));
+ const eligibility=evaluateOreVeinPlacement(veinId,{sourceY,hostRock:rock,placementGroup,biomeTags});
+ return {...eligibility,host:{rock,blockId,depth:Number(depth),layerIndex:layer?.index??null}};
+}
