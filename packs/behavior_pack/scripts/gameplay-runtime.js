@@ -1100,6 +1100,8 @@ function cropTick(block){
  const absorbedKey=posKey(block,"crop_absorbed_nutrients");
  const absorbed=readWorldState(absorbedKey,{nitrogen:0,phosphorus:0,potassium:0});
  const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed);
+ const nutrientsForGrowth=Object.values(profile.nutrientDemand??{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
+ const totalGrowthDelta=calculateCropTotalGrowthDelta(growthPoints/100,nutrientCycle.totalConsumed,nutrientsForGrowth);
  soil=nutrientCycle.soil;
  writeWorldState(absorbedKey,nutrientCycle.absorbed);
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=3});
@@ -1110,7 +1112,7 @@ function cropTick(block){
  const qualityKey=posKey(block,"crop_quality");
  const weightKey=posKey(block,"crop_yield_weight");
  const accumulated=accumulateCropYieldQuality(
-  Number(readWorldState(qualityKey,1)),Number(readWorldState(weightKey,0)),calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta),growthDelta
+  Number(readWorldState(qualityKey,1)),Number(readWorldState(weightKey,0)),calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,totalGrowthDelta),growthDelta
  );
  writeWorldState(qualityKey,accumulated.quality);
  writeWorldState(weightKey,accumulated.weight);
