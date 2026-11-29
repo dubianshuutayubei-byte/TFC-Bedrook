@@ -43,3 +43,30 @@ export function normalizeFaunaSpeciesId(typeId, speciesId = null) {
   const id = String(typeId ?? "").replace(/^(?:tfc|minecraft):/, "");
   return id === "tropicalfish" ? "tropical_fish" : id;
 }
+
+
+/**
+ * Build an escape impulse that points away from a nearby predator.
+ * If the predator is directly above/below, use vertical separation instead
+ * of producing a zero horizontal vector that can push prey toward the threat.
+ */
+export function getFaunaEscapeImpulse(origin, threat, horizontalStrength = 0.55, verticalStrength = 0.12) {
+  if (!origin || !threat || !origin.location || !threat.location) return null;
+  const dx = Number(origin.location.x) - Number(threat.location.x);
+  const dz = Number(origin.location.z) - Number(threat.location.z);
+  const length = Math.hypot(dx, dz);
+  const force = Math.max(0, Number(horizontalStrength) || 0);
+  const vertical = Math.abs(Number(verticalStrength) || 0);
+  let signedVertical = vertical;
+  const originY = Number(origin.location.y);
+  const threatY = Number(threat.location.y);
+  if (Number.isFinite(originY) && Number.isFinite(threatY) && Math.abs(threatY - originY) > 0.25) {
+    signedVertical = threatY > originY ? -vertical : vertical;
+  }
+  return Object.freeze({
+    horizontalForce: Object.freeze(length > 0.0001
+      ? { x: (dx / length) * force, z: (dz / length) * force }
+      : { x: 0, z: 0 }),
+    verticalStrength: signedVertical
+  });
+}
