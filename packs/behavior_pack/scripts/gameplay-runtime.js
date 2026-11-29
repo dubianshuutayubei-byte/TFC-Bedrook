@@ -1508,6 +1508,24 @@ async function animalInteract(player,entity){
  player.sendMessage("§a餌を与えました。なつき度: "+Math.floor(state.familiarity));
 }
 
+function tickNearbyFaunaEcology(){
+ const seen=new Set();
+ for(const player of world.getAllPlayers()){
+  let nearby=[];
+  try{nearby=player.dimension.getEntities({location:player.location,maxDistance:24,families:["animal"]});}
+  catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology query skipped:",error);continue;}
+  for(const entity of nearby){
+   const key=entity.id??entity;
+   if(seen.has(key))continue;
+   seen.add(key);
+   const profile=ANIMAL_PROFILES[entity.typeId];
+   if(!profile)continue;
+   try{runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay());}
+   catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology tick failed:",entity.typeId,error);}
+  }
+ }
+}
+
 export function initializeGameplay(){
  loadTrackedFoodContainers();world.afterEvents.weatherChange.subscribe(event=>{const key=normalizeDimensionId(event.dimension?.id);if(key)WEATHER_BY_DIMENSION.set(key,normalizeWeather(event.newWeather));});
  world.afterEvents.entityDie.subscribe(event=>{
@@ -1551,6 +1569,7 @@ event.blockComponentRegistry.registerCustomComponent("tfc:large_vessel_interacti
 event.blockComponentRegistry.registerCustomComponent("tfc:farmland_interaction",{onPlayerInteract:a=>void farmlandInteract(a.player,a.block),onTick:a=>soilTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:nest_box_interaction",{onPlayerInteract:a=>{if(a.player)void nestBoxInteract(a.player,a.block);},onTick:a=>nestBoxTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:crop_growth",{onTick:a=>cropTick(a.block),onPlayerInteract:a=>{void cropInteract(a.player,a.block);}});
+system.runInterval(()=>{try{tickNearbyFaunaEcology();}catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology scheduler failed:",error);}},100);
 system.runInterval(()=>{for(const dimensionId of ["overworld","nether","the_end"]){let dimension;try{dimension=world.getDimension(dimensionId);}catch(error){console.warn("[TFC-Bedrook] fauna dimension scan skipped:",dimensionId,error);continue;}for(const type of Object.keys(ANIMAL_PROFILES)){let entities;try{entities=dimension.getEntities({type});}catch(error){console.warn("[TFC-Bedrook] fauna query skipped:",type,error);continue;}for(const entity of entities){try{animalTick(entity);}catch(error){console.warn("[TFC-Bedrook] individual fauna tick failed:",type,error);}}}}},1200);
 system.runInterval(()=>{for(const player of world.getAllPlayers()){try{tickFoodFreshness(player,system.currentTick);}catch(error){console.warn("[TFC-Bedrook] food freshness tick failed:",error);}}},1200);
 system.runInterval(()=>{try{tickTrackedFoodContainers(system.currentTick);}catch(error){console.warn("[TFC-Bedrook] tracked food container tick failed:",error);}},1200);
