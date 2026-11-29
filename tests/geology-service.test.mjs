@@ -250,3 +250,22 @@ test("TFC prospecting map includes registered ore grades and deposits but exclud
  assert.equal(map["tfc:bituminous_coal"],"bituminous_coal");
  assert.equal(map["tfc:rock/raw/diorite"],undefined);
 });
+
+
+import { resolveOreVeinBlockPlacement } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
+
+test("ore placement resolver applies geometry chance then weighted host replacement",()=>{
+ const column={defaultRock:"granite",layers:[{index:0,minDepth:0,maxDepth:32,maxDepth:32,rock:"granite",blockId:"tfc:rock/raw/granite"}]};
+ const failed=resolveOreVeinBlockPlacement("normal_native_gold",{type:"disc",radius:8,thickness:4},column,{depth:8,sourceY:0,placementGroup:"normal",x:0,y:0,z:0,random:()=>0.999999});
+ assert.equal(failed.placed,false);
+ const result=resolveOreVeinBlockPlacement("normal_native_gold",{type:"disc",radius:8,thickness:4},column,{depth:8,sourceY:0,placementGroup:"normal",x:0,y:0,z:0,random:()=>0});
+ assert.equal(result.placed,true);
+ assert.ok(result.blockId.startsWith("tfc:ore/"));
+ assert.match(result.blockId,/native_gold/);
+ assert.equal(result.host.blockId,"tfc:rock/raw/granite");
+});
+
+test("ore placement resolver rejects invalid random values",()=>{
+ const column={defaultRock:"granite",layers:[{index:0,minDepth:0,maxDepth:32,rock:"granite",blockId:"tfc:rock/raw/granite"}]};
+ assert.throws(()=>resolveOreVeinBlockPlacement("normal_native_gold",{type:"disc",radius:8,thickness:4},column,{depth:8,sourceY:0,placementGroup:"normal",random:()=>1}),/\[0, 1\)/);
+});
