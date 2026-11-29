@@ -147,3 +147,38 @@ test("every fauna juvenile spawn event includes parent-follow behavior",()=>{
   for(const group of groups)assert.ok(removed.includes(group),entry.name+" does not remove juvenile group on maturity");
  }
 });
+
+
+import { getFaunaCohesionVector, FAUNA_SOCIAL_SPECIES } from "../packs/behavior_pack/scripts/core/fauna-social-service.mjs";
+
+test("fauna cohesion gently centers eligible same-species groups without mixing species",()=>{
+ assert.ok(FAUNA_SOCIAL_SPECIES.includes("caribou"));
+ assert.ok(FAUNA_SOCIAL_SPECIES.includes("duck"));
+ assert.equal(FAUNA_SOCIAL_SPECIES.includes("wolf"),false,"predators must not receive herd cohesion");
+ const vector=getFaunaCohesionVector({x:0,z:0},[
+  {species:"caribou",location:{x:8,z:0}},
+  {species:"caribou",location:{x:10,z:0}},
+  {species:"deer",location:{x:-10,z:0}}
+ ],{species:"caribou"});
+ assert.ok(vector);
+ assert.ok(vector.x>0);
+ assert.equal(vector.z,0);
+ assert.equal(vector.groupSize,3);
+ assert.equal(getFaunaCohesionVector({x:0,z:0},[{species:"deer",location:{x:8,z:0}}],{species:"caribou"}),null);
+ assert.equal(getFaunaCohesionVector({x:0,z:0},[{species:"caribou",location:{x:3,z:0}}],{species:"caribou"}),null);
+ assert.equal(getFaunaCohesionVector({x:0,z:0},[{species:"caribou",location:{x:13,z:0}}],{species:"caribou"}),null);
+});
+
+test("nearby fauna scheduler applies throttled low-strength cohesion only to registered social species",()=>{
+ const start=gameplayRuntime.indexOf("function runFaunaSocialCohesion(entity,profile){");
+ const end=gameplayRuntime.indexOf("\nfunction tickNearbyFaunaEcology(){",start);
+ assert.ok(start>=0&&end>start,"social cohesion handler must exist");
+ const handler=gameplayRuntime.slice(start,end);
+ assert.ok(handler.includes("FAUNA_SOCIAL_SPECIES.includes(species)"));
+ assert.ok(handler.includes('getDynamicProperty("tfc:social_cohesion_at")'));
+ assert.ok(handler.includes("now-last<200"));
+ assert.ok(handler.includes("maxDistance:12"));
+ assert.ok(handler.includes("getFaunaCohesionVector"));
+ assert.ok(handler.includes("entity.applyImpulse({x:vector.x*0.025,y:0,z:vector.z*0.025})"));
+ assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile);runFaunaPredatorPreyInteraction"));
+});
