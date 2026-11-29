@@ -26,9 +26,11 @@ test("all predator fauna have species-appropriate target selection and melee beh
  }
 });
 
-test("prey and livestock entities avoid predator-family mobs",()=>{
- const prey=entities.filter(entry=>familyOf(entry).includes("tfc_prey")||familyOf(entry).includes("tfc_livestock"));
- assert.ok(prey.length>0,"no prey or livestock entities were registered");
+test("terrestrial prey and livestock entities avoid predator-family mobs",()=>{
+ const fishCatalog=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json"),"utf8"));
+ const fishFiles=new Set(fishCatalog.entries.map(entry=>entry.id+".json"));
+ const prey=entities.filter(entry=>(familyOf(entry).includes("tfc_prey")||familyOf(entry).includes("tfc_livestock"))&&!fishFiles.has(entry.name));
+ assert.ok(prey.length>0,"no terrestrial prey or livestock entities were registered");
  for(const entry of prey){
   const components=entry.entity.components??{};
   const avoid=components["minecraft:behavior.avoid_mob_type"];
