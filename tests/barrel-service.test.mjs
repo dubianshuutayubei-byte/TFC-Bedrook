@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
- addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,createBarrelState,
+ addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,createBarrelState,removeBarrelItem,
  findBarrelRecipe,startBarrelJob,toggleBarrelSeal
 } from "../packs/behavior_pack/scripts/core/barrel-service.mjs";
 
