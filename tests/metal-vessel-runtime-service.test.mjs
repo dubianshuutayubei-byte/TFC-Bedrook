@@ -30,7 +30,7 @@ test("pours alloy into a mold and persists both vessel states",()=>{
  const world=fakeWorld();
  addMetalToCrucibleAt(world,dimension,crucible,{metalId:"copper",amountMb:90,temperatureC:1200},metals);
  addMetalToCrucibleAt(world,dimension,crucible,{metalId:"tin",amountMb:10,temperatureC:1100},metals);
- const result=pourCrucibleIntoMoldAt(world,dimension,crucible,mold,100,100,alloys);
+ const result=pourCrucibleIntoMoldAt(world,dimension,crucible,mold,100,100,metals,alloys);
  assert.equal(result.ok,true);assert.equal(result.casting.alloyId,"bronze");
  assert.equal(loadCrucibleAt(world,dimension,crucible).state.components.copper,undefined);
  assert.equal(loadMoldAt(world,dimension,mold).state.contents.alloyId,"bronze");
@@ -38,8 +38,8 @@ test("pours alloy into a mold and persists both vessel states",()=>{
 test("does not pour into an occupied mold",()=>{
  const world=fakeWorld();
  addMetalToCrucibleAt(world,dimension,crucible,{metalId:"copper",amountMb:100,temperatureC:1200},metals);
- pourCrucibleIntoMoldAt(world,dimension,crucible,mold,50,100,alloys);
- const result=pourCrucibleIntoMoldAt(world,dimension,crucible,mold,10,100,alloys);
+ pourCrucibleIntoMoldAt(world,dimension,crucible,mold,50,100,metals,alloys);
+ const result=pourCrucibleIntoMoldAt(world,dimension,crucible,mold,10,100,metals,alloys);
  assert.equal(result.ok,false);assert.equal(result.reason,"mold_occupied");
 });
 test("rolls back mold state when crucible persistence fails after mold save",()=>{
@@ -47,14 +47,14 @@ test("rolls back mold state when crucible persistence fails after mold save",()=
  addMetalToCrucibleAt(world,dimension,crucible,{metalId:"copper",amountMb:100,temperatureC:1200},metals);
  const original=world.setDynamicProperty.bind(world);let writes=0;
  world.setDynamicProperty=(key,value)=>{writes++;if(writes===2)throw Error("crucible save failure");return original(key,value);};
- const result=pourCrucibleIntoMoldAt(world,dimension,crucible,mold,50,100,alloys);
+ const result=pourCrucibleIntoMoldAt(world,dimension,crucible,mold,50,100,metals,alloys);
  assert.equal(result.ok,false);assert.equal(result.reason,"crucible_save_failed_rolled_back");
  assert.equal(loadMoldAt(world,dimension,mold).state.contents,null);
 });
 test("extracts only cooled castings and resets mold state",()=>{
  const world=fakeWorld();
  addMetalToCrucibleAt(world,dimension,crucible,{metalId:"copper",amountMb:100,temperatureC:1200},metals);
- pourCrucibleIntoMoldAt(world,dimension,crucible,mold,100,100,alloys);
+ pourCrucibleIntoMoldAt(world,dimension,crucible,mold,100,100,metals,alloys);
  assert.equal(loadMoldAt(world,dimension,mold).state.cooled,false);
  assert.equal(coolMoldAt(world,dimension,mold,metals,20).ok,true);
  const result=extractCooledMoldAt(world,dimension,mold);
