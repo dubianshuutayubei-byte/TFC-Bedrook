@@ -1152,24 +1152,28 @@ function nestBoxTick(block){
 async function nestBoxInteract(player,block){
  if(!player||!block)return;
  const key=posKey(block,"nest_box"),day=currentAnimalDay();
- let state=readWorldState(key,{eggs:[],lastUpdateDay:day});
- const eggs=Array.isArray(state.eggs)?state.eggs:[];
+ const initial=readWorldState(key,{eggs:[],lastUpdateDay:day});
+ const eggs=Array.isArray(initial.eggs)?initial.eggs:[];
  const fertilized=eggs.filter(egg=>egg.fertilized);
  const unfertilized=eggs.filter(egg=>!egg.fertilized);
  const progress=fertilized.map(egg=>egg.species+" "+Math.floor(Math.min(100,egg.incubationDays/egg.hatchDays*100))+"%");
- const body="保管中の卵: "+eggs.length+"個\n受精卵: "+fertilized.length+"個\n未受精卵: "+unfertilized.length+"個\n孵化進行度: "+(progress.join(" / ")||"なし")+"\n\n成体のメスが巣箱を見つけると自動で産卵します。近くに成体のオスとメスがいて、両方が十分になつき、前回の給餌から24時間以内なら受精卵になります。";
+ const body="保管中の卵: "+eggs.length+"個\\n受精卵: "+fertilized.length+"個\\n未受精卵: "+unfertilized.length+"個\\n孵化進行度: "+(progress.join(" / ")||"なし")+"\\n\\n成体のメスが巣箱を見つけると自動で産卵します。近くに成体のオスとメスがいて、両方が十分になつき、前回の給餌から24時間以内なら受精卵になります。";
  const form=new ActionFormData().title("巣箱").body(body).button("未受精卵を1個回収").button("閉じる");
  try{
   const response=await form.show(player);
   if(response.canceled||response.selection!==0)return;
-  const egg=unfertilized[0];
-  if(!egg){player.sendMessage("§e回収できる未受精卵はありません。");return;}
-  const result=takeNestBoxEgg(state,egg.id);
-  state={...state,eggs:result.state.eggs};
-  if(!writeWorldState(key,state)){player.sendMessage("§c巣箱の状態を更新できませんでした。");return;}
+  // The UI is asynchronous: reload the authoritative state after it closes.
+  // A laying or incubation tick may have changed the nest while the form was open.
+  const current=readWorldState(key,{eggs:[],lastUpdateDay:currentAnimalDay()});
+  const available=(Array.isArray(current.eggs)?current.eggs:[]).find(egg=>!egg.fertilized);
+  if(!available){player.sendMessage("§e回収できる未受精卵はありません。");return;}
+  const result=takeNestBoxEgg(current,available.id);
+  if(!result.egg){player.sendMessage("§e卵の状態が変わりました。もう一度確認してください。");return;}
+  const next={...current,eggs:result.state.eggs};
+  if(!writeWorldState(key,next)){player.sendMessage("§c巣箱の状態を更新できませんでした。");return;}
   block.dimension.spawnItem(new ItemStack("minecraft:egg",1),{x:block.location.x+0.5,y:block.location.y+1,z:block.location.z+0.5});
   player.sendMessage("§a卵を回収しました。");
- }catch(error){player.sendMessage("§e巣箱UIを開けませんでした。");}
+ }catch(error){player.sendMessage("§e巣箱UIまたは卵の回収に失敗しました。");console.warn("[TFC-Bedrook] nest box collection failed:",error);}
 }
 function tickArmadilloScuteProduction(entity,state){
  if(entity.typeId!=="tfc:armadillo"||state.lifeStage!=="adult")return;
