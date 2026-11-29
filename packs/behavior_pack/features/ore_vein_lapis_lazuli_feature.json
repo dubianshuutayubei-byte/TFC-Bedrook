@@ -1,0 +1,23 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_lapis_lazuli_feature"
+    },
+    "count": 30,
+    "replace_rules": [
+      {
+        "places_block": "tfc:ore/lapis_lazuli/limestone",
+        "may_replace": [
+          "tfc:rock/raw/limestone"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/lapis_lazuli/marble",
+        "may_replace": [
+          "tfc:rock/raw/marble"
+        ]
+      }
+    ]
+  }
+}
