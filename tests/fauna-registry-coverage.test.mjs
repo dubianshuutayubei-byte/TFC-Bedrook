@@ -13,7 +13,7 @@ const spawnFiles=readdirSync(spawnDir).filter(name=>name.endsWith(".json")).sort
 test("fauna with official natural habitat profiles have spawn rules while pets remain non-natural",()=>{
  const petEntityFiles=new Set(["cat.json","dog.json"]);
  const naturalEntityFiles=entityFiles.filter(file=>!petEntityFiles.has(file));
- assert.equal(naturalEntityFiles.length,57,"natural fauna entity count changed; update the coverage audit");
+ assert.equal(naturalEntityFiles.length,58,"natural fauna entity count changed; update the coverage audit");
  assert.deepEqual(spawnFiles,naturalEntityFiles,"every naturally spawning fauna entity must have one rule and vice versa");
  for(const file of naturalEntityFiles){
   const entity=JSON.parse(readFileSync(join(entityDir,file),"utf8"))["minecraft:entity"];
