@@ -38,7 +38,8 @@
       "vinegar_vessel",
       "curdled_milk_vessel",
       "salt_water_vessel",
-      "milk_vinegar_vessel"
+      "milk_vinegar_vessel",
+      "tannin_vessel"
     ],
     "metals": [
       "copper_ingot",
@@ -289,6 +290,7 @@
     "tfc:stone_shard",
     "tfc:sugarcane",
     "tfc:sugarcane_seed",
+    "tfc:tannin_vessel",
     "tfc:tin_ingot",
     "tfc:tin_ore",
     "tfc:tin_sheet",
@@ -308,7 +310,7 @@
   ],
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
-    "registeredItemCount": 125,
+    "registeredItemCount": 126,
     "registeredBlockCount": 16,
     "plannedButUnregistered": [
       "tfc:stone",
