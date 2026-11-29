@@ -141,3 +141,15 @@ test("vein geometry rejects invalid random sources and mismatched shapes",()=>{
  assert.throws(()=>createOreVeinShape("diamond",()=>1),RangeError);
  assert.equal(sampleOreVeinPlacementChance("diamond",{type:"cluster",balls:[]},0,0,0),0);
 });
+
+import { chooseTfcRockRegionType } from "../packs/behavior_pack/scripts/core/rock-strata-profiles.mjs";
+
+test("TFC ChooseRocks region selection prioritizes nearest volcanic and uplift points",()=>{
+ assert.equal(chooseTfcRockRegionType({land:true},[]),"land");
+ assert.equal(chooseTfcRockRegionType({land:false},[]),"ocean_floor");
+ assert.equal(chooseTfcRockRegionType({land:true},[{dx:0,dz:0,volcanic:true}]),"volcanic");
+ assert.equal(chooseTfcRockRegionType({land:true},[{dx:1,dz:0,mountain:true}]),"uplift");
+ assert.equal(chooseTfcRockRegionType({land:false},[{dx:2,dz:0,volcanic:true},{dx:0,dz:1,mountain:true}]),"uplift");
+ assert.equal(chooseTfcRockRegionType({land:true},[{dx:0,dz:0,volcanic:true},{dx:2,dz:0,mountain:true}]),"volcanic");
+ assert.equal(chooseTfcRockRegionType({land:true},[{dx:2,dz:0,hotSpotAge:1}]),"volcanic");
+});
