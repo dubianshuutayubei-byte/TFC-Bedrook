@@ -92,7 +92,7 @@ test("TFC 1.21 overworld rock-layer graph preserves weighted region roots and de
  assert.deepEqual(land.layers.map(layer=>layer.rock),["chalk","marble","gneiss"]);
  const ocean=sampleTfcRockStrata("ocean_floor",{layerCount:3,random:()=>0});
  assert.deepEqual(ocean.layers.map(layer=>layer.rock),["andesite","diorite","gneiss"]);
- const volcanic=sampleTfcRockStrata("volcanic",{layerCount:2,random:()=>0});
+ let volcanicRoll=0;const volcanic=sampleTfcRockStrata("volcanic",{layerCount:2,random:()=>volcanicRoll++===0?0.4:0});
  assert.deepEqual(volcanic.layers.map(layer=>layer.rock),["andesite","andesite"]);
 });
 test("TFC rock-layer sampler validates region type and random values",()=>{
