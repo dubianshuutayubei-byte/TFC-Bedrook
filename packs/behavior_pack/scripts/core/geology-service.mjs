@@ -55,14 +55,17 @@ export function evaluateOreVeinPlacement(veinId, sample = {}) {
   const sourceY = Number(sample.sourceY);
   if (!Number.isFinite(sourceY)) return { eligible: false, reason: "missing_source_y", profile };
   if (sourceY < profile.minY || sourceY > profile.maxY) return { eligible: false, reason: "outside_vertical_range", profile };
-  if (sample.placementGroup && !profile.placementGroups.includes(String(sample.placementGroup))) {
-    return { eligible: false, reason: "unsupported_placement_group", profile };
+  const hostRock = String(sample.hostRock ?? "").toLowerCase();
+  if (profile.hostRocks.length > 0 && !profile.hostRocks.includes(hostRock)) {
+    return { eligible: false, reason: "unsupported_host_rock", profile };
   }
-  if (profile.hostRocks.length > 0) {
-    const hostRock = String(sample.hostRock ?? "").toLowerCase();
-    if (!profile.hostRocks.includes(hostRock)) return { eligible: false, reason: "unsupported_host_rock", profile };
-  } else if (!profile.placementGroups.includes("kaolin") && !sample.biomeTags?.includes("tfc:kaolin_clay_spawns_in")) {
+  const biomeTags = Array.isArray(sample.biomeTags) ? sample.biomeTags.map(String) : [];
+  const placementGroup = String(sample.placementGroup ?? "");
+  if (profile.placementGroups.includes("kaolin") && placementGroup !== "kaolin" && !biomeTags.includes("tfc:kaolin_clay_spawns_in")) {
     return { eligible: false, reason: "missing_biome_tag", profile };
+  }
+  if (placementGroup && !profile.placementGroups.includes(placementGroup)) {
+    return { eligible: false, reason: "unsupported_placement_group", profile };
   }
   return { eligible: true, reason: null, profile };
 }
