@@ -692,7 +692,10 @@ const BARREL_FLUID_VESSELS=Object.freeze({
  "tfc:water_vessel":{fluidId:"tfc:water",defaultAmount:500,emptyItem:"tfc:fired_vessel"},
  "tfc:salt_water_vessel":{fluidId:"tfc:salt_water",defaultAmount:900,emptyItem:"tfc:fired_vessel"},
  "tfc:brine_vessel":{fluidId:"tfc:brine",defaultAmount:1000,emptyItem:"tfc:fired_vessel"},
- "tfc:vinegar_vessel":{fluidId:"tfc:vinegar",defaultAmount:100,emptyItem:"tfc:fired_vessel"}
+ "tfc:vinegar_vessel":{fluidId:"tfc:vinegar",defaultAmount:100,emptyItem:"tfc:fired_vessel"},
+ "tfc:milk_bottle":{fluidId:"tfc:milk",defaultAmount:900,emptyItem:"minecraft:glass_bottle"},
+ "tfc:milk_vinegar_vessel":{fluidId:"tfc:milk_vinegar",defaultAmount:1000,emptyItem:"tfc:fired_vessel"},
+ "tfc:curdled_milk_vessel":{fluidId:"tfc:curdled_milk",defaultAmount:1000,emptyItem:"tfc:fired_vessel"}
 });
 const BARREL_TRAIT_MARKER="§0TFCBARRELTRAITS:";
 function readBarrelTraits(lore=[]){
