@@ -8,7 +8,9 @@ const source = readFileSync(
 );
 
 test("Japanese field guide exposes separate livestock basics and lifecycle pages", () => {
-  assert.match(source, /\.button\("樽・発酵・塩漬け・酢漬け"\)/);\n  assert.match(source, /\["樽・発酵・塩漬け・酢漬け",/);\n  assert.match(source, /\.button\("動物・畜産（基本）"\)/);
+  assert.match(source, /\.button\("樽・発酵・塩漬け・酢漬け"\)/);
+  assert.match(source, /\["樽・発酵・塩漬け・酢漬け",/);
+  assert.match(source, /\.button\("動物・畜産（基本）"\)/);
   assert.match(source, /\.button\("動物・畜産（繁殖・産出）"\)/);
   assert.match(source, /\["動物・畜産（基本）",/);
   assert.match(source, /\["動物・畜産（繁殖・産出）",/);
