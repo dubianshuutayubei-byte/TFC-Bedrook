@@ -1327,3 +1327,9 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - `ANIMAL_PROFILES` に `tfc:salmon` を追加。既存の `minecraft:salmon` はバニラEntity用アダプターとして残し、両者を混同しない。
 - サケの公式識別子、Entity/Client Entity/Spawn Rule、バケツ回収・水中移動・呼吸設定を自動テスト対象へ追加。カスタムEntity数は55から56へ更新し、サケの種固有AI未完成を残作業リストに含めた。
 - Bedrock実機で `geometry.salmon` / バニラテクスチャ参照がカスタムIDで解決するか、スポーン・バケツ回収・放流・個体データ保持が成立するかは未確認。
+
+
+## 動物AI：淡水魚16種の当たり判定寸法を公式値へ同期（2026-11-29）
+- 公式 `Fish.java` プロファイルの寸法に合わせ、ブルーギルを0.5×0.3、残る15種を0.7×0.4へ統一。
+- Behavior Entityの `minecraft:collision_box` を更新。サケを含む16種すべての幅/高さを公式プロファイルと照合するテストを追加。
+- これはEntityの当たり判定寸法の一致であり、モデル形状・見た目の実寸や実機での泳ぎやすさを保証するものではない。
