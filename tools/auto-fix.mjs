@@ -17,4 +17,4 @@ for(const file of files.sort()){
  if(normalized!==original){changed++;if(write)await fs.writeFile(file,normalized,"utf8");else console.log("Would format:",path.relative(root,file));}
 }
 console.log((write?"Formatted ":"Would format ")+changed+" JSON file(s).");
-if(!write&&changed)console.log("Run npm run fix to apply whitespace-only JSON formatting.");
+if(!write&&changed){console.log("Run npm run fix to apply whitespace-only JSON formatting.");process.exitCode=1;}
