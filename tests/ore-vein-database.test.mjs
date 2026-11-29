@@ -54,3 +54,14 @@ test("vein catalogue preserves biome placement tag groups and host/depth eligibi
  assert.ok(getEligibleOreVeinProfiles({sourceY:0,placementGroup:"kaolin"}).some(profile=>profile.id==="kaolin_disc"));
  assert.equal(getEligibleOreVeinProfiles({hostRock:"granite",sourceY:500}).length,0);
 });
+
+test("Bedrock runtime vein profiles stay byte-for-byte aligned on source parameters",()=>{
+ const runtimeById=new Map(TFC_ORE_VEIN_PROFILES.map(profile=>[profile.id,profile]));
+ for(const source of database.veins){
+  const runtime=runtimeById.get(source.id);
+  assert.ok(runtime,source.id+" missing from runtime");
+  for(const key of ["type","rarity","density","minY","maxY","size"])assert.equal(runtime[key],source[key],source.id+" "+key);
+  assert.deepEqual(runtime.hostRocks,source.hosts,source.id+" hosts");
+  assert.deepEqual(runtime.placementGroups,source.placementGroups,source.id+" placement groups");
+ }
+});
