@@ -1073,3 +1073,12 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - サーバーtickカウンターが巻き戻った場合、負の経過時間を適用せず、新しいtickを基準に冷却を継続。
 - UIで冷却途中の温度・凝固温度・残りtick概算を表示。
 - Node.jsテストを追加。Bedrock 26.60実機でのtick永続性・UI表示は未確認。
+
+
+## 鋳型冷却UIのtick同期・途中状態保存修正（2026-11-29）
+
+- 新方式るつぼUIの冷却操作が固定値20を現在tickとして渡していた不具合を修正。system.currentTickを渡し、注湯後の経過時間が冷却計算へ反映される。
+- 冷却途中（凝固温度未到達）の結果でもItemStackを選択スロットへ書き戻す。BedrockのインベントリItemStackが値オブジェクトとして扱われる場合でも、途中温度・最終更新tickの保存を失わない。
+- UIは現在温度、凝固温度、残りtick概算を表示し、凝固完了時のみ取り出し可能と案内する。
+- UI接続契約テストを追加。Node.js側の検査で固定tick再発と途中状態の書き戻し漏れを検知する。
+- 実機Bedrock 26.60でのActionForm・ItemStack Dynamic Propertiesの挙動は引き続き要確認。

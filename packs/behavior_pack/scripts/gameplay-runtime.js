@@ -581,9 +581,16 @@ async function crucibleStation(player,block,state){
   container.setItem(slot,stack);player.sendMessage("§a鋳型に溶融金属を注ぎました。冷却してください。");return;
  }
  if(response.selection===2){
-  const result=coolHeldMold(stack,20);
-  if(!result.ok){player.sendMessage("§c冷却できません: "+result.reason);return;}
-  container.setItem(slot,stack);player.sendMessage("§b鋳型の金属が冷却されました。取り出せます。");return;
+  const result=coolHeldMold(stack,system.currentTick,20);
+  if(result.ok){
+   container.setItem(slot,stack);
+   player.sendMessage("§b鋳型の金属が凝固温度まで冷却されました。取り出せます。");return;
+  }
+  if(result.reason==="cooling_in_progress"){
+   container.setItem(slot,stack);
+   player.sendMessage("§e鋳型を冷却中: "+Math.floor(result.temperatureC)+"°C / 凝固温度 "+Math.floor(result.requiredTemperatureC)+"°C / 残り約 "+result.remainingTicksEstimate+" tick。時間経過後に再確認してください。");return;
+  }
+  player.sendMessage("§c冷却できません: "+result.reason);return;
  }
  if(response.selection===3){
   const result=extractHeldMold(stack,ItemStack,system.currentTick);
