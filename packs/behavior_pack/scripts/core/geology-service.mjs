@@ -139,9 +139,9 @@ export function getProspectingOreBlockMap(){
     let mineral=null;
     if(block.startsWith("tfc:ore/")){
      const parts=block.split("/");
-     mineral=parts[2]?.replace(gradePrefix,"")??null;
+     mineral=parts[1]?.replace(gradePrefix,"")??null;
     }else if(block.startsWith("tfc:deposit/")){
-     mineral=block.split("/")[2]??null;
+     mineral=block.split("/")[1]??null;
     }else if(["tfc:bituminous_coal","tfc:lignite","tfc:halite"].includes(block)){
      mineral=block.slice("tfc:".length);
     }
