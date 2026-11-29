@@ -103,5 +103,9 @@ test("custom freshwater fish use the TFC player-avoidance target and range", () 
     assert.deepEqual(avoid.entity_types.map(entry => entry.filters?.value), ["player"],
       profile.id + " must avoid players only, not a custom predator family");
     assert.ok(avoid.entity_types.every(entry => entry.max_dist === 8));
+    assert.equal(avoid.walk_speed_multiplier, 1.3, profile.id + " walk speed multiplier belongs on avoid behavior root");
+    assert.equal(avoid.sprint_speed_multiplier, 1.6, profile.id + " sprint speed multiplier belongs on avoid behavior root");
+    assert.ok(avoid.entity_types.every(entry => entry.walk_speed_multiplier === undefined && entry.sprint_speed_multiplier === undefined),
+      profile.id + " must not nest speed multipliers under entity_types");
   }
 });

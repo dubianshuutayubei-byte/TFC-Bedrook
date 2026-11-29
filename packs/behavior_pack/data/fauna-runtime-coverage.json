@@ -351,7 +351,7 @@
       "player_avoidance": "avoid_mob_type_player_8_blocks_approximation",
       "stationary_player_exemption": "not_implemented",
       "sneaking_player_exemption_outside_water": "not_implemented",
-      "custom_fish_movement_controller": "native_swim_navigation_float_and_wander_approximation_not_exact",
+      "custom_fish_movement_controller": "approximated_with_native_swim_float_wander_not_exact",
       "fishing_bobber_response": "not_implemented",
       "water_only_ambient_sound": "not_implemented",
       "salmon_custom_entity": "tfc_salmon_entity_client_registration_and_coarse_spawn_rule_added",
@@ -359,7 +359,7 @@
       "schooling": "native_minecraft_flocking_added_unverified_in_game"
     },
     "canonicality": {
-      "schooling_ai": "inherited_from_java_Salmon_superclass; Bedrock minecraft:flocking_component_used_as_native_approximation",
+      "schooling_ai": "inherited_from_vanilla_Salmon_AbstractSchoolingFish; minecraft_flocking_is_the_Bedrock_approximation",
       "predator_fleeing": "not_part_of_shared_freshwater_fish_avoidance_goal; predator_ecology_is_separate_bedrock_approximation"
     },
     "caveat": "This audit separates verified source behaviors from Bedrock approximations. Fish spawn rules constrain placement to water but do not use ocean/river biome tags as substitutes for TFC ClimatePlacement; ignoreRivers uses average rainfall in the official source. Static components do not verify in-game spawning, capture persistence, or fishing-bobber interaction."

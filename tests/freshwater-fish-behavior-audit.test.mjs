@@ -20,11 +20,15 @@ test("freshwater fish audit distinguishes official TFC behaviors from Bedrock ap
   assert.equal(audit.bedrockStatus.sneaking_player_exemption_outside_water, "not_implemented");
   assert.equal(audit.bedrockStatus.custom_fish_movement_controller, "not_implemented");
   assert.equal(audit.bedrockStatus.fishing_bobber_response, "not_implemented");
-  assert.equal(audit.canonicality.schooling_ai, "not_present_in_reviewed_shared_fish_classes; do_not_add_as_tfc_parity");
+  assert.equal(audit.canonicality.schooling_ai, "inherited_from_vanilla_Salmon_AbstractSchoolingFish; minecraft_flocking_is_the_Bedrock_approximation");
 });
 
-test("freshwater fish are not silently assigned the non-canonical generic schooling behavior", () => {
+test("freshwater fish preserve inherited Salmon schooling without generic social impulses", () => {
   const fish = coverage.runtimeTrackedSpecies.filter(id => /^(bluegill|crappie|lake_trout|largemouth_bass|rainbow_trout|salmon|smallmouth_bass|northern_pike|burbot|arctic_char|muksun|tilapia|spotted_gudgeon|peacock_bass|pacu|red_piranha)$/.test(id));
   assert.equal(fish.length, 16);
-  for (const id of fish) assert.equal(FAUNA_SOCIAL_SPECIES.includes(id), false, id + " must not inherit generic schooling AI");
+  for (const id of fish) {
+    assert.equal(FAUNA_SOCIAL_SPECIES.includes(id), false, id + " must not inherit generic social impulse AI");
+    const entity = JSON.parse(readFileSync(join(root, "packs/behavior_pack/entities", id + ".json"), "utf8"))["minecraft:entity"];
+    assert.ok(entity.components["minecraft:flocking"], id + " must approximate inherited vanilla Salmon schooling");
+  }
 });
