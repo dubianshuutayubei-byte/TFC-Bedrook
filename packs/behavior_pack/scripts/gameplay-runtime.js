@@ -1099,10 +1099,10 @@ function cropTick(block){
  soil=applyCropNutrientEffects(soil,profile.nutrientEffects,evaluation.growthMultiplier*elapsedHours);
  writeWorldState(soilKey(block.below()),soil);
  writeWorldState(progressKey,growth.progress);
- if(growth.stageAdvanced){
-  const nextAge=age+1;
+ if(growth.stagesAdvanced>0){
+  const nextAge=Math.min(3,age+growth.stagesAdvanced);
   block.setPermutation(block.permutation.withState("tfc:age",nextAge));
-  if(profile.twoBlock&&nextAge===2){
+  if(profile.twoBlock&&age<2&&nextAge>=2){
    const upper=block.above();
    if(upper?.isAir){upper.setType("tfc:crop");upper.setPermutation(upper.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","upper").withState("tfc:age",2));}
   }
