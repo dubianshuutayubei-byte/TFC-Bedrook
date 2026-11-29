@@ -26,7 +26,8 @@
       "tfc:large_raw_hide",
       "tfc:large_soaked_hide",
       "tfc:large_scraped_hide",
-      "tfc:large_prepared_hide"
+      "tfc:large_prepared_hide",
+      "tfc:small_sheepskin_hide"
     ],
     "stone_tools": [
       "stone_shard",
@@ -188,7 +189,8 @@
     "石臼で穀物を粉砕し、水入り土器と小麦粉から生地を作り、焚き火でパンを焼く食品加工工程を追加。",
     "羊の羊毛をTFC製品アイテムとして登録。",
     "密封樽の加工状態、液体量、食品特性を保存する専用加工サービスを追加。",
-    "TFC公式HideItemTypeに基づき、小型/中型/大型の生皮・浸漬皮・削り皮・下処理済み皮の12アイテム定義を登録。革加工レシピと動物ドロップ接続は未完了。"
+    "TFC公式HideItemTypeに基づき、小型/中型/大型の生皮・浸漬皮・削り皮・下処理済み皮の12アイテム定義を登録。革加工レシピと動物ドロップ接続は未完了。",
+    "TFC公式1.21.xのsheep loot tableに基づき、小型羊皮を登録。"
   ],
   "registeredIdentifiers": [
     "tfc:alfalfa",
@@ -302,6 +304,7 @@
     "tfc:small_prepared_hide",
     "tfc:small_raw_hide",
     "tfc:small_scraped_hide",
+    "tfc:small_sheepskin_hide",
     "tfc:small_soaked_hide",
     "tfc:small_vessel",
     "tfc:smoked_meat",
