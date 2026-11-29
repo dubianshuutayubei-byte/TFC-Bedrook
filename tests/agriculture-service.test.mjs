@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  calculateCropYield, calculateCropNutrientSatisfaction, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
+  calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
   advanceCropGrowthProgress, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
