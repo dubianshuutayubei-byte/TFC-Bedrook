@@ -209,7 +209,7 @@ test("barrel recipe durations match TFC hour timing",()=>{
  assert.equal(byId["tfc:make_cheese"],28800);
  assert.equal(byId["tfc:jute_fiber"],7200);
  assert.equal(byId["tfc:sugar"],7200);
- assert.equal(byId["tfc:tannin_oak"],7200);
+ assert.equal(byId["tfc:tannin_logs"],7200);
  for(const size of ["small","medium","large"]){assert.equal(byId["tfc:"+size+"_prepared_hide"],7200);assert.equal(byId["tfc:"+size+"_leather"],7200);}
  assert.equal(byId["tfc:soak_papyrus"],7200);
 });
