@@ -1,0 +1,137 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_gravel_feature"
+    },
+    "count": 44,
+    "replace_rules": [
+      {
+        "places_block": "tfc:rock/gravel/granite",
+        "may_replace": [
+          "tfc:rock/raw/granite"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/diorite",
+        "may_replace": [
+          "tfc:rock/raw/diorite"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/gabbro",
+        "may_replace": [
+          "tfc:rock/raw/gabbro"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/shale",
+        "may_replace": [
+          "tfc:rock/raw/shale"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/claystone",
+        "may_replace": [
+          "tfc:rock/raw/claystone"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/limestone",
+        "may_replace": [
+          "tfc:rock/raw/limestone"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/conglomerate",
+        "may_replace": [
+          "tfc:rock/raw/conglomerate"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/dolomite",
+        "may_replace": [
+          "tfc:rock/raw/dolomite"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/chert",
+        "may_replace": [
+          "tfc:rock/raw/chert"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/chalk",
+        "may_replace": [
+          "tfc:rock/raw/chalk"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/tuff",
+        "may_replace": [
+          "tfc:rock/raw/tuff"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/rhyolite",
+        "may_replace": [
+          "tfc:rock/raw/rhyolite"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/basalt",
+        "may_replace": [
+          "tfc:rock/raw/basalt"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/andesite",
+        "may_replace": [
+          "tfc:rock/raw/andesite"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/dacite",
+        "may_replace": [
+          "tfc:rock/raw/dacite"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/quartzite",
+        "may_replace": [
+          "tfc:rock/raw/quartzite"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/slate",
+        "may_replace": [
+          "tfc:rock/raw/slate"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/phyllite",
+        "may_replace": [
+          "tfc:rock/raw/phyllite"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/schist",
+        "may_replace": [
+          "tfc:rock/raw/schist"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/gneiss",
+        "may_replace": [
+          "tfc:rock/raw/gneiss"
+        ]
+      },
+      {
+        "places_block": "tfc:rock/gravel/marble",
+        "may_replace": [
+          "tfc:rock/raw/marble"
+        ]
+      }
+    ]
+  }
+}
