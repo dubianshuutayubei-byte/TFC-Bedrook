@@ -153,3 +153,8 @@ test("TFC ChooseRocks region selection prioritizes nearest volcanic and uplift p
  assert.equal(chooseTfcRockRegionType({land:true},[{dx:0,dz:0,volcanic:true},{dx:2,dz:0,mountain:true}]),"volcanic");
  assert.equal(chooseTfcRockRegionType({land:true},[{dx:2,dz:0,hotSpotAge:1}]),"volcanic");
 });
+
+test("uplift strata follow the official uplift to low-grade to high-grade path",()=>{
+ const uplift=sampleTfcRockStrata("uplift",{layerCount:3,random:()=>0});
+ assert.deepEqual(uplift.layers.map(layer=>layer.rock),["diorite","phyllite","gneiss"]);
+});
