@@ -43,7 +43,7 @@ export function compileOreVeinFeatureRule(profile) {
         iterations: 1,
         scatter_chance: { numerator: 1, denominator: profile.rarity },
         x: { distribution: "uniform", extent: [0, 15] },
-        y: { distribution: "uniform", extent: [profile.minY, profile.maxY] },
+        // Bedrock Overworld begins at Y=-64; clamp lower Java source bounds without changing the upper bound.\n        y: { distribution: "uniform", extent: [Math.max(-64, profile.minY), profile.maxY] },
         z: { distribution: "uniform", extent: [0, 15] },
       },
     },
