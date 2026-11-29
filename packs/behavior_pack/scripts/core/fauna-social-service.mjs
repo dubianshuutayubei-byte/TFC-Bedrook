@@ -5,6 +5,14 @@ export const FAUNA_SOCIAL_SPECIES = Object.freeze([
  "yak","cow","chicken","duck","pig","horse","donkey","mule","bactrian_camel","dromedary_camel","rabbit"
 ]);
 const socialSpeciesSet = new Set(FAUNA_SOCIAL_SPECIES);
+export const FAUNA_FLOCK_SPECIES = Object.freeze(["chicken","duck","grouse","peafowl","pheasant","quail","turkey"]);
+const flockSpeciesSet = new Set(FAUNA_FLOCK_SPECIES);
+
+export function getFaunaSocialRange(species) {
+ return flockSpeciesSet.has(String(species))
+  ? Object.freeze({ minimumDistance: 2, maximumDistance: 8, impulseScale: 0.018 })
+  : Object.freeze({ minimumDistance: 4, maximumDistance: 12, impulseScale: 0.025 });
+}
 
 export function getFaunaCohesionVector(origin, neighbors, {
  species,
