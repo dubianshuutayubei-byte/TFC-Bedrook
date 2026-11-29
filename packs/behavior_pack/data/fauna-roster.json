@@ -401,8 +401,8 @@
     {
       "id": "salmon",
       "group": "aquatic",
-      "status": "native_entity_state_adapter",
-      "note": "Runtime tracks sex, age, needs, health and familiarity. Vanilla entity AI/breeding remains in use where applicable; TFC-specific ecology, natural spawn, full life cycle and species assets are not yet complete."
+      "status": "missing_custom_entity",
+      "note": "Official TFC 1.21.1 registers this species as tfc:salmon using FreshwaterFish; Bedrook currently has only the vanilla minecraft:salmon runtime adapter. The TFC-specific entity, model/client registration and spawn rule are not yet implemented."
     },
     {
       "id": "sheep",
