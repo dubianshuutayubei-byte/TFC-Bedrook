@@ -22,7 +22,7 @@ test("official predator, prey, livestock, fish and aquatic classes are preserved
 
 const coverage=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/fauna-runtime-coverage.json"),"utf8"));
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
-test("78 official fauna have runtime state profiles while 55 still need species-specific work",()=>{
+test("78 official fauna have runtime state profiles while 56 still need species-specific work",()=>{
  assert.equal(coverage.total,78);
  assert.equal(coverage.runtimeTrackedCount,78);
  assert.equal(coverage.runtimeTrackedSpecies.length,78);
@@ -30,7 +30,7 @@ test("78 official fauna have runtime state profiles while 55 still need species-
  const tracked=new Set(coverage.runtimeTrackedSpecies);
  const remaining=new Set(coverage.requiresSpeciesImplementation);
  assert.equal(tracked.size,78);
- assert.equal(remaining.size,55);
+ assert.equal(remaining.size,56);
  for(const id of tracked){assert.ok(roster.species.some(x=>x.id===id),id);assert.ok(runtime.includes('"speciesId":"'+id+'"')||runtime.includes('speciesId:"'+id+'"'),id);}
  for(const id of remaining){assert.ok(roster.species.some(x=>x.id===id),id);assert.ok(!tracked.has(id)||coverage.customEntitySpecies.includes(id),id+" must be either legacy runtime-tracked or have a custom entity scaffold");}
  for(const id of coverage.missingOfficialSpecies){assert.ok(!tracked.has(id),id+" must not be claimed as runtime tracked");assert.equal(roster.species.find(x=>x.id===id).status,"not_implemented");}
