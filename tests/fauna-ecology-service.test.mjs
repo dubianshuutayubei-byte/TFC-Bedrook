@@ -7,7 +7,8 @@ import {
   getFaunaPredators,
   isFaunaPredatorOf,
   isFaunaThreatenedBy,
-  normalizeFaunaSpeciesId
+  normalizeFaunaSpeciesId,
+  getFaunaEscapeImpulse
 } from "../packs/behavior_pack/scripts/core/fauna-ecology-service.mjs";
 
 const roster = JSON.parse(readFileSync(new URL("../packs/behavior_pack/data/fauna-roster.json", import.meta.url), "utf8"));
@@ -118,4 +119,36 @@ test("crocodile ecology includes every official custom freshwater fish prey spec
     assert.ok(crocodilePrey.has(fish.id), `Crocodile ecology must include ${fish.id}`);
     assert.ok(getFaunaPredators(fish.id).includes("crocodile"), `${fish.id} must resolve crocodile as a threat`);
   }
+});
+
+
+test("fauna escape impulse points horizontally away from a level threat", () => {
+  const impulse = getFaunaEscapeImpulse(
+    { location: { x: 0, y: 10, z: 0 } },
+    { location: { x: 2, y: 10, z: 0 } }
+  );
+  assert.deepEqual(impulse.horizontalForce, { x: -0.55, z: 0 });
+  assert.equal(impulse.verticalStrength, 0.12);
+});
+
+test("fauna escape impulse moves downward from a threat directly above", () => {
+  const impulse = getFaunaEscapeImpulse(
+    { location: { x: 0, y: 10, z: 0 } },
+    { location: { x: 0, y: 14, z: 0 } }
+  );
+  assert.deepEqual(impulse.horizontalForce, { x: 0, z: 0 });
+  assert.equal(impulse.verticalStrength, -0.12);
+});
+
+test("fauna escape impulse moves upward from a threat directly below", () => {
+  const impulse = getFaunaEscapeImpulse(
+    { location: { x: 0, y: 10, z: 0 } },
+    { location: { x: 0, y: 6, z: 0 } }
+  );
+  assert.deepEqual(impulse.horizontalForce, { x: 0, z: 0 });
+  assert.equal(impulse.verticalStrength, 0.12);
+});
+
+test("fauna escape impulse safely handles missing location data", () => {
+  assert.equal(getFaunaEscapeImpulse(null, { location: { x: 0, y: 0, z: 0 } }), null);
 });
