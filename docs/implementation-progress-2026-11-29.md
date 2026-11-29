@@ -315,3 +315,13 @@
 - 既存の約10日固定時間式ジョブと堆肥アイテムの畑への施肥接続は維持。作物収穫→コンポスター→堆肥→耕作土の実用経路を拡張。
 - Javaのコンポスターは緑/茶素材の段階投入、腐敗素材による堆肥腐敗、降水量による熟成速度補正、隣接コンポスターの遅延を実装。Bedrookは現状固定レシピ式のため、この差分をゲーム内ガイドとプレイヤー説明書に明記。今後の完全再現候補として残す。
 - 追加テスト：tests/crop-java-reference-and-soil-cycle.test.mjs、tests/composter-crop-input-coverage.test.mjs。実行結果は未確認。GitHub Actionsも未確認。
+
+
+## 農業・畜産・加工テスト整合とCI復旧（2026-11-29）
+- 直近の失敗CI（run 46219397002）のNodeログを調査し、487件中479件成功・8件失敗の原因を分類。
+- 作物ランタイムの静的テストが古い変数名・処理式（旧maize上段生成、旧pepper成長式、未使用のcrop_spread_usedリセット）を要求していたため、現行コードの実装契約に合わせて検査式を更新。
+- コンポスターは実収穫物に対応する24レシピへ拡張済みだったため、旧2レシピ期待を24へ更新。加工レシピ全体も実登録65件へ検査期待値を同期。
+- 家畜の産出・産卵テストに、minimumHealth / maximumHunger / maximumThirstの条件を満たさないケースをtrueとする古い期待値があったため、仕様どおりfalseを期待するよう修正。乳・卵産出の本体ロジックは変更していない。
+- tests/composter.test.mjs、tests/crop-runtime-connection.test.mjs、tests/fauna-service.test.mjs、tests/processing-recipes.test.mjs を更新。
+- GitHub Actions run 46221339456：JSON/Manifest検証成功、JavaScript構文検査成功、Node.jsテスト487件成功・失敗0件。
+- この作業は既存実装と自動テストの不整合解消であり、Bedrock 26.60実機動作、ワールド生成、マルチプレイ、全TFC仕様再現の確認ではない。実機検証は最終工程に残す。
