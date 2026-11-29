@@ -47,7 +47,11 @@ export function fillMold(state, casting) {
   if (amount <= 0 || amount > state.capacityMb + 1e-9 || temperature < 0) throw new RangeError("casting exceeds mold capacity or has invalid temperature");
   const components = casting.components;
   if (!components || typeof components !== "object" || Array.isArray(components)) throw new TypeError("casting components are required");
-  const sum = Object.values(components).reduce((total, n) => total + finite(n, "component amount"), 0);
+  const sum = Object.entries(components).reduce((total, [id, n]) => {
+    const amount = finite(n, `components.${id}`);
+    if (!id || amount <= 0) throw new RangeError("casting component amounts must be positive");
+    return total + amount;
+  }, 0);
   if (Math.abs(sum - amount) > Math.max(1e-7, amount * 1e-9)) throw new Error("casting component total does not equal amount");
   if (Object.keys(components).length > 1 && !casting.alloyId) throw new Error("mixed casting requires a resolved alloy");
   return { ...clone(state), contents: { alloyId: casting.alloyId ?? null, components: { ...components }, amountMb: amount, temperatureC: temperature }, cooled: false };
