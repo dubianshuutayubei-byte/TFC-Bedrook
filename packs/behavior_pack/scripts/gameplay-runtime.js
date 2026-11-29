@@ -1157,7 +1157,7 @@ async function nestBoxInteract(player,block){
  const fertilized=eggs.filter(egg=>egg.fertilized);
  const unfertilized=eggs.filter(egg=>!egg.fertilized);
  const progress=fertilized.map(egg=>egg.species+" "+Math.floor(Math.min(100,egg.incubationDays/egg.hatchDays*100))+"%");
- const body="保管中の卵: "+eggs.length+"個\\n受精卵: "+fertilized.length+"個\\n未受精卵: "+unfertilized.length+"個\\n孵化進行度: "+(progress.join(" / ")||"なし")+"\\n\\n成体のメスが巣箱を見つけると自動で産卵します。近くに成体のオスとメスがいて、両方が十分になつき、前回の給餌から24時間以内なら受精卵になります。";
+ const body="保管中の卵: "+eggs.length+"個\n受精卵: "+fertilized.length+"個\n未受精卵: "+unfertilized.length+"個\n孵化進行度: "+(progress.join(" / ")||"なし")+"\n\n成体のメスが巣箱を見つけると自動で産卵します。近くに成体のオスとメスがいて、両方が十分になつき、前回の給餌から24時間以内なら受精卵になります。";
  const form=new ActionFormData().title("巣箱").body(body).button("未受精卵を1個回収").button("閉じる");
  try{
   const response=await form.show(player);
