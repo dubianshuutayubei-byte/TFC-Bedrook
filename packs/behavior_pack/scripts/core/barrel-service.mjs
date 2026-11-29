@@ -1,16 +1,17 @@
 export const BARREL_CAPACITY_MB = 1000;
 export const BARREL_RECIPES = Object.freeze([
- Object.freeze({id:"tfc:jute_fiber",inputType:"tfc:jute",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:jute_fiber",outputItemAmount:1,durationTicks:6000,requiresSeal:true}),
- Object.freeze({id:"tfc:sugar",inputType:"tfc:sugarcane",fluidId:"tfc:water",fluidAmount:600,requiredTraits:[],forbiddenTraits:[],outputType:"minecraft:sugar",outputItemAmount:1,durationTicks:6000,requiresSeal:true}),
- Object.freeze({id:"tfc:tannin_oak",inputType:"minecraft:oak_log",fluidId:"tfc:water",fluidAmount:1000,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:tannin",outputFluidAmount:1000,durationTicks:6000,requiresSeal:true}),
- Object.freeze({id:"tfc:tannin_birch",inputType:"minecraft:birch_log",fluidId:"tfc:water",fluidAmount:1000,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:tannin",outputFluidAmount:1000,durationTicks:6000,requiresSeal:true}),
- Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],requiresFresh:true,outputType:"same",outputTrait:"brined",durationTicks:3000,requiresSeal:true}),
- Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],requiresFresh:true,outputType:"same",outputTrait:"pickled",durationTicks:3000,requiresSeal:true}),
- Object.freeze({id:"tfc:curdle_milk",inputType:null,fluidId:"tfc:milk_vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:curdled_milk",outputFluidAmount:1,durationTicks:12000,requiresSeal:true}),
- Object.freeze({id:"tfc:make_cheese",inputType:null,fluidId:"tfc:curdled_milk",fluidAmount:625,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputItemAmount:1,durationTicks:24000,requiresSeal:true}),
- Object.freeze({id:"tfc:process_jute",inputType:"tfc:jute",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:jute_fiber",outputItemAmount:1,durationTicks:6000,requiresSeal:true}),
- Object.freeze({id:"tfc:extract_sugar",inputType:"tfc:sugarcane",fluidId:"tfc:water",fluidAmount:600,requiredTraits:[],forbiddenTraits:[],requiresFresh:true,outputType:"minecraft:sugar",outputItemAmount:1,durationTicks:6000,requiresSeal:true}),
- Object.freeze({id:"tfc:soak_papyrus",inputType:"tfc:papyrus",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:soaked_papyrus_strip",outputItemAmount:1,durationTicks:6000,requiresSeal:true})
+ Object.freeze({id:"tfc:jute_fiber",inputType:"tfc:jute",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:jute_fiber",outputItemAmount:1,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:sugar",inputType:"tfc:sugarcane",fluidId:"tfc:water",fluidAmount:600,requiredTraits:[],forbiddenTraits:[],outputType:"minecraft:sugar",outputItemAmount:1,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:tannin_oak",inputType:"minecraft:oak_log",fluidId:"tfc:water",fluidAmount:1000,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:tannin",outputFluidAmount:1000,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:tannin_birch",inputType:"minecraft:birch_log",fluidId:"tfc:water",fluidAmount:1000,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:tannin",outputFluidAmount:1000,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],requiresFresh:true,outputType:"same",outputTrait:"brined",durationTicks:3600,requiresSeal:true}),
+ Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],requiresFresh:true,outputType:"same",outputTrait:"pickled",durationTicks:3600,requiresSeal:true}),
+ Object.freeze({id:"tfc:preserved_in_vinegar",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["pickled"],forbiddenTraits:["preserved_in_vinegar"],requiresFresh:true,outputType:"same",outputTrait:"preserved_in_vinegar",durationTicks:3600,requiresSeal:true}),
+ Object.freeze({id:"tfc:curdle_milk",inputType:null,fluidId:"tfc:milk_vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:curdled_milk",outputFluidAmount:1,durationTicks:14400,requiresSeal:true}),
+ Object.freeze({id:"tfc:make_cheese",inputType:null,fluidId:"tfc:curdled_milk",fluidAmount:625,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputItemAmount:1,durationTicks:28800,requiresSeal:true}),
+ Object.freeze({id:"tfc:process_jute",inputType:"tfc:jute",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:jute_fiber",outputItemAmount:1,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:extract_sugar",inputType:"tfc:sugarcane",fluidId:"tfc:water",fluidAmount:600,requiredTraits:[],forbiddenTraits:[],requiresFresh:true,outputType:"minecraft:sugar",outputItemAmount:1,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:soak_papyrus",inputType:"tfc:papyrus",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:soaked_papyrus_strip",outputItemAmount:1,durationTicks:7200,requiresSeal:true})
 ]);
 
 const FOOD_INPUTS = new Set([
@@ -128,7 +129,7 @@ export function startBarrelJob(input,nowTick) {
 }
 export function advanceBarrelState(input,nowTick) {
  const state=createBarrelState(input),now=Number(nowTick);
- if(!state.job||!Number.isFinite(now)||now<=state.job.endsAtTick)return state;
+ if(!state.job||!Number.isFinite(now)||now<state.job.endsAtTick)return state;
  const recipe=BARREL_RECIPES.find(r=>r.id===state.job.recipeId);
  if(!recipe)return {...state,job:null};
  const sourceItem=state.item?{...state.item,traits:[...state.item.traits]}:null;
@@ -150,7 +151,6 @@ export function advanceBarrelState(input,nowTick) {
  }
  if(recipe.outputType==="same"){
   const outputTraits=[...sourceItem.traits,recipe.outputTrait];
-  if(recipe.outputTrait==="pickled"&&state.sealed&&state.fluidId==="tfc:vinegar")outputTraits.push("preserved_in_vinegar");
   state.output={...sourceItem,amount:multiplier*(recipe.outputItemAmount??1),traits:cleanTraits(outputTraits)};
  }else if(recipe.outputType){
   state.output={id:recipe.outputType,amount:multiplier*(recipe.outputItemAmount??1),traits:[],freshness:100};
