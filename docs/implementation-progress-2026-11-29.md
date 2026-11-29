@@ -1319,3 +1319,11 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - `fauna-roster.json` のサケ状態を `missing_custom_entity` に変更し、16種中15種のカスタムEntity実装済み、サケのカスタムEntity/Client Entity/Spawn Ruleが未実装であることをカバレッジとテストへ反映。
 - 公式 `TFCSalmonRenderer` は `SalmonRenderer` を継承し、サケの音もバニラ音イベントを使う。モデル・音の再利用は可能性があるが、BedrockのカスタムEntityとして登録する作業は別途必要。
 - 公式参照：[Fish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/Fish.java)、[FreshwaterFish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/FreshwaterFish.java)、[BuiltinEntityTags.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/data/java/net/dries007/tfc/data/providers/BuiltinEntityTags.java)、[TFCSalmonRenderer.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/client/render/entity/TFCSalmonRenderer.java)。
+
+
+## 動物AI：TFCサケを独自Entityとして登録（2026-11-29）
+- 公式TFC 4.2.16の16種すべてが `FreshwaterFish` 系の独自Entityであることを確認し、サケも `tfc:salmon` として登録。
+- `tfc:salmon` のBehavior Entity、Client Entity、`water_animal` Spawn Ruleを追加。クライアント側はBedrock標準の `geometry.salmon` と `textures/entity/fish/salmon` を参照し、モデル/テクスチャを重複コピーしない構成。
+- `ANIMAL_PROFILES` に `tfc:salmon` を追加。既存の `minecraft:salmon` はバニラEntity用アダプターとして残し、両者を混同しない。
+- サケの公式識別子、Entity/Client Entity/Spawn Rule、バケツ回収・水中移動・呼吸設定を自動テスト対象へ追加。カスタムEntity数は55から56へ更新し、サケの種固有AI未完成を残作業リストに含めた。
+- Bedrock実機で `geometry.salmon` / バニラテクスチャ参照がカスタムIDで解決するか、スポーン・バケツ回収・放流・個体データ保持が成立するかは未確認。
