@@ -34,7 +34,7 @@ test("custom pregnancy uses shared TFC birth and juvenile events for vanilla and
  assert.match(runtime,/if\(profile\.customBreeding&&state\.pregnancyDays>0\)/);
  assert.match(runtime,/if\(profile\.customBreeding&&state\.sex==="female"/);
  assert.match(runtime,/other\.lastBreedAt=breedingTime/);
- assert.match(runtime,/entity\.dimension\.spawnEntity\(offspringEntityType,\{x:entity\.location\.x\+1/);
+ assert.match(runtime,/entity\.dimension\.spawnEntity\(offspringEntityType,birthLocation\)/);
  assert.match(runtime,/birthEvent=offspringEntityType\.startsWith\("tfc:"\)\?"tfc:spawn_baby":"minecraft:entity_born"/);
  assert.match(runtime,/growthEvent=entity\.typeId\.startsWith\("tfc:"\)\?"tfc:grow_up":"minecraft:ageable_grow_up"/);
  assert.match(runtime,/getOffspringCount\(profile\)/);
@@ -175,7 +175,7 @@ test("animal runtime applies daily familiarity decay and capped TFC feeding gain
 });
 
 test("custom births trigger juvenile state and persist remaining litter count",()=>{
- assert.match(runtime,/spawnEntity\(offspringEntityType,\{x:entity\.location\.x\+1/);
+ assert.match(runtime,/spawnEntity\(offspringEntityType,birthLocation\)/);
  assert.match(runtime,/baby\.triggerEvent\(birthEvent\)/);
  assert.doesNotMatch(runtime,/if\(!baby\.triggerEvent\(birthEvent\)\)/);
  assert.match(runtime,/createAnimalOffspringState\(state,offspringSpecies,offspringSex,currentDay\)/);
