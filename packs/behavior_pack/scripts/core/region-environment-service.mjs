@@ -50,7 +50,18 @@ export function sampleTfcRegionEnvironment(x, z, options = {}) {
   if (typeof geographic.isLand !== "boolean") {
     throw new TypeError("geographicContext.isLand must be boolean");
   }
-  const terrain = sampleTerrainProfile(x, z, terrainProfile);\n  const geologyContext = options.geologyContext ?? {};\n  const rockRegionType = chooseTfcRockRegionType(\n    { land: geographic.isLand },\n    Array.isArray(geologyContext.neighborhood) ? geologyContext.neighborhood : [],\n  );\n  const geology = createTfcRockColumnProfile(rockRegionType, {\n    layerCount: geologyContext.layerCount ?? 6,\n    layerThickness: geologyContext.layerThickness ?? 48,\n    thicknessVariance: geologyContext.thicknessVariance ?? 0,\n    random: createCoordinateRandom(x, z, terrainProfile.seed ?? 0),\n  });
+  const terrain = sampleTerrainProfile(x, z, terrainProfile);
+  const geologyContext = options.geologyContext ?? {};
+  const rockRegionType = chooseTfcRockRegionType(
+    { land: geographic.isLand },
+    Array.isArray(geologyContext.neighborhood) ? geologyContext.neighborhood : [],
+  );
+  const geology = createTfcRockColumnProfile(rockRegionType, {
+    layerCount: geologyContext.layerCount ?? 6,
+    layerThickness: geologyContext.layerThickness ?? 48,
+    thicknessVariance: geologyContext.thicknessVariance ?? 0,
+    random: createCoordinateRandom(x, z, terrainProfile.seed ?? 0),
+  });
   const regionalClimate = sampleTfcRegionalClimate({
     ...climateProfile, x, z,
     isLand: geographic.isLand,
@@ -73,7 +84,8 @@ export function sampleTfcRegionEnvironment(x, z, options = {}) {
     terrain,
     climate: { ...regionalClimate, averageTemperatureC, averageGroundwater },
     provenance: {
-      terrainModel: "deterministic_smooth_value_noise_prototype",\n      geologyModel: "official_tfc_1_21_x_rock_graph_with_bedrock_column_thickness",
+      terrainModel: "deterministic_smooth_value_noise_prototype",
+      geologyModel: "official_tfc_1_21_x_rock_graph_with_bedrock_column_thickness",
       climateNoiseModel: regionalClimate.noiseModel,
       groundwater: averageGroundwater === null ? "unknown_starting_groundwater" : "source_formula_from_explicit_starting_groundwater",
       worldGenerationConnected: false,
