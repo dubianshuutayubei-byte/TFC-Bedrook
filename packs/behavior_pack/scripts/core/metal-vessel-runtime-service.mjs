@@ -37,7 +37,7 @@ export function resolveCrucibleAt(worldLike, dimensionId, location, alloyDatabas
   const saved = saveCrucibleWorldState(worldLike, key, result.state);
   return saved.ok ? { ok: true, reason: "alloy_resolved", ...result } : { ok: false, reason: saved.reason, error: saved.error, state: loaded.state };
 }
-export function pourCrucibleIntoMoldAt(worldLike, dimensionId, crucibleLocation, moldLocation, amountMb, moldCapacityMb, metalDatabase, alloyDatabase, ambientTemperatureC = 20) {
+export function pourCrucibleIntoMoldAt(worldLike, dimensionId, crucibleLocation, moldLocation, amountMb, moldCapacityMb, alloyDatabase) {
   const crucibleKey = blockKey(dimensionId, crucibleLocation, "crucible");
   const moldKey = blockKey(dimensionId, moldLocation, "mold");
   const crucibleLoaded = loadCrucibleWorldState(worldLike, crucibleKey, createCrucibleState());
@@ -56,8 +56,6 @@ export function pourCrucibleIntoMoldAt(worldLike, dimensionId, crucibleLocation,
     poured = pourCrucible(resolved, amountMb, moldCapacityMb);
     nextMold = fillMold(moldLoaded.state, poured.casting);
   } catch (error) { return { ok: false, reason: "pour_rejected", error }; }
-  const cooled = coolMoldCasting(nextMold, metalDatabase, ambientTemperatureC);
-  if (cooled.cooled) nextMold = cooled.state;
   const moldSaved = saveMoldWorldState(worldLike, moldKey, nextMold);
   if (!moldSaved.ok) return { ok: false, reason: "mold_save_failed", error: moldSaved.error };
   const crucibleSaved = saveCrucibleWorldState(worldLike, crucibleKey, poured.state);
@@ -65,7 +63,7 @@ export function pourCrucibleIntoMoldAt(worldLike, dimensionId, crucibleLocation,
     const rollback = saveMoldWorldState(worldLike, moldKey, moldLoaded.state);
     return { ok: false, reason: rollback.ok ? "crucible_save_failed_rolled_back" : "crucible_save_failed_rollback_failed", error: crucibleSaved.error, rollback };
   }
-  return { ok: true, reason: "poured", casting: poured.casting, crucible: poured.state, mold: nextMold, cooled: cooled.cooled };
+  return { ok: true, reason: "poured", casting: poured.casting, crucible: poured.state, mold: nextMold, cooled: false };
 }
 export function coolMoldAt(worldLike, dimensionId, location, metalDatabase, ambientTemperatureC = 20, capacityMb = 100) {
   const key = blockKey(dimensionId, location, "mold");
