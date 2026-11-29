@@ -78,7 +78,7 @@ test("runtime predation uses bounded local targeting and real entity interaction
 test("predator strikes are hunger-gated, close-range, and throttled per animal", () => {
   const runtime = readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
   const start = runtime.indexOf("function runFaunaPredatorPreyInteraction");
-  const end = runtime.indexOf("\\nfunction animalTick", start);
+  const end = runtime.indexOf("\nfunction animalTick", start);
   assert.ok(start >= 0 && end > start, "predator-prey runtime interaction must be present");
   const implementation = runtime.slice(start, end);
   assert.match(implementation, /now-lastAction<100/, "ecology actions must be throttled for 100 ticks");
@@ -91,7 +91,7 @@ test("predator strikes are hunger-gated, close-range, and throttled per animal",
 test("prey flee response is bounded to the local threat radius and shares the same cooldown", () => {
   const runtime = readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
   const start = runtime.indexOf("function runFaunaPredatorPreyInteraction");
-  const end = runtime.indexOf("\\nfunction animalTick", start);
+  const end = runtime.indexOf("\nfunction animalTick", start);
   assert.ok(start >= 0 && end > start, "predator-prey runtime interaction must be present");
   const implementation = runtime.slice(start, end);
   assert.match(implementation, /distanceSquared\\(candidate\\)<=5\\*5/, "prey must only react to predators within five blocks");
