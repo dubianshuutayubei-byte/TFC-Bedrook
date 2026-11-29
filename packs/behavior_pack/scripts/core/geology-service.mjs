@@ -82,6 +82,17 @@ export function resolveOreReplacementOptions(profile,hostBlockId){
  const id=String(hostBlockId??"");
  return profile.replacementGroups.filter(group=>group.replace.includes(id)).flatMap(group=>group.with);
 }
+export function chooseOreReplacementBlock(profile,hostBlockId,random=Math.random){
+ const options=resolveOreReplacementOptions(profile,hostBlockId).filter(option=>typeof option.block==="string"&&Number(option.weight??1)>0&&Number.isFinite(Number(option.weight??1)));
+ if(options.length===0)return null;
+ if(typeof random!=="function")throw new TypeError("random must be a function");
+ const roll=Number(random());
+ if(!Number.isFinite(roll)||roll<0||roll>=1)throw new RangeError("random must return a number in [0, 1)");
+ const total=options.reduce((sum,option)=>sum+Number(option.weight??1),0);
+ let cursor=roll*total;
+ for(const option of options){cursor-=Number(option.weight??1);if(cursor<0)return option.block;}
+ return options.at(-1).block;
+}
 
 /**
  * Resolve the host rock at a surface-relative depth, then apply the official
