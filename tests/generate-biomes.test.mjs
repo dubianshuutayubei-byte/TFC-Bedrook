@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { buildBiomeFiles, compileBiomeDefinition } from "../tools/generate-biomes.mjs";
 
 const source = {
@@ -30,4 +31,28 @@ test("biome generator rejects invalid replacement probability and frequency", ()
 test("biome generator builds deterministic filenames and rejects duplicate profiles", () => {
   assert.deepEqual(Object.keys(buildBiomeFiles(source)), ["river.json"]);
   assert.throws(() => buildBiomeFiles({ profiles: [source.profiles[0], source.profiles[0]] }), /Duplicate/);
+});
+
+test("official TFC 1.21.x biome tag mapping covers all five ore placement groups", async () => {
+  const data = JSON.parse(await readFile(new URL("../packs/behavior_pack/data/biome-placement-profiles.json", import.meta.url), "utf8"));
+  const profiles = new Map(data.profiles.map(profile => [profile.id, profile]));
+  const required = new Set([
+    "tfc_veins",
+    "tfc_collisional_mountains_veins",
+    "tfc_montane_veins",
+    "tfc_river_veins",
+    "tfc_kaolin_veins",
+  ]);
+  const present = new Set(data.profiles.flatMap(profile => profile.tags));
+  for (const tag of required) assert.ok(present.has(tag), `Missing placement tag ${tag}`);
+  for (const profile of data.profiles) assert.ok(profile.tags.includes("tfc_veins"), `${profile.id} lacks common veins tag`);
+  assert.ok(profiles.get("collisional_mountains").tags.includes("tfc_collisional_mountains_veins"));
+  assert.ok(profiles.get("river").tags.includes("tfc_river_veins"));
+  for (const id of ["plateau", "old_mountains", "rolling_hills", "highlands"]) {
+    assert.ok(profiles.get(id).tags.includes("tfc_kaolin_veins"), `${id} lacks kaolin tag`);
+  }
+});
+
+test("biome generator rejects duplicate biome tags", () => {
+  assert.throws(() => compileBiomeDefinition({ ...source.profiles[0], tags: ["tfc_veins", "tfc_veins"] }), /duplicate tags/);
 });
