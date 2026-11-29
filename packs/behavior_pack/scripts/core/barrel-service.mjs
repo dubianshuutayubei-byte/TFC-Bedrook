@@ -89,11 +89,9 @@ export function toggleBarrelSeal(input) {
  if(state.job)return {ok:false,reason:"processing",state};
  if(state.sealed){
   if(state.item?.traits.includes("preserved_in_vinegar"))state.item.traits=state.item.traits.filter(trait=>trait!=="preserved_in_vinegar");
+  if(state.output?.traits.includes("preserved_in_vinegar"))state.output.traits=state.output.traits.filter(trait=>trait!=="preserved_in_vinegar");
   state.sealed=false;
  }else{
-  if(state.item?.traits.includes("pickled")&&!state.item.traits.includes("preserved_in_vinegar")&&state.fluidId==="tfc:vinegar"&&state.fluidAmount>=125){
-   state.item.traits=cleanTraits([...state.item.traits,"preserved_in_vinegar"]);
-  }
   state.sealed=true;
  }
  return {ok:true,state};
