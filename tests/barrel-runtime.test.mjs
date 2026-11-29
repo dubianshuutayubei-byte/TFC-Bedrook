@@ -33,7 +33,7 @@ test("barrel runtime exposes item, fluid, seal, process and output actions",()=>
 });
 test("barrel preservation vessels and cheese are registered and localized",()=>{
  const lang=readFileSync(join(root,"packs/resource_pack/texts/ja_JP.lang"),"utf8");
- for(const id of ["vinegar_vessel","curdled_milk_vessel","milk_vinegar_vessel","salt_water_vessel","jute_fiber","soaked_papyrus_strip","cheese"]) {
+ for(const id of ["vinegar_vessel","curdled_milk_vessel","milk_vinegar_vessel","salt_water_vessel","tannin_vessel","jute_fiber","soaked_papyrus_strip","cheese"]) {
   const item=read("packs/behavior_pack/items/"+id+".json")["minecraft:item"];
   assert.equal(item.description.identifier,"tfc:"+id);
   assert.ok(lang.includes("item.tfc:"+id+".name="));
