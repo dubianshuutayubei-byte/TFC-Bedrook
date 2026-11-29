@@ -40,7 +40,7 @@ export function sampleTfcRegionEnvironment(x, z, options = {}) {
   }
   const terrain = sampleTerrainProfile(x, z, terrainProfile);
   const regionalClimate = sampleTfcRegionalClimate({
-    x, z, ...climateProfile,
+    ...climateProfile, x, z,
     isLand: geographic.isLand,
     distanceToEdge: finite(geographic.distanceToEdge, "distanceToEdge"),
     distanceToOcean: finite(geographic.distanceToOcean, "distanceToOcean"),
