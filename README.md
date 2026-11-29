@@ -96,8 +96,11 @@ GitHub ActionsでJSON・manifestの静的検査、JavaScript構文検査、Node.
 ## 無料の開発環境（iPad / iPhone）
 
 - [開発環境セットアップ手順（日本語）](docs/development/SETUP_JA.md)
-- Node.js 22以上を使用する。追加npm依存関係は原則導入せず、無料枠と再現性を優先する。
-- `npm run verify` でJSON・manifest・JavaScript構文・Node.js単体テストを一括検査する。
+- Node.js 22 / 24で検証する。開発時のみ公式Bedrock Script API型定義とTypeScriptを導入し、アドオン本体の依存関係とは分離する。
+- `npm install` 後、`npm run verify` でJSON・manifest・Script API型・参照関係・Node.js単体テストを一括検査する。
+- `npm run audit:graph` でアイテム・ブロック・レシピ・Entity・Spawn Ruleの参照グラフを生成する。
+- `npm audit --audit-level=high` で開発依存パッケージの既知の高リスク脆弱性を検査する。
+- テストワールドで `/scriptevent tfc:selftest` と `/scriptevent tfc:diagnostics` を実行し、Script内の自己診断と処理時間を確認する。
 - `npm run build` で検査後にBehavior Pack / Resource Packの.mcpackと統合.mcaddonを生成する。
 - GitHub Actionsはpush / pull request時に検査・ビルドし、生成した.mcaddonを14日間のArtifactとして保存する。
 - GitHub Codespacesは個人アカウントの無料枠内で利用し、利用後は必ず停止する。課金設定を有効にしない。
