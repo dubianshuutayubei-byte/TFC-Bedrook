@@ -7,6 +7,7 @@ import { FAUNA_SOCIAL_SPECIES } from "../packs/behavior_pack/scripts/core/fauna-
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const coverage = JSON.parse(readFileSync(join(root, "packs/behavior_pack/data/fauna-runtime-coverage.json"), "utf8"));
+const runtime = readFileSync(join(root, "packs/behavior_pack/scripts/gameplay-runtime.js"), "utf8");
 
 test("freshwater fish audit distinguishes official TFC behaviors from Bedrock approximations", () => {
   const audit = coverage.freshwaterFishBehaviorAudit;
@@ -30,5 +31,16 @@ test("freshwater fish preserve inherited Salmon schooling without generic social
     assert.equal(FAUNA_SOCIAL_SPECIES.includes(id), false, id + " must not inherit generic social impulse AI");
     const entity = JSON.parse(readFileSync(join(root, "packs/behavior_pack/entities", id + ".json"), "utf8"))["minecraft:entity"];
     assert.ok(entity.components["minecraft:flocking"], id + " must approximate inherited vanilla Salmon schooling");
+  }
+});
+
+
+test("all 16 official freshwater fish are registered in the animal runtime", () => {
+  const catalog = JSON.parse(readFileSync(join(root, "packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json"), "utf8"));
+  assert.equal(catalog.entries.length, 16);
+  for (const profile of catalog.entries) {
+    const escapedId = profile.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const entry = new RegExp('"tfc:' + escapedId + '"\\s*:\\s*\\{[^}]*speciesId:"' + escapedId + '"[^}]*kind:"aquatic"');
+    assert.match(runtime, entry, profile.id + " must be tracked by animalTick and natural habitat validation");
   }
 });
