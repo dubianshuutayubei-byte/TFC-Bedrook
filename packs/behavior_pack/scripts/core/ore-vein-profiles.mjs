@@ -12,7 +12,7 @@ export const TFC_ORE_VEIN_PROFILES=Object.freeze(RAW.map(profile=>Object.freeze(
  placementGroups:Object.freeze([...(profile.placementGroups??[])]),
  replacementGroups:Object.freeze((profile.replacementGroups??[]).map(group=>Object.freeze({
   replace:Object.freeze([...(group.replace??[])]),
-  with:Object.freeze((group.with??[]).map(entry=>Object.freeze({...entry})))
+  with:Object.freeze((group.with??[]).map(entry=>Object.freeze({...entry,weight:entry.weight??1})))
  }))),
  indicator:profile.indicator?Object.freeze({...profile.indicator,blocks:Object.freeze([...(profile.indicator.blocks??[])])}):null
 })));
