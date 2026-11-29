@@ -4,7 +4,7 @@ import {
   calculateCropYield, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
-  advanceCropGrowthProgress, applyCropNutrientEffects, getSoilFertilityMultiplier, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
+  advanceCropGrowthProgress, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
 } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
 
 const wheat = {
@@ -135,4 +135,15 @@ test("crop planting requirements are checked before seed consumption", () => {
   assert.equal(evaluateCropPlantingConditions({ supportRequired: true }, {
     availableSpace: 1, hasSupport: true
   }).suitable, true);
+});
+
+test("soil elapsed time uses the in-game clock and safely handles first update or clock rollback",()=>{
+ assert.equal(calculateElapsedSoilHours(null,5000),0);
+ assert.equal(calculateElapsedSoilHours(1000,3500),2.5);
+ assert.equal(calculateElapsedSoilHours(4000,3000),0);
+});
+test("soil state preserves the last in-game update tick across serialization",()=>{
+ assert.equal(createSoilState({lastUpdateGameTick:12345}).lastUpdateGameTick,12345);
+ assert.equal(createSoilState({lastUpdateGameTick:-1}).lastUpdateGameTick,0);
+ assert.equal(createSoilState({}).lastUpdateGameTick,null);
 });
