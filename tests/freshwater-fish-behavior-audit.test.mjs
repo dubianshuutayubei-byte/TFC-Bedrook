@@ -18,7 +18,7 @@ test("freshwater fish audit distinguishes official TFC behaviors from Bedrock ap
   assert.equal(audit.bedrockStatus.player_avoidance, "avoid_mob_type_player_8_blocks_approximation");
   assert.equal(audit.bedrockStatus.stationary_player_exemption, "not_implemented");
   assert.equal(audit.bedrockStatus.sneaking_player_exemption_outside_water, "not_implemented");
-  assert.equal(audit.bedrockStatus.custom_fish_movement_controller, "native_swim_navigation_float_and_wander_approximation_not_exact");
+  assert.equal(audit.bedrockStatus.custom_fish_movement_controller, "approximated_with_native_swim_float_wander_not_exact");
   assert.equal(audit.bedrockStatus.fishing_bobber_response, "not_implemented");
   assert.equal(audit.canonicality.schooling_ai, "inherited_from_vanilla_Salmon_AbstractSchoolingFish; minecraft_flocking_is_the_Bedrock_approximation");
 });
