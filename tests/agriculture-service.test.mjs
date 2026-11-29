@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  calculateCropYield, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
+  calculateCropYield, accumulateCropYieldQuality, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
   advanceCropGrowthProgress, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
@@ -110,7 +110,7 @@ test("soil state preserves a bounded regional rainfall multiplier",()=>{
 
 test("crop harvest yield reflects the weakest nutrient sufficiency",()=>{
  assert.equal(calculateCropYield(3,1),3);
- assert.equal(calculateCropYield(3,0.5),2);
+ assert.equal(calculateCropYield(3,0.5),1);
  assert.equal(calculateCropYield(3,0),1);
  assert.equal(calculateCropYield(2,0),1);
  assert.equal(calculateCropYield(3,2),3);
@@ -165,4 +165,15 @@ test("harvest readiness is re-evaluated from the live crop stage",()=>{
  assert.equal(canHarvestCrop(pickable,1),false);
  assert.equal(canHarvestCrop(pickable,2),true);
  assert.equal(canHarvestCrop(spreading,3),false);
+});
+
+test("crop yield uses TFC's 20-100 percent range and growth-weighted nutrient satisfaction",()=>{
+ assert.equal(calculateCropYield(5,0),1);
+ assert.equal(calculateCropYield(5,0.5),3);
+ assert.equal(calculateCropYield(5,1),5);
+ const first=accumulateCropYieldQuality(1,0,0.25,10);
+ assert.deepEqual(first,{quality:0.25,weight:10});
+ const second=accumulateCropYieldQuality(first.quality,first.weight,1,30);
+ assert.deepEqual(second,{quality:0.8125,weight:40});
+ assert.deepEqual(accumulateCropYieldQuality(second.quality,second.weight,0,0),second);
 });
