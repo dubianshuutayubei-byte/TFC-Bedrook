@@ -111,5 +111,6 @@ test("ore vein geometry parameters match source configured features",()=>{
  const dike=profiles.find(profile=>profile.id==="granite_dike");
  assert.deepEqual([dike.height,dike.radius,dike.minSkew,dike.maxSkew,dike.minSlant,dike.maxSlant],[150,18,7,20,2,5]);
  assert.equal(profiles.find(profile=>profile.id==="sulfur").nearLava,true);
- assert.equal(profiles.find(profile=>profile.id==="kaolin_disc").indicator,"blood_lily");
+ assert.equal(profiles.find(profile=>profile.id==="kaolin_disc").indicator.depth,35);
+ assert.equal(profiles.find(profile=>profile.id==="kaolin_disc").indicator.blocks[0].block,"tfc:plant/blood_lily");
 });
