@@ -92,3 +92,14 @@ test("Bactrian camel wool production is source-confirmed and wired to the wooly 
  assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE.bactrian_camel.productCooldownDays"));
  assert.match(runtime,/const amount=state\.familiarity>99\?2:1/,"runtime's 0-100 familiarity scale must map the official >0.99 threshold");
 });
+
+test("livestock birth retries use stable offspring tokens before decrementing the litter counter",()=>{
+ const from=runtime.indexOf("if(profile.customBreeding&&state.pregnancyDays>0){");
+ const to=runtime.indexOf('if(state.lifeStage==="juvenile"',from);
+ const birth=runtime.slice(from,to);
+ assert.match(birth,/const birthToken=String\(entity\.id\)\+":"\+String\(state\.lastBreedAt\)\+":"\+String\(offset\)/);
+ assert.match(birth,/getDynamicProperty\("tfc:birth_token"\)/);
+ assert.match(birth,/setDynamicProperty\("tfc:birth_token",birthToken\)/);
+ assert.ok(birth.indexOf("state.birthsRemaining-=1")>birth.indexOf('setDynamicProperty("tfc:birth_token",birthToken)'));
+ assert.match(birth,/birth duplicate check unavailable; delivery deferred/);
+});
