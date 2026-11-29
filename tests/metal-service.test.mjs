@@ -53,7 +53,7 @@ test("all source alloy intervals can form a complete 100 percent melt", () => {
 });
 
 test("database validator rejects mathematically impossible alloy recipes", () => {
-  const impossibleTooHigh = { recipes: [{ id: "bronze", components: { copper: [0.7, 0.8], tin: [0.3, 0.4] } }] };
+  const impossibleTooHigh = { recipes: [{ id: "bronze", components: { copper: [0.8, 0.9], tin: [0.3, 0.4] } }] };
   const impossibleTooLow = { recipes: [{ id: "bronze", components: { copper: [0.2, 0.3], tin: [0.2, 0.3] } }] };
   assert.throws(() => validateAlloyDatabase(impossibleTooHigh, ids), /unattainable total fraction range/);
   assert.throws(() => validateAlloyDatabase(impossibleTooLow, ids), /unattainable total fraction range/);
