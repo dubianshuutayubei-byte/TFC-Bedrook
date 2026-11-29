@@ -1384,27 +1384,31 @@ function animalTick(entity){
  if(state.oldDay>=0&&currentDay>state.oldDay)state.lifeStage="old";
  state=consumeDroppedAnimalFood(entity,profile,state);
  state=runFaunaPredatorPreyInteraction(entity,profile,state,currentDay);
- try{
-  const base={x:Math.floor(entity.location.x),y:Math.floor(entity.location.y),z:Math.floor(entity.location.z)};
-  let waterNearby=false;const forageCandidates=[];
-  for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){
-   for(const y of [base.y,base.y-1]){
-    const b=entity.dimension.getBlock({x:base.x+x,y,z:base.z+z});if(!b)continue;
-    if(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water")waterNearby=true;
-    if(profile.grazeBlocks.includes(b.typeId))forageCandidates.push(b);
+ const forageNow=system.currentTick,lastForageScan=Number(entity.getDynamicProperty("tfc:forage_scan_at")??-100000);
+ if(forageNow-lastForageScan>=200){
+  try{entity.setDynamicProperty("tfc:forage_scan_at",forageNow);}catch{}
+  try{
+   const base={x:Math.floor(entity.location.x),y:Math.floor(entity.location.y),z:Math.floor(entity.location.z)};
+   let waterNearby=false;const forageCandidates=[];
+   for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){
+    for(const y of [base.y,base.y-1]){
+     const b=entity.dimension.getBlock({x:base.x+x,y,z:base.z+z});if(!b)continue;
+     if(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water")waterNearby=true;
+     if(profile.grazeBlocks.includes(b.typeId))forageCandidates.push(b);
+    }
    }
-  }
-  if(waterNearby)state=waterAnimal(state,1.5);
-  // Grazing is a real resource interaction: only hungry animals consume one nearby forage block.
-  if(state.hunger>=25&&forageCandidates.length){
-   const forage=forageCandidates[Math.floor(Math.random()*forageCandidates.length)];
-   try{
+   if(waterNearby&&state.thirst>0)state=waterAnimal(state,1.5);
+   // Separate the inexpensive local scan from actual plant consumption.
+   const lastGraze=Number(entity.getDynamicProperty("tfc:grazed_at")??-100000);
+   if(state.hunger>=25&&forageCandidates.length&&forageNow-lastGraze>=1200){
+    const forage=forageCandidates[Math.floor(Math.random()*forageCandidates.length)];
     if(forage.typeId==="minecraft:grass_block")forage.setType("minecraft:dirt");
-    else if(forage.typeId==="minecraft:tallgrass"||forage.typeId==="minecraft:short_grass"||forage.typeId==="minecraft:tall_grass")forage.setType("minecraft:air");
+    else if(forage.typeId==="minecraft:short_grass"||forage.typeId==="minecraft:tall_grass")forage.setType("minecraft:air");
     state=grazeAnimal(state,{hungerReduction:15,currentTime:currentDay});
-   }catch(error){console.warn("[TFC-Bedrook] animal grazing failed:",error);}
-  }
- }catch{}
+    entity.setDynamicProperty("tfc:grazed_at",forageNow);
+   }
+  }catch(error){console.warn("[TFC-Bedrook] animal forage scan failed:",error);}
+ }
  try{const hp=entity.getComponent("minecraft:health");if(hp)hp.setCurrentValue(Math.max(0,hp.effectiveMax*state.health/100));}catch{}
  if(profile.customBreeding&&state.pregnancyDays>0){
   const result=advancePregnancy(state,elapsedAgeDays,profile.gestationDays);state=result.animal;
