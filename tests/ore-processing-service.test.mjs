@@ -46,3 +46,12 @@ test("registered item enumeration respects grade and powder classifications",()=
  assert.deepEqual(getOreRegisteredItemIds("amethyst"),["tfc:ore/amethyst","tfc:gem/amethyst","tfc:powder/amethyst"]);
  assert.deepEqual(getOreRegisteredItemIds("halite"),["tfc:ore/halite"]);
 });
+
+import { getOreSmallPieceItemId } from "../packs/behavior_pack/scripts/core/ore-processing-service.mjs";
+
+test("small ore pieces match the official TFC small_ore_pieces tag",()=>{
+ assert.equal(getOreSmallPieceItemId("native_copper"),"tfc:ore/small_native_copper");
+ assert.equal(getOreSmallPieceItemId("tetrahedrite"),"tfc:ore/small_tetrahedrite");
+ assert.equal(getOreSmallPieceItemId("gypsum"),null);
+ assert.equal(getOreSmallPieceItemId("halite"),null);
+});
