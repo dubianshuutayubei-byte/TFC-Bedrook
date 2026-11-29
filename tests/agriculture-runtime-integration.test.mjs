@@ -20,8 +20,8 @@ test("weather changes feed regional rainfall into soil hydration", () => {
 });
 
 test("crop growth consumes hydration and applies each crop's NPK effects", () => {
-  assert.match(runtime, /soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\)/);
-  assert.match(runtime, /applyCropNutrientEffects\(soil,profile\.nutrientEffects,evaluation\.growthMultiplier\)/);
+  assert.match(runtime, /soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*elapsedHours\)/);
+  assert.match(runtime, /applyCropNutrientEffects\(soil,profile\.nutrientEffects,evaluation\.growthMultiplier\*elapsedHours\)/);
   assert.match(profiles, /"lentils":\s*\{[\s\S]*?"nitrogen": 0\.8/);
   assert.match(profiles, /"soybean":\s*\{[\s\S]*?"nitrogen": 0\.8/);
 });
@@ -38,7 +38,7 @@ test("two-block crop halves are removed together when either half is broken", ()
 
 test("crop harvest UI rechecks maturity after the form closes", () => {
   assert.match(runtime, /const currentAge=Number\(block\.permutation\.getState\("tfc:age"\)\?\?0\)/);
-  assert.match(runtime, /if\(currentAge!==3\)\{player\.sendMessage\("§e収穫前に作物の状態が変化しました。"\);return;\}/);
+  assert.match(runtime, /if\(!canHarvestCrop\(profile,currentAge\)\)/);
 });
 
 test("soil runtime scales rain, evaporation and irrigation by elapsed in-game time",()=>{
