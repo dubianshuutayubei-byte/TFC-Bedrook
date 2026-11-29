@@ -16,7 +16,7 @@ test("animal state scheduler batches custom and native fauna queries",()=>{
  assert.ok(start>=0&&end>start,"periodic fauna state scheduler must exist");
  const scheduler=runtime.slice(start,end);
  assert.ok(scheduler.includes('dimension.getEntities({families:["animal"]})'));
- assert.ok(scheduler.includes('for(const type of ["minecraft:cod","minecraft:salmon","minecraft:tropicalfish","minecraft:pufferfish"])'),
+ assert.ok(scheduler.includes('for(const type of ["minecraft:cod","minecraft:salmon","minecraft:tropicalfish","minecraft:pufferfish","minecraft:dolphin","minecraft:turtle","minecraft:frog","minecraft:squid"])'),
   "all four native fish adapters must be queried as a bounded exception group");
  assert.equal((scheduler.match(/dimension\.getEntities\(/g)??[]).length,2,
   "each dimension should use one animal-family query and one looped native-fish query site");
@@ -39,4 +39,19 @@ test("every custom TFC fauna runtime entity is included in the animal-family bat
 test("native fish adapters are explicitly covered by the scheduler exception list",()=>{
  const nativeFish=["minecraft:cod","minecraft:salmon","minecraft:tropicalfish","minecraft:pufferfish"];
  for(const id of nativeFish)assert.ok(profileIds.includes(id),id+" must have a fauna state profile");
+});
+
+test("native aquatic and amphibian fauna are explicitly included even without animal or fish family membership",()=>{
+ const native=["minecraft:dolphin","minecraft:turtle","minecraft:frog","minecraft:squid"];
+ const start=runtime.indexOf('system.runInterval(()=>{for(const dimensionId of ["overworld","nether","the_end"])');
+ const end=runtime.indexOf('}},1200);',start);
+ const scheduler=runtime.slice(start,end);
+ for(const id of native){
+  assert.ok(profileIds.includes(id),id+" must have a state profile");
+  assert.ok(scheduler.includes('"'+id+'"'),id+" must be queried by the periodic state scheduler");
+ }
+ const ecologyStart=runtime.indexOf("function tickNearbyFaunaEcology()");
+ const ecologyEnd=runtime.indexOf("\n}",ecologyStart);
+ const ecology=runtime.slice(ecologyStart,ecologyEnd);
+ for(const id of native)assert.ok(ecology.includes('"'+id+'"'),id+" must enter the shared predator/prey snapshot");
 });
