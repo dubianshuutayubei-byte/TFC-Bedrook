@@ -134,7 +134,9 @@ test("nearby predator-prey ecology runs on a separate player-centered 100-tick s
  assert.ok(start>=0&&end>start,"nearby fauna ecology scheduler must exist");
  const scheduler=gameplayRuntime.slice(start,end);
  assert.ok(scheduler.includes("world.getAllPlayers()"));
- assert.ok(scheduler.includes('player.dimension.getEntities({location:player.location,maxDistance:24,families:["animal"]})'));
+ assert.ok(scheduler.includes('player.dimension.getEntities({location:player.location,maxDistance:36,families:["animal"]})'));
+ assert.equal((scheduler.match(/player\.dimension\.getEntities\(/g)??[]).length,1,"one entity query per player must supply both social and predator-prey AI");
+ assert.ok(scheduler.includes("if(dx*dx+dy*dy+dz*dz>24*24)continue"),"keep the active AI radius at 24 blocks while sampling a 12-block neighbor margin");
  assert.ok(scheduler.includes("const key=entity.id??entity"),"entities seen by multiple players must be processed once");
  assert.ok(scheduler.includes("ANIMAL_PROFILES[entity.typeId]"),"only registered TFC animal profiles may be processed");
  assert.ok(scheduler.includes("runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay())"));
@@ -187,7 +189,7 @@ test("nearby fauna scheduler applies throttled low-strength cohesion only to reg
  assert.ok(handler.includes("maxDistance:range.maximumDistance"));
  assert.ok(handler.includes("getFaunaCohesionVector"));
  assert.ok(handler.includes("entity.applyImpulse({x:vector.x*range.impulseScale,y:0,z:vector.z*range.impulseScale})"));
- assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile);runFaunaPredatorPreyInteraction"));
+ assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile,nearby);runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay(),nearby)"),"both AI systems must reuse the player-centered entity snapshot");
 });
 
 
