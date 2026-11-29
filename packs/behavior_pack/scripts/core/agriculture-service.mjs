@@ -177,3 +177,11 @@ export function calculateElapsedSoilHours(previousGameTick, currentGameTick) {
   if (previousGameTick == null || !Number.isFinite(Number(previousGameTick))) return 0;
   return Math.max(0, current - Math.max(0, Number(previousGameTick))) / 1000;
 }
+
+/** A crop can only be harvested while its current growth stage is ready. */
+export function canHarvestCrop(profile = {}, ageInput = 0) {
+  const age = Math.max(0, Math.floor(finiteOr(ageInput, 0)));
+  if (profile.spreading === true) return false;
+  if (profile.pickable === true) return age >= 2;
+  return age === 3;
+}
