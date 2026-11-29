@@ -351,7 +351,7 @@
       "id": "cheese",
       "displayName": "チーズ",
       "nutrition": {
-        "dairy": 20
+        "dairy": 24
       },
       "hydration": 0,
       "baseDecayPerHour": 0.06,
