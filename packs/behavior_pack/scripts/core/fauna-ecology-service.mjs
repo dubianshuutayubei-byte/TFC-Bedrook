@@ -13,7 +13,7 @@ export const FAUNA_ECOLOGY = Object.freeze({
   panther: { prey: ["deer", "boar", "rabbit", "peafowl"] },
   tiger: { prey: ["deer", "boar", "moose", "caribou", "gazelle"] },
   sabertooth: { prey: ["deer", "caribou", "moose", "boar"] },
-  crocodile: { prey: ["cod", "salmon", "tropical_fish", "turtle"] },
+  crocodile: { prey: ["cod", "salmon", "tropical_fish", "turtle", "bluegill", "crappie", "lake_trout", "largemouth_bass", "rainbow_trout", "smallmouth_bass", "northern_pike", "burbot", "arctic_char", "muksun", "tilapia", "spotted_gudgeon", "peacock_bass", "pacu", "red_piranha"] },
   ocelot: { prey: ["rabbit", "chicken", "quail", "pheasant"] },
   orca: { prey: ["cod", "salmon", "tropical_fish", "squid", "dolphin"] }
 });
