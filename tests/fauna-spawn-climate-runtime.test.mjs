@@ -71,3 +71,15 @@ test("water and ground placement are both enforced by the runtime adapter",()=>{
  assert.match(source,/official\.placement===\"in_water\"&&environment\.inWater!==true/);
  assert.match(source,/official\.placement===\"on_ground\"&&environment\.onGround!==true/);
 });
+
+
+test("official spawn chance is evaluated even when non-measured habitat fields defer validation",()=>{
+ const start=source.indexOf("function validateNaturalFaunaSpawn");
+ const end=source.indexOf("\\nworld.afterEvents.entitySpawn.subscribe",start);
+ const validator=source.slice(start,end);
+ const failure=validator.indexOf("if(placementFailure||result.failures.length)");
+ const chance=validator.indexOf("if(official.chance>1&&Math.random()>=1/official.chance)");
+ const missing=validator.indexOf("if(result.missing.length)");
+ assert.ok(failure>=0&&chance>failure&&missing>chance,"hard habitat failures must reject first, independent chance must run next, and missing measurements must defer last");
+ assert.match(validator,/if\(official\.chance>1&&Math\.random\(\)>=1\/official\.chance\)\{entity\.remove\(\);return;\}/);
+});
