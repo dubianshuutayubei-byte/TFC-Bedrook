@@ -15,7 +15,7 @@ const bounds = { minX: -8, maxX: 7, minY: 20, maxY: 23, minZ: -8, maxZ: 7 };
 
 test("regional ore planning filters veins by source Y, placement group and actual host strata", () => {
   const result = createRegionalOreVeinPlan(environment, {
-    sourceY: -20, surfaceY: 64, placementGroup: "veins", bounds, seed: 17,
+    sourceY: -20, surfaceY: 64, origin: { x: 0, y: 42, z: 0 }, placementGroup: "veins", bounds, seed: 17,
     veinIds: ["bituminous_coal", "diamond", "amethyst"],
   });
   assert.equal(result.sourceVersion, "1.21.x");
@@ -31,7 +31,7 @@ test("regional ore planning filters veins by source Y, placement group and actua
 });
 
 test("regional ore plans are deterministic for the same region, bounds and seed", () => {
-  const options = { sourceY: -20, surfaceY: 64, bounds, seed: 902, veinIds: ["bituminous_coal"] };
+  const options = { sourceY: -20, surfaceY: 64, origin: { x: 0, y: 42, z: 0 }, bounds, seed: 902, veinIds: ["bituminous_coal"] };
   assert.deepEqual(
     createRegionalOreVeinPlan(environment, options),
     createRegionalOreVeinPlan(environment, options),
@@ -40,7 +40,7 @@ test("regional ore plans are deterministic for the same region, bounds and seed"
 
 test("regional ore planning requires explicit Java source Y and Bedrock surface Y", () => {
   assert.throws(() => createRegionalOreVeinPlan(environment, { surfaceY: 64, bounds }), /sourceY must be finite/);
-  assert.throws(() => createRegionalOreVeinPlan(environment, { sourceY: -20, bounds }), /surfaceY must be finite/);
+  assert.throws(() => createRegionalOreVeinPlan(environment, { sourceY: -20, surfaceY: 64, bounds }), /surfaceY must be finite/);
 });
 
 test("regional ore planning rejects excessive candidate volumes", () => {
