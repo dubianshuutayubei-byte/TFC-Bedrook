@@ -953,3 +953,17 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 混合金属投入時、既存溶湯の比熱を新規投入金属の比熱で代用していた計算誤りを修正。
 - 既存成分ごとに金属データベースの比熱を参照し、既存溶湯全体と投入金属の熱容量を合算して温度を算出する方式へ変更。
 - 既存成分の金属ID・比熱が不明または不正な場合は投入を拒否し、NaN温度や不正状態の保存を防止。
+
+
+## るつぼ・鋳型の保存/復元Codec（2026-11-29）
+
+### 実装
+- `metal-vessel-state-codec.mjs` を追加。るつぼと鋳型の状態を `schemaVersion=1` 付きJSONへ正規化し、復元時にスキーマ・容量・温度・成分量・合金IDを検証。
+- るつぼは容量、温度、金属別mB、確定合金IDを保存。鋳型は空/充填/冷却済み、成分、温度、容量を保存。
+- JSON破損、未知スキーマ、異常な数値、成分合計不一致、合金IDのない混合金属、上限8KiB超の保存文字列を拒否。
+- `tests/metal-vessel-state-codec.test.mjs` に6ケースを追加。るつぼ合金状態、空/熱い/冷却済み鋳型の往復、破損データの拒否を対象とする。
+
+### 接続状況
+- このCodecは保存形式の純粋関数であり、現時点では `gameplay-runtime.js` の `readWorldState/writeWorldState` やBlock Dynamic Propertiesへまだ接続していない。
+- 既存のCrucible UIは旧式の鉱石即時鋳造/2成分投入方式。新Codecをゲーム内保存へつなぐ作業は次工程。
+- CIとBedrock 26.60実機の実行結果は未確認。
