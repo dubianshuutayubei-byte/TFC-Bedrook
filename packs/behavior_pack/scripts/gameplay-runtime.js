@@ -781,7 +781,8 @@ async function barrelInteract(player,block){
   const result=addBarrelFluid(state,profile.fluidId,amount);
   if(!result.ok){player.sendMessage(result.reason==="ratio"?"§eブラインは海水9に対して酢1の比率で混合してください。":"§c液体を投入できません: "+result.reason);return;}
   if(!writeWorldState(key,result.state)){player.sendMessage("§c樽の保存に失敗しました。");return;}
-  const consumedAmount=result.remainingAmount===undefined?amount:amount-result.remainingAmount;\n  const remaining=currentAvailable-consumedAmount;
+  const consumedAmount=result.remainingAmount===undefined?amount:amount-result.remainingAmount;
+  const remaining=currentAvailable-consumedAmount;
   try{
    container.setItem(heldSlot,remaining>0?(()=>{const partial=createOutputStack(held.typeId,1);partial.setDynamicProperty("tfc:fluid_amount",remaining);return partial;})():createOutputStack(profile.emptyItem??"tfc:fired_vessel",1));
   }catch(error){writeWorldState(key,state);player.sendMessage("§c土器を更新できなかったため投入を取り消しました。");return;}
