@@ -40,7 +40,149 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "amethyst",
-      "replacementGroupCount": 14
+      "replacementGroupCount": 14,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/shale"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/shale"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/claystone"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/claystone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/limestone"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/limestone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/conglomerate"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/conglomerate"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dolomite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/dolomite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chert"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/chert"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chalk"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/chalk"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/tuff"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/tuff"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/quartzite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/quartzite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/slate"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/slate"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/phyllite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/phyllite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/schist"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/schist"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gneiss"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/gneiss"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/marble"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/amethyst/marble"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "bituminous_coal",
@@ -68,7 +210,89 @@
       "projectOffset": true,
       "nearLava": false,
       "randomName": "bituminous_coal",
-      "replacementGroupCount": 8
+      "replacementGroupCount": 8,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/shale"
+          ],
+          "with": [
+            {
+              "block": "tfc:bituminous_coal"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/claystone"
+          ],
+          "with": [
+            {
+              "block": "tfc:bituminous_coal"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/limestone"
+          ],
+          "with": [
+            {
+              "block": "tfc:bituminous_coal"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/conglomerate"
+          ],
+          "with": [
+            {
+              "block": "tfc:bituminous_coal"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dolomite"
+          ],
+          "with": [
+            {
+              "block": "tfc:bituminous_coal"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chert"
+          ],
+          "with": [
+            {
+              "block": "tfc:bituminous_coal"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chalk"
+          ],
+          "with": [
+            {
+              "block": "tfc:bituminous_coal"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/tuff"
+          ],
+          "with": [
+            {
+              "block": "tfc:bituminous_coal"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "borax",
@@ -91,7 +315,39 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "borax",
-      "replacementGroupCount": 3
+      "replacementGroupCount": 3,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/claystone"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/borax/claystone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/limestone"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/borax/limestone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/shale"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/borax/shale"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "cryolite",
@@ -112,7 +368,29 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "cryolite",
-      "replacementGroupCount": 2
+      "replacementGroupCount": 2,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/granite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/cryolite/granite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/diorite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/cryolite/diorite"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "deep_ruby",
@@ -132,7 +410,19 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "deep_ruby",
-      "replacementGroupCount": 1
+      "replacementGroupCount": 1,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/marble"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "diamond",
@@ -159,7 +449,19 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "diamond",
-      "replacementGroupCount": 1
+      "replacementGroupCount": 1,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/gabbro"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/diamond/gabbro"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "diorite_dike",
@@ -206,7 +508,90 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "diorite",
-      "replacementGroupCount": 2
+      "replacementGroupCount": 2,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/granite",
+            "tfc:rock/raw/diorite",
+            "tfc:rock/raw/gabbro",
+            "tfc:rock/raw/shale",
+            "tfc:rock/raw/claystone",
+            "tfc:rock/raw/limestone",
+            "tfc:rock/raw/conglomerate",
+            "tfc:rock/raw/dolomite",
+            "tfc:rock/raw/chert",
+            "tfc:rock/raw/chalk",
+            "tfc:rock/raw/tuff",
+            "tfc:rock/raw/rhyolite",
+            "tfc:rock/raw/basalt",
+            "tfc:rock/raw/andesite",
+            "tfc:rock/raw/dacite",
+            "tfc:rock/raw/quartzite",
+            "tfc:rock/raw/slate",
+            "tfc:rock/raw/phyllite",
+            "tfc:rock/raw/schist",
+            "tfc:rock/raw/gneiss",
+            "tfc:rock/raw/marble",
+            "tfc:rock/gravel/granite",
+            "tfc:rock/gravel/diorite",
+            "tfc:rock/gravel/gabbro",
+            "tfc:rock/gravel/shale",
+            "tfc:rock/gravel/claystone",
+            "tfc:rock/gravel/limestone",
+            "tfc:rock/gravel/conglomerate",
+            "tfc:rock/gravel/dolomite",
+            "tfc:rock/gravel/chert",
+            "tfc:rock/gravel/chalk",
+            "tfc:rock/gravel/tuff",
+            "tfc:rock/gravel/rhyolite",
+            "tfc:rock/gravel/basalt",
+            "tfc:rock/gravel/andesite",
+            "tfc:rock/gravel/dacite",
+            "tfc:rock/gravel/quartzite",
+            "tfc:rock/gravel/slate",
+            "tfc:rock/gravel/phyllite",
+            "tfc:rock/gravel/schist",
+            "tfc:rock/gravel/gneiss",
+            "tfc:rock/gravel/marble"
+          ],
+          "with": [
+            {
+              "block": "tfc:rock/raw/diorite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/hardened/granite",
+            "tfc:rock/hardened/diorite",
+            "tfc:rock/hardened/gabbro",
+            "tfc:rock/hardened/shale",
+            "tfc:rock/hardened/claystone",
+            "tfc:rock/hardened/limestone",
+            "tfc:rock/hardened/conglomerate",
+            "tfc:rock/hardened/dolomite",
+            "tfc:rock/hardened/chert",
+            "tfc:rock/hardened/chalk",
+            "tfc:rock/hardened/tuff",
+            "tfc:rock/hardened/rhyolite",
+            "tfc:rock/hardened/basalt",
+            "tfc:rock/hardened/andesite",
+            "tfc:rock/hardened/dacite",
+            "tfc:rock/hardened/quartzite",
+            "tfc:rock/hardened/slate",
+            "tfc:rock/hardened/phyllite",
+            "tfc:rock/hardened/schist",
+            "tfc:rock/hardened/gneiss",
+            "tfc:rock/hardened/marble"
+          ],
+          "with": [
+            {
+              "block": "tfc:rock/hardened/diorite"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "emerald",
@@ -235,7 +620,39 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "emerald",
-      "replacementGroupCount": 3
+      "replacementGroupCount": 3,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/granite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/emerald/granite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/diorite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/emerald/diorite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gabbro"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/emerald/gabbro"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "fake_native_gold",
