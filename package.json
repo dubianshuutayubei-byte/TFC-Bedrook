@@ -21,4 +21,4 @@
     "audit:refs": "node tools/audit-references.mjs",
     "test:runtime": "node --test tests/bedrock-runtime-contract.test.mjs"
   }
-}\n
+}
