@@ -332,6 +332,7 @@ test("ground-foraging bird profiles cover the registered TFC bird roster without
 });
 
 test("bird ground foraging is throttled, hunger-gated, and non-destructive",()=>{
+ assert.ok(gameplayRuntime.includes("for(const y of [base.y+1,base.y,base.y-1])"),"ground forage scan must include grass above the animal foot level");
  for(const species of getFaunaGroundForageSpecies()){
   const profile=getFaunaGroundForageProfile(species);
   assert.deepEqual(profile.blocks,["minecraft:short_grass","minecraft:tall_grass"]);
