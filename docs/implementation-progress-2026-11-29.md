@@ -602,3 +602,23 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - アイコンは現行の既存肉アイコンを暫定再利用。専用テクスチャは後のアート工程で置き換える。
 - 未接続：動物の皮ドロップ、ナイフでの削り操作、石灰/石灰水の生成と液体登録、樽レシピ3系列、革出力との統合。これらを完了扱いしない。
 - 公式参照：https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/items/HideItemType.java および https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/data/java/net/dries007/tfc/data/recipes/BarrelRecipes.java
+
+
+## 追加作業：公式Loot Table照合に基づく皮素材ドロップ
+
+- TFC Java 1.21.xの生成済みLoot Tableを直接照合。
+- deer：`tfc:medium_raw_hide` を1個。
+- cow：`tfc:large_raw_hide` を1個。
+- sheep：`tfc:small_sheepskin_hide` を1個。Bedrock側に不足していた小型羊皮アイテム定義・カタログ登録・日本語名を追加。
+- `animal-hide-service.mjs` に監査済み種のみを登録し、`world.afterEvents.entityDie` からドロップを生成するランタイム接続を追加。
+- 未監査種にはドロップを割り当てず、推測による誤実装を回避。
+
+### 公式参照
+- [deer loot table](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/generated/resources/data/tfc/loot_table/entities/deer.json)
+- [cow loot table](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/generated/resources/data/tfc/loot_table/entities/cow.json)
+- [sheep loot table](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/generated/resources/data/tfc/loot_table/entities/sheep.json)
+
+### 未完了・注意
+- 公式Loot Tableの `tfc:not_predated` 条件（捕食済み個体の皮ドロップ抑制）はまだBedrock側に再現していない。
+- 現時点のドロップ監査はシカ・ウシ・ヒツジの3種のみ。残りの動物は種別ごとの公式Loot Table確認後に追加する。
+- Bedrock 26.60実機でのイベント発火・ドロップ確認は未実施。CIの実行結果もこの変更については未確認。
