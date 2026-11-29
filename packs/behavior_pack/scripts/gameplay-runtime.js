@@ -661,7 +661,7 @@ async function composterStation(player,block){
  const key=posKey(block,"composter"),now=world.getAbsoluteTime(),environment=composterEnvironment(block);
  let state=readWorldState(key,null)??createComposterState({lastUpdateTick:now});
  state=advanceComposterState(state,{nowTick:now,...environment});
- writeWorldState(key,state);
+ if(!writeWorldState(key,state)){player.sendMessage("§cコンポスター状態を保存できませんでした。");return;}
  const readyTicks=calculateComposterReadyTicks(environment),elapsed=Math.max(0,now-state.lastUpdateTick);
  const full=state.green>=16&&state.brown>=16;
  const progress=state.rotten?0:state.ready?100:full?Math.min(99,Math.floor(elapsed/readyTicks*100)):0;
@@ -691,7 +691,7 @@ async function composterStation(player,block){
   if(!output.amount||!output.itemId){player.sendMessage("§eまだ回収できる堆肥はありません。緑・茶素材を各16まで投入してください。");return;}
   if(!writeWorldState(key,createComposterState({lastUpdateTick:now}))){player.sendMessage("§c状態をリセットできませんでした。回収を中止しました。");return;}\n  syncComposterBlockState(block,createComposterState({lastUpdateTick:now}));
   try{block.dimension.spawnItem(createOutputStack(output.itemId,output.amount),{x:block.location.x,y:block.location.y+1,z:block.location.z});player.sendMessage("§a"+(output.itemId==="tfc:compost"?"堆肥":"腐敗堆肥")+"を "+output.amount+" 個回収しました。");}
-  catch(error){writeWorldState(key,state);player.sendMessage("§c回収に失敗したためコンポスター状態を復元しました。");}
+  catch(error){writeWorldState(key,state);syncComposterBlockState(block,state);player.sendMessage("§c回収に失敗したためコンポスター状態を復元しました。");}
  }
 }
 const BARREL_FLUID_VESSELS=Object.freeze({
