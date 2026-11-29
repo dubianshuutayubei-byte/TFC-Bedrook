@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, getOreVeinProfiles, getEligibleOreVeinProfiles } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
+import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, evaluateOreVeinInRockColumn, getOreVeinProfiles, getEligibleOreVeinProfiles } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
 import { createOreVeinShape, sampleOreVeinPlacementChance } from "../packs/behavior_pack/scripts/core/ore-vein-geometry.mjs";
 
 test("rock layer is selected by depth", () => {
@@ -183,4 +183,15 @@ test("TFC strata resolve to canonical raw, hardened, gravel and cobble block ide
  assert.equal(getTfcRockBlockId("gneiss","cobble"),"tfc:rock/cobble/gneiss");
  assert.throws(()=>getTfcRockBlockId("unknown"),RangeError);
  assert.throws(()=>getTfcRockBlockId("granite","smooth"),RangeError);
+});
+
+test("ore vein eligibility uses the actual host rock resolved from regional depth layers",()=>{
+ const column=createTfcRockColumnProfile("land",{layerCount:3,layerThickness:32,thicknessVariance:0,random:()=>0});
+ const matching=evaluateOreVeinInRockColumn("normal_native_gold",column,{depth:5,sourceY:20,placementGroup:"veins"});
+ assert.equal(matching.host.rock,"chalk");
+ assert.equal(matching.host.blockId,"tfc:rock/raw/chalk");
+ assert.equal(matching.eligible,true);
+ const mismatch=evaluateOreVeinInRockColumn("normal_native_gold",column,{depth:40,sourceY:20,placementGroup:"veins"});
+ assert.equal(mismatch.host.rock,"marble");
+ assert.equal(mismatch.reason,"unsupported_host_rock");
 });
