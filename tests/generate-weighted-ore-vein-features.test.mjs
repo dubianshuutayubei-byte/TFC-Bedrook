@@ -78,6 +78,6 @@ test("official TFC weighted catalogue generates deterministic chains", async () 
     assert.ok(type, name);
     assert.equal(parsed[type].description.identifier, `tfc:${name.slice(0, -5)}`);
   }
-  const actualGenerated = (await readdir(featureDir)).filter(name => name.includes("_host_") || name.endsWith("_aggregate_feature.json") || name.endsWith("_scatter_feature.json"));
+  const actualGenerated = (await readdir(featureDir)).filter(name => name.includes("_host_") || name.endsWith("_aggregate_feature.json") || name.endsWith("_scatter_feature.json") || name.endsWith("_surface_offset_feature.json") || name.endsWith("_surface_project_feature.json"));
   assert.deepEqual(actualGenerated.sort(), Object.keys(generated).sort());
 });
