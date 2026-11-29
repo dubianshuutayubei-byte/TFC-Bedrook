@@ -242,10 +242,10 @@ import { getProspectingOreBlockMap } from "../packs/behavior_pack/scripts/core/g
 test("TFC prospecting map includes registered ore grades and deposits but excludes rock dikes",()=>{
  const map=getProspectingOreBlockMap();
  assert.ok(Object.keys(map).length>200);
- assert.equal(map["tfc:ore/poor_native_copper/granite"],"native_copper");
- assert.equal(map["tfc:ore/normal_native_copper/granite"],"native_copper");
- assert.equal(map["tfc:ore/rich_native_copper/granite"],"native_copper");
- assert.equal(map["tfc:deposit/native_copper/granite"],"native_copper");
+ assert.equal(map["tfc:ore/poor_native_copper/rhyolite"],"native_copper");
+ assert.equal(map["tfc:ore/normal_native_copper/rhyolite"],"native_copper");
+ assert.equal(map["tfc:ore/rich_native_copper/rhyolite"],"native_copper");
+ assert.equal(map["tfc:deposit/native_copper/rhyolite"],"native_copper");
  assert.equal(map["tfc:ore/normal_bismuthinite/shale"],"bismuthinite");
  assert.equal(map["tfc:bituminous_coal"],"bituminous_coal");
  assert.equal(map["tfc:rock/raw/diorite"],undefined);
