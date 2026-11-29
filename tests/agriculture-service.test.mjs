@@ -63,11 +63,11 @@ test("substrate inference remains separate from fertility class", () => {
 });
 test("crop growth progress accumulates proportionally before advancing a stage", () => {
   const first=advanceCropGrowthProgress(0,1);
-  assert.deepEqual(first,{progress:25,stageAdvanced:false});
+  assert.deepEqual(first,{progress:25,stageAdvanced:false,stagesAdvanced:0});
   const second=advanceCropGrowthProgress(first.progress,0.5);
-  assert.deepEqual(second,{progress:37.5,stageAdvanced:false});
-  assert.deepEqual(advanceCropGrowthProgress(80,1),{progress:5,stageAdvanced:true});
-  assert.deepEqual(advanceCropGrowthProgress(20,0),{progress:20,stageAdvanced:false});
+  assert.deepEqual(second,{progress:37.5,stageAdvanced:false,stagesAdvanced:0});
+  assert.deepEqual(advanceCropGrowthProgress(80,1),{progress:5,stageAdvanced:true,stagesAdvanced:1});
+  assert.deepEqual(advanceCropGrowthProgress(20,0),{progress:20,stageAdvanced:false,stagesAdvanced:0});
 });
 test("soil fertility classes scale fertilizer effectiveness only",()=>{
   const poor=applyFertilizer({fertilityClass:"oxisol",nitrogen:0},{nitrogen:10});
@@ -146,4 +146,11 @@ test("soil state preserves the last in-game update tick across serialization",()
  assert.equal(createSoilState({lastUpdateGameTick:12345}).lastUpdateGameTick,12345);
  assert.equal(createSoilState({lastUpdateGameTick:-1}).lastUpdateGameTick,0);
  assert.equal(createSoilState({}).lastUpdateGameTick,null);
+});
+
+test("crop progress carries every completed stage and keeps only the fractional remainder",()=>{
+ const result=advanceCropGrowthProgress(20,1,380);
+ assert.deepEqual(result,{progress:0,stageAdvanced:true,stagesAdvanced:4});
+ const cappedRuntimeStage=Math.min(3,1+result.stagesAdvanced);
+ assert.equal(cappedRuntimeStage,3);
 });
