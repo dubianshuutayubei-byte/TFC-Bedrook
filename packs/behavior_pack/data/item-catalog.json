@@ -32,7 +32,10 @@
       "unfired_large_vessel",
       "large_vessel",
       "unfired_small_vessel",
-      "small_vessel"
+      "small_vessel",
+      "vinegar_vessel",
+      "alcohol_vessel",
+      "curdled_milk_vessel"
     ],
     "metals": [
       "copper_ingot",
@@ -85,7 +88,8 @@
       "milk_bottle",
       "spoiled_food",
       "salted_meat",
-      "smoked_meat"
+      "smoked_meat",
+      "cheese"
     ],
     "farming": [
       "crop_seed",
@@ -136,7 +140,8 @@
       "quern",
       "handstone",
       "clay_seal",
-      "smokehouse"
+      "smokehouse",
+      "barrel"
     ],
     "geology_tools": [
       "prospecting_tool"
@@ -165,14 +170,17 @@
     "緑の素材と落ち葉を約10日発酵させるコンポスター、N/K補給用の堆肥を追加。",
     "焚き火設備を破壊すると木灰を1個取得でき、リン/カリウム肥料として使える。",
     "石臼で穀物を粉砕し、水入り土器と小麦粉から生地を作り、焚き火でパンを焼く食品加工工程を追加。",
-    "羊の羊毛をTFC製品アイテムとして登録。"
+    "羊の羊毛をTFC製品アイテムとして登録。",
+    "密封樽の加工状態、液体量、食品特性を保存する専用加工サービスを追加。"
   ],
   "registeredIdentifiers": [
+    "tfc:alcohol_vessel",
     "tfc:alfalfa",
     "tfc:alfalfa_seed",
     "tfc:anvil",
     "tfc:barley",
     "tfc:barley_seed",
+    "tfc:barrel",
     "tfc:beet",
     "tfc:beet_seed",
     "tfc:bread",
@@ -187,6 +195,7 @@
     "tfc:carrot_seed",
     "tfc:cassava",
     "tfc:cassava_seed",
+    "tfc:cheese",
     "tfc:clay_seal",
     "tfc:clay_vessel",
     "tfc:compost",
@@ -198,6 +207,7 @@
     "tfc:crop",
     "tfc:crop_seed",
     "tfc:crucible",
+    "tfc:curdled_milk_vessel",
     "tfc:deer_spawn_egg",
     "tfc:dough",
     "tfc:dried_fruit",
@@ -257,6 +267,7 @@
     "tfc:red_bell_pepper_seed",
     "tfc:rice",
     "tfc:rice_seed",
+    "tfc:rotten_compost",
     "tfc:rye",
     "tfc:rye_seed",
     "tfc:salt",
@@ -283,16 +294,16 @@
     "tfc:unfired_large_vessel",
     "tfc:unfired_small_vessel",
     "tfc:vegetable",
+    "tfc:vinegar_vessel",
     "tfc:water_vessel",
     "tfc:wood_ash",
     "tfc:wool",
-    "tfc:yellow_bell_pepper_seed",
-    "tfc:rotten_compost"
+    "tfc:yellow_bell_pepper_seed"
   ],
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
-    "registeredItemCount": 117,
-    "registeredBlockCount": 15,
+    "registeredItemCount": 121,
+    "registeredBlockCount": 16,
     "plannedButUnregistered": [
       "tfc:stone",
       "tfc:stick",
@@ -312,7 +323,8 @@
       "全TFC公式アイテム/ブロックとの完全一致監査ではなく、現在のリポジトリ内定義の整合性監査。",
       "海洋Biomeの水源から海水入り土器を採取し、焚き火で煮詰めて塩を作る。塩漬け肉・燻製肉・燻製設備・陶器るつぼ・錫板を登録。",
       "大型食品壺と未焼成大型食品壺を追加。9スロットの専用保管UIと粘土封印による食品鮮度低下の軽減に対応。",
-      "小型食品壺を追加。4スロットのItemStack動的プロパティ保存と食品鮮度低下半減に対応。"
+      "小型食品壺を追加。4スロットのItemStack動的プロパティ保存と食品鮮度低下半減に対応。",
+      "密封樽による発酵・塩漬け・酢漬け・凝乳・チーズ加工を追加。"
     ]
   }
 }
