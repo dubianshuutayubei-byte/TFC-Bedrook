@@ -12,6 +12,7 @@ export function compileBiomeDefinition(profile) {
   if (!Array.isArray(profile.tags) || profile.tags.length === 0 || profile.tags.some(tag => typeof tag !== "string" || !/^[a-z0-9_.]+$/.test(tag))) {
     throw new TypeError(`Biome ${profile.id} requires valid tags`);
   }
+  if (new Set(profile.tags).size !== profile.tags.length) throw new TypeError(`Biome ${profile.id} has duplicate tags`);
   if (!Array.isArray(profile.targets) || profile.targets.length === 0 || profile.targets.some(target => typeof target !== "string" || target.includes(":"))) {
     throw new TypeError(`Biome ${profile.id} requires unnamespaced replacement targets`);
   }
