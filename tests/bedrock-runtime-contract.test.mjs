@@ -9,7 +9,7 @@ test("Bedrock entrypoint wires player lifecycle, scheduled needs and script-even
  const source=read("packs/behavior_pack/scripts/main.js");
  assert.match(source,/world\.afterEvents\.playerSpawn\.subscribe\(/);
  assert.match(source,/system\.runInterval\(/);
- assert.match(source,/world\.afterEvents\.scriptEventReceive\.subscribe\(/);
+ assert.match(source,/system\.afterEvents\.scriptEventReceive\.subscribe\(/);
  assert.match(source,/getDynamicProperty\(PLAYER_STATE_KEY\)/);
  assert.match(source,/setDynamicProperty\(PLAYER_STATE_KEY/);
 });
