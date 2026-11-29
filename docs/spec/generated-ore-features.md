@@ -1,28 +1,54 @@
-# Generated Bedrock ore features
+# Generated Bedrock ore features and placement rules
 
-The generator at `tools/generate-ore-vein-features.mjs` compiles only profiles whose replacement behavior maps cleanly to Bedrock's ordered `minecraft:ore_feature.replace_rules` structure.
+The generators compile the official TFC 1.21.x vein catalogue into Bedrock feature definitions and, where the placement parameters can be translated without inventing semantics, feature rules.
 
-## Current output
+## Generated definitions
 
-- 19 generated feature JSON files under `packs/behavior_pack/features/`.
-- 27 weighted or multi-output profiles are withheld because ordered replacement rules cannot preserve TFC's weighted selection.
-- 5 pipe/dike profiles are withheld because the native ore feature is a blob placer, not a pipe geometry.
-- 1 kaolin profile is withheld because it has no ore replacement group and depends on special indicator placement.
+- 19 `minecraft:ore_feature` JSON files under `packs/behavior_pack/features/`.
+- The generator uses TFC `size` as Bedrock `count`, a first-pass tuning proxy only. Bedrock's ore feature has a block count but no exposed control for TFC disc, metaball cluster, or pipe geometry.
+- 27 weighted/multi-output profiles are withheld because ordered ore replacement rules cannot preserve TFC weighted selection.
+- 5 pipe/dike profiles are withheld because the native ore feature cannot reproduce pipe geometry.
+- 1 kaolin profile is withheld because it uses special layered-clay/indicator behavior and has no ordinary block replacement list.
 
-## Adaptation boundary
+## Generated placement rules
 
-The generator uses TFC `size` as the initial Bedrock `count` value. This is a transparent tuning proxy, not a proven one-to-one conversion of TFC geometry. Native ore features produce a blob/cluster and cannot reproduce TFC disc geometry exactly.
+- 16 `minecraft:feature_rules` JSON files under `packs/behavior_pack/feature_rules/`.
+- Each rule makes one placement attempt per chunk with `scatter_chance: { "numerator": 1, "denominator": rarity }`. TFC 1.21.x documentation defines `rarity` as the average frequency of one occurrence per that many chunks.
+- X/Z are scattered uniformly across the chunk (0 through 15); Y is scattered uniformly across the source absolute bounds.
+- The lower Y bound is clamped to -64, the Bedrock Overworld minimum. This is a compatibility adaptation, not source parity.
+- `project` and `project_offset` profiles are withheld until a surface-relative Y conversion is implemented.
+- `placement_pass` is `underground_pass`.
 
-The feature JSONs are definitions only. They are **not connected** to `feature_rules`, biome filters, placement groups, or Y/depth conversion. They therefore do not generate in new chunks yet.
+## Biome-tag contract (not yet wired to biome definitions)
+
+Feature rules intentionally target project-owned biome tags rather than every vanilla Overworld biome:
+
+| TFC placement group | Required Bedrock biome tag |
+| --- | --- |
+| `veins` | `tfc_veins` |
+| `river` | `tfc_river_veins` |
+| `montane` | `tfc_montane_veins` |
+| `collisional_mountains` | `tfc_collisional_mountains_veins` |
+| `kaolin` | `tfc_kaolin_veins` |
+
+When a profile belongs to both `veins` and a more specific group, the generator selects the more specific group to avoid registering duplicate feature rules. These tags must be added to the matching custom biome definitions before any rule can attach. No TFC custom biome definitions are connected by this change; therefore the rules are currently dormant in worlds without those biome tags.
+
+## Adaptation boundaries
+
+The definitions are not full TFC parity. The native ore feature is blob-like; it cannot reproduce TFC's flat disc or long pipe shapes. TFC density, indicator blocks, surface projection, host geology sampling across a regional vein, and cross-chunk continuity are not represented by these feature rules. The region ore-vein service remains a separate planning/geometry layer and is not called by Bedrock's worldgen pipeline.
+
+The rules and definitions are static data. Their presence does not prove that Bedrock 26.60 accepts every referenced custom block, that the target biome tags exist, or that ore generation works in-game. Those checks require pack loading and new-world runtime testing.
 
 ## Commands
 
-- `npm run generate:ore-features`: regenerate feature JSON files.
-- `npm run check:ore-features`: verify generated files match source data; included in `npm run verify`.
+- `npm run generate:ore-features`: regenerate ore feature JSON files.
+- `npm run check:ore-features`: verify feature JSON files match source data.
+- `npm run generate:ore-feature-rules`: regenerate feature rule JSON files.
+- `npm run check:ore-feature-rules`: verify rule JSON files match source data; included in `npm run verify`.
 
-## Schema reference
+## References
 
-The feature schema uses `count`, `description.identifier`, and ordered `replace_rules` containing `places_block` and `may_replace`. The file name must match the feature name.
-
-- Microsoft Learn: https://learn.microsoft.com/en-us/minecraft/creator/reference/content/featuresreference/examples/features/minecraftore_feature?view=minecraft-bedrock-stable
-- Mojang Bedrock samples: https://mojang.github.io/bedrock-samples/Features.html
+- [TFC 1.21.x Ore Veins](https://terrafirmacraft.github.io/Documentation/1.21.x/worldgen/features/veins/): rarity, density, Y bounds, projection, and vein shape semantics.
+- [TFC 1.21.x Biome Documentation](https://terrafirmacraft.github.io/Documentation/1.21.x/worldgen/biomes/): biome placement tags.
+- [Microsoft Learn: minecraft:ore_feature](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/featuresreference/examples/features/minecraft_ore_feature?view=minecraft-bedrock-stable): ore feature definition and replacement behavior.
+- [Mojang Bedrock Samples: Feature Rules](https://mojang.github.io/bedrock-samples/Features.html): feature attachment, biome filters, and scatter distributions.
