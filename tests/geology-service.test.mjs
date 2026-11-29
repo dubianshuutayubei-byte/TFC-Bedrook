@@ -237,7 +237,6 @@ test("all 21 TFC raw rock block identifiers are registered with texture atlas en
  }
 });
 
-import { getProspectingOreBlockMap } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
 
 test("prospecting map includes official small-ore indicator blocks but excludes plant indicators",()=>{
  const map=getProspectingOreBlockMap();
