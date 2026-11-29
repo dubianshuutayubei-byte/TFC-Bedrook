@@ -83,7 +83,7 @@ test("predator strikes are hunger-gated, close-range, and throttled per animal",
   const implementation = runtime.slice(start, end);
   assert.match(implementation, /now-lastAction<100/, "ecology actions must be throttled for 100 ticks");
   assert.match(implementation, /state\.hunger>=40/, "predators must only strike when sufficiently hungry");
-  assert.match(implementation, /distanceSquared\(candidate\)<=1\.8\\*1\.8/, "predator strikes must remain close-range");
+  assert.match(implementation, /distanceSquared\(candidate\)<=1\.8\*1\.8/, "predator strikes must remain close-range");
   assert.match(implementation, /state\.hunger=Math\.max\(0,state\.hunger-18\)/, "successful predation must reduce hunger");
   assert.match(implementation, /entity\.setDynamicProperty\("tfc:ecology_action_at",now\)/, "successful predation must persist its cooldown marker");
 });
@@ -94,7 +94,7 @@ test("prey flee response is bounded to the local threat radius and shares the sa
   const end = runtime.indexOf("\nfunction animalTick", start);
   assert.ok(start >= 0 && end > start, "predator-prey runtime interaction must be present");
   const implementation = runtime.slice(start, end);
-  assert.match(implementation, /distanceSquared\(candidate\)<=5\\*5/, "prey must only react to predators within five blocks");
+  assert.match(implementation, /distanceSquared\(candidate\)<=5\*5/, "prey must only react to predators within five blocks");
   assert.match(implementation, /entity\.applyKnockback/, "prey must have a flee response");
   assert.match(implementation, /now-lastAction<100/, "flee response must share the per-animal action throttle");
 });
