@@ -9,7 +9,7 @@ const readJson = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const runtime = readFileSync(join(root, "packs/behavior_pack/scripts/gameplay-runtime.js"), "utf8");
 import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "../packs/behavior_pack/scripts/core/official-livestock-lifecycle.mjs";
 
-test("all custom Java freshwater fish support native bucket pickup and aquatic movement", () => {
+test("15 implemented TFC freshwater fish support native bucket pickup and aquatic movement", () => {
   const fish = readJson("packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json");
   assert.equal(fish.entries.length, 16);
   const custom = fish.entries.filter((entry) => entry.id !== "salmon");
@@ -25,7 +25,7 @@ test("all custom Java freshwater fish support native bucket pickup and aquatic m
     assert.ok(family.includes("tfc_aquatic"), profile.id + " must be in the aquatic family");
   }
   assert.equal(existsSync(join(root, "packs/behavior_pack/entities/salmon.json")), false,
-    "salmon is the vanilla adapter and must not be duplicated as a custom entity");
+    "TFC salmon custom entity remains an explicit implementation gap");
 });
 
 test("runtime food decay rates exactly match every registered food profile", () => {
