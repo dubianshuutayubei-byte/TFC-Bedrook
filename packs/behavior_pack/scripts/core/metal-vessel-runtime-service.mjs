@@ -37,7 +37,7 @@ export function resolveCrucibleAt(worldLike, dimensionId, location, alloyDatabas
   const saved = saveCrucibleWorldState(worldLike, key, result.state);
   return saved.ok ? { ok: true, reason: "alloy_resolved", ...result } : { ok: false, reason: saved.reason, error: saved.error, state: loaded.state };
 }
-export function pourCrucibleIntoMoldAt(worldLike, dimensionId, crucibleLocation, moldLocation, amountMb, moldCapacityMb, alloyDatabase) {
+export function pourCrucibleIntoMoldAt(worldLike, dimensionId, crucibleLocation, moldLocation, amountMb, moldCapacityMb, metalDatabase, alloyDatabase) {
   const crucibleKey = blockKey(dimensionId, crucibleLocation, "crucible");
   const moldKey = blockKey(dimensionId, moldLocation, "mold");
   const crucibleLoaded = loadCrucibleWorldState(worldLike, crucibleKey, createCrucibleState());
