@@ -5606,7 +5606,101 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "surface_native_copper",
-      "replacementGroupCount": 4
+      "replacementGroupCount": 4,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/rhyolite"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_native_copper/rhyolite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_native_copper/rhyolite"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_native_copper/rhyolite"
+            },
+            {
+              "weight": 10,
+              "block": "tfc:deposit/native_copper/rhyolite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/basalt"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_native_copper/basalt"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_native_copper/basalt"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_native_copper/basalt"
+            },
+            {
+              "weight": 10,
+              "block": "tfc:deposit/native_copper/basalt"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/andesite"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_native_copper/andesite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_native_copper/andesite"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_native_copper/andesite"
+            },
+            {
+              "weight": 10,
+              "block": "tfc:deposit/native_copper/andesite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dacite"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_native_copper/dacite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_native_copper/dacite"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_native_copper/dacite"
+            },
+            {
+              "weight": 10,
+              "block": "tfc:deposit/native_copper/dacite"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "surface_sphalerite",
@@ -5638,7 +5732,85 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "surface_sphalerite",
-      "replacementGroupCount": 4
+      "replacementGroupCount": 4,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/rhyolite"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_sphalerite/rhyolite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_sphalerite/rhyolite"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_sphalerite/rhyolite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/basalt"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_sphalerite/basalt"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_sphalerite/basalt"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_sphalerite/basalt"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/andesite"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_sphalerite/andesite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_sphalerite/andesite"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_sphalerite/andesite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dacite"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_sphalerite/dacite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_sphalerite/dacite"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_sphalerite/dacite"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "sylvite",
@@ -5661,7 +5833,39 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "sylvite",
-      "replacementGroupCount": 3
+      "replacementGroupCount": 3,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/shale"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sylvite/shale"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/claystone"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sylvite/claystone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chert"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sylvite/chert"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "tuff_sulfur",
@@ -5682,7 +5886,19 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "tuff_sulfur",
-      "replacementGroupCount": 1
+      "replacementGroupCount": 1,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/tuff"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sulfur/tuff"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
