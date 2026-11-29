@@ -76,6 +76,26 @@
             "sprint_speed_multiplier": 1.6
           }
         ]
+      },
+      "minecraft:flocking": {
+        "breach_influence": 7,
+        "block_distance": 1,
+        "high_flock_limit": 8,
+        "block_weight": 0.75,
+        "min_height": 4,
+        "cohesion_threshold": 1.5,
+        "in_water": true,
+        "cohesion_weight": 2.25,
+        "goal_weight": 2,
+        "influence_radius": 3,
+        "innner_cohesion_threshold": 1.5,
+        "loner_chance": 0.1,
+        "low_flock_limit": 4,
+        "match_variants": false,
+        "max_height": 4,
+        "separation_threshold": 0.15,
+        "separation_weight": 0.65,
+        "use_center_of_mass": false
       }
     }
   }
