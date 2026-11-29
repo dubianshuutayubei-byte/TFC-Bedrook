@@ -185,14 +185,14 @@ test("TFC regional climate base gradients honor constant and scale settings", ()
 });
 
 test("TFC regional climate is deterministic and coastal bias modifies climate", () => {
-  const nearCoast = sampleTfcRegionalClimate({x:12000,z:5000,seed:42,distanceToEdge:6,distanceToOcean:6,distanceToWestCoast:40,isLand:true,noiseEnabled:false});
-  const interior = sampleTfcRegionalClimate({x:12000,z:5000,seed:42,distanceToEdge:0,distanceToOcean:0,distanceToWestCoast:40,isLand:true,noiseEnabled:false});
-  assert.deepEqual(sampleTfcRegionalClimate({x:12000,z:5000,seed:42,distanceToEdge:6,distanceToOcean:6,distanceToWestCoast:40,isLand:true,noiseEnabled:false}),nearCoast);
+  const nearCoast = sampleTfcRegionalClimate({x:12000,z:5000,seed:42,distanceToEdge:0,distanceToOcean:0,distanceToWestCoast:40,isLand:true,noiseEnabled:false});
+  const interior = sampleTfcRegionalClimate({x:12000,z:5000,seed:42,distanceToEdge:6,distanceToOcean:6,distanceToWestCoast:40,isLand:true,noiseEnabled:false});
+  assert.deepEqual(sampleTfcRegionalClimate({x:12000,z:5000,seed:42,distanceToEdge:0,distanceToOcean:0,distanceToWestCoast:40,isLand:true,noiseEnabled:false}),nearCoast);
   assert.equal(nearCoast.coastalBias,1);
   assert.equal(interior.coastalBias,0);
   assert.ok(nearCoast.temperatureC<interior.temperatureC);
   assert.ok(nearCoast.averageRainfall>interior.averageRainfall);
-  assert.ok(nearCoast.rainfallVariance>interior.rainfallVariance);
+  assert.ok(nearCoast.rainfallVariance<interior.rainfallVariance);
 });
 
 test("TFC regional climate rejects invalid scales and coordinates", () => {
