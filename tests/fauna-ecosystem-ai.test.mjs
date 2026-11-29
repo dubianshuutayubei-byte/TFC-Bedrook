@@ -121,3 +121,16 @@ test("freshwater fish profile inventory and Bedrock spawn registry have no missi
   assert.ok(readFileSync(join(root,"packs/behavior_pack/spawn_rules",fish.id+".json"),"utf8"),"missing spawn rule "+fish.id);
  }
 });
+
+test("nearby predator-prey ecology runs on a separate player-centered 100-tick schedule",()=>{
+ const start=gameplayRuntime.indexOf("function tickNearbyFaunaEcology(){");
+ const end=gameplayRuntime.indexOf("\nexport function initializeGameplay(){",start);
+ assert.ok(start>=0&&end>start,"nearby fauna ecology scheduler must exist");
+ const scheduler=gameplayRuntime.slice(start,end);
+ assert.match(scheduler,/world\\.getAllPlayers\\(\\)/);
+ assert.match(scheduler,/player\\.dimension\\.getEntities\\(\\{location:player\\.location,maxDistance:24,families:\\["animal"\\]\\}\\)/);
+ assert.match(scheduler,/const key=entity\\.id\\?\\?entity/,"entities seen by multiple players must be processed once");
+ assert.match(scheduler,/ANIMAL_PROFILES\\[entity\\.typeId\\]/,"only registered TFC animal profiles may be processed");
+ assert.match(scheduler,/runFaunaPredatorPreyInteraction\\(entity,profile,animalState\\(entity\\),currentAnimalDay\\(\\)\\)/);
+ assert.match(gameplayRuntime,/system\\.runInterval\\(\\(\\)=>\\{try\\{tickNearbyFaunaEcology\\(\\);\\}catch\\(error\\)\\{console\\.warn\\([^;]+\\);\\}\\},100\\)/);
+});
