@@ -769,3 +769,10 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - Bedrookの供給式をこの基礎30%＋充足率連動70%へ修正。養分要求量ゼロの被覆作物も基礎供給は行う一方、収穫品質用の養分充足率は0のまま（公式CropHelpersと同じ扱い）。
 - 追加テストでN/P/Kそれぞれの基礎供給値を確認するケースを追加。
 - なお、公式のyield satisfactionは `totalGrowthDelta / growthDelta × nutrientsAvailable / nutrientsRequired` であり、Bedrookの現在の簡略充足率とはまだ差がある。次の農業監査でここを合わせる。
+
+
+### 収穫品質計算の公式式への接近
+- Java版 `CropHelpers.growthTickStep` は、土壌から実際に消費した量そのものではなく、更新時点の `nutrientsAvailable` / `nutrientsRequired` と `totalGrowthDelta / growthDelta` を使って収穫品質を評価する。
+- Bedrookに `calculateCropNutrientSatisfaction` を追加し、利用可能養分/必要養分比を品質の入力に使用。成長量ゼロ時は1、必要養分ゼロ時は0とする公式分岐を反映。
+- 現在のBedrookはTFCの `totalGrowthDelta` に含まれる乱数・成長modifier・養分消費ボーナスをまだ完全再現していないため、比率のgrowth補正は実際のgrowthDeltaを使用する近似。
+- 単体テストとランタイム統合テストを追加/更新。未実行。
