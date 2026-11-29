@@ -45,3 +45,9 @@ export function getOreRegisteredItemIds(oreId){
 export function getOreProcessingCatalog(){
  return ORE_DATA.ores;
 }
+
+/** The twelve official TFC small-ore-piece item IDs used by prospecting and panning. */
+export function getOreSmallPieceItemId(oreId){
+ const id=String(oreId??"").toLowerCase();
+ return ORE_DATA.smallOrePieceOres.includes(id)?"tfc:ore/small_"+id:null;
+}
