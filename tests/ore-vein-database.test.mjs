@@ -60,7 +60,7 @@ test("Bedrock runtime vein profiles stay byte-for-byte aligned on source paramet
  for(const source of database.veins){
   const runtime=runtimeById.get(source.id);
   assert.ok(runtime,source.id+" missing from runtime");
-  for(const key of ["type","rarity","density","minY","maxY","size"])assert.equal(runtime[key],source[key],source.id+" "+key);
+  for(const key of ["type","rarity","density","minY","maxY","size","height","radius","minSkew","maxSkew","minSlant","maxSlant","sign","project","projectOffset","nearLava","randomName"])assert.equal(runtime[key],source[key],source.id+" "+key);
   assert.deepEqual(runtime.hostRocks,source.hosts,source.id+" hosts");
   assert.deepEqual(runtime.placementGroups,source.placementGroups,source.id+" placement groups");
  }
@@ -70,6 +70,7 @@ test("runtime ore profiles preserve every source replacement group and output bl
  for(const source of database.veins){
   const runtime=getOreVeinProfile(source.id);
   assert.deepEqual(runtime.replacementGroups,source.replacementGroups??[],source.id+" replacement groups");
+  assert.equal(runtime.replacementGroups.length,source.replacementGroupCount,source.id+" replacement group count");
  }
 });
 
@@ -88,7 +89,7 @@ test("all 52 source veins preserve their exact replacement groups and weighted o
   for(const group of runtime.replacementGroups){
    assert.ok(group.replace.length>0,source.id+" empty replace list");
    assert.ok(group.with.length>0,source.id+" empty weighted outputs");
-   for(const entry of group.with)assert.ok(typeof entry.block==="string"&&entry.block.length>0,source.id+" invalid replacement block");
+   for(const entry of group.with){assert.ok(typeof entry.block==="string"&&entry.block.length>0,source.id+" invalid replacement block");assert.ok((entry.weight??1)>0,source.id+" non-positive replacement weight");}
   }
  }
 });
