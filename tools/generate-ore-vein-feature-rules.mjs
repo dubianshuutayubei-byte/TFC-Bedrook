@@ -13,7 +13,7 @@ const GROUP_TAGS = Object.freeze({
 });
 const GROUP_PRIORITY = ["collisional_mountains", "montane", "river", "kaolin", "veins"];
 
-export function compileOreVeinFeatureRule(profile) {
+export function compileOreVeinFeatureRule(profile, placesFeature = null) {
   if (!profile || !/^[a-z0-9_]+$/.test(profile.id ?? "")) throw new TypeError("profile.id must be a lowercase identifier");
   if (!Number.isInteger(profile.rarity) || profile.rarity < 1) throw new TypeError(`profile ${profile.id} has invalid rarity`);
   if (!Number.isInteger(profile.minY) || !Number.isInteger(profile.maxY) || profile.minY > profile.maxY) {
@@ -31,7 +31,7 @@ export function compileOreVeinFeatureRule(profile) {
     "minecraft:feature_rules": {
       description: {
         identifier: `tfc:ore_vein_${profile.id}_rule`,
-        places_feature: `tfc:${featureFile.slice(0, -5)}`,
+        places_feature: placesFeature ?? `tfc:ore_vein_${profile.id}_feature`,
       },
       conditions: {
         placement_pass: "underground_pass",
@@ -62,7 +62,7 @@ export function buildOreVeinFeatureRuleFiles(source, featureNames = []) {
       : available.has(weightedScatterFile) ? weightedScatterFile : null;
     if (!featureFile) continue;
     try {
-      const rule = compileOreVeinFeatureRule(profile);
+      const rule = compileOreVeinFeatureRule(profile, `tfc:${featureFile.slice(0, -5)}`);
       files[`ore_vein_${profile.id}_rule.json`] = JSON.stringify(rule, null, 2) + "\n";
     } catch {
       // Surface-projected deposits and unsupported groups remain intentionally unattached.
