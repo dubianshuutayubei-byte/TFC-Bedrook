@@ -837,3 +837,10 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - `enumerateOreVeinCandidates` を追加。Disc / Cluster / Pipe / Kaolin Discの形状サンプラーを指定した有限範囲で走査し、配置chanceが0より大きい座標だけを返す。
 - 境界の整数検証、min/max逆転検証、範囲外アクセス防止、同一入力での決定性をテスト。
 - これは候補座標とchanceの計算まで。ワールドSeed RNG、母岩の置換タグ、実際のブロック配置、チャンク生成イベントへの接続は別工程。
+
+
+### 鉱脈調査具（Prospector's Pick相当）の調査範囲・判定更新
+- 公式Field GuideとPropickItem.javaを参照し、調査範囲を中心ブロックから各軸±12（25×25×25）へ変更。
+- サンプル量の分類を公式しきい値へ修正：1～9 Traces、10～19 Small、20～39 Medium、40～79 Large、80以上 Very Large。
+- 以前の「個数×12」換算は誤りとして撤去。未実装の金属鉱脈ブロックや代表ブロック統合、Tierごとのfalse-negative（0.3～0）と座標seed決定性は未接続。
+- Bedrock実行時の15,625ブロック参照負荷は実機測定が必要。現在はプレイヤーが手動で調査具を使った時だけ走査し、定期tickには接続しない。
