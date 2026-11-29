@@ -310,6 +310,19 @@
       "official_freshwater_fish_roster_connected_to_runtime_predator_prey_table",
       "fish_reverse_threat_response_includes_crocodile",
       "in_game_hunting_and_navigation_unverified"
+    ],
+    "orca": [
+      "registered_as_tfc_predator",
+      "targets_tfc_small_fish_fish_squid_and_dolphin_families",
+      "melee_pursuit_component_added",
+      "in_game_hunting_and_targeting_unverified"
+    ],
+    "leopard_seal": [
+      "registered_as_tfc_predator",
+      "targets_tfc_small_fish_and_vanilla_fish",
+      "amphibious_movement",
+      "air_and_water_breathing",
+      "in_game_hunting_and_navigation_unverified"
     ]
   }
 }
