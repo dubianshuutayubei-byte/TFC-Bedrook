@@ -40,10 +40,17 @@ export function addMoltenMetal(state, { metalId, amountMb, temperatureC }, metal
   if (temperature + 1e-9 < metal.meltTemperatureC) throw new RangeError(`${metalId} is below its melting temperature`);
   const currentAmount = totalAmount(state.components);
   if (currentAmount + amount > state.capacityMb + 1e-9) throw new RangeError("crucible capacity exceeded");
-  const currentCapacity = currentAmount * metal.specificHeatCapacity;
-  const incomingCapacity = amount * metal.specificHeatCapacity;
+  if (!Number.isFinite(metal.specificHeatCapacity) || metal.specificHeatCapacity <= 0) throw new Error(`invalid heat capacity: ${metalId}`);
+  const currentHeatCapacity = Object.entries(state.components).reduce((sum, [id, existingAmount]) => {
+    const existingMetal = metalDatabase?.metals?.find(entry => entry.id === id);
+    if (!existingMetal || !Number.isFinite(existingMetal.specificHeatCapacity) || existingMetal.specificHeatCapacity <= 0) {
+      throw new Error(`unknown metal or invalid heat capacity in crucible: ${id}`);
+    }
+    return sum + existingAmount * existingMetal.specificHeatCapacity;
+  }, 0);
+  const incomingHeatCapacity = amount * metal.specificHeatCapacity;
   const nextTemperature = currentAmount === 0 ? temperature :
-    (state.temperatureC * currentCapacity + temperature * incomingCapacity) / (currentCapacity + incomingCapacity);
+    (state.temperatureC * currentHeatCapacity + temperature * incomingHeatCapacity) / (currentHeatCapacity + incomingHeatCapacity);
   const next = cloneState(state);
   next.components[metalId] = (next.components[metalId] ?? 0) + amount;
   next.temperatureC = nextTemperature;
