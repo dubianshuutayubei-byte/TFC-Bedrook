@@ -32,7 +32,7 @@ export function createCastingOutputStack(casting, ItemStackConstructor, nowTick)
   const stack = new ItemStackConstructor(output.itemId, 1);
   const profile = HEATED_METAL_PROFILES[output.itemId];
   if (profile) stack.setDynamicProperties({
-    "tfc:temperature_c": profile.initialTemperatureC,
+    "tfc:temperature_c": Number.isFinite(casting.temperatureC) ? casting.temperatureC : profile.initialTemperatureC,
     "tfc:heat_updated_tick": nowTick
   });
   return { stack, ...output };
