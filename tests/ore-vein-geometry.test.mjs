@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createOreVeinShape, sampleOreVeinPlacementChance } from "../packs/behavior_pack/scripts/core/ore-vein-geometry.mjs";
+import { createOreVeinShape, sampleOreVeinPlacementChance, enumerateOreVeinCandidates } from "../packs/behavior_pack/scripts/core/ore-vein-geometry.mjs";
 import { getOreVeinProfile } from "../packs/behavior_pack/scripts/core/ore-vein-profiles.mjs";
 
 test("TFC 1.21 disc and cluster metaball shapes preserve source count and placement density",()=>{
@@ -35,4 +35,16 @@ test("ore geometry rejects invalid random values and mismatched shapes",()=>{
  assert.throws(()=>createOreVeinShape("amethyst",()=>1),RangeError);
  const disc=createOreVeinShape("amethyst",()=>0.5);
  assert.equal(sampleOreVeinPlacementChance("diamond",disc,0,0,0),0);
+});
+
+test("candidate enumeration is bounded, deterministic and returns only positive-chance positions",()=>{
+ const shape=createOreVeinShape("amethyst",()=>0.5);
+ const bounds={minX:-2,maxX:2,minY:-1,maxY:1,minZ:-2,maxZ:2};
+ const first=enumerateOreVeinCandidates("amethyst",shape,bounds);
+ const second=enumerateOreVeinCandidates("amethyst",shape,bounds);
+ assert.deepEqual(first,second);
+ assert.ok(first.length>0);
+ assert.ok(first.every(p=>p.chance>0&&p.x>=-2&&p.x<=2&&p.y>=-1&&p.y<=1&&p.z>=-2&&p.z<=2));
+ assert.throws(()=>enumerateOreVeinCandidates("amethyst",shape,{minX:2,maxX:1,minY:0,maxY:0,minZ:0,maxZ:0}),RangeError);
+ assert.throws(()=>enumerateOreVeinCandidates("amethyst",shape,{}),TypeError);
 });
