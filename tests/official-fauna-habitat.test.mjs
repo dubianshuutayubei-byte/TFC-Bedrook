@@ -136,3 +136,21 @@ test("official habitat evaluator accepts finite numeric strings without coercing
  assert.equal(evaluateOfficialFaunaHabitat(profile,{temperatureC:"12.5"}).suitable,true);
  assert.deepEqual(evaluateOfficialFaunaHabitat(profile,{temperatureC:"-1"}).failures,["temperature_low"]);
 });
+
+
+test("official freshwater ignoreRivers profiles evaluate rainfall, not groundwater",()=>{
+ const profile={minGroundwater:100,ignoreRivers:true};
+ const result=evaluateOfficialFaunaHabitat(profile,{averageRainfall:150});
+ assert.equal(result.waterMetric,"averageRainfall");
+ assert.equal(result.suitable,true);
+ assert.deepEqual(evaluateOfficialFaunaHabitat(profile,{averageGroundwater:400}).missing,["averageRainfall"]);
+});
+
+test("official non-ignoreRivers profiles require groundwater measurements",()=>{
+ const profile={minGroundwater:100,ignoreRivers:false};
+ const result=evaluateOfficialFaunaHabitat(profile,{averageRainfall:450});
+ assert.equal(result.waterMetric,"averageGroundwater");
+ assert.equal(result.suitable,false);
+ assert.deepEqual(result.missing,["averageGroundwater"]);
+ assert.equal(evaluateOfficialFaunaHabitat(profile,{averageGroundwater:90}).failures[0],"groundwater_low");
+});
