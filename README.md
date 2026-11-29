@@ -129,3 +129,7 @@ GitHub ActionsでJSON・manifestの静的検査、JavaScript構文検査、Node.
 - [るつぼUI連携サービス](packs/behavior_pack/scripts/core/metal-vessel-gameplay-service.mjs)
 - [ランタイム用金属・合金データ](packs/behavior_pack/scripts/core/metal-runtime-data.mjs)
 - [るつぼUI連携テスト](tests/metal-vessel-gameplay-service.test.mjs)
+
+- [ランタイム用金属・合金データ](packs/behavior_pack/scripts/core/metal-runtime-data.mjs)
+- [るつぼUI連携サービス](packs/behavior_pack/scripts/core/metal-vessel-gameplay-service.mjs)
+- [るつぼUI連携テスト](tests/metal-vessel-gameplay-service.test.mjs)
