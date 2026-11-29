@@ -55,3 +55,13 @@ test("small ore pieces match the official TFC small_ore_pieces tag",()=>{
  assert.equal(getOreSmallPieceItemId("gypsum"),null);
  assert.equal(getOreSmallPieceItemId("halite"),null);
 });
+
+import { getOreBlockDropItemId } from "../packs/behavior_pack/scripts/core/ore-processing-service.mjs";
+
+test("ore block identifiers resolve to the correct source ore item drop",()=>{
+ assert.equal(getOreBlockDropItemId("tfc:ore/poor_native_copper/granite"),"tfc:ore/poor_native_copper");
+ assert.equal(getOreBlockDropItemId("tfc:ore/rich_native_gold/basalt"),"tfc:ore/rich_native_gold");
+ assert.equal(getOreBlockDropItemId("tfc:ore/diamond/granite"),"tfc:ore/diamond");
+ assert.equal(getOreBlockDropItemId("tfc:rock/raw/granite"),null);
+ assert.equal(getOreBlockDropItemId("tfc:ore/poor_native_copper"),null);
+});
