@@ -967,3 +967,17 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - このCodecは保存形式の純粋関数であり、現時点では `gameplay-runtime.js` の `readWorldState/writeWorldState` やBlock Dynamic Propertiesへまだ接続していない。
 - 既存のCrucible UIは旧式の鉱石即時鋳造/2成分投入方式。新Codecをゲーム内保存へつなぐ作業は次工程。
 - CIとBedrock 26.60実機の実行結果は未確認。
+
+
+## 金属容器のWorld Dynamic Properties保存アダプター（2026-11-29）
+
+### 実装
+- `metal-vessel-world-store.mjs` を追加。既存Codecを通して、るつぼ/鋳型の状態をWorld Dynamic Propertiesへ保存・復元・削除する薄いアダプター。
+- 保存キーは `tfc:metal_vessel:v1:` 名前空間で分離。位置・ディメンションなどを含むキーを呼び出し側から渡す。
+- 未保存、読み込み失敗、破損データ、保存失敗、削除失敗を例外で隠さず結果コードとして返す。破損時は呼び出し側のfallbackを維持し、勝手に上書きしない。
+- `tests/metal-vessel-world-store.test.mjs` に6ケースを追加。偽Worldアダプターで保存/復元、欠損、破損、API失敗、削除、キー検証を検査する。
+
+### 接続状況と制約
+- 今回はWorld Dynamic Properties用アダプターまで。既存 `gameplay-runtime.js` のCrucible UIは旧式の即時鋳造フローのままで、実際のプレイヤー操作から新ストアへ保存する接続は未実装。
+- 現状の保存キーは呼び出し側が一意性を保証する必要がある。設備位置の正規化・旧セーブ移行・同時操作の排他制御はランタイム統合時に行う。
+- World Dynamic Propertiesの実際の26.60実機保存/再起動確認、CI結果は未確認。
