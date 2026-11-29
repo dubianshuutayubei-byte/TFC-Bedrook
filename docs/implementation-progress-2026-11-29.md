@@ -592,3 +592,13 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - これはレシピ定義の構造検査であり、Bedrock実機での樽動作や素材IDの実在を保証するものではない。
 - 今回はCI実行結果を取得できていない（GitHub combined statusにチェック結果なし）。
 - 石灰水・革・膠・モルタル等は対応する素材/液体のBedrock定義が不足しているため、未実装のまま依存関係監査対象として維持。
+
+
+## 皮加工素材の登録基盤（2026-11-29）
+
+- Java版TFC 1.21.xの `HideItemType` を照合。段階は PREPARED / RAW / SCRAPED / SHEEPSKIN / SOAKED、サイズは SMALL / MEDIUM / LARGE。
+- 公式の樽工程では各サイズについて、生皮＋石灰水（300/400/500mB）→浸漬皮、削り皮＋水（同量）→下処理済み皮、下処理済み皮＋タンニン液（同量）→革（1/2/3枚）、各6時間。
+- Bedrookには小型/中型/大型の生皮・浸漬皮・削り皮・下処理済み皮、計12アイテムのBP定義を追加。アイテムカタログにも登録。
+- アイコンは現行の既存肉アイコンを暫定再利用。専用テクスチャは後のアート工程で置き換える。
+- 未接続：動物の皮ドロップ、ナイフでの削り操作、石灰/石灰水の生成と液体登録、樽レシピ3系列、革出力との統合。これらを完了扱いしない。
+- 公式参照：https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/items/HideItemType.java および https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/data/java/net/dries007/tfc/data/recipes/BarrelRecipes.java
