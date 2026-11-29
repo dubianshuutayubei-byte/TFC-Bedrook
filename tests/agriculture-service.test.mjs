@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  calculateCropYield, accumulateCropYieldQuality, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
+  calculateCropYield, accumulateCropYieldQuality, advanceCropLifecycle, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
   advanceCropGrowthProgress, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
@@ -176,4 +176,21 @@ test("crop yield uses TFC's 20-100 percent range and growth-weighted nutrient sa
  const second=accumulateCropYieldQuality(first.quality,first.weight,1,30);
  assert.deepEqual(second,{quality:0.8125,weight:40});
  assert.deepEqual(accumulateCropYieldQuality(second.quality,second.weight,0,0),second);
+});
+
+
+test("crop climate separates active growth from the wider survival band",()=>{
+ const marginal=evaluateCropGrowth(wheat,{temperatureC:23},{hydration:60,nitrogen:100});
+ assert.equal(marginal.suitable,false);
+ assert.equal(marginal.growing,false);
+ assert.equal(marginal.healthy,true);
+ const lethal=evaluateCropGrowth(wheat,{temperatureC:30},{hydration:60,nitrogen:100});
+ assert.equal(lethal.healthy,false);
+});
+
+test("crop expiry accumulates while growth is blocked, continues after maturity, and kills outside survival climate",()=>{
+ assert.deepEqual(advanceCropLifecycle(0,576,{growing:false,healthy:true}),{expiry:1,expired:false,expiryDelta:1});
+ assert.deepEqual(advanceCropLifecycle(1,576,{growing:true,healthy:true,mature:true}),{expiry:2,expired:true,expiryDelta:1});
+ assert.equal(advanceCropLifecycle(0,1,{growing:true,healthy:false}).expired,true);
+ assert.equal(advanceCropLifecycle(1.9,576,{growing:false,healthy:true}).expiry,2);
 });
