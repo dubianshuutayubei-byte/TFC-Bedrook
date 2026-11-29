@@ -100,3 +100,13 @@ GitHub Free個人アカウントのCodespaces無料枠は月120 core-hours / 15 
 - ZIP形式のパッケージを生成するだけで、未実装機能が完成するわけではない。
 - Codespacesは無料枠があるが、常時稼働の無料サーバーではない。
 \n\n## 強化された品質検査\n\n- `npm run fix`：JSONの整形のみを安全に自動修正します（値・キー・構造は変更しません）。\n- `npm run check:api`：manifestのScript API依存関係、バージョン形式、相対importを検査します。\n- `npm run audit:refs`：アイテム・ブロック・レシピ・テクスチャAtlas・日本語翻訳の参照関係を監査します。\n- `npm run test:runtime`：ゲーム起動エントリポイントのイベント接続契約をモック前提の静的スモークテストで確認します。Bedrock実機そのものを起動するテストではありません。\n- `npm run verify`：上記すべてと既存テストを一括実行します。\n
+
+## Bedrock 26.60 API互換性の基準
+
+このプロジェクトの基準エンジンは `1.26.60` です。公式26.60更新ノートで `@minecraft/server 2.11.0` がリリースされたことを確認し、manifestでは `@minecraft/server-ui 2.3.0` を使用します。検査ツールはこの組み合わせから外れた場合に検出します。
+
+- 公式26.60更新ノート: https://feedback.minecraft.net/hc/en-us/articles/49852828563853-Minecraft-Bedrock-Edition-26-60-Changelog
+- @minecraft/server 2.11.0: https://learn.microsoft.com/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable
+- @minecraft/server-ui 2.3.0: https://learn.microsoft.com/minecraft/creator/scriptapi/minecraft/server-ui/minecraft-server-ui
+
+API依存バージョンを変更するときは、対象Bedrock版の公式更新ノートと型定義を確認してから互換性基準を更新してください。Script APIのバージョンはMinecraft本体のバージョン番号とは別管理です。
