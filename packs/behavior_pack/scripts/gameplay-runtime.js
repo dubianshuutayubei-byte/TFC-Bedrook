@@ -6,7 +6,7 @@ import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, applyFertilizer, applyCropNutrientEffects, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
+import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, applyFertilizer, applyCropNutrientEffects, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { getFaunaPrey, getFaunaPredators } from "./core/fauna-ecology-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
@@ -982,7 +982,7 @@ function hasCropSupport(block){
 }
 async function farmlandInteract(player,block){if(!player||!block)return;const held=inv(player)?.getItem(player.selectedSlotIndex);const soil=readSoil(block);
 const seedProfile=Object.values(CROP_PROFILES).find(profile=>profile.seed===held?.typeId);
-if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const top=block.above();const availableSpace=top?.isAir?(seedProfile.twoBlock?(top.above()?.isAir?2:1):1):0;const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:hasFreshWaterAdjacent(block),hasSupport:hasCropSupport(block)});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):reason==="fresh_water_required"?"§cこの作物には近くの淡水が必要です。":"§cこの作物には隣接する支柱（TFCトレリス）が必要です。");return;}if(take(player,seedProfile.seed,1)){writeWorldState(soilKey(block),soil);top.setType("tfc:crop");top.setPermutation(top.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","lower"));writeWorldState(posKey(top,"crop_progress"),0);writeWorldState(posKey(top,"crop_quality"),1);writeWorldState(posKey(top,"crop_yield_weight"),0);writeWorldState(posKey(top,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());writeWorldState(posKey(top,"crop_spread_parent"),null);writeWorldState(posKey(top,"crop_spread_used"),false);player.sendMessage("§a"+(({"tfc:grain":"小麦","tfc:maize":"トウモロコシ","tfc:potato":"ジャガイモ","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:rice":"米","tfc:cassava":"キャッサバ","tfc:green_beans":"インゲン","tfc:pumpkin":"カボチャ","tfc:melon":"メロン","tfc:tomato":"トマト","tfc:red_bell_pepper":"赤パプリカ","tfc:yellow_bell_pepper":"黄パプリカ","tfc:alfalfa":"アルファルファ","tfc:canola":"カノーラ","tfc:radish":"ラディッシュ","tfc:sugarcane":"サトウキビ","tfc:jute":"ジュート","tfc:papyrus":"パピルス"}[cropType]??"作物"))+"を植えました。");}return;}
+if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const top=block.above();const availableSpace=top?.isAir?(seedProfile.twoBlock?(top.above()?.isAir?2:1):1):0;const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:hasFreshWaterAdjacent(block),hasSupport:hasCropSupport(block)});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):reason==="fresh_water_required"?"§cこの作物には近くの淡水が必要です。":"§cこの作物には隣接する支柱（TFCトレリス）が必要です。");return;}if(take(player,seedProfile.seed,1)){writeWorldState(soilKey(block),soil);top.setType("tfc:crop");top.setPermutation(top.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","lower"));writeWorldState(posKey(top,"crop_progress"),0);writeWorldState(posKey(top,"crop_quality"),1);writeWorldState(posKey(top,"crop_yield_weight"),0);writeWorldState(posKey(top,"crop_expiry"),0);writeWorldState(posKey(top,"crop_expired"),false);writeWorldState(posKey(top,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());writeWorldState(posKey(top,"crop_spread_parent"),null);writeWorldState(posKey(top,"crop_spread_used"),false);player.sendMessage("§a"+(({"tfc:grain":"小麦","tfc:maize":"トウモロコシ","tfc:potato":"ジャガイモ","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:rice":"米","tfc:cassava":"キャッサバ","tfc:green_beans":"インゲン","tfc:pumpkin":"カボチャ","tfc:melon":"メロン","tfc:tomato":"トマト","tfc:red_bell_pepper":"赤パプリカ","tfc:yellow_bell_pepper":"黄パプリカ","tfc:alfalfa":"アルファルファ","tfc:canola":"カノーラ","tfc:radish":"ラディッシュ","tfc:sugarcane":"サトウキビ","tfc:jute":"ジュート","tfc:papyrus":"パピルス"}[cropType]??"作物"))+"を植えました。");}return;}
 const fertilizer=FERTILIZER_PROFILES[held?.typeId];if(fertilizer){if(take(player,held.typeId,1)){writeWorldState(soilKey(block),applyFertilizer(soil,fertilizer.nutrients));player.sendMessage("§a"+fertilizer.name+"を混ぜました。"+Object.entries(fertilizer.nutrients).map(([name,value])=>name+" +"+value).join(" / ")+"（土壌肥沃度補正後）");}return;}
 const soilNames={loam:"壌土",silt:"シルト",clay:"粘土質"};const fertilityNames={entisol:"エンティソル",andisol:"アンドソル",fluvisol:"フルビソル",alfisol:"アルフィソル",mollisol:"モリソル",podzol:"ポドゾル",aridisol:"アリディソル",oxisol:"オキシソル"};const form=new ActionFormData().title("土壌状態").body("基質: "+(soilNames[soil.soilType]??soil.soilType)+"\n土壌肥沃度: "+(fertilityNames[soil.fertilityClass]??soil.fertilityClass)+"（肥料効果 ×"+({entisol:1,andisol:1.1,fluvisol:1.1,alfisol:1.1,mollisol:1.2,podzol:0.9,aridisol:0.9,oxisol:0.8}[soil.fertilityClass]??1).toFixed(1)+"）\n推定気温: "+temperatureAt(block.dimension,block.location).toFixed(1)+"°C\n水分: "+Math.floor(soil.hydration)+"%\n窒素: "+Math.floor(soil.nitrogen)+"\nリン: "+Math.floor(soil.phosphorus)+"\nカリウム: "+Math.floor(soil.potassium)+"\n\n骨粉・堆肥・木灰を持って操作すると、土壌肥沃度に応じた肥料効果が得られます。").button("閉じる");try{await form.show(player);}catch{}
 }
@@ -1010,6 +1010,7 @@ async function cropInteract(player,clicked){
  const cropType=block.permutation.getState("tfc:crop_type")??"wheat";
  const profile=CROP_PROFILES[cropType]??CROP_PROFILES.wheat;
  const age=Number(block.permutation.getState("tfc:age")??0);
+ if(readWorldState(posKey(block,"crop_expired"),false)===true){player.sendMessage("§cこの作物は枯死しています。ブロックを破壊して片付けてください。");return;}
  const progress=Math.max(0,Math.min(100,Number(readWorldState(posKey(block,"crop_progress"),0))||0));
  const quality=Math.max(0,Math.min(1,Number(readWorldState(posKey(block,"crop_quality"),1))||0));
  const soil=readSoil(block.below());
@@ -1077,20 +1078,26 @@ function cropTick(block){
  if(block.permutation.getState("tfc:part")==="upper")return;
  const age=block.permutation.getState("tfc:age");
  if(typeof age!=="number")return;
+ if(readWorldState(posKey(block,"crop_expired"),false)===true)return;
  const cropType=block.permutation.getState("tfc:crop_type")??"wheat";
  const profile=CROP_PROFILES[cropType]??CROP_PROFILES.wheat;
- if(age>=3){if(profile.spreading)trySpreadFruit(block,profile);return;}
  const nowGameTick=world.getDay()*24000+world.getTimeOfDay();
  const lastUpdate=readWorldState(posKey(block,"crop_last_update"),null);
  const elapsedHours=calculateElapsedSoilHours(lastUpdate,nowGameTick);
  writeWorldState(posKey(block,"crop_last_update"),nowGameTick);
  if(elapsedHours<=0)return;
- if(profile.requiresWater&&!hasFreshWaterAdjacent(block.below()))return;
- if(profile.supportRequired&&!hasCropSupport(block.below()))return;
- if(profile.twoBlock&&age===1&&!block.above()?.isAir)return;
  let soil;try{soil=readSoil(block.below());}catch{return;}
+ const hasWater=!profile.requiresWater||hasFreshWaterAdjacent(block.below());
+ const hasSupport=!profile.supportRequired||hasCropSupport(block.below());
+ const hasSpace=!profile.twoBlock||age<2||!block.above()?.isAir;
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},soil);
- if(!evaluation.suitable)return;
+ const growing=evaluation.suitable&&hasWater&&hasSupport&&hasSpace&&age<3;
+ const healthy=evaluation.healthy&&hasWater&&hasSupport;
+ const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=3});
+ writeWorldState(posKey(block,"crop_expiry"),lifecycle.expiry);
+ if(lifecycle.expired){writeWorldState(posKey(block,"crop_expired"),true);return;}
+ if(age>=3){if(profile.spreading)trySpreadFruit(block,profile);return;}
+ if(!growing)return;
  const growthWeight=25*elapsedHours*evaluation.growthMultiplier;
  const qualityKey=posKey(block,"crop_quality");
  const weightKey=posKey(block,"crop_yield_weight");
