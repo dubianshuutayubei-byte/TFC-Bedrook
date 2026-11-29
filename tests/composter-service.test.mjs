@@ -78,6 +78,18 @@ test("compost tiers only expose items present in the Bedrock registry",()=>{
   assert.deepEqual(classifyCompostInput("tfc:flower_cutting"),{type:"none",amount:0});
 });
 
+test("all registered grain crops use the medium green tier",()=>{
+  for(const id of ["tfc:grain","tfc:maize","tfc:barley","tfc:oat","tfc:rye","tfc:rice"]){
+    assert.deepEqual(classifyCompostInput(id),{type:"green",amount:2},id);
+  }
+});
+
+test("registered vegetables and fruits use the high green tier",()=>{
+  for(const id of ["tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:lentils","tfc:soybean","tfc:peanuts","tfc:cassava","tfc:green_beans","tfc:pumpkin","tfc:melon","tfc:tomato","tfc:green_bell_pepper","tfc:radish"]){
+    assert.deepEqual(classifyCompostInput(id),{type:"green",amount:4},id);
+  }
+});
+
 test("rotten high-tier plant matter contributes two units instead of four",()=>{
   assert.deepEqual(classifyCompostInput("tfc:fruit",{itemRotten:true}),{type:"green",amount:2});
   assert.deepEqual(classifyCompostInput("tfc:jute_fiber",{itemRotten:true}),{type:"brown",amount:2});
