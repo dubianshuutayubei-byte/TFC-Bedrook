@@ -228,6 +228,19 @@ test("fauna cohesion gently centers eligible same-species groups without mixing 
  assert.equal(getFaunaCohesionVector({x:0,z:0},[{species:"caribou",location:{x:13,z:0}}],{species:"caribou"}),null);
 });
 
+test("fauna cohesion ignores same-species animals separated by large vertical gaps",()=>{
+ const vector=getFaunaCohesionVector({x:0,y:64,z:0},[
+  {species:"caribou",location:{x:8,y:65,z:0}},
+  {species:"caribou",location:{x:10,y:73,z:0}}
+ ],{species:"caribou"});
+ assert.ok(vector);
+ assert.equal(vector.groupSize,2,"only the nearby vertical neighbor should count");
+ assert.ok(vector.x>0);
+ assert.equal(getFaunaCohesionVector({x:0,y:64,z:0},[
+  {species:"caribou",location:{x:8,y:72,z:0}}
+ ],{species:"caribou"}),null,"a herd on another floor must not pull this animal sideways");
+});
+
 test("nearby fauna scheduler applies throttled low-strength cohesion only to registered social species",()=>{
  const start=gameplayRuntime.indexOf("function runFaunaSocialCohesion(entity,profile,nearbySnapshot=null){");
  const end=gameplayRuntime.indexOf("\nfunction tickNearbyFaunaEcology(){",start);
