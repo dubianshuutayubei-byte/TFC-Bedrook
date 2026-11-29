@@ -262,3 +262,18 @@ test("TFC leopard seal and pond turtle are amphibious and can breathe in both ai
 });
 
 test("leopard seal hunger state enables its source-derived small-fish hunting behavior",()=>{const entry=runtime.match(/"tfc:leopard_seal":\{[^}]*\}/)?.[0]??"";assert.match(entry,/hungerPerDay:8/);assert.match(entry,/thirstPerDay:0/);assert.match(entry,/healthLossPerDay:0/);});
+
+
+test("animal death is persisted before the Bedrock entity is removed and stops further ticking",()=>{
+ const start=runtime.indexOf("function animalTick(entity)");
+ const end=runtime.indexOf("function animalInteract",start);
+ const tick=runtime.slice(start,end);
+ const death=tick.indexOf("if(!state.isAlive)");
+ assert.ok(death>=0,"animal tick must handle terminal life state");
+ const save=tick.indexOf("saveAnimal(entity,state)",death);
+ const remove=tick.indexOf("entity.remove()",death);
+ const returnAt=tick.indexOf("return;",death);
+ assert.ok(save>death&&remove>save&&returnAt>remove,"death state must be saved, entity removed, and tick terminated in order");
+ assert.ok(!tick.slice(death,returnAt).includes("tickArmadilloScuteProduction"),"dead animals must not produce after death");
+ assert.match(tick,/advanceAnimalNeeds\(state,elapsedAgeDays/);
+});
