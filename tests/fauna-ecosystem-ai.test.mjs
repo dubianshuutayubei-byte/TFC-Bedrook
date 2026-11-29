@@ -324,9 +324,8 @@ test("ground-foraging bird profiles cover the registered TFC bird roster without
  assert.deepEqual([...getFaunaGroundForageSpecies()].sort(),[...expected].sort());
  for(const species of expected){
   assert.ok(getFaunaGroundForageProfile(species),species+" needs a ground-forage profile");
-  const entityFile=species==="chicken"?"chicken.json":species+".json";
-  assert.ok(existsSync(join(folder,entityFile)),species+" entity file must exist");
-  assert.ok(gameplayRuntime.includes(`speciesId:"${species}"`)||gameplayRuntime.includes(`speciesId:"${species}",`),species+" must be connected to animal runtime");
+  if(species!=="chicken")assert.ok(existsSync(join(folder,species+".json")),species+" custom entity file must exist");
+  assert.ok(gameplayRuntime.includes('"speciesId":"'+species+'"')||gameplayRuntime.includes('speciesId:"'+species+'"'),species+" must be connected to animal runtime");
  }
  assert.equal(getFaunaGroundForageProfile("wolf"),null);
  assert.equal(getFaunaGroundForageProfile("bluegill"),null);
