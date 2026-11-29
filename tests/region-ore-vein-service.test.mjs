@@ -28,6 +28,7 @@ test("regional ore planning filters veins by source Y, placement group and actua
     assert.ok(plan.replacements.every(entry => entry.hostRock === "shale"));
     assert.ok(plan.replacements.every(entry => entry.hostBlock === "tfc:rock/raw/shale"));
     assert.ok(plan.replacements.every(entry => entry.outputBlock === "tfc:bituminous_coal"));
+    assert.ok(plan.replacements.every(entry => Number.isFinite(entry.placementChance) && entry.placementChance > 0 && entry.placementChance <= 1));
   }
 });
 
@@ -37,6 +38,13 @@ test("regional ore plans are deterministic for the same region, bounds and seed"
     createRegionalOreVeinPlan(environment, options),
     createRegionalOreVeinPlan(environment, options),
   );
+});
+
+test("regional ore plans use world origin in deterministic placement seeding", () => {
+  const base = { sourceY: -20, surfaceY: 64, placementGroup: "veins", bounds, seed: 902, veinIds: ["bituminous_coal"] };
+  const first = createRegionalOreVeinPlan(environment, { ...base, origin: { x: 0, y: 42, z: 0 } });
+  const shifted = createRegionalOreVeinPlan(environment, { ...base, origin: { x: 160, y: 42, z: 0 } });
+  assert.notDeepEqual(first, shifted);
 });
 
 test("regional ore planning requires explicit Java source Y and Bedrock surface Y", () => {
