@@ -916,3 +916,18 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 出力量は小鉱石片10 mB、poor 15 mB、normal 25 mB、rich 35 mB。鉱石別加熱温度を鉱石データへ明示し、旧 metals.json の温度値に暗黙依存しない構造へ変更。
 - 鉱石ごとの加熱温度：native_copper 1080°C、native_gold 1060°C、hematite/magnetite/limonite 1535°C、native_silver 961°C、cassiterite 230°C、bismuthinite 270°C、garnierite 1453°C、malachite/tetrahedrite 1080°C、sphalerite 420°C。
 - 現状は加熱レシピデータと純粋な結果解決まで。Bedrock内のるつぼブロックUI・溶融流体の保管/合金化/鋳型への注入は未接続。
+
+
+## るつぼ・溶融金属のトランザクション基盤（2026-11-29）
+
+### 実装
+- `crucible-service.mjs` を追加。るつぼ容量、金属別溶融温度、比熱容量を使った投入時の温度更新、合金比率判定、鋳型容量チェック、部分注入、残液保持を純粋関数として実装。
+- 複数金属の混合は登録済み合金レシピの全成分比率に一致した場合だけ合金として確定。複数金属の未確定混合物は注入不可。
+- 注入はmB量を指定し、各金属成分を同じ比率で分割。残液の成分比・合金ID・温度を保持し、空になった場合は温度と合金状態を初期化。
+- 入力は不変更新。温度不足、未知金属、るつぼ容量超過、合金不成立、鋳型容量超過、残量不足は元状態を変更せず拒否。
+- `tests/crucible-service.test.mjs` に空状態、温度加重平均、容量境界、合金判定、部分注入、残液保存、失敗時の原子性を検査する8ケースを追加。
+
+### 現在の境界
+- これはゲーム内UIやワールド保存へ未接続の純粋関数層。るつぼブロックの設置・操作、溶融流体アイテム、鋳型の実Entity/Block接続、再参加後の状態復元は未実装。
+- 比熱容量を使う温度平均はBedrook側のmBベース近似。TFC JavaのFluidStack/Forge fluid capabilityの内部表現と同一ではない。
+- 追加テストはCI実行待ち。Bedrock 26.60実機検証は未実施。
