@@ -102,3 +102,9 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
 test("crop nutrient return scales with every elapsed growth stage up to maturity",()=>{
  assert.ok(runtime.includes("Math.min(Math.max(0,3-age),growthPoints/100)"));
 });
+
+
+test("crop yield runtime includes TFC nutrient uptake bonus in total growth delta",()=>{
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(growthPoints\/100,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle\.totalAvailable,nutrientCycle\.totalRequired,growthDelta,totalGrowthDelta\)/);
+});
