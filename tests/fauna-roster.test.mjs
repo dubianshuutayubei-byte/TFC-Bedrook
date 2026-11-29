@@ -22,7 +22,7 @@ test("runtime coverage distinguishes 78 state-profile species from the 78-specie
  assert.equal(coverage.total,78);
  assert.equal(coverage.runtimeTrackedCount,78);
  assert.equal(coverage.runtimeTrackedSpecies.length,78);
- assert.equal(coverage.requiresSpeciesImplementation.length,55);
+ assert.equal(coverage.requiresSpeciesImplementation.length,56);
  for(const id of coverage.runtimeTrackedSpecies)assert.ok(roster.species.some(x=>x.id===id));
  for(const id of coverage.requiresSpeciesImplementation)assert.ok(roster.species.some(x=>x.id===id));
 });
@@ -30,9 +30,10 @@ test("runtime coverage distinguishes 78 state-profile species from the 78-specie
 test("fauna audit explicitly separates runtime coverage from species-complete behavior",()=>{assert.equal(coverage.runtimeTrackedCount,78);assert.equal(coverage.implementedEntityCount,78);assert.ok(coverage.caveat.includes("custom freshwater-fish Entity definitions now include minecraft:bucketable"));assert.ok(coverage.speciesAudit.freshwater_fish_16.includes("15_custom_fish_entity_and_bucketable_components_present"));assert.ok(coverage.caveat.includes("official turtle food-tag items tfc:food/dried_kelp and tfc:food/dried_seaweed are now registered"));assert.ok(coverage.speciesAudit.armadillo.includes("adult_scute_production"));assert.ok(coverage.speciesAudit.bison.includes("hurt_triggered_ram_attack_approximation"));});
 
 
-test("TFC salmon custom entity is reported as a missing implementation rather than a vanilla equivalent",()=>{
+test("TFC salmon custom entity is registered and tracked as a species-specific implementation",()=>{
  const salmon=roster.species.find(entry=>entry.id==="salmon");
- assert.equal(salmon.status,"missing_custom_entity");
+ assert.equal(salmon.status,"custom_entity_state_adapter");
  assert.ok(salmon.note.includes("tfc:salmon"));
- assert.ok(coverage.speciesAudit.freshwater_fish_16.includes("salmon_custom_tfc_entity_not_yet_implemented"));
+ assert.ok(coverage.customEntitySpecies.includes("salmon"));
+ assert.ok(coverage.speciesAudit.freshwater_fish_16.includes("salmon_custom_entity_uses_vanilla_salmon_geometry_and_texture_as_visual_base"));
 });
