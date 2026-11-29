@@ -1592,8 +1592,10 @@ function validateNaturalFaunaSpawn(event){
    const placementFailure=(official.placement==="in_water"&&environment.inWater!==true)||(official.placement==="on_ground"&&environment.onGround!==true);
    // A measured hard failure is conclusive even when a separate measurement is unavailable.
    if(placementFailure||result.failures.length){entity.remove();return;}
+   // The source chance roll is independent of unavailable habitat measurements.
+   // Apply it even when validation must defer groundwater/rainfall/forest checks.
+   if(official.chance>1&&Math.random()>=1/official.chance){entity.remove();return;}
    if(result.missing.length){console.warn("[TFC-Bedrook] official 1.21 fauna spawn validation deferred; missing source measurements:",profile.speciesId,result.missing);return;}
-   if(official.chance>1&&Math.random()>=1/official.chance){entity.remove();}
   }catch(error){console.warn("[TFC-Bedrook] official 1.21 fauna spawn validation skipped:",profile.speciesId,error);}
  });
 }
