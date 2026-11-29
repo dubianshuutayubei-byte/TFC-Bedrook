@@ -272,3 +272,46 @@ test("bird flocks use tighter cohesion distance and gentler impulses than large 
  assert.ok(gameplayRuntime.includes("vector.x*range.impulseScale"));
  assert.ok(gameplayRuntime.includes("vector.z*range.impulseScale"));
 });
+
+
+import { FAUNA_SCHOOL_SPECIES, getFaunaSchoolingRange, getFaunaSchoolingVector } from "../packs/behavior_pack/scripts/core/fauna-schooling-service.mjs";
+
+test("freshwater fish schooling roster exactly matches the official TFC fish inventory",()=>{
+ const official=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json"),"utf8"));
+ assert.deepEqual([...FAUNA_SCHOOL_SPECIES].sort(),official.entries.map(entry=>entry.id).sort());
+ for(const species of FAUNA_SCHOOL_SPECIES){
+  assert.ok(gameplayRuntime.includes(`speciesId:"${species}"`)||gameplayRuntime.includes(`speciesId:"${species}",`),species+" must have a runtime animal profile");
+  assert.ok(getFaunaSchoolingRange(species),species+" must have a schooling range");
+ }
+});
+
+test("fish schooling gently centers only same-species neighbors in three dimensions",()=>{
+ const vector=getFaunaSchoolingVector({x:0,y:0,z:0},[
+  {species:"bluegill",location:{x:6,y:2,z:0}},
+  {species:"bluegill",location:{x:8,y:2,z:0}},
+  {species:"salmon",location:{x:-8,y:0,z:0}}
+ ],{species:"bluegill"});
+ assert.ok(vector);
+ assert.ok(vector.x>0);
+ assert.ok(vector.y>0);
+ assert.equal(vector.z,0);
+ assert.equal(vector.groupSize,3);
+ assert.equal(getFaunaSchoolingVector({x:0,y:0,z:0},[{species:"salmon",location:{x:8,y:0,z:0}}],{species:"bluegill"}),null);
+ assert.equal(getFaunaSchoolingVector({x:0,y:0,z:0},[{species:"bluegill",location:{x:1,y:0,z:0}}],{species:"bluegill"}),null);
+ assert.equal(getFaunaSchoolingVector({x:0,y:0,z:0},[{species:"bluegill",location:{x:11,y:0,z:0}}],{species:"bluegill"}),null);
+ assert.equal(getFaunaSchoolingVector({x:NaN,y:0,z:0},[{species:"bluegill",location:{x:8,y:0,z:0}}],{species:"bluegill"}),null);
+});
+
+test("nearby fauna scheduler applies throttled low-strength fish schooling",()=>{
+ const start=gameplayRuntime.indexOf("function runFaunaSchooling(entity,profile){");
+ const end=gameplayRuntime.indexOf("\nfunction tickNearbyFaunaEcology(){",start);
+ assert.ok(start>=0&&end>start,"fish schooling handler must exist");
+ const handler=gameplayRuntime.slice(start,end);
+ assert.ok(handler.includes("FAUNA_SCHOOL_SPECIES.includes(species)"));
+ assert.ok(handler.includes('getDynamicProperty("tfc:schooling_at")'));
+ assert.ok(handler.includes("now-last<240"));
+ assert.ok(handler.includes("maxDistance:range.maximumDistance"));
+ assert.ok(handler.includes("getFaunaSchoolingVector"));
+ assert.ok(handler.includes("entity.applyImpulse({x:vector.x*range.impulseScale,y:vector.y*range.impulseScale,z:vector.z*range.impulseScale})"));
+ assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile);runFaunaSchooling(entity,profile);runFaunaPredatorPreyInteraction"));
+});
