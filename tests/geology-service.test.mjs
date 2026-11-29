@@ -174,3 +174,13 @@ test("regional rock columns validate thickness settings",()=>{
  assert.throws(()=>createTfcRockColumnProfile("land",{layerThickness:0}),RangeError);
  assert.throws(()=>createTfcRockColumnProfile("land",{thicknessVariance:-1}),RangeError);
 });
+
+import { getTfcRockBlockId } from "../packs/behavior_pack/scripts/core/rock-strata-profiles.mjs";
+test("TFC strata resolve to canonical raw, hardened, gravel and cobble block identifiers",()=>{
+ assert.equal(getTfcRockBlockId("granite"),"tfc:rock/raw/granite");
+ assert.equal(getTfcRockBlockId("marble","hardened"),"tfc:rock/hardened/marble");
+ assert.equal(getTfcRockBlockId("basalt","gravel"),"tfc:rock/gravel/basalt");
+ assert.equal(getTfcRockBlockId("gneiss","cobble"),"tfc:rock/cobble/gneiss");
+ assert.throws(()=>getTfcRockBlockId("unknown"),RangeError);
+ assert.throws(()=>getTfcRockBlockId("granite","smooth"),RangeError);
+});
