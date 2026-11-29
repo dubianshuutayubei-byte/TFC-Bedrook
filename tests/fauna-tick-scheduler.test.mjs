@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
-const profileBlock=runtime.match(/const ANIMAL_PROFILES\s*=\s*\{([\s\S]*?)\n\\};/);
+const profileBlock=runtime.match(/const ANIMAL_PROFILES\s*=\s*\{([\s\S]*?)\n\};/);
 assert.ok(profileBlock,"ANIMAL_PROFILES must exist");
 const profileIds=[...profileBlock[1].matchAll(/^\s*"([^"]+)"\s*:\s*\{/gm)].map(match=>match[1]);
 
