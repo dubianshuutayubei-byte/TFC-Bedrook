@@ -16,13 +16,13 @@ test("Japanese field guide exposes separate livestock basics and lifecycle pages
   assert.match(source, /\["動物・畜産（繁殖・産出）",/);
 });
 
-test("field guide return index matches its fifteen content pages", () => {
+test("field guide return index matches its sixteen content pages", () => {
   assert.match(source, /if \(response\.selection === 15\) return void await showMainMenu\(player\);/);
   const pageArrayStart = source.indexOf("  const pages = [");
   const pageArrayEnd = source.indexOf("\n  ];", pageArrayStart);
   assert.ok(pageArrayStart >= 0 && pageArrayEnd > pageArrayStart);
   const pageCount = (source.slice(pageArrayStart, pageArrayEnd).match(/^    \[/gm) ?? []).length;
-  assert.equal(pageCount, 15);
+  assert.equal(pageCount, 16);
 });
 
 test("livestock guide documents implemented limits without claiming full 78-species completion", () => {
@@ -39,4 +39,11 @@ test("field guide includes detailed pottery, heat, station, metal and troublesho
   }
   assert.match(source, /搬出に失敗した場合は回収処理の対象/);
   assert.match(source, /Bedrock 26\.60実機で未確認/);
+});
+
+test("field guide documents the implemented leather barrel stages and remaining gaps", () => {
+  assert.match(source, /\.button\("皮素材・革加工"\)/);
+  assert.match(source, /\["皮素材・革加工",/);
+  assert.match(source, /下処理済み皮/);
+  assert.match(source, /石灰水の生成・供給と、その後の中間処理は未接続/);
 });
