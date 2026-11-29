@@ -105,7 +105,7 @@ test("ore vein geometry parameters match source configured features",()=>{
  const profiles=getOreVeinProfiles();
  const coal=profiles.find(profile=>profile.id==="bituminous_coal");
  assert.equal(coal.height,3);
- assert.equal(coal.projectToSurface,true);
+ assert.equal(coal.project,true);
  assert.equal(coal.projectOffset,true);
  const diamond=profiles.find(profile=>profile.id==="diamond");
  assert.deepEqual([diamond.height,diamond.radius,diamond.minSkew,diamond.maxSkew,diamond.minSlant,diamond.maxSlant],[60,5,5,13,0,2]);
@@ -113,7 +113,7 @@ test("ore vein geometry parameters match source configured features",()=>{
  assert.deepEqual([dike.height,dike.radius,dike.minSkew,dike.maxSkew,dike.minSlant,dike.maxSlant],[150,18,7,20,2,5]);
  assert.equal(profiles.find(profile=>profile.id==="sulfur").nearLava,true);
  assert.equal(profiles.find(profile=>profile.id==="kaolin_disc").indicator.depth,35);
- assert.equal(profiles.find(profile=>profile.id==="kaolin_disc").indicator.blocks[0].block,"tfc:plant/blood_lily");
+ assert.equal(profiles.find(profile=>profile.id==="kaolin_disc").indicator.blocks[0],"tfc:plant/blood_lily");
 });
 
 test("disc and kaolin-disc samplers enforce their vertical extent and density",()=>{
