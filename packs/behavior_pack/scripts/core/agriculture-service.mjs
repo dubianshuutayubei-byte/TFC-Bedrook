@@ -44,13 +44,19 @@ export function evaluateCropGrowth(profile, environment, soilInput) {
     ? nutrientFactors.reduce((sum, value) => sum + value, 0) / nutrientFactors.length
     : 1;
   const suitable = failures.length === 0;
+  // Bedrook approximation of TFC's separate "growing" and "healthy" climate checks.
+  // The wider band prevents a brief marginal climate excursion from killing a crop immediately.
+  const temperatureWiggle = Math.max(2, (maxT - minT) * 0.1);
+  const hydrationWiggle = Math.max(5, (maxH - minH) * 0.1);
+  const healthy = temperature >= minT - temperatureWiggle && temperature <= maxT + temperatureWiggle &&
+    soil.hydration >= minH - hydrationWiggle && soil.hydration <= maxH + hydrationWiggle;
   const hydrationMidpoint = (minH + maxH) / 2;
   const hydrationFactor = suitable
     ? clamp(1 - Math.abs(soil.hydration - hydrationMidpoint) / Math.max(1, maxH - minH), 0.5, 1)
     : 0;
   // Nutrients improve growth rate but do not prevent growth when depleted.
   const growthMultiplier = suitable ? (0.35 + 0.65 * nutrientFactor) * hydrationFactor : 0;
-  return { suitable, failures, growthMultiplier, nutrientFactor, soil };
+  return { suitable, growing: suitable, healthy, failures, growthMultiplier, nutrientFactor, soil };
 }
 
 export function advanceSoilHydration(soilInput, elapsedHours, {
@@ -195,4 +201,17 @@ export function canHarvestCrop(profile = {}, ageInput = 0) {
   if (profile.spreading === true) return false;
   if (profile.pickable === true) return age >= 2;
   return age === 3;
+}
+
+
+/** Advance the crop's TFC-inspired expiry meter. One expiry unit is approximately 24 game days. */
+export function advanceCropLifecycle(expiryInput, elapsedHours, { growing = false, healthy = true, mature = false, expiryLimit = 2 } = {}) {
+  const expiry = clamp(finiteOr(expiryInput, 0), 0, expiryLimit);
+  const hours = Math.max(0, finiteOr(elapsedHours, 0));
+  const limit = Math.max(0.01, finiteOr(expiryLimit, 2));
+  if (!healthy) return { expiry: limit, expired: true, expiryDelta: limit - expiry };
+  // TFC allocates elapsed growth to expiry whenever conditions prevent growth or the crop is mature.
+  const expiryDelta = (!growing || mature) ? hours / 576 : 0;
+  const nextExpiry = Math.min(limit, expiry + expiryDelta);
+  return { expiry: nextExpiry, expired: nextExpiry >= limit, expiryDelta };
 }
