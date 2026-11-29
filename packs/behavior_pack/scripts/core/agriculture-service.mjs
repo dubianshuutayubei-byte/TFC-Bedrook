@@ -134,6 +134,21 @@ export function advanceCropGrowthProgress(currentProgress, growthMultiplier, gro
  * crop demand is a lifetime absorption budget. The 288-hour budget is a Bedrook
  * time-scale approximation of TFC's 1/(12 calendar days) consumption constant.
  */
+/**
+ * TFC yield satisfaction is based on nutrient availability, not merely the
+ * fraction consumed during this update. The growth ratio is supplied by the
+ * caller; Bedrook currently approximates totalGrowthDelta with actual growth.
+ */
+export function calculateCropNutrientSatisfaction(totalAvailable, totalRequired, growthDelta, totalGrowthDelta = growthDelta) {
+  const growth = Math.max(0, finiteOr(growthDelta, 0));
+  const required = Math.max(0, finiteOr(totalRequired, 0));
+  if (growth <= 0) return 1;
+  if (required <= 0) return 0;
+  const available = Math.max(0, finiteOr(totalAvailable, 0));
+  const growthRatio = Math.max(0, finiteOr(totalGrowthDelta, growth)) / growth;
+  return clamp(growthRatio * available / required, 0, 1);
+}
+
 export function advanceCropNutrientCycle(soilInput, profile = {}, elapsedHours = 0, growthDelta = 0, absorbedInput = {}) {
   const soil = createSoilState(soilInput);
   const hours = Math.max(0, finiteOr(elapsedHours, 0));
