@@ -18,6 +18,7 @@ export function getFaunaCohesionVector(origin, neighbors, {
  species,
  minimumDistance = 4,
  maximumDistance = 12,
+ maximumVerticalDistance = 4,
 } = {}) {
  if (!origin || !species || !socialSpeciesSet.has(species) || !Array.isArray(neighbors)) return null;
  let x = 0, z = 0, count = 0;
@@ -25,6 +26,8 @@ export function getFaunaCohesionVector(origin, neighbors, {
   if (!candidate || candidate.species !== species || !candidate.location) continue;
   const dx = Number(candidate.location.x) - Number(origin.x);
   const dz = Number(candidate.location.z) - Number(origin.z);
+  const dy = Number(candidate.location.y) - Number(origin.y);
+  if (Number.isFinite(dy) && Math.abs(dy) > maximumVerticalDistance) continue;
   const distance = Math.hypot(dx, dz);
   if (!Number.isFinite(distance) || distance < 0.01 || distance > maximumDistance) continue;
   x += Number(candidate.location.x);
