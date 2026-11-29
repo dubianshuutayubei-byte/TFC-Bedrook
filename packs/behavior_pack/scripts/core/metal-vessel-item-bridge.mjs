@@ -19,7 +19,7 @@ export function resolveCastingOutputItemId(casting) {
   const metalId = castingMetalId(casting);
   const heatedId = `tfc:heated_${metalId}_ingot`;
   const normalId = `tfc:${metalId}_ingot`;
-  return Object.hasOwn(HEATED_METAL_PROFILES, heatedId)
+  return Object.prototype.hasOwnProperty.call(HEATED_METAL_PROFILES, heatedId)
     ? { itemId: heatedId, heated: true, metalId }
     : { itemId: normalId, heated: false, metalId };
 }
