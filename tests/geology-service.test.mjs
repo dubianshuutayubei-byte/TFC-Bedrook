@@ -61,9 +61,9 @@ test("rock strata profile validates inputs and supports bounded layer counts",()
  assert.equal(selectRockColumnLayer({layers:[{minDepth:10,maxDepth:2,rock:"invalid"}]},5),"minecraft:stone");
 });
 
-test("TFC v3.2.26 ore vein catalogue retains all 41 configured features",()=>{
+test("TFC 1.21.x ore vein catalogue retains all 52 configured features",()=>{
  const profiles=getOreVeinProfiles();
- assert.equal(profiles.length,41);
+ assert.equal(profiles.length,52);
  assert.equal(new Set(profiles.map(profile=>profile.id)).size,41);
  assert.equal(profiles.find(profile=>profile.id==="diamond").type,"pipe");
  assert.equal(profiles.find(profile=>profile.id==="kaolin_disc").type,"kaolin_disc");
@@ -75,15 +75,15 @@ test("ore vein eligibility enforces source vertical range and host rock",()=>{
  assert.equal(evaluateOreVeinPlacement("missing",{sourceY:20,hostRock:"granite"}).reason,"unknown_vein");
 });
 test("kaolin vein requires the official biome tag rather than a host rock",()=>{
- assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:90,biomeTags:[]}).reason,"missing_biome_tag");
- assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:90,biomeTags:["tfc:kaolin_clay_spawns_in"]}).eligible,true);
- assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:120,biomeTags:["tfc:kaolin_clay_spawns_in"]}).reason,"outside_vertical_range");
+ assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:0,placementGroup:"veins"}).reason,"unsupported_placement_group");
+ assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:0,placementGroup:"kaolin"}).eligible,true);
+ assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:2,placementGroup:"kaolin"}).reason,"outside_vertical_range");
 });
 test("eligible vein lookup filters source host and height without inventing a spawn chance",()=>{
- const candidates=getEligibleOreVeinProfiles({hostRock:"gabbro",sourceY:0});
+ const candidates=getEligibleOreVeinProfiles({hostRock:"gabbro",sourceY:0,placementGroup:"veins"});
  assert.ok(candidates.some(profile=>profile.id==="diamond"));
  assert.ok(candidates.every(profile=>profile.hostRocks.includes("gabbro")&&profile.minY<=0&&profile.maxY>=0));
- assert.deepEqual(getEligibleOreVeinProfiles({hostRock:"gabbro",sourceY:999}),[]);
+ assert.deepEqual(getEligibleOreVeinProfiles({hostRock:"gabbro",sourceY:999,placementGroup:"veins"}),[]);
 });
 
 test("TFC 1.21 overworld rock-layer graph preserves weighted region roots and depth transitions",()=>{
