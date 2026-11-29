@@ -1216,14 +1216,19 @@ function nestBoxTick(block){
    // Make hatch retries idempotent: if the entity spawned but the nest state
    // could not be persisted on the previous tick, reuse that child instead
    // of creating a duplicate.
-   let priorHatch=null;
+   let priorHatch=null,duplicateCheckAvailable=false;
    try{
     const nearby=block.dimension.getEntities({type:entityType,location:hatchLocation,maxDistance:3});
     priorHatch=nearby.find(candidate=>candidate.getDynamicProperty("tfc:hatched_egg_id")===egg.id)??null;
-   }catch(error){console.warn("[TFC-Bedrook] fauna hatch duplicate check unavailable:",error);}
+    duplicateCheckAvailable=true;
+   }catch(error){console.warn("[TFC-Bedrook] fauna hatch duplicate check unavailable; hatch deferred:",error);}
+   // Fail closed: without a successful duplicate scan, spawning could create a
+   // second juvenile after a previous spawn whose nest-state write was interrupted.
+   if(!duplicateCheckAvailable)continue;
    if(!priorHatch){
     const baby=block.dimension.spawnEntity(entityType,hatchLocation);
-    try{baby.setDynamicProperty("tfc:hatched_egg_id",egg.id);}catch(error){console.warn("[TFC-Bedrook] fauna hatch id save unavailable:",error);}
+    try{baby.setDynamicProperty("tfc:hatched_egg_id",egg.id);}
+    catch(error){try{baby.remove();}catch{}throw error;}
     try{baby.triggerEvent("tfc:spawn_baby");}catch(error){console.warn("[TFC-Bedrook] fauna hatch baby event unavailable:",error);}
     saveAnimal(baby,createAnimalOffspringState({familiarity:0},egg.species,"unknown",day));
    }
