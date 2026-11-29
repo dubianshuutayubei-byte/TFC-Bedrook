@@ -2,6 +2,18 @@ import { advanceFoodDecay, ticksToHours } from "./food-service.mjs";
 
 const MARKER_PREFIX="§0TFCFRESH:";
 const VISIBLE_PREFIX="鮮度: ";
+const BARREL_TRAIT_MARKER="§0TFCBARRELTRAITS:";
+function readPreservationFromLore(lore=[]){
+ const marker=(Array.isArray(lore)?lore:[]).find(line=>typeof line==="string"&&line.startsWith(BARREL_TRAIT_MARKER));
+ if(!marker)return "none";
+ try{
+  const traits=JSON.parse(marker.slice(BARREL_TRAIT_MARKER.length));
+  if(!Array.isArray(traits))return "none";
+  if(traits.includes("pickled")||traits.includes("preserved_in_vinegar"))return "pickled";
+  if(traits.includes("brined"))return "salted";
+ }catch{}
+ return "none";
+}
 
 export function readStackFreshness(lore=[]){
  const marker=(Array.isArray(lore)?lore:[]).find(line=>typeof line==="string"&&line.startsWith(MARKER_PREFIX));
@@ -20,6 +32,6 @@ export function advanceStackFreshness(lore,nowTick,environment={}){
  const previous=readStackFreshness(lore);
  const tick=Math.max(0,Math.floor(Number(nowTick)||0));
  const elapsedTicks=previous.lastTick===undefined?0:Math.max(0,tick-previous.lastTick);
- const food=advanceFoodDecay({id:"stack_food",freshness:previous.freshness},ticksToHours(elapsedTicks),environment);
+ const food=advanceFoodDecay({id:"stack_food",freshness:previous.freshness,preservation:readPreservationFromLore(lore)},ticksToHours(elapsedTicks),environment);
  return{food,lore:writeStackFreshness(lore,food.freshness,tick),elapsedTicks};
 }
