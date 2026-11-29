@@ -2,8 +2,8 @@ export const BARREL_CAPACITY_MB = 1000;
 export const BARREL_RECIPES = Object.freeze([
  Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],requiresFresh:true,outputType:"same",outputTrait:"brined",durationTicks:3000,requiresSeal:true}),
  Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],requiresFresh:true,outputType:"same",outputTrait:"pickled",durationTicks:3000,requiresSeal:true}),
- Object.freeze({id:"tfc:curdle_milk",inputType:"tfc:milk_bottle",fluidId:"tfc:vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:curdled_milk_vessel",outputItemAmount:1,durationTicks:12000,requiresSeal:true}),
- Object.freeze({id:"tfc:make_cheese",inputType:"tfc:curdled_milk_vessel",fluidId:null,fluidAmount:0,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputItemAmount:1,durationTicks:24000,requiresSeal:true})
+ Object.freeze({id:"tfc:curdle_milk",inputType:null,fluidId:"tfc:milk_vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:curdled_milk",outputFluidAmount:1,durationTicks:12000,requiresSeal:true}),
+ Object.freeze({id:"tfc:make_cheese",inputType:null,fluidId:"tfc:curdled_milk",fluidAmount:625,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputItemAmount:1,durationTicks:24000,requiresSeal:true})
 ]);
 
 const FOOD_INPUTS = new Set([
@@ -13,7 +13,7 @@ const FOOD_INPUTS = new Set([
  "tfc:peanuts","tfc:cassava","tfc:pumpkin","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper"
 ]);
 const FLUID_MIXES = Object.freeze([
- Object.freeze({primary:"tfc:salt_water",added:"tfc:vinegar",primaryAmount:9,addedAmount:1,output:"tfc:brine",outputAmount:10})
+ Object.freeze({primary:"tfc:salt_water",added:"tfc:vinegar",primaryAmount:9,addedAmount:1,output:"tfc:brine",outputAmount:10}),\n Object.freeze({primary:"tfc:milk",added:"tfc:vinegar",primaryAmount:9,addedAmount:1,output:"tfc:milk_vinegar",outputAmount:10})
 ]);
 
 function cleanTraits(value) {
