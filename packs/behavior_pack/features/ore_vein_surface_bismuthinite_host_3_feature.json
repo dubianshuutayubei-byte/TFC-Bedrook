@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_surface_bismuthinite_host_3_feature"
+    },
+    "places_block": [
+      {
+        "block": "tfc:ore/poor_bismuthinite/conglomerate",
+        "weight": 70
+      },
+      {
+        "block": "tfc:ore/normal_bismuthinite/conglomerate",
+        "weight": 25
+      },
+      {
+        "block": "tfc:ore/rich_bismuthinite/conglomerate",
+        "weight": 5
+      }
+    ],
+    "may_replace": [
+      "tfc:rock/raw/conglomerate"
+    ]
+  }
+}

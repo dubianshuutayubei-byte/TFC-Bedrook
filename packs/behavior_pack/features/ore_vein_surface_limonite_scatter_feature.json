@@ -1,0 +1,33 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_surface_limonite_scatter_feature"
+    },
+    "places_feature": "tfc:ore_vein_surface_limonite_aggregate_feature",
+    "distribution": {
+      "iterations": 20,
+      "x": {
+        "distribution": "gaussian",
+        "extent": [
+          -20,
+          20
+        ]
+      },
+      "y": {
+        "distribution": "gaussian",
+        "extent": [
+          -20,
+          20
+        ]
+      },
+      "z": {
+        "distribution": "gaussian",
+        "extent": [
+          -20,
+          20
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_normal_sphalerite_scatter_feature"
+    },
+    "places_feature": "tfc:ore_vein_normal_sphalerite_aggregate_feature",
+    "distribution": {
+      "iterations": 40,
+      "x": {
+        "distribution": "gaussian",
+        "extent": [
+          -40,
+          40
+        ]
+      },
+      "y": {
+        "distribution": "gaussian",
+        "extent": [
+          -40,
+          40
+        ]
+      },
+      "z": {
+        "distribution": "gaussian",
+        "extent": [
+          -40,
+          40
+        ]
+      }
+    }
+  }
+}

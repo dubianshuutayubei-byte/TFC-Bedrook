@@ -1,0 +1,18 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:aggregate_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_montane_limonite_aggregate_feature"
+    },
+    "features": [
+      "tfc:ore_vein_montane_limonite_host_0_feature",
+      "tfc:ore_vein_montane_limonite_host_1_feature",
+      "tfc:ore_vein_montane_limonite_host_2_feature",
+      "tfc:ore_vein_montane_limonite_host_3_feature",
+      "tfc:ore_vein_montane_limonite_host_4_feature",
+      "tfc:ore_vein_montane_limonite_host_5_feature",
+      "tfc:ore_vein_montane_limonite_host_6_feature",
+      "tfc:ore_vein_montane_limonite_host_7_feature"
+    ]
+  }
+}

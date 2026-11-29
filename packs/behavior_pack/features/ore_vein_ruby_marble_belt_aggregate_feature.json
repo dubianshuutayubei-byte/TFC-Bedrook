@@ -1,0 +1,23 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:aggregate_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_ruby_marble_belt_aggregate_feature"
+    },
+    "features": [
+      "tfc:ore_vein_ruby_marble_belt_host_0_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_1_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_2_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_3_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_4_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_5_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_6_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_7_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_8_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_9_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_10_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_11_feature",
+      "tfc:ore_vein_ruby_marble_belt_host_12_feature"
+    ]
+  }
+}

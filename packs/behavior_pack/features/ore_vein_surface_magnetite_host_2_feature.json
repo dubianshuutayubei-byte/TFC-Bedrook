@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_surface_magnetite_host_2_feature"
+    },
+    "places_block": [
+      {
+        "block": "tfc:ore/poor_magnetite/limestone",
+        "weight": 35
+      },
+      {
+        "block": "tfc:ore/normal_magnetite/limestone",
+        "weight": 40
+      },
+      {
+        "block": "tfc:ore/rich_magnetite/limestone",
+        "weight": 25
+      }
+    ],
+    "may_replace": [
+      "tfc:rock/raw/limestone"
+    ]
+  }
+}

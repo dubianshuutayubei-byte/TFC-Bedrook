@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_normal_garnierite_host_0_feature"
+    },
+    "places_block": [
+      {
+        "block": "tfc:ore/poor_garnierite/granite",
+        "weight": 35
+      },
+      {
+        "block": "tfc:ore/normal_garnierite/granite",
+        "weight": 40
+      },
+      {
+        "block": "tfc:ore/rich_garnierite/granite",
+        "weight": 25
+      }
+    ],
+    "may_replace": [
+      "tfc:rock/raw/granite"
+    ]
+  }
+}

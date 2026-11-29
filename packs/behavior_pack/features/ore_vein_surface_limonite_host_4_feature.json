@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_surface_limonite_host_4_feature"
+    },
+    "places_block": [
+      {
+        "block": "tfc:ore/poor_limonite/dolomite",
+        "weight": 35
+      },
+      {
+        "block": "tfc:ore/normal_limonite/dolomite",
+        "weight": 40
+      },
+      {
+        "block": "tfc:ore/rich_limonite/dolomite",
+        "weight": 25
+      }
+    ],
+    "may_replace": [
+      "tfc:rock/raw/dolomite"
+    ]
+  }
+}

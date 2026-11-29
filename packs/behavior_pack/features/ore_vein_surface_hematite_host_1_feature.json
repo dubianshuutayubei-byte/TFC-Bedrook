@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_surface_hematite_host_1_feature"
+    },
+    "places_block": [
+      {
+        "block": "tfc:ore/poor_hematite/basalt",
+        "weight": 35
+      },
+      {
+        "block": "tfc:ore/normal_hematite/basalt",
+        "weight": 40
+      },
+      {
+        "block": "tfc:ore/rich_hematite/basalt",
+        "weight": 25
+      }
+    ],
+    "may_replace": [
+      "tfc:rock/raw/basalt"
+    ]
+  }
+}

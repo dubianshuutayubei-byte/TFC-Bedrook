@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_montane_native_silver_host_1_feature"
+    },
+    "places_block": [
+      {
+        "block": "tfc:ore/poor_native_silver/diorite",
+        "weight": 70
+      },
+      {
+        "block": "tfc:ore/normal_native_silver/diorite",
+        "weight": 25
+      },
+      {
+        "block": "tfc:ore/rich_native_silver/diorite",
+        "weight": 5
+      }
+    ],
+    "may_replace": [
+      "tfc:rock/raw/diorite"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_surface_native_copper_host_0_feature"
+    },
+    "places_block": [
+      {
+        "block": "tfc:ore/poor_native_copper/rhyolite",
+        "weight": 70
+      },
+      {
+        "block": "tfc:ore/normal_native_copper/rhyolite",
+        "weight": 25
+      },
+      {
+        "block": "tfc:ore/rich_native_copper/rhyolite",
+        "weight": 5
+      },
+      {
+        "block": "tfc:deposit/native_copper/rhyolite",
+        "weight": 10
+      }
+    ],
+    "may_replace": [
+      "tfc:rock/raw/rhyolite"
+    ]
+  }
+}

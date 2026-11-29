@@ -1,0 +1,33 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_ruby_marble_belt_scatter_feature"
+    },
+    "places_feature": "tfc:ore_vein_ruby_marble_belt_aggregate_feature",
+    "distribution": {
+      "iterations": 50,
+      "x": {
+        "distribution": "gaussian",
+        "extent": [
+          -50,
+          50
+        ]
+      },
+      "y": {
+        "distribution": "gaussian",
+        "extent": [
+          -3,
+          3
+        ]
+      },
+      "z": {
+        "distribution": "gaussian",
+        "extent": [
+          -50,
+          50
+        ]
+      }
+    }
+  }
+}

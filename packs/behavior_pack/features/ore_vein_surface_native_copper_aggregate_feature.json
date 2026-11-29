@@ -1,0 +1,14 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:aggregate_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_surface_native_copper_aggregate_feature"
+    },
+    "features": [
+      "tfc:ore_vein_surface_native_copper_host_0_feature",
+      "tfc:ore_vein_surface_native_copper_host_1_feature",
+      "tfc:ore_vein_surface_native_copper_host_2_feature",
+      "tfc:ore_vein_surface_native_copper_host_3_feature"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:aggregate_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_normal_native_silver_aggregate_feature"
+    },
+    "features": [
+      "tfc:ore_vein_normal_native_silver_host_0_feature",
+      "tfc:ore_vein_normal_native_silver_host_1_feature",
+      "tfc:ore_vein_normal_native_silver_host_2_feature",
+      "tfc:ore_vein_normal_native_silver_host_3_feature"
+    ]
+  }
+}

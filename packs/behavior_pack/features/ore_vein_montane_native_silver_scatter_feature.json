@@ -1,0 +1,33 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_montane_native_silver_scatter_feature"
+    },
+    "places_feature": "tfc:ore_vein_montane_native_silver_aggregate_feature",
+    "distribution": {
+      "iterations": 10,
+      "x": {
+        "distribution": "gaussian",
+        "extent": [
+          -10,
+          10
+        ]
+      },
+      "y": {
+        "distribution": "gaussian",
+        "extent": [
+          -10,
+          10
+        ]
+      },
+      "z": {
+        "distribution": "gaussian",
+        "extent": [
+          -10,
+          10
+        ]
+      }
+    }
+  }
+}
