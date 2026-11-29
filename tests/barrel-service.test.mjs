@@ -126,3 +126,11 @@ test("rotten food cannot enter brining recipes",()=>{
  const rottenMeat=createBarrelState({item:{id:"tfc:raw_meat",amount:1,freshness:0},fluidId:"tfc:brine",fluidAmount:125,sealed:true});
  assert.equal(findBarrelRecipe(rottenMeat),null);
 });
+
+test("sealed vinegar pickling marks the output for long-term preservation",()=>{
+ const state=createBarrelState({item:{id:"tfc:vegetable",amount:1,traits:["brined"]},fluidId:"tfc:vinegar",fluidAmount:250,sealed:true});
+ const started=startBarrelJob(state,0);
+ const finished=advanceBarrelState(started.state,3001);
+ assert.ok(finished.output.traits.includes("pickled"));
+ assert.ok(finished.output.traits.includes("preserved_in_vinegar"));
+});
