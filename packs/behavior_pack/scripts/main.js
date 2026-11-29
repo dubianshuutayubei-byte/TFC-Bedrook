@@ -2,6 +2,8 @@ import { world, system } from "@minecraft/server";
 import { showMainMenu } from "./ui/main-menu.js";
 import { initializeGameplay } from "./gameplay-runtime.js";
 import { createPlayerState, deserializePlayerState, serializePlayerState, advancePlayerNeeds } from "./core/player-state-service.mjs";
+import { recordRuntimeTask, formatRuntimeDiagnostics } from "./core/runtime-diagnostics.mjs";
+import { runRuntimeSelfTests } from "./runtime-self-tests.mjs";
 
 initializeGameplay();
 
@@ -27,6 +29,8 @@ world.afterEvents.playerSpawn.subscribe((event) => {
 });
 
 system.runInterval(() => {
+  const startedAt = Date.now();
+  let failed = false;
   const nowTick = system.currentTick;
   for (const player of world.getAllPlayers()) {
     try {
@@ -38,14 +42,28 @@ system.runInterval(() => {
       const next = advancePlayerNeeds(state, elapsedTicks, nowTick);
       player.setDynamicProperty(PLAYER_STATE_KEY, serializePlayerState(next));
     } catch (error) {
+      failed = true;
       console.warn("[TFC-Bedrook] Player needs update failed:", error);
     }
   }
+  recordRuntimeTask("player-needs-interval", startedAt, failed);
 }, NEEDS_UPDATE_INTERVAL_TICKS);
 
 world.afterEvents.scriptEventReceive.subscribe((event) => {
-  if (event.id !== MENU_EVENT_ID) return;
   const player = event.sourceEntity;
   if (!player || player.typeId !== "minecraft:player") return;
-  void showMainMenu(player);
+  if (event.id === "tfc:diagnostics") {
+    player.sendMessage("§6[TFC-Bedrook] Runtime diagnostics\\n" + formatRuntimeDiagnostics());
+    return;
+  }
+  if (event.id === "tfc:selftest") {
+    const results = runRuntimeSelfTests();
+    const passed = results.filter((result) => result.ok).length;
+    const failed = results.filter((result) => !result.ok);
+    player.sendMessage("§6[TFC-Bedrook] Self-test: " + passed + "/" + results.length + " passed");
+    for (const result of failed) player.sendMessage("§cFAIL " + result.name + ": " + result.error);
+    if (failed.length === 0) player.sendMessage("§a基礎サービスの自己診断に成功しました。実際のブロック・Entity操作テストは別途必要です。");
+    return;
+  }
+  if (event.id === MENU_EVENT_ID) void showMainMenu(player);
 });
