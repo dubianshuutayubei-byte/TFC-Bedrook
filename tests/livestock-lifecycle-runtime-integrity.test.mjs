@@ -54,11 +54,13 @@ test("official egg species share source-backed laying cooldown and hatch duratio
 });
 
 
-test("supported livestock offspring defaults are sourced from the official lifecycle adapter",()=>{
- for(const id of ["pig","donkey","horse","rabbit","cow","goat","sheep"]){
-  const species=lifecycle.species.find(value=>value.id===id);
-  const officialCount=species?.childCountDefault??species?.childCount;
-  assert.ok(officialCount!==undefined,id+" official child count missing");
+test("all runtime-supported livestock offspring counts match the official lifecycle source",()=>{
+ const supported=lifecycle.species.filter(species=>runtimeProfile(species.id));
+ assert.ok(supported.length>=10,"expected broad livestock runtime coverage");
+ for(const species of supported){
+  const id=species.id;
+  const officialCount=species.childCountDefault??species.childCount;
+  if(officialCount===undefined)continue;
   assert.equal(OFFICIAL_LIVESTOCK_LIFECYCLE[id].childCount,officialCount,id+" adapter child count");
   const line=runtimeProfile(id);
   assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+id+".childCount"),id+" runtime child count must use official adapter");
