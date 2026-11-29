@@ -18,6 +18,7 @@ import { addCompostInput, advanceComposterState, calculateComposterReadyTicks, c
 import { addBarrelFluid, addBarrelItem, advanceBarrelState, collectBarrelFluid, collectBarrelOutput, createBarrelState, removeBarrelItem, startBarrelJob, toggleBarrelSeal } from "./core/barrel-service.mjs";
 import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armadillo-service.mjs";
 import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
+import { sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
 import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
 import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms } from "./core/climate-service.mjs";
@@ -1567,16 +1568,16 @@ function sampleAnimalEnvironment(entity,profile=null){
  try{currentBlock=dimension.getBlock(blockLocation);brightness=currentBlock?.getLightLevel()??null;}catch{}
  try{groundBlock=dimension.getBlock({x:blockLocation.x,y:blockLocation.y-1,z:blockLocation.z});}catch{}
  const currentId=currentBlock?.typeId??"";
- const inWater=currentBlock?.isLiquid===true||currentId==="minecraft:water"||currentId==="minecraft:flowing_water";
+ const aquaticColumn=sampleLocalWaterColumn(position=>dimension.getBlock(position),blockLocation);
+ const inWater=aquaticColumn.inWater||currentBlock?.isLiquid===true||currentId==="minecraft:water"||currentId==="minecraft:flowing_water";
  const validSpawnGround=!!groundBlock&&!groundBlock.isAir&&!groundBlock.isLiquid;
  const onGround=validSpawnGround&&!inWater;
  const terrain=/mountain|windswept|peaks|highlands/.test(biomeId)?"highlands":/plains|savanna/.test(biomeId)?"plains":/forest|taiga|jungle/.test(biomeId)?"forest":"other";
- const waterType=/ocean|beach/.test(biomeId)?"saltwater":"freshwater";
- // Forest density costs up to 75 block lookups. Only sample it for species
- // whose official TFC habitat profile actually constrains forest density.
+ // Biome-name salinity is only a coarse hint; it is not a measured fluid property.
+ const waterTypeHint=/ocean|beach/.test(biomeId)?"saltwater":/river|swamp|lake/.test(biomeId)?"freshwater":"unknown";
+ // The column sample is bounded and reports only contiguous liquid blocks actually observed.
  // Do not synthesize groundwater, rainfall, or forest density from biome names.
- // The 1.21 habitat evaluator reports these source-required measurements as missing.
- return {y:blockLocation.y,seaLevel:63,month:tfcMonthFromDay(world.getDay()),onGround,inWater,validSpawnGround,temperatureC:currentTemperatureC(blockLocation.y,biomeId,blockLocation.z),belowSeaLevel:Math.max(0,63-blockLocation.y),brightness,terrain,waterType,biomeId};
+ return {y:blockLocation.y,seaLevel:63,month:tfcMonthFromDay(world.getDay()),onGround,inWater,validSpawnGround,aquaticColumnDepth:aquaticColumn.depth,aquaticSurfaceY:aquaticColumn.surfaceY,aquaticBottomY:aquaticColumn.bottomY,temperatureC:currentTemperatureC(blockLocation.y,biomeId,blockLocation.z),belowSeaLevel:Math.max(0,63-blockLocation.y),brightness,terrain,waterTypeHint,biomeId};
 }
 function validateNaturalFaunaSpawn(event){
  if(event?.cause!=="Spawned")return;
