@@ -8,7 +8,8 @@ import {
   isFaunaPredatorOf,
   isFaunaThreatenedBy,
   normalizeFaunaSpeciesId,
-  getFaunaEscapeImpulse
+  getFaunaEscapeImpulse,
+  getNearestFaunaCandidate
 } from "../packs/behavior_pack/scripts/core/fauna-ecology-service.mjs";
 
 const roster = JSON.parse(readFileSync(new URL("../packs/behavior_pack/data/fauna-roster.json", import.meta.url), "utf8"));
@@ -151,4 +152,27 @@ test("fauna escape impulse moves upward from a threat directly below", () => {
 
 test("fauna escape impulse safely handles missing location data", () => {
   assert.equal(getFaunaEscapeImpulse(null, { location: { x: 0, y: 0, z: 0 } }), null);
+});
+
+test("fauna ecology selects the nearest candidate in three-dimensional space", () => {
+  const origin = { location: { x: 0, y: 0, z: 0 } };
+  const farther = { id: "farther", location: { x: 1.5, y: 0, z: 0 } };
+  const nearer = { id: "nearer", location: { x: 0, y: 0, z: 0.5 } };
+  assert.equal(getNearestFaunaCandidate(origin, [farther, nearer], 1.8), nearer);
+});
+
+test("fauna nearest-candidate selection includes vertical distance and respects radius", () => {
+  const origin = { location: { x: 0, y: 0, z: 0 } };
+  const high = { id: "high", location: { x: 0, y: 4, z: 0 } };
+  const low = { id: "low", location: { x: 0, y: 0.5, z: 0 } };
+  assert.equal(getNearestFaunaCandidate(origin, [high, low], 1), low);
+  assert.equal(getNearestFaunaCandidate(origin, [high], 1), null);
+});
+
+test("fauna nearest-candidate selection ignores malformed candidates", () => {
+  const origin = { location: { x: 0, y: 0, z: 0 } };
+  const malformed = { id: "bad", location: { x: NaN, y: 0, z: 0 } };
+  const valid = { id: "valid", location: { x: 0.25, y: 0, z: 0 } };
+  assert.equal(getNearestFaunaCandidate(origin, [malformed, valid], 1), valid);
+  assert.equal(getNearestFaunaCandidate(origin, [valid], -1), null);
 });
