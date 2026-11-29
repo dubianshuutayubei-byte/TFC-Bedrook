@@ -17,7 +17,7 @@ import { getStationRecipes } from "./core/processing-recipes.mjs";
 import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armadillo-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
 import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
-import { calculateAmbientTemperatureC, getBiomeClimateProfile } from "./core/climate-service.mjs";
+import { calculateAmbientTemperatureC, getBiomeClimateProfile, getTfcCalendarDate } from "./core/climate-service.mjs";
 import { findMatchingAlloys } from "./core/metal-service.mjs";
 import { classifyTemperature, coolItemTemperature } from "./core/heat-service.mjs";
 import { summarizeOreSamples } from "./core/geology-service.mjs";
@@ -756,6 +756,7 @@ async function cropInteract(player,clicked){
  const quality=Math.max(0,Math.min(1,Number(readWorldState(posKey(block,"crop_quality"),1))||0));
  const soil=readSoil(block.below());
  const temperature=temperatureAt(block.dimension,block.location);
+ const calendar=getTfcCalendarDate(((world.getDay()%96)+96)%96);
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperature},soil);
  const stageNames=["発芽前","成長初期","成長中","成熟"];
  const name=({wheat:"小麦",maize:"トウモロコシ",potato:"ジャガイモ",barley:"大麦",oat:"オーツ麦",rye:"ライ麦",beet:"ビーツ",cabbage:"キャベツ",carrot:"ニンジン",garlic:"ニンニク",onion:"タマネギ",squash:"カボチャ",lentils:"レンズ豆",soybean:"大豆",peanuts:"落花生",rice:"米",cassava:"キャッサバ",green_beans:"インゲン",pumpkin:"カボチャ",melon:"メロン",tomato:"トマト",red_bell_pepper:"赤パプリカ",yellow_bell_pepper:"黄パプリカ",alfalfa:"アルファルファ",canola:"カノーラ",radish:"ラディッシュ",sugarcane:"サトウキビ",jute:"ジュート",papyrus:"パピルス"})[cropType]??cropType;
@@ -775,6 +776,8 @@ async function cropInteract(player,clicked){
   "段階: "+(stageNames[Math.max(0,Math.min(3,age))]??"不明"),
   "次の成長まで: "+Math.floor(progress)+"%",
   "収穫品質: "+Math.floor(quality*100)+"%",
+  "",
+  "暦: "+calendar.monthName+" "+calendar.dayOfMonth+"日・"+calendar.season,
   "",
   "環境",
   "現在気温: "+temperature.toFixed(1)+"°C",
