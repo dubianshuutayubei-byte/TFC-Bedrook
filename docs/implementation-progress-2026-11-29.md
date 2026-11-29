@@ -865,3 +865,9 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - gameplay-runtime.js の地質調査具は、従来のバニラ鉱石に加えてTFCの鉱石/鉱床ブロックも走査し、日本語の鉱物名で集計する。
 - これは既に配置されたブロックの周辺スキャンであり、未生成鉱脈を予測したり、Java TFCのprospecting算法を完全再現したりする機能ではない。
 - GitHub Actions run 46245668998: Node.js 22 / 24 の両方でJSON・manifest・script・API baseline・reference audit・607+ tests・Bedrock pack build・reference graph build が成功。
+
+
+## 鉱脈置換ブロック決定ロジック（2026-11-29）
+- geology-service.mjs に resolveOreVeinBlockPlacement() を追加。地層プロファイルから母岩を決め、公式鉱脈のY/母岩/配置グループ条件と形状サンプルを評価し、配置確率ロール後に replacementGroups の重み付き出力ブロックを選ぶ。
+- 乱数関数を注入可能にし、CIで再現可能なテストを追加。母岩・地質条件が不適合、形状外、配置ロール失敗の場合は配置せず理由を返す。
+- 現段階は純粋関数による「1ブロックの配置候補決定」。ワールドチャンク走査、チャンクシード由来の決定論的乱数、Bedrock Feature/Feature Rule登録、実際のブロック書き込みは未接続。ゲーム内鉱脈生成完了とは扱わない。
