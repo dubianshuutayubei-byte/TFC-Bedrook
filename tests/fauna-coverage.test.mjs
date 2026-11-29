@@ -55,7 +55,7 @@ test("custom freshwater fish expose Bedrock bucket capture", () => {
   const customFish = archetypes.species.filter(
     (entry) => entry.archetype === "freshwater_fish" && entry.bedrockStatus === "custom_entity_scaffold"
   );
-  assert.equal(customFish.length, 15);
+  assert.equal(customFish.length, 16);
   for (const fish of customFish) {
     const entity = readJson(`../packs/behavior_pack/entities/${fish.id}.json`);
     assert.deepEqual(entity["minecraft:entity"]?.components?.["minecraft:bucketable"], {});
