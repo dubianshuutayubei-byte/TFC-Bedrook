@@ -151,3 +151,23 @@ export function getProspectingOreBlockMap(){
  }
  return Object.freeze(result);
 }
+
+
+/**
+ * Resolve one deterministic-testable ore block placement decision.
+ * The first random draw is the geometric placement roll; the second selects
+ * among source replacement outputs using their declared weights. Callers
+ * still own chunk seeding, coordinate iteration, and actual dimension writes.
+ */
+export function resolveOreVeinBlockPlacement(veinId,shape,rockColumn,options={}){
+ const {random=Math.random,...sample}=options;
+ if(typeof random!=="function")throw new TypeError("random must be a function");
+ const evaluation=evaluateOreVeinBlockCandidate(veinId,shape,rockColumn,sample);
+ if(!evaluation.candidate)return {...evaluation,placed:false,blockId:null};
+ const placementRoll=Number(random());
+ if(!Number.isFinite(placementRoll)||placementRoll<0||placementRoll>=1)throw new RangeError("random must return a number in [0, 1)");
+ if(placementRoll>=evaluation.chance)return {...evaluation,placed:false,blockId:null,reason:"placement_roll_failed"};
+ const blockId=chooseOreReplacementBlock(evaluation.profile,evaluation.host.blockId,random);
+ if(!blockId)return {...evaluation,placed:false,blockId:null,reason:"missing_replacement_rule"};
+ return {...evaluation,placed:true,blockId,reason:null};
+}
