@@ -282,3 +282,14 @@
 - 追加した純粋関数の境界テストを実装。Bedrock 26.60実機UI確認は未実施。
 
 - `tests/crop-profile-registration.test.mjs` を追加。29種すべてがBedrock作物ブロックの `tfc:crop_type` 状態に登録されていること、気温/水分/種/収穫物定義の欠落、種ID重複、特殊条件の宣言を監査する。
+
+
+## 農業修正：Biome由来の土壌特性を耕作土へ接続（2026-11-29）
+- 既存のBiome推定関数が用意されていた一方、実際のreadSoilでは呼び出されず、耕作土の肥沃度が既定値entisol、地域降水倍率が1.0のまま固定される経路を確認。
+- 耕作土の初期読み込み時に、その座標のBiome IDから肥沃度クラスと地域降水倍率を推定するよう修正。
+- ワールドに保存済みのfertilityClass / rainfallMultiplierはBiome推定値より優先し、プレイ中に土壌特性が勝手に再分類されないようにした。
+- 取得失敗時はminecraft:plainsを安全なフォールバックとして使用。
+- tests/agriculture-biome-runtime-wiring.test.mjsを追加し、Biome取得、保存値優先、推定関数の接続を静的監査。
+- これにより肥沃度クラスが肥料効果へ、地域降水倍率が雨天時の土壌水分回復へ実際に反映される。
+- Biome IDに基づく近似であり、TFC Javaの土壌マップ・長期降水量分布の完全再現ではない。
+- Node.jsテストとBedrock 26.60実機動作は、この変更時点では未実行・未確認。
