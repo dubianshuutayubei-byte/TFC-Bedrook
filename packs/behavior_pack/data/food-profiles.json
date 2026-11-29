@@ -346,6 +346,18 @@
       "cooked": true,
       "preservation": "smoked",
       "notes": "燻製保存（燻製処理。単なる加熱調理とは別方式）"
+    },
+    {
+      "id": "cheese",
+      "displayName": "チーズ",
+      "nutrition": {
+        "dairy": 20
+      },
+      "hydration": 0,
+      "baseDecayPerHour": 0.06,
+      "cooked": false,
+      "preservation": "fermented",
+      "notes": "樽で凝乳を熟成して作る乳製品。栄養・腐敗値はBedrook仮設定。"
     }
   ],
   "notes": [
