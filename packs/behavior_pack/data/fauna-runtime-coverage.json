@@ -307,6 +307,8 @@
       "air_and_water_breathing",
       "targets_custom_freshwater_fish_via_tfc_prey_family",
       "targets_vanilla_fish_via_fish_family",
+      "official_freshwater_fish_roster_connected_to_runtime_predator_prey_table",
+      "fish_reverse_threat_response_includes_crocodile",
       "in_game_hunting_and_navigation_unverified"
     ]
   }
