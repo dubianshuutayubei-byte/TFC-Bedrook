@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, evaluateOreVeinInRockColumn, evaluateOreVeinBlockCandidate, getOreVeinProfiles, getEligibleOreVeinProfiles } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
+import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, evaluateOreVeinInRockColumn, evaluateOreVeinBlockCandidate, chooseOreReplacementBlock, getOreVeinProfiles, getEligibleOreVeinProfiles } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
 import { createOreVeinShape, sampleOreVeinPlacementChance } from "../packs/behavior_pack/scripts/core/ore-vein-geometry.mjs";
 
 test("rock layer is selected by depth", () => {
@@ -210,4 +210,14 @@ test("ore vein block candidate requires eligible geology and positive source sha
  const wrongHeight=evaluateOreVeinBlockCandidate("normal_native_gold",shape,column,{depth:5,sourceY:100,placementGroup:"veins"});
  assert.equal(wrongHeight.candidate,false);
  assert.equal(wrongHeight.reason,"outside_vertical_range");
+});
+
+test("weighted ore replacement rules select poor, normal and rich blocks deterministically",()=>{
+ const profile=getOreVeinProfiles().find(entry=>entry.id==="normal_native_gold");
+ const host="tfc:rock/raw/granite";
+ assert.equal(chooseOreReplacementBlock(profile,host,()=>0.34),"tfc:ore/poor_native_gold/granite");
+ assert.equal(chooseOreReplacementBlock(profile,host,()=>0.35),"tfc:ore/normal_native_gold/granite");
+ assert.equal(chooseOreReplacementBlock(profile,host,()=>0.75),"tfc:ore/rich_native_gold/granite");
+ assert.equal(chooseOreReplacementBlock(profile,"tfc:rock/raw/chalk",()=>0.5),null);
+ assert.throws(()=>chooseOreReplacementBlock(profile,host,()=>1),RangeError);
 });
