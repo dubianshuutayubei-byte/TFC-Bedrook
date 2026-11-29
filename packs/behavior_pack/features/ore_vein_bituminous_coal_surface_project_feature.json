@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.20",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_bituminous_coal_surface_project_feature"
+    },
+    "places_feature": "tfc:ore_vein_bituminous_coal_surface_offset_feature",
+    "project_input_to_floor": true,
+    "distribution": {
+      "iterations": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}
