@@ -34,7 +34,6 @@
       "unfired_small_vessel",
       "small_vessel",
       "vinegar_vessel",
-      "alcohol_vessel",
       "curdled_milk_vessel",
       "salt_water_vessel",
       "milk_vinegar_vessel"
@@ -176,7 +175,6 @@
     "密封樽の加工状態、液体量、食品特性を保存する専用加工サービスを追加。"
   ],
   "registeredIdentifiers": [
-    "tfc:alcohol_vessel",
     "tfc:alfalfa",
     "tfc:alfalfa_seed",
     "tfc:anvil",
@@ -306,7 +304,7 @@
   ],
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
-    "registeredItemCount": 124,
+    "registeredItemCount": 122,
     "registeredBlockCount": 16,
     "plannedButUnregistered": [
       "tfc:stone",
