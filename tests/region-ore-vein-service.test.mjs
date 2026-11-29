@@ -58,3 +58,25 @@ test("regional ore planning rejects excessive candidate volumes", () => {
     bounds: { minX: 0, maxX: 20, minY: 0, maxY: 20, minZ: 0, maxZ: 20 },
   }), /volume must be between 1 and 4096/);
 });
+
+test("regional ore planning rejects inverted bounds on every axis", () => {
+  for (const invalidBounds of [
+    { minX: 1, maxX: 0, minY: 0, maxY: 1, minZ: 0, maxZ: 1 },
+    { minX: 0, maxX: 1, minY: 1, maxY: 0, minZ: 0, maxZ: 1 },
+    { minX: 0, maxX: 1, minY: 0, maxY: 1, minZ: 1, maxZ: 0 },
+    { minX: 1, maxX: 0, minY: 1, maxY: 0, minZ: 0, maxZ: 1 },
+  ]) {
+    assert.throws(() => createRegionalOreVeinPlan(environment, {
+      sourceY: -20, surfaceY: 64, origin, bounds: invalidBounds,
+    }), /minimum must not exceed maximum/);
+  }
+});
+
+test("regional ore planning rejects invalid seed and vein ID collection", () => {
+  assert.throws(() => createRegionalOreVeinPlan(environment, {
+    sourceY: -20, surfaceY: 64, origin, bounds, seed: Number.NaN,
+  }), /seed must be finite/);
+  assert.throws(() => createRegionalOreVeinPlan(environment, {
+    sourceY: -20, surfaceY: 64, origin, bounds, veinIds: "bituminous_coal",
+  }), /veinIds must be an array or null/);
+});
