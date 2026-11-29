@@ -338,7 +338,7 @@
       "id": "octopoteuthis",
       "placement": "in_water",
       "maxBrightness": 0,
-      "distanceBelowSeaLevel": 33
+      "distanceBelowSeaLevel": 40
     },
     {
       "id": "orca",
