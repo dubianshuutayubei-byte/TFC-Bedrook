@@ -1,0 +1,33 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:biome": {
+    "description": {
+      "identifier": "tfc:river"
+    },
+    "components": {
+      "minecraft:climate": {
+        "temperature": 0.5,
+        "downfall": 0.6
+      },
+      "minecraft:replace_biomes": {
+        "replacements": [
+          {
+            "dimension": "minecraft:overworld",
+            "targets": [
+              "river",
+              "frozen_river"
+            ],
+            "amount": 1,
+            "noise_frequency_scale": 4
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "tfc_veins",
+          "tfc_river_veins"
+        ]
+      }
+    }
+  }
+}

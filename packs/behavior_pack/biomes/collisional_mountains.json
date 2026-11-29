@@ -1,0 +1,35 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:biome": {
+    "description": {
+      "identifier": "tfc:collisional_mountains"
+    },
+    "components": {
+      "minecraft:climate": {
+        "temperature": 0.45,
+        "downfall": 0.65
+      },
+      "minecraft:replace_biomes": {
+        "replacements": [
+          {
+            "dimension": "minecraft:overworld",
+            "targets": [
+              "jagged_peaks",
+              "stony_peaks",
+              "windswept_gravelly_hills"
+            ],
+            "amount": 0.22,
+            "noise_frequency_scale": 2.5
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "tfc_veins",
+          "tfc_montane_veins",
+          "tfc_collisional_mountains_veins"
+        ]
+      }
+    }
+  }
+}

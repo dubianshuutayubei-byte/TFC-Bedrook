@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "TerraFirmaCraft/TerraFirmaCraft",
+    "branch": "1.21.x",
+    "path": "src/main/resources/data/tfc/worldgen/biome"
+  },
+  "targetBedrock": "1.26.60",
+  "status": "partial_replacement_profiles_not_full_terrain_generation",
+  "note": "Java biome feature-tag membership is preserved. Bedrock vanilla target mappings are controlled approximations; replacement changes biome identity and tags, not continental terrain height or mountain carving.",
+  "profiles": [
+    {
+      "id": "collisional_mountains",
+      "sourceBiome": "collisional_mountains",
+      "tags": [
+        "tfc_veins",
+        "tfc_montane_veins",
+        "tfc_collisional_mountains_veins"
+      ],
+      "targets": [
+        "jagged_peaks",
+        "stony_peaks",
+        "windswept_gravelly_hills"
+      ],
+      "amount": 0.22,
+      "noiseFrequencyScale": 2.5,
+      "temperature": 0.45,
+      "downfall": 0.65
+    },
+    {
+      "id": "old_mountains",
+      "sourceBiome": "old_mountains",
+      "tags": [
+        "tfc_veins",
+        "tfc_montane_veins",
+        "tfc_kaolin_veins"
+      ],
+      "targets": [
+        "windswept_hills",
+        "windswept_forest",
+        "stony_peaks"
+      ],
+      "amount": 0.18,
+      "noiseFrequencyScale": 2.5,
+      "temperature": 0.4,
+      "downfall": 0.6
+    },
+    {
+      "id": "rolling_hills",
+      "sourceBiome": "rolling_hills",
+      "tags": [
+        "tfc_veins",
+        "tfc_kaolin_veins"
+      ],
+      "targets": [
+        "forest",
+        "birch_forest",
+        "taiga",
+        "meadow"
+      ],
+      "amount": 0.16,
+      "noiseFrequencyScale": 3,
+      "temperature": 0.65,
+      "downfall": 0.7
+    },
+    {
+      "id": "highlands",
+      "sourceBiome": "highlands",
+      "tags": [
+        "tfc_veins",
+        "tfc_kaolin_veins"
+      ],
+      "targets": [
+        "meadow",
+        "windswept_hills",
+        "windswept_forest"
+      ],
+      "amount": 0.18,
+      "noiseFrequencyScale": 2.8,
+      "temperature": 0.5,
+      "downfall": 0.65
+    },
+    {
+      "id": "plateau",
+      "sourceBiome": "plateau",
+      "tags": [
+        "tfc_veins",
+        "tfc_kaolin_veins"
+      ],
+      "targets": [
+        "savanna_plateau",
+        "wooded_badlands",
+        "windswept_hills"
+      ],
+      "amount": 0.18,
+      "noiseFrequencyScale": 3,
+      "temperature": 0.7,
+      "downfall": 0.4
+    },
+    {
+      "id": "mountains",
+      "sourceBiome": "mountains",
+      "tags": [
+        "tfc_veins",
+        "tfc_montane_veins"
+      ],
+      "targets": [
+        "jagged_peaks",
+        "frozen_peaks",
+        "stony_peaks",
+        "snowy_slopes"
+      ],
+      "amount": 0.2,
+      "noiseFrequencyScale": 2.4,
+      "temperature": 0.25,
+      "downfall": 0.7
+    },
+    {
+      "id": "glaciated_mountains",
+      "sourceBiome": "glaciated_mountains",
+      "tags": [
+        "tfc_veins",
+        "tfc_montane_veins"
+      ],
+      "targets": [
+        "frozen_peaks",
+        "snowy_slopes",
+        "grove"
+      ],
+      "amount": 0.24,
+      "noiseFrequencyScale": 2.2,
+      "temperature": 0.05,
+      "downfall": 0.8
+    },
+    {
+      "id": "river",
+      "sourceBiome": "river",
+      "tags": [
+        "tfc_veins",
+        "tfc_river_veins"
+      ],
+      "targets": [
+        "river",
+        "frozen_river"
+      ],
+      "amount": 1,
+      "noiseFrequencyScale": 4,
+      "temperature": 0.5,
+      "downfall": 0.6
+    }
+  ]
+}
