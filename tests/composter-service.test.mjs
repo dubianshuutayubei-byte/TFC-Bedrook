@@ -75,7 +75,7 @@ test("compost tiers only expose items present in the Bedrock registry",()=>{
   assert.deepEqual(classifyCompostInput("tfc:wood_ash"),{type:"brown",amount:2});
   assert.deepEqual(classifyCompostInput("tfc:jute_fiber"),{type:"brown",amount:4});
   assert.deepEqual(classifyCompostInput("tfc:red_bell_pepper"),{type:"none",amount:0});
-  assert.deepEqual(classifyCompostInput("tfc:flower_cutting"),{type:"none",amount:0});
+  assert.deepEqual(classifyCompostInput("tfc:flower_cutting"),{type:"green",amount:1});
 });
 
 test("all registered grain crops use the medium green tier",()=>{
