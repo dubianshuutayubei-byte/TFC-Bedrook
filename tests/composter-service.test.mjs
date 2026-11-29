@@ -15,7 +15,7 @@ test("compost input tiers follow TFC and brown inputs take precedence",()=>{
   assert.deepEqual(classifyCompostInput("minecraft:flowering_azalea_leaves"),{type:"brown",amount:1});
   assert.deepEqual(classifyCompostInput("minecraft:hanging_roots"),{type:"brown",amount:1});
   assert.deepEqual(classifyCompostInput("tfc:smoked_meat"),{type:"poison",amount:0});
-  assert.deepEqual(classifyCompostInput("minecraft:beef"),{type:"poison",amount:0});\n  assert.deepEqual(classifyCompostInput("tfc:smoked_meat"),{type:"poison",amount:0});\n  assert.deepEqual(classifyCompostInput("minecraft:azalea_leaves"),{type:"brown",amount:1});
+  assert.deepEqual(classifyCompostInput("minecraft:beef"),{type:"poison",amount:0});
 });
 
 test("compost amounts cap at sixteen and stages reflect fill level",()=>{
