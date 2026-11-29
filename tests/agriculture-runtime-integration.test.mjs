@@ -40,3 +40,12 @@ test("crop harvest UI rechecks maturity after the form closes", () => {
   assert.match(runtime, /const currentAge=Number\(block\.permutation\.getState\("tfc:age"\)\?\?0\)/);
   assert.match(runtime, /if\(currentAge!==3\)\{player\.sendMessage\("§e収穫前に作物の状態が変化しました。"\);return;\}/);
 });
+
+test("soil runtime scales rain, evaporation and irrigation by elapsed in-game time",()=>{
+  assert.match(runtime,/const nowGameTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
+  assert.match(runtime,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
+  assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours,soil\.rainfallMultiplier\)/);
+  assert.match(runtime,/advanceSoilHydration\(soil,elapsedHours,/);
+  assert.match(runtime,/next\.hydration\+0\.5\*elapsedHours/);
+  assert.match(runtime,/next\.lastUpdateGameTick=nowGameTick/);
+});
