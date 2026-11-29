@@ -2,8 +2,7 @@ export const BARREL_CAPACITY_MB = 1000;
 export const BARREL_RECIPES = Object.freeze([
  Object.freeze({id:"tfc:jute_fiber",inputType:"tfc:jute",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:jute_fiber",outputItemAmount:1,durationTicks:7200,requiresSeal:true}),
  Object.freeze({id:"tfc:sugar",inputType:"tfc:sugarcane",fluidId:"tfc:water",fluidAmount:600,requiredTraits:[],forbiddenTraits:[],requiresFresh:true,outputType:"minecraft:sugar",outputItemAmount:1,durationTicks:7200,requiresSeal:true}),
- Object.freeze({id:"tfc:tannin_oak",inputType:"minecraft:oak_log",fluidId:"tfc:water",fluidAmount:1000,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:tannin",outputFluidAmount:1000,durationTicks:7200,requiresSeal:true}),
- Object.freeze({id:"tfc:tannin_birch",inputType:"minecraft:birch_log",fluidId:"tfc:water",fluidAmount:1000,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:tannin",outputFluidAmount:1000,durationTicks:7200,requiresSeal:true}),
+ Object.freeze({id:"tfc:tannin_logs",inputType:"items",inputItems:["tfc:wood/log/birch","tfc:wood/wood/birch","tfc:wood/log/chestnut","tfc:wood/wood/chestnut","tfc:wood/log/douglas_fir","tfc:wood/wood/douglas_fir","tfc:wood/log/hickory","tfc:wood/wood/hickory","tfc:wood/log/maple","tfc:wood/wood/maple","tfc:wood/log/oak","tfc:wood/wood/oak","tfc:wood/log/sequoia","tfc:wood/wood/sequoia"],fluidId:"tfc:water",fluidAmount:1000,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:tannin",outputFluidAmount:1000,durationTicks:7200,requiresSeal:true}),
  Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],requiresFresh:true,outputType:"same",outputTrait:"brined",durationTicks:3600,requiresSeal:true}),
  Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],requiresFresh:true,outputType:"same",outputTrait:"pickled",durationTicks:3600,requiresSeal:true}),
  Object.freeze({id:"tfc:curdle_milk",inputType:null,fluidId:"tfc:milk_vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:curdled_milk",outputFluidAmount:1,durationTicks:14400,requiresSeal:true}),
@@ -27,6 +26,7 @@ export function validateBarrelRecipeCatalog(recipes=BARREL_RECIPES) {
   if(recipe.requiresSeal!==true)errors.push(`${at}: sealed recipe must require sealing`);
   if(recipe.inputType!==null&&typeof recipe.inputType!=="string")errors.push(`${at}: invalid input type`);
   if(recipe.inputType==="food"&&!(FOOD_INPUTS instanceof Set))errors.push(`${at}: food input registry unavailable`);
+  if(recipe.inputType==="items"&&(!Array.isArray(recipe.inputItems)||recipe.inputItems.length===0||recipe.inputItems.some(id=>typeof id!=="string"||!/^([a-z0-9_.-]+):[a-z0-9_./-]+$/.test(id))))errors.push(`${at}: invalid item input list`);
   const hasItemOutput=typeof recipe.outputType==="string";
   const hasFluidOutput=typeof recipe.outputFluidId==="string";
   if(hasItemOutput===hasFluidOutput)errors.push(`${at}: define exactly one output type`);
@@ -136,9 +136,11 @@ export function findBarrelRecipe(input) {
   if(recipe.inputType===null&&state.item)return false;
   if(recipe.inputType!==null){
    if(!state.item)return false;
-   if(recipe.inputType!=="food"&&state.item.id!==recipe.inputType)return false;
-   if(recipe.inputItems&&!recipe.inputItems.includes(state.item.id))return false;
-   if(recipe.inputType==="food"&&!FOOD_INPUTS.has(state.item.id))return false;
+   if(recipe.inputType==="items"){
+    if(!recipe.inputItems.includes(state.item.id))return false;
+   }else if(recipe.inputType==="food"){
+    if(!FOOD_INPUTS.has(state.item.id))return false;
+   }else if(state.item.id!==recipe.inputType)return false;
    if(!recipe.requiredTraits.every(t=>state.item.traits.includes(t))||!recipe.forbiddenTraits.every(t=>!state.item.traits.includes(t)))return false;
    if(recipe.requiresFresh&&state.item.freshness<=0)return false;
   }
