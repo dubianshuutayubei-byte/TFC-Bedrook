@@ -79,7 +79,7 @@ test("fauna prey queries return isolated arrays",()=>{
 
 const gameplayRuntime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 test("predator and prey runtime uses one bounded local entity query for both directions",()=>{
- const start=gameplayRuntime.indexOf("function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay){");
+ const start=gameplayRuntime.indexOf("function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbySnapshot=null){");
  const end=gameplayRuntime.indexOf("\nfunction animalTick(entity){",start);
  assert.ok(start>=0&&end>start,"runtime ecology handler must exist");
  const handler=gameplayRuntime.slice(start,end);
@@ -178,7 +178,7 @@ test("fauna cohesion gently centers eligible same-species groups without mixing 
 });
 
 test("nearby fauna scheduler applies throttled low-strength cohesion only to registered social species",()=>{
- const start=gameplayRuntime.indexOf("function runFaunaSocialCohesion(entity,profile){");
+ const start=gameplayRuntime.indexOf("function runFaunaSocialCohesion(entity,profile,nearbySnapshot=null){");
  const end=gameplayRuntime.indexOf("\nfunction tickNearbyFaunaEcology(){",start);
  assert.ok(start>=0&&end>start,"social cohesion handler must exist");
  const handler=gameplayRuntime.slice(start,end);
@@ -373,7 +373,7 @@ test("penguins use the bird-specific social flock range",()=>{
  assert.ok(FAUNA_SOCIAL_SPECIES.includes("penguin"));
  assert.ok(FAUNA_FLOCK_SPECIES.includes("penguin"));
  assert.deepEqual(getFaunaSocialRange("penguin"),{minimumDistance:2,maximumDistance:8,impulseScale:0.018});
- assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile)"));
+ assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile,nearby)"));
 });
 
 
