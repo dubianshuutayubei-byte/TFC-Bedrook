@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "../packs/behavior_pack/scripts/core/official-livestock-lifecycle.mjs";
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const lifecycle=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-animal-lifecycle.json"),"utf8"));
+const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+
+function runtimeProfile(speciesId){
+ return runtime.split("\n").find(line=>line.includes('speciesId:"'+speciesId+'"')||line.includes('speciesId:"'+speciesId+'",'))??"";
+}
+
+test("official lifecycle source and runtime adapter cover every configured livestock species",()=>{
+ const sourceIds=new Set(lifecycle.species.map(species=>species.id));
+ assert.equal(sourceIds.size,lifecycle.species.length,"duplicate official lifecycle species");
+ assert.deepEqual([...sourceIds].sort(),Object.keys(OFFICIAL_LIVESTOCK_LIFECYCLE).sort(),"adapter species inventory must match official lifecycle source");
+ for(const species of lifecycle.species){
+  const adapter=OFFICIAL_LIVESTOCK_LIFECYCLE[species.id];
+  assert.ok(adapter,species.id+" adapter missing");
+  assert.equal(adapter.adultAgeDays,species.adulthoodDays,species.id+" adulthood");
+  assert.equal(adapter.maxUses,species.maxUses,species.id+" max uses");
+  const line=runtimeProfile(species.id);
+  assert.ok(line,species.id+" runtime profile missing");
+  assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+species.id+".adultAgeDays"),species.id+" runtime maturity must use the official adapter");
+  assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+species.id+".maxUses"),species.id+" runtime use limit must use the official adapter");
+  if(species.gestationDays!==undefined&&species.id!=="mule"&&species.id!=="cat"&&species.id!=="dog"){
+   assert.equal(adapter.gestationDays,species.gestationDays,species.id+" gestation adapter");
+   assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+species.id+".gestationDays"),species.id+" runtime gestation must use the official adapter");
+  }
+ }
+});
+
+test("official milk and wool cooldowns are wired to their matching runtime production paths",()=>{
+ for(const species of lifecycle.species.filter(value=>value.product?.kind==="milk"||value.product?.kind==="wool")){
+  const line=runtimeProfile(species.id);
+  assert.ok(line,species.id+" runtime profile missing");
+  assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+species.id+".productCooldownDays"),species.id+" cooldown adapter");
+  assert.match(line,species.product.kind==="milk"?/dairy:true/:/wooly:true/);
+  assert.ok(line.includes("productFamiliarityMin:15"),species.id+" familiarity threshold");
+ }
+});
+
+test("official egg species share source-backed laying cooldown and hatch duration",()=>{
+ for(const species of lifecycle.species.filter(value=>value.product?.kind==="egg")){
+  const line=runtimeProfile(species.id);
+  assert.ok(line,species.id+" runtime profile missing");
+  assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+species.id+".eggLayCooldownDays"),species.id+" laying cooldown adapter");
+  assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+species.id+".hatchDays"),species.id+" hatch duration adapter");
+  assert.ok(line.includes("productFamiliarityMin:15"),species.id+" familiarity threshold");
+ }
+});
