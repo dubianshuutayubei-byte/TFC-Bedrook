@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
+import { applyCropNutrientEffects, applySoilCompost, createSoilState, getSoilFertilityMultiplier } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
+
+const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
+const javaNutrients={
+ cassava:[-0.5,0.4,0.2],green_beans:[-0.8,0.5,0.4],lentils:[-0.8,0.2,0.2],peanuts:[-0.9,0.5,0.5],soybean:[-0.8,0.6,0.3],
+ barley:[0.75,-0.2,-0.2],oat:[1,-0.4,-0.3],rye:[1,-0.2,-0.4],maize:[0.9,-0.25,-0.25],wheat:[1,-0.3,-0.3],rice:[0.4,0.3,0.3],
+ beet:[0.4,0.3,0.5],cabbage:[0.5,0.2,0.4],carrot:[0.5,0.3,0.4],garlic:[0.4,0.2,0.5],onion:[0.4,0.4,0.4],potato:[0.4,0.2,0.6],squash:[0.25,0.45,0.5],
+ tomato:[0.4,0.5,0.6],red_bell_pepper:[0.3,0.4,0.5],yellow_bell_pepper:[0.3,0.4,0.5],pumpkin:[0.4,0.3,0.6],melon:[0.3,0.4,0.65],
+ canola:[-0.3,-0.6,-1],radish:[-0.5,-1,-0.6],alfalfa:[-0.8,-0.5,-0.6],jute:[0.6,0.4,-0.4],papyrus:[0.6,-0.4,0.4],sugarcane:[0.5,0.5,0.5]
+};
+
+test("all 29 crop NPK soil effects preserve Java TFC nutrient direction",()=>{
+ assert.equal(Object.keys(CROP_PROFILES).length,29);
+ assert.equal(Object.keys(javaNutrients).length,29);
+ for(const [crop,values] of Object.entries(javaNutrients)){
+  const effects=CROP_PROFILES[crop].nutrientEffects;
+  for(const [index,key] of ["nitrogen","phosphorus","potassium"].entries()){
+   const javaValue=values[index],bedrockValue=effects[key]??0;
+   assert.equal(Math.sign(bedrockValue),-Math.sign(javaValue),crop+" "+key);
+  }
+ }
+});
+
+test("Java crop climate ranges remain exact for representative cold, warm and flooded crops",()=>{
+ const refs={
+  wheat:{minTemperatureC:-7,maxTemperatureC:22,minHydration:15,maxHydration:85},
+  maize:{minTemperatureC:-7,maxTemperatureC:27,minHydration:50},
+  rice:{minTemperatureC:8,maxTemperatureC:31,minHydration:35},
+  green_beans:{minTemperatureC:-2,maxTemperatureC:25,minHydration:25,maxHydration:90}
+ };
+ for(const [crop,expected] of Object.entries(refs))for(const [key,value] of Object.entries(expected))assert.equal(CROP_PROFILES[crop][key],value,crop+" "+key);
+});
+
+test("legume and cover crop rotation can restore nutrients depleted by grain crops",()=>{
+ let soil=createSoilState({nitrogen:40,phosphorus:40,potassium:40});
+ const wheat=CROP_PROFILES.wheat.nutrientEffects;
+ const legume=CROP_PROFILES.soybean.nutrientEffects;
+ soil=applyCropNutrientEffects(soil,wheat,20);
+ const afterGrain={...soil};
+ soil=applyCropNutrientEffects(soil,legume,20);
+ assert.ok(soil.nitrogen>afterGrain.nitrogen);
+ assert.ok(soil.phosphorus<afterGrain.phosphorus);
+ assert.ok(soil.potassium<afterGrain.potassium);
+ const cover=CROP_PROFILES.alfalfa.nutrientEffects;
+ const beforeCover={...soil};
+ soil=applyCropNutrientEffects(soil,cover,20);
+ assert.ok(soil.nitrogen>beforeCover.nitrogen);
+ assert.ok(soil.phosphorus>beforeCover.phosphorus);
+ assert.ok(soil.potassium>beforeCover.potassium);
+});
+
+test("compost closes the N/K recovery loop while leaving phosphorus unchanged",()=>{
+ const soil=createSoilState({nitrogen:25,phosphorus:42,potassium:30,fertilityClass:"mollisol"});
+ const next=applySoilCompost(soil);
+ assert.equal(next.nitrogen,49);
+ assert.equal(next.phosphorus,42);
+ assert.equal(next.potassium,54);
+ assert.equal(getSoilFertilityMultiplier(soil),1.2);
+});
+
+test("crop nutrient changes and fertilizer are clamped to the physical soil range",()=>{
+ const depleted=applyCropNutrientEffects({nitrogen:0,phosphorus:100,potassium:0},{nitrogen:-2,phosphorus:2,potassium:-1},1);
+ assert.deepEqual([depleted.nitrogen,depleted.phosphorus,depleted.potassium],[0,100,0]);
+});
