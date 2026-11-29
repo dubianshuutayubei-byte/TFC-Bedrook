@@ -380,3 +380,15 @@
 - ゲーム内フィールドガイドとプレイヤーマニュアルに操作・材料量・時間・未実装の皮処理工程を反映。
 - 自動検証：GitHub Actions run 46224726770、513 tests passed / 0 failed。JSON/Manifest検証・JavaScript構文検査も成功。
 - 未完了：Java版のTANNIN_LOGS全タグ、皮の浸漬・脱灰・準備・なめし、アルコール醸造、膠・パピルス・モルタル、染色/脱色、オイル抽出、実機・マルチプレイ検証。
+
+
+## 樽システムのJava版仕様照合・修正（2026-11-29）
+- Java版TFC 1.21.xの `BarrelRecipes.java` と生成済みレシピJSONを直接照合。
+- Java版のゲーム内時間換算に合わせ、3/6/12/24時間の密封加工をそれぞれ3,600/7,200/14,400/28,800tickへ修正（1ゲーム時間=1,200tick）。
+- 加工完了判定を終了tick到達時（`now >= endsAtTick`）に統一。従来は終了tickを1tick超えるまで完了しない境界バグがあった。
+- 「酢漬け」と「酢中保存」を別レシピに分離。酢漬け完了だけでは `preserved_in_vinegar` を付与せず、pickled食品＋酢125mBを追加して3時間密封した場合にのみ付与。樽を開封すると同Traitを解除。
+- チーズ・凝乳・ブライン・ジュート・砂糖・タンニン・パピルスの時間と、保存Traitの遷移を514件のNodeテストで検証。
+- 参照元：Java版 `src/data/java/net/dries007/tfc/data/recipes/BarrelRecipes.java`、生成済み `brined.json` / `beer.json`、`src/main/java/net/dries007/tfc/common/TFCTags.java`。
+- GitHub Actions run 46225066361：JSON/Manifest検証、JavaScript構文検査、Nodeテスト **514/514 PASS**。
+- 未実装：革なめし一式（サイズ別の生皮・浸漬・削り・準備済み皮・革）、膠、モルタル、ライム水、酒類・酢の醸造、染色・脱色、漂白、オイル抽出、全公式液体/素材タグ。今回の更新でこれらを実装済みとは扱わない。
+- 実機でのBedrock 26.60動作、ワールド再起動後の樽ジョブ継続、マルチプレイ同期、液体容器の全組合せは最終検証待ち。
