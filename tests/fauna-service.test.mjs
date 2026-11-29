@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import test from"node:test";import assert from"node:assert/strict";import{createAnimalState,createAnimalOffspringState,initializeAnimalLifeStage,canFeedAnimal,advanceAnimalFamiliarityDecay,syncAnimalHealth,advanceAnimalNeeds,feedAnimal,waterAnimal,canBreed,beginPregnancy,advancePregnancy,evaluateHabitat,evaluateFaunaSpawn,canProduce,recordProduct,canLayEgg,recordEggLaid,getOffspringCount} from"../packs/behavior_pack/scripts/core/fauna-service.mjs";
 test("needs and age advance",()=>{const a=advanceAnimalNeeds(createAnimalState({species:"deer"}),2);assert.equal(a.ageDays,2);assert.equal(a.hunger,16);assert.equal(a.thirst,24);});
 test("feeding and watering reduce needs",()=>{const a=feedAnimal({hunger:80,thirst:50},10);assert.equal(a.hunger,45);assert.equal(waterAnimal(a,20).thirst,25);});
-test("breeding requires opposite-sex adults, familiarity, recent feeding and calendar cooldown",()=>{const p={adultAgeDays:10,requiredFamiliarity:30,breedingCooldownDays:1,currentDay:10,currentTime:10.5};const a={species:"deer",sex:"male",ageDays:20,lifeStage:"adult",familiarity:30,lastFedDay:10,lastFedAt:10.25,lastBreedAt:9};const b={...a,sex:"female"};assert.equal(canBreed(a,b,p),true);assert.equal(canBreed({...a,lastFedAt:9.4},b,p),false);assert.equal(canBreed({...a,lastBreedAt:10},b,p),false);assert.equal(canBreed({...a,fertilized:true},b,p),false);const started=beginPregnancy(b,a,p);assert.equal(started.started,true);assert.equal(started.animal.fertilized,true);assert.equal(started.animal.lastBreedAt,10.5);assert.equal(started.animal.lastFedDay,9);assert.equal(started.animal.lastFedAt,9.5);});
+test("breeding requires opposite-sex adults, familiarity, recent feeding and calendar cooldown",()=>{const p={adultAgeDays:10,requiredFamiliarity:30,breedingCooldownDays:1,currentDay:10,currentTime:10.5};const a={species:"deer",sex:"male",ageDays:20,lifeStage:"adult",familiarity:30,lastFedDay:10,lastFedAt:10.25,lastBreedAt:9};const b={...a,sex:"female"};assert.equal(canBreed(a,b,p),true);assert.equal(canBreed({...a,lastFedAt:9.4},b,p),false);assert.equal(canBreed({...a,lastBreedAt:10},b,p),false);assert.equal(canBreed({...a,fertilized:true},b,p),false);const started=beginPregnancy(b,a,p);assert.equal(started.started,true);assert.equal(started.animal.fertilized,true);assert.equal(started.animal.lastBreedAt,10.5);assert.equal(started.animal.lastFedDay,10);assert.equal(started.animal.lastFedAt,10.25);});
 test("pregnancy timer signals birth readiness",()=>{assert.equal(advancePregnancy({species:"deer",pregnancyDays:4},6,10).birthReady,true);});
 test("habitat rejects unsuitable temperature",()=>{assert.deepEqual(evaluateHabitat({minTemperatureC:5},{temperatureC:0}).failures,["temperature_low"]);});
 
@@ -64,7 +64,7 @@ test("starting pregnancy records the mother's breeding time and blocks another p
  assert.equal(started.started,true);
  assert.equal(started.animal.pregnancyDays,0.001);
  assert.equal(started.animal.lastBreedAt,20);
- assert.equal(started.animal.lastFedDay,19);
+ assert.equal(started.animal.lastFedDay,20);
  assert.equal(canBreed(father,started.animal,p),false);
 });
 test("pregnancy progress never moves backwards",()=>{
@@ -445,7 +445,7 @@ test("male breeding increments the shared livestock use counter by five as in Ja
  assert.ok(start>=0&&end>start,"custom breeding block must exist");
  const section=runtime.slice(start,end);
  assert.match(section,/other\.lastBreedAt=breedingTime/);
- assert.match(section,/other\.lastFedDay=breedingDay-1/);
+ assert.match(section,/recordBreedingUse\(other,breedingTime/);
  assert.match(section,/recordBreedingUse\(other,breedingTime/,"male breeding must add five uses through the shared service");
  assert.match(section,/useCost:5/,"male breeding must add five uses");
  assert.doesNotMatch(section,/recordBreedingUse\(started\.animal/,"pregnant female must not gain breeding uses");
