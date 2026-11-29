@@ -894,3 +894,10 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 ## 地域気候フィールド基盤（2026-11-29）
 - TFC 1.21.x RegionGeneratorの大域温度・降水三角波、沿岸補正、海洋影響、降水季節変動幅の計算を移植。
 - 地域ノイズはOpenSimplex2SではなくBedrock向けvalue-noise FBm近似。Region distance入力も未接続のため、Javaと同一気候分布ではない。
+
+
+## TFC鉱石アイテムと採掘ドロップ接続（2026-11-29）
+- 公式1.21.x Ore/TFCItemsデータから32鉱石分類を基準に、品位別鉱石、通常鉱石、宝石、粉末、小さな鉱石片の計103アイテムIDを登録。日本語表示名を追加。
+- ore-drop-service.mjs は公式鉱脈replacement出力を鉱石アイテムIDへ変換。poor/normal/richの区別、宝石鉱石の未加工鉱石アイテム、鉱床ブロックの自己ドロップ、bituminous coal/lignite/haliteの特殊ドロップを扱う。
+- gameplay-runtime.js の playerBreakBlock から採掘ドロップを生成。haliteは塩粉1～3個。
+- アイコンは既存の石テクスチャを暫定使用。専用鉱石・粉末・宝石アイコン、道具適性/幸運/シルクタッチ、採掘速度、耐久消費は未実装。ゲーム内での採掘動作は未検証。

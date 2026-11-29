@@ -24,7 +24,9 @@ import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalend
 import { findMatchingAlloys } from "./core/metal-service.mjs";
 import { classifyTemperature, coolItemTemperature } from "./core/heat-service.mjs";
 import { summarizeOreSamples, getProspectingOreBlockMap } from "./core/geology-service.mjs";
+import { getOreBlockDropMap } from "./core/ore-drop-service.mjs";
 
+const TFC_ORE_BLOCK_DROPS=getOreBlockDropMap();
 const STATE_KEY="tfc:player_state",PROGRESS_KEY="tfc:knapping_progress";
 const TRACKED_FOOD_CONTAINERS_KEY="tfc:tracked_food_containers";
 const trackedFoodContainers=new Map();
@@ -1465,6 +1467,8 @@ export function initializeGameplay(){
 world.afterEvents.playerBreakBlock.subscribe(event=>{
  const brokenId=event.brokenBlockPermutation?.type?.id,player=event.player;if(!player)return;
  try{
+  const oreDrop=TFC_ORE_BLOCK_DROPS[brokenId];
+  if(oreDrop){const amount=oreDrop.minCount+Math.floor(Math.random()*(oreDrop.maxCount-oreDrop.minCount+1));player.dimension.spawnItem(new ItemStack(oreDrop.itemId,amount),event.block.location);}
   if(brokenId==="tfc:firepit")player.dimension.spawnItem(new ItemStack("tfc:wood_ash",1),event.block.location);
   if(brokenId==="tfc:pumpkin_fruit")player.dimension.spawnItem(new ItemStack("tfc:pumpkin",1),event.block.location);
   if(brokenId==="tfc:melon_fruit")player.dimension.spawnItem(new ItemStack("tfc:melon",1),event.block.location);

@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tfc:ore/lapis_lazuli",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "tfc_stone",
+      "minecraft:display_name": {
+        "value": "ラピスラズリ"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}
