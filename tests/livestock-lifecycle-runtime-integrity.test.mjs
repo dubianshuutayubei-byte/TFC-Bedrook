@@ -88,7 +88,7 @@ test("Bactrian camel wool production is source-confirmed and wired to the wooly 
  assert.equal(camel.product.yieldMax,2);
  assert.equal(camel.product.doubleYieldFamiliarity,0.99);
  const line=runtimeProfile("bactrian_camel");
- assert.ok(line.includes("wooly:true"),"Bactrian camel must use the wool shearing runtime");
+ assert.ok(line.includes('"wooly":true')||line.includes("wooly:true"),"Bactrian camel must use the wool shearing runtime");
  assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE.bactrian_camel.productCooldownDays"));
  assert.match(runtime,/const amount=state\.familiarity>99\?2:1/,"runtime's 0-100 familiarity scale must map the official >0.99 threshold");
 });
