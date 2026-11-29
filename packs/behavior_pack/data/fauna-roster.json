@@ -401,8 +401,8 @@
     {
       "id": "salmon",
       "group": "aquatic",
-      "status": "missing_custom_entity",
-      "note": "Official TFC 1.21.1 registers this species as tfc:salmon using FreshwaterFish; Bedrook currently has only the vanilla minecraft:salmon runtime adapter. The TFC-specific entity, model/client registration and spawn rule are not yet implemented."
+      "status": "custom_entity_state_adapter",
+      "note": "TFC-specific Bedrock Entity, client registration and coarse water spawn rule are present using the vanilla salmon geometry/texture as the visual base. Species-specific movement, fishing response, exact habitat placement and in-game validation remain incomplete."
     },
     {
       "id": "sheep",
