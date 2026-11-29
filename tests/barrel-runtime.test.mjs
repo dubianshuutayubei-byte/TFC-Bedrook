@@ -27,6 +27,8 @@ test("barrel runtime exposes item, fluid, seal, process and output actions",()=>
  assert.match(runtime,/tfc:salt_water/);
  assert.match(runtime,/tfc:milk_bottle/);
  assert.match(runtime,/tfc:milk_vinegar/);
+ assert.match(runtime,/tfc:tannin_vessel/);
+ assert.match(runtime,/tfc:tannin/);
  assert.match(runtime,/9:1/);
 });
 test("barrel preservation vessels and cheese are registered and localized",()=>{
