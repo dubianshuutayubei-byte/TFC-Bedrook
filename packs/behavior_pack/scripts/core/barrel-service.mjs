@@ -26,11 +26,11 @@ export function validateBarrelRecipeCatalog(recipes=BARREL_RECIPES) {
   if(!Number.isInteger(recipe.durationTicks)||recipe.durationTicks<1)errors.push(`${at}: invalid duration`);
   if(recipe.requiresSeal!==true)errors.push(`${at}: sealed recipe must require sealing`);
   if(recipe.inputType!==null&&typeof recipe.inputType!=="string")errors.push(`${at}: invalid input type`);
-  if(recipe.inputType==="food"&&!Array.isArray(FOOD_INPUTS))errors.push(`${at}: food input registry unavailable`);
+  if(recipe.inputType==="food"&&!(FOOD_INPUTS instanceof Set))errors.push(`${at}: food input registry unavailable`);
   const hasItemOutput=typeof recipe.outputType==="string";
   const hasFluidOutput=typeof recipe.outputFluidId==="string";
   if(hasItemOutput===hasFluidOutput)errors.push(`${at}: define exactly one output type`);
-  if(hasItemOutput&&(!Number.isInteger(recipe.outputItemAmount)||recipe.outputItemAmount<1||recipe.outputItemAmount>64))errors.push(`${at}: invalid item output amount`);
+  if(hasItemOutput&&recipe.outputType!=="same"&&(!Number.isInteger(recipe.outputItemAmount)||recipe.outputItemAmount<1||recipe.outputItemAmount>64))errors.push(`${at}: invalid item output amount`);
   if(hasFluidOutput&&(!/^tfc:[a-z0-9_]+$/.test(recipe.outputFluidId)||!Number.isInteger(recipe.outputFluidAmount)||recipe.outputFluidAmount<1||recipe.outputFluidAmount>BARREL_CAPACITY_MB))errors.push(`${at}: invalid fluid output`);
   if(recipe.outputType==="same"&&typeof recipe.outputTrait!=="string")errors.push(`${at}: same-item output requires a trait`);
  }
