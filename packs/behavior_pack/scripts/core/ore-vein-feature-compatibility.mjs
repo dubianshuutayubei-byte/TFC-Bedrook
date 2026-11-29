@@ -12,31 +12,26 @@ export function classifyOreVeinFeatureCompatibility(profileOrId) {
     : profileOrId;
   if (!profile) throw new RangeError("unknown ore vein profile");
   if (profile.type === "pipe") {
-    return Object.freeze({
-      veinId: profile.id,
-      sourceType: profile.type,
-      nativeFeature: null,
-      status: "unsupported_exact_shape",
-      exactParity: false,
-      limitations: Object.freeze([
-        "Bedrock minecraft:ore_feature cannot reproduce TFC pipe/dike geometry",
-        "Requires a separately validated native generation design",
-      ]),
-    });
+    return Object.freeze({ veinId: profile.id, sourceType: profile.type, nativeFeature: null,
+      status: "unsupported_exact_shape", exactParity: false,
+      limitations: Object.freeze(["Bedrock minecraft:ore_feature cannot reproduce TFC pipe/dike geometry", "Requires a separately validated native generation design"]) });
+  }
+  const groups = profile.replacementGroups ?? [];
+  if (groups.length === 0) {
+    return Object.freeze({ veinId: profile.id, sourceType: profile.type, nativeFeature: null,
+      status: "requires_indicator_or_special_generation", exactParity: false,
+      limitations: Object.freeze(["No replacement groups are present in the source profile", "This deposit depends on its indicator/special placement semantics"]) });
+  }
+  const hasNonUnitWeights = groups.some(group => (group.with ?? []).some(output => Number(output.weight ?? 1) !== 1));
+  if (hasNonUnitWeights) {
+    return Object.freeze({ veinId: profile.id, sourceType: profile.type, nativeFeature: null,
+      status: "requires_weighted_replacement_strategy", exactParity: false,
+      limitations: Object.freeze(["TFC weighted replacement outputs cannot be represented faithfully by ordered ore_feature rules", "A weighted selection strategy must be implemented before generating this feature"]) });
   }
   if (profile.type === "disc" || profile.type === "cluster" || profile.type === "kaolin_disc") {
-    return Object.freeze({
-      veinId: profile.id,
-      sourceType: profile.type,
-      nativeFeature: "minecraft:ore_feature",
-      status: "approximation_only",
-      exactParity: false,
-      limitations: Object.freeze([
-        "Native ore_feature blob geometry is not the TFC source shape",
-        "Java placement rarity and source Y need explicit Bedrock conversion",
-        "Host replacement and weighted outputs need generated rule coverage",
-      ]),
-    });
+    return Object.freeze({ veinId: profile.id, sourceType: profile.type, nativeFeature: "minecraft:ore_feature",
+      status: "approximation_only", exactParity: false,
+      limitations: Object.freeze(["Native ore_feature blob geometry is not the TFC source shape", "Java placement rarity and source Y need explicit Bedrock conversion", "Feature placement rules and biome placement remain unconnected"]) });
   }
   return Object.freeze({
     veinId: profile.id,
