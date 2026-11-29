@@ -708,7 +708,7 @@ function barrelTick(block){
  try{
   const key=barrelKey(block),state=createBarrelState(readWorldState(key,{}));
   if(!state.job)return;
-  const next=advanceBarrelState(state,system.currentTick);
+  const next=advanceBarrelState(state,world.getAbsoluteTime());
   if(next.job!==state.job)writeWorldState(key,next);
  }catch(error){console.warn("[TFC-Bedrook] barrel tick failed:",error);}
 }
@@ -717,7 +717,7 @@ function barrelFluidVesselFor(fluidId){
 }
 async function barrelInteract(player,block){
  if(!player||!block)return;
- const key=barrelKey(block),now=system.currentTick;
+ const key=barrelKey(block),now=world.getAbsoluteTime();
  let state=advanceBarrelState(createBarrelState(readWorldState(key,{})),now);
  if(!writeWorldState(key,state)){player.sendMessage("§c樽の状態を読み込めませんでした。");return;}
  const remaining=state.job?Math.max(0,state.job.endsAtTick-now):0;
@@ -734,10 +734,11 @@ async function barrelInteract(player,block){
   .button(state.sealed?"封印を開く":"樽を封印")
   .button("密封加工を開始")
   .button("完成品を回収")
+  .button("投入した材料を取り出す")
   .button("残った液体を回収")
   .button("閉じる");
  let response;try{response=await form.show(player);}catch{player.sendMessage("§c樽の画面を開けませんでした。");return;}
- if(response.canceled||response.selection===6)return;
+ if(response.canceled||response.selection===7)return;
  if(response.selection===0){
   const held=inv(player)?.getItem(player.selectedSlotIndex);
   if(!held){player.sendMessage("§e加工材料を手に持ってください。");return;}
@@ -787,6 +788,20 @@ async function barrelInteract(player,block){
   return;
  }
  if(response.selection===5){
+  const removed=removeBarrelItem(state);
+  if(!removed.ok){player.sendMessage("§e材料を取り出せません: "+removed.reason);return;}
+  if(!writeWorldState(key,removed.state)){player.sendMessage("§c樽の状態を保存できませんでした。");return;}
+  try{
+   const stack=createOutputStack(removed.item.id,removed.item.amount);
+   let lore=removed.item.id in FOOD_DECAY_PROFILES?writeStackFreshness([],removed.item.freshness,now):[];
+   lore=writeBarrelTraits(lore,removed.item.traits);
+   if(lore.length)stack.setLore(lore);
+   const rest=inv(player)?.addItem(stack);if(rest)player.dimension.spawnItem(rest,player.location);
+   player.sendMessage("§a投入材料を取り出しました。");
+  }catch(error){writeWorldState(key,state);player.sendMessage("§c材料の回収に失敗しました。");}
+  return;
+ }
+ if(response.selection===6){
   const extracted=collectBarrelFluid(state);
   if(!extracted.ok){player.sendMessage("§e回収できる液体がありません。封印を開いてください。");return;}
   const vesselId=barrelFluidVesselFor(extracted.fluid.id);
