@@ -134,3 +134,18 @@ test("sealed vinegar pickling marks the output for long-term preservation",()=>{
  assert.ok(finished.output.traits.includes("pickled"));
  assert.ok(finished.output.traits.includes("preserved_in_vinegar"));
 });
+
+test("barrel processes jute, sugarcane and papyrus utility recipes",()=>{
+ const recipes=[
+  {item:"tfc:jute",fluid:200,output:"tfc:jute_fiber"},
+  {item:"tfc:sugarcane",fluid:600,output:"minecraft:sugar"},
+  {item:"tfc:papyrus",fluid:200,output:"tfc:soaked_papyrus_strip"}
+ ];
+ for(const recipe of recipes){
+  const state=createBarrelState({item:{id:recipe.item,amount:1},fluidId:"tfc:water",fluidAmount:recipe.fluid,sealed:true});
+  assert.ok(findBarrelRecipe(state),recipe.item);
+  const started=startBarrelJob(state,0);
+  const finished=advanceBarrelState(started.state,6001);
+  assert.equal(finished.output.id,recipe.output,recipe.item);
+ }
+});
