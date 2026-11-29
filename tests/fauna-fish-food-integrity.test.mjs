@@ -9,11 +9,11 @@ const readJson = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const runtime = readFileSync(join(root, "packs/behavior_pack/scripts/gameplay-runtime.js"), "utf8");
 import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "../packs/behavior_pack/scripts/core/official-livestock-lifecycle.mjs";
 
-test("15 implemented TFC freshwater fish support native bucket pickup and aquatic movement", () => {
+test("all 16 TFC freshwater fish support native bucket pickup and aquatic movement", () => {
   const fish = readJson("packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json");
   assert.equal(fish.entries.length, 16);
-  const custom = fish.entries.filter((entry) => entry.id !== "salmon");
-  assert.equal(custom.length, 15);
+  const custom = fish.entries;
+  assert.equal(custom.length, 16);
   for (const profile of custom) {
     const entity = readJson(`packs/behavior_pack/entities/${profile.id}.json`)[ "minecraft:entity" ];
     const components = entity.components ?? {};
@@ -24,8 +24,8 @@ test("15 implemented TFC freshwater fish support native bucket pickup and aquati
     const family = components["minecraft:type_family"]?.family ?? [];
     assert.ok(family.includes("tfc_aquatic"), profile.id + " must be in the aquatic family");
   }
-  assert.equal(existsSync(join(root, "packs/behavior_pack/entities/salmon.json")), false,
-    "TFC salmon custom entity remains an explicit implementation gap");
+  assert.equal(existsSync(join(root, "packs/behavior_pack/entities/salmon.json")), true,
+    "TFC salmon custom entity must be present");
 });
 
 test("runtime food decay rates exactly match every registered food profile", () => {
