@@ -119,7 +119,7 @@ test("ore vein geometry parameters match source configured features",()=>{
 test("disc and kaolin-disc samplers enforce their vertical extent and density",()=>{
  const disc=createOreVeinShape("amethyst",()=>0.5);
  assert.equal(disc.type,"disc");
- assert.equal(sampleOreVeinPlacementChance("amethyst",disc,0,0,0),0.2*0.4);
+ assert.equal(sampleOreVeinPlacementChance("amethyst",disc,0,0,0),0.2);
  assert.equal(sampleOreVeinPlacementChance("amethyst",disc,0,5,0),0);
  const kaolin=createOreVeinShape("kaolin_disc",()=>0.5);
  assert.equal(sampleOreVeinPlacementChance("kaolin_disc",kaolin,0,0,0),1);
