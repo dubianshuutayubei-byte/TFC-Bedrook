@@ -135,12 +135,18 @@ test("nearby predator-prey ecology runs on a separate player-centered 100-tick s
  const scheduler=gameplayRuntime.slice(start,end);
  assert.ok(scheduler.includes("world.getAllPlayers()"));
  assert.ok(scheduler.includes('player.dimension.getEntities({location:player.location,maxDistance:36,families:["animal"]})'));
- assert.equal((scheduler.match(/player\.dimension\.getEntities\(/g)??[]).length,1,"one entity query per player must supply both social and predator-prey AI");
+ assert.equal((scheduler.match(/player\.dimension\.getEntities\(/g)??[]).length,2,"one animal-family query and one fish-family query must build the shared ecology snapshot");
+ assert.ok(scheduler.includes('player.dimension.getEntities({location:player.location,maxDistance:36,families:["fish"]})'),"vanilla fish must be included for crocodile and other aquatic predators");
  assert.ok(scheduler.includes("if(dx*dx+dy*dy+dz*dz>24*24)continue"),"keep the active AI radius at 24 blocks while sampling a 12-block neighbor margin");
  assert.ok(scheduler.includes("const key=entity.id??entity"),"entities seen by multiple players must be processed once");
  assert.ok(scheduler.includes("ANIMAL_PROFILES[entity.typeId]"),"only registered TFC animal profiles may be processed");
  assert.ok(scheduler.includes("runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay(),nearby)"),"predator-prey AI must consume the shared entity snapshot");
  assert.ok(gameplayRuntime.includes("system.runInterval(()=>{try{tickNearbyFaunaEcology();}catch(error){console.warn(\"[TFC-Bedrook] nearby fauna ecology scheduler failed:\",error);}},100);"));
+ const tickStart=gameplayRuntime.indexOf("function animalTick(entity){");
+ const tickEnd=gameplayRuntime.indexOf("\\nfunction animalInteract",tickStart);
+ assert.ok(tickStart>=0&&tickEnd>tickStart,"animal state tick must exist");
+ assert.doesNotMatch(gameplayRuntime.slice(tickStart,tickEnd),/runFaunaPredatorPreyInteraction\\(/,"per-animal state updates must not repeat the ecology entity query");
+
 });
 
 
