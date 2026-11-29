@@ -29,7 +29,7 @@ const BASE_ORE_VEIN_PROFILES = [
  make("gravel","disc",30,0.98,-64,100,44,ALL_ROCKS),
  make("gypsum","disc",70,0.30,40,100,25,SEDIMENTARY),
  make("halite","disc",110,0.85,-45,-12,35,SEDIMENTARY),
- make("kaolin_disc","kaolin_disc",40,1.00,75,110,18,[],{biomeTags:["tfc:kaolin_clay_spawns_in"],indicator:"blood_lily",indicatorHeight:6}),
+ make("kaolin_disc","kaolin_disc",40,1.00,75,110,18,[],{biomeTags:["tfc:kaolin_clay_spawns_in"],indicator:{depth:35,spread:5,rarity:10,undergroundRarity:1,undergroundCount:0,blocks:[{block:"tfc:plant/blood_lily"}]}}),
  make("lapis_lazuli","cluster",30,0.12,-20,80,30,["limestone","marble"]),
  make("lignite","disc",160,0.85,-20,-8,40,SEDIMENTARY),
  make("normal_bismuthinite","cluster",45,0.60,-80,20,40,INTRUSIVE),
