@@ -78,3 +78,12 @@ test("crop yield quality accumulates over growth instead of taking the single wo
  assert.ok(runtime.includes("const growthWeight=25*elapsedHours*evaluation.growthMultiplier"));
  assert.ok(runtime.includes("writeWorldState(qualityKey,accumulated.quality)"));
 });
+
+
+test("crop runtime advances expiry for immature and mature plants and blocks expired crops",()=>{
+ assert.ok(runtime.includes("advanceCropLifecycle("));
+ assert.ok(runtime.includes("mature:age>=3"));
+ assert.ok(runtime.includes('writeWorldState(posKey(block,"crop_expired"),true)'));
+ assert.ok(runtime.includes('readWorldState(posKey(block,"crop_expired"),false)===true'));
+ assert.ok(runtime.includes('writeWorldState(posKey(top,"crop_expiry"),0)'));
+});
