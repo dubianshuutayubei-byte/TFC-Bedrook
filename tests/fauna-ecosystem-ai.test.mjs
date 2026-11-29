@@ -375,3 +375,19 @@ test("custom herbivore temptation lists exactly match official TFC food tags",()
   assert.deepEqual(tempt.items,getFaunaDietItems(species));
  }
 });
+
+
+test("penguin has amphibious land-water movement and official fish attraction",()=>{
+ const entity=JSON.parse(readFileSync(join(folder,"penguin.json"),"utf8"))["minecraft:entity"];
+ const c=entity.components;
+ assert.deepEqual(c["minecraft:breathable"],{total_supply:15,suffocate_time:0,breathes_air:true,breathes_water:true});
+ assert.deepEqual(c["minecraft:movement.amphibious"],{max_turn:30});
+ assert.equal(c["minecraft:navigation.generic"].can_walk,true);
+ assert.equal(c["minecraft:navigation.generic"].can_swim,true);
+ assert.equal(c["minecraft:navigation.generic"].is_amphibious,true);
+ assert.ok(c["minecraft:behavior.move_to_water"]);
+ assert.ok(c["minecraft:behavior.move_to_land"]);
+ assert.deepEqual(c["minecraft:behavior.tempt"].items,getFaunaDietItems("penguin"));
+ assert.equal(c["minecraft:navigation.walk"],undefined);
+ assert.equal(c["minecraft:movement.basic"],undefined);
+});
