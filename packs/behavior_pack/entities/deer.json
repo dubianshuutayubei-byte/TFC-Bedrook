@@ -13,7 +13,8 @@
           "deer",
           "animal",
           "mob",
-          "tfc_prey"
+          "tfc_prey",
+          "tfc_fauna_deer"
         ]
       },
       "minecraft:nameable": {},
