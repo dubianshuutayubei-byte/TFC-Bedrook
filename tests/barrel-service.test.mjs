@@ -162,3 +162,14 @@ test("sealed barrel converts jute and sugarcane using official water ratios",()=
  sugar=advanceBarrelState(sugarStart.state,6001);
  assert.equal(sugar.output.id,"minecraft:sugar");
 });
+
+test("oak and birch logs produce tannin in a sealed barrel",()=>{
+ for(const log of ["minecraft:oak_log","minecraft:birch_log"]){
+  const state=createBarrelState({item:{id:log,amount:1},fluidId:"tfc:water",fluidAmount:1000,sealed:true});
+  const started=startBarrelJob(state,0);
+  assert.equal(started.ok,true);
+  const finished=advanceBarrelState(started.state,6001);
+  assert.equal(finished.fluidId,"tfc:tannin");
+  assert.equal(finished.fluidAmount,1000);
+ }
+});
