@@ -71,6 +71,23 @@
             "sprint_speed_multiplier": 1.6
           }
         ]
+      },
+      "minecraft:behavior.tempt": {
+        "priority": 3,
+        "speed_multiplier": 1,
+        "items": [
+          "minecraft:wheat",
+          "tfc:grain",
+          "tfc:barley",
+          "tfc:oat",
+          "tfc:rye",
+          "tfc:rice",
+          "tfc:maize",
+          "minecraft:apple",
+          "minecraft:sweet_berries",
+          "tfc:fruit",
+          "tfc:dried_fruit"
+        ]
       }
     },
     "component_groups": {
