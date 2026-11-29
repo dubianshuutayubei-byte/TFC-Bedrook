@@ -18,7 +18,8 @@
         "normal",
         "rich"
       ],
-      "metal": "copper"
+      "metal": "copper",
+      "heatingTemperatureC": 1080
     },
     {
       "id": "native_gold",
@@ -30,7 +31,8 @@
         "normal",
         "rich"
       ],
-      "metal": "gold"
+      "metal": "gold",
+      "heatingTemperatureC": 1060
     },
     {
       "id": "hematite",
@@ -42,7 +44,8 @@
         "normal",
         "rich"
       ],
-      "metal": "cast_iron"
+      "metal": "cast_iron",
+      "heatingTemperatureC": 1535
     },
     {
       "id": "native_silver",
@@ -54,7 +57,8 @@
         "normal",
         "rich"
       ],
-      "metal": "silver"
+      "metal": "silver",
+      "heatingTemperatureC": 961
     },
     {
       "id": "cassiterite",
@@ -66,7 +70,8 @@
         "normal",
         "rich"
       ],
-      "metal": "tin"
+      "metal": "tin",
+      "heatingTemperatureC": 230
     },
     {
       "id": "bismuthinite",
@@ -78,7 +83,8 @@
         "normal",
         "rich"
       ],
-      "metal": "bismuth"
+      "metal": "bismuth",
+      "heatingTemperatureC": 270
     },
     {
       "id": "garnierite",
@@ -90,7 +96,8 @@
         "normal",
         "rich"
       ],
-      "metal": "nickel"
+      "metal": "nickel",
+      "heatingTemperatureC": 1453
     },
     {
       "id": "malachite",
@@ -102,7 +109,8 @@
         "normal",
         "rich"
       ],
-      "metal": "copper"
+      "metal": "copper",
+      "heatingTemperatureC": 1080
     },
     {
       "id": "magnetite",
@@ -114,7 +122,8 @@
         "normal",
         "rich"
       ],
-      "metal": "cast_iron"
+      "metal": "cast_iron",
+      "heatingTemperatureC": 1535
     },
     {
       "id": "limonite",
@@ -126,7 +135,8 @@
         "normal",
         "rich"
       ],
-      "metal": "cast_iron"
+      "metal": "cast_iron",
+      "heatingTemperatureC": 1535
     },
     {
       "id": "sphalerite",
@@ -138,7 +148,8 @@
         "normal",
         "rich"
       ],
-      "metal": "zinc"
+      "metal": "zinc",
+      "heatingTemperatureC": 420
     },
     {
       "id": "tetrahedrite",
@@ -150,7 +161,8 @@
         "normal",
         "rich"
       ],
-      "metal": "copper"
+      "metal": "copper",
+      "heatingTemperatureC": 1080
     },
     {
       "id": "gypsum",
