@@ -1,7 +1,7 @@
 export const BARREL_CAPACITY_MB = 1000;
 export const BARREL_RECIPES = Object.freeze([
- Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],outputType:"same",outputTrait:"brined",durationTicks:3000,requiresSeal:true}),
- Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],outputType:"same",outputTrait:"pickled",durationTicks:3000,requiresSeal:true}),
+ Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],requiresFresh:true,outputType:"same",outputTrait:"brined",durationTicks:3000,requiresSeal:true}),
+ Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],requiresFresh:true,outputType:"same",outputTrait:"pickled",durationTicks:3000,requiresSeal:true}),
  Object.freeze({id:"tfc:curdle_milk",inputType:"tfc:milk_bottle",fluidId:"tfc:vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:curdled_milk_vessel",outputItemAmount:1,durationTicks:12000,requiresSeal:true}),
  Object.freeze({id:"tfc:make_cheese",inputType:"tfc:curdled_milk_vessel",fluidId:null,fluidAmount:0,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputItemAmount:1,durationTicks:24000,requiresSeal:true})
 ]);
@@ -101,7 +101,7 @@ export function findBarrelRecipe(input) {
    if(recipe.inputType!=="food"&&state.item.id!==recipe.inputType)return false;
    if(recipe.inputItems&&!recipe.inputItems.includes(state.item.id))return false;
    if(recipe.inputType==="food"&&!FOOD_INPUTS.has(state.item.id))return false;
-   if(!recipe.requiredTraits.every(t=>state.item.traits.includes(t))||!recipe.forbiddenTraits.every(t=>!state.item.traits.includes(t)))return false;
+   if(!recipe.requiredTraits.every(t=>state.item.traits.includes(t))||!recipe.forbiddenTraits.every(t=>!state.item.traits.includes(t)))return false;\n   if(recipe.requiresFresh&&state.item.freshness<=0)return false;
   }
   return state.fluidId===recipe.fluidId&&state.fluidAmount>=recipe.fluidAmount;
  })??null;
