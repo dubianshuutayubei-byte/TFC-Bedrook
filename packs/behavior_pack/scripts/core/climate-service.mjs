@@ -229,3 +229,129 @@ export function modifyTfcBaseGroundwaterForSurface(height, startingWater, seaLev
   const factor = clamp(1 - (surface - lower) / (upper - lower), 0, 1);
   return groundwater * factor;
 }
+
+const TFC_MONTH_TEMPERATURE_MODIFIERS = Object.freeze([-1, -0.866, -0.5, 0, 0.5, 0.866, 1, 0.866, 0.5, 0, -0.5, -0.866]);
+
+function tfcTriangle(amplitude, midpoint, frequency, value) {
+  return midpoint + amplitude * (Math.abs(4 * frequency * value + 1 - 4 * Math.floor(frequency * value + 0.75)) - 1);
+}
+
+function clampMap(value, inMin, inMax, outMin, outMax) {
+  const t = inMin === inMax ? (value >= inMax ? 1 : 0) : clamp((value - inMin) / (inMax - inMin), 0, 1);
+  return outMin + (outMax - outMin) * t;
+}
+
+/** TFC 1.21.x month temperature modifier, linearly interpolated over its 12 eight-day months. */
+export function getTfcMonthTemperatureModifier(dayOfYear) {
+  const day = finite(dayOfYear, "dayOfYear");
+  const normalized = ((day % 96) + 96) % 96;
+  const month = Math.floor(normalized / 8);
+  const fraction = (normalized % 8) / 8;
+  const current = TFC_MONTH_TEMPERATURE_MODIFIERS[month];
+  const next = TFC_MONTH_TEMPERATURE_MODIFIERS[(month + 1) % 12];
+  return current + (next - current) * fraction;
+}
+
+/** TFC's repeating hemispherical latitude model. temperatureScale=0 means no seasonal latitude gradient. */
+export function getTfcLatitudeRadians(z, temperatureScale = 20000) {
+  const coordinate = finite(z, "z");
+  const scale = finite(temperatureScale, "temperatureScale");
+  if (scale < 0) throw new RangeError("temperatureScale must be >= 0");
+  if (scale === 0) return 0;
+  return tfcTriangle(-Math.PI / 2, 0, 1 / (4 * scale), coordinate - scale / 2);
+}
+
+export function isTfcNorthernHemisphere(z, temperatureScale = 20000) {
+  const coordinate = finite(z, "z");
+  const scale = finite(temperatureScale, "temperatureScale");
+  if (scale < 0) throw new RangeError("temperatureScale must be >= 0");
+  if (scale === 0) return true;
+  const adjusted = Math.trunc(coordinate - scale / 2);
+  const poleToPole = Math.trunc(scale * 2);
+  const period = poleToPole * 2;
+  const normalized = ((adjusted % period) + period) % period;
+  return normalized > poleToPole;
+}
+
+/** TFC 1.21.x seasonal temperature offset before altitude/depth attenuation. */
+export function calculateTfcMonthlyTemperatureC(z, dayOfYear, temperatureScale = 20000) {
+  const scale = finite(temperatureScale, "temperatureScale");
+  if (scale < 0) throw new RangeError("temperatureScale must be >= 0");
+  if (scale === 0) return 0;
+  const monthModifier = getTfcMonthTemperatureModifier(dayOfYear);
+  const latitudeWave = tfcTriangle(-18, 0, 1 / (4 * scale), finite(z, "z") - scale / 2);
+  return monthModifier * latitudeWave;
+}
+
+function getTfcSolarZenith(z, temperatureScale, fractionOfYear, fractionOfDay) {
+  const latitude = getTfcLatitudeRadians(z, temperatureScale);
+  const declination = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (284 / 365 + fractionOfYear));
+  const hourAngle = 2 * Math.PI * (0.5 - fractionOfDay);
+  const cosine = Math.sin(latitude) * Math.sin(declination) + Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle);
+  return Math.acos(clamp(cosine, -1, 1));
+}
+
+/** TFC SolarCalculator mapping of local solar position to the 0..24000 clock. */
+export function calculateTfcSunBasedDayTime(z, temperatureScale, fractionOfYear, fractionOfDay) {
+  const year = finite(fractionOfYear, "fractionOfYear");
+  const day = finite(fractionOfDay, "fractionOfDay");
+  if (year < 0 || year > 1 || day < 0 || day > 1) throw new RangeError("year/day fractions must be within 0..1");
+  const zenith = getTfcSolarZenith(z, temperatureScale, year, day);
+  const halfPi = Math.PI / 2;
+  if (day < 0.5) {
+    if (zenith > halfPi) {
+      const minimum = getTfcSolarZenith(z, temperatureScale, year, 0);
+      return Math.trunc(clampMap(zenith, minimum, halfPi, 18000, 24000));
+    }
+    const maximum = getTfcSolarZenith(z, temperatureScale, year, 0.5);
+    return Math.trunc(clampMap(zenith, halfPi, maximum, 0, 6000));
+  }
+  if (zenith < halfPi) {
+    const maximum = getTfcSolarZenith(z, temperatureScale, year, 0.5);
+    return Math.trunc(clampMap(zenith, maximum, halfPi, 6000, 12000));
+  }
+  const minimum = getTfcSolarZenith(z, temperatureScale, year, 1);
+  return Math.trunc(clampMap(zenith, halfPi, minimum, 12000, 18000));
+}
+
+/** TFC's daily temperature variation; randomA/B are caller-supplied uniform values in [0,1). */
+export function calculateTfcDailyTemperatureOffset({ z, temperatureScale = 20000, fractionOfYear, fractionOfDay, randomA = 0.5, randomB = 0.5 }) {
+  const a = finite(randomA, "randomA"), b = finite(randomB, "randomB");
+  if (a < 0 || a >= 1 || b < 0 || b >= 1) throw new RangeError("randomA/randomB must be in [0,1)");
+  const solarTime = calculateTfcSunBasedDayTime(z, temperatureScale, fractionOfYear, fractionOfDay) / 24000;
+  const hourModifier = solarTime < 0.5 ? clampMap(solarTime, 0, 0.5, -1, 1) : clampMap(solarTime, 0.5, 1, 1, -1);
+  return ((a - b) + 0.3 * hourModifier) * 3;
+}
+
+/** Full TFC 1.21.x temperature adjustment for above-ground, shallow underground and deep underground positions. */
+export function calculateTfcTemperatureAtPosition({ averageSeaLevelTemperatureC, y, z, dayOfYear, fractionOfDay, randomA = 0.5, randomB = 0.5, temperatureScale = 20000, seaLevel = 63, depthLevel = -64, lavaLevelTemperature = 15 }) {
+  const average = finite(averageSeaLevelTemperatureC, "averageSeaLevelTemperatureC");
+  const height = finite(y, "y"), level = finite(seaLevel, "seaLevel"), depth = finite(depthLevel, "depthLevel");
+  if (level <= 0 || depth >= 0) throw new RangeError("seaLevel must be > 0 and depthLevel must be < 0");
+  const normalizedDay = ((finite(dayOfYear, "dayOfYear") % 96) + 96) % 96;
+  const fractionOfYear = normalizedDay / 96;
+  const month = calculateTfcMonthlyTemperatureC(z, normalizedDay, temperatureScale);
+  const daily = calculateTfcDailyTemperatureOffset({ z, temperatureScale, fractionOfYear, fractionOfDay, randomA, randomB });
+  if (height > level) return adjustTfcAverageTemperatureForElevation(height, average, level) + month + daily;
+  if (height > 0) {
+    const monthInfluence = clamp(height / level, 0, 1);
+    const dailyInfluence = clamp(monthInfluence * 3 - 2, 0, 1);
+    return average + month * monthInfluence + daily * dailyInfluence;
+  }
+  const depthInfluence = clamp((height - depth) / (0 - depth), 0, 1);
+  return lavaLevelTemperature + (average - lavaLevelTemperature) * depthInfluence;
+}
+
+/** Exact TFC 1.21.x seasonal rainfall triangle. rainVariance is expected to be hemisphere-adjusted by the caller. */
+export function calculateTfcInstantRainfall(averageRainfall, rainVariance, fractionOfYear) {
+  const average = finite(averageRainfall, "averageRainfall");
+  const variance = finite(rainVariance, "rainVariance");
+  const year = finite(fractionOfYear, "fractionOfYear");
+  return tfcTriangle(variance * average, average, 1, year + 0.75);
+}
+
+/** TFC instant groundwater: base groundwater plus seasonal rainfall, clamped to 0..1000. */
+export function calculateTfcInstantGroundwater(baseGroundwater, averageRainfall, rainVariance, fractionOfYear) {
+  const total = finite(baseGroundwater, "baseGroundwater") + calculateTfcInstantRainfall(averageRainfall, rainVariance, fractionOfYear);
+  return clamp(total, 0, 1000);
+}

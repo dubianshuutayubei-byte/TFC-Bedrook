@@ -871,3 +871,9 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - geology-service.mjs に resolveOreVeinBlockPlacement() を追加。地層プロファイルから母岩を決め、公式鉱脈のY/母岩/配置グループ条件と形状サンプルを評価し、配置確率ロール後に replacementGroups の重み付き出力ブロックを選ぶ。
 - 乱数関数を注入可能にし、CIで再現可能なテストを追加。母岩・地質条件が不適合、形状外、配置ロール失敗の場合は配置せず理由を返す。
 - 現段階は純粋関数による「1ブロックの配置候補決定」。ワールドチャンク走査、チャンクシード由来の決定論的乱数、Bedrock Feature/Feature Rule登録、実際のブロック書き込みは未接続。ゲーム内鉱脈生成完了とは扱わない。
+
+
+## 気候モデルのTFC 1.21.x式移植（2026-11-29）
+- 月温度係数、Z緯度・半球、TFC SolarCalculatorの日照時間、日変動温度、標高/地下温度減衰、季節降水量、瞬間地下水量を純粋関数で追加。
+- 公式Java式に対する境界・半球・昼夜・地下深度・降水・地下水のテストを追加。
+- Java Xoroshiro RNGと地域のRegionGenerator/ChunkDataノイズを含む完全一致は未完了。Bedrock向けの乱数と地域平均値の供給が必要。

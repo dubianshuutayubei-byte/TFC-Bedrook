@@ -14,3 +14,14 @@ claimed to reproduce TFC's full climate engine. Integration with Bedrock world
 clocks, biome sampling and persistent player/block state remains a later step.
 
 Run the automated tests with `node --test tests/*.test.mjs`.
+
+
+## TFC 1.21.x 気候式の移植（追加）
+
+- 12か月の温度係数と96日暦を用いた月間温度補間を追加。
+- Z座標から緯度・南北半球を求める三角波モデルを追加。温度スケールの既定値は公式Settingsの20,000ブロック。
+- SolarCalculatorの太陽天頂角・現地太陽時の変換を純粋関数として移植。
+- TFCの日変動温度式、海面上・浅地下・深地下の温度補正を追加。
+- 季節降水量の三角波と瞬間地下水量（0～1000）を追加。
+- 日ごとのXoroshiro乱数はBedrock側と一致しないため、日変動式には乱数2値を外から渡す設計。完全なJava RNG一致は主張しない。
+- 地域の年間平均温度・降水量・基底地下水を生成するRegionGenerator/ChunkData相当の地質気候フィールドはまだ未接続。

@@ -12,6 +12,15 @@ import {
   adjustTfcAverageTemperatureForElevation,
   adjustTfcRainVarianceForHemisphere,
   modifyTfcBaseGroundwaterForSurface,
+  getTfcMonthTemperatureModifier,
+  getTfcLatitudeRadians,
+  isTfcNorthernHemisphere,
+  calculateTfcMonthlyTemperatureC,
+  calculateTfcSunBasedDayTime,
+  calculateTfcDailyTemperatureOffset,
+  calculateTfcTemperatureAtPosition,
+  calculateTfcInstantRainfall,
+  calculateTfcInstantGroundwater,
 } from "../packs/behavior_pack/scripts/core/climate-service.mjs";
 
 test("temperature follows season and elevation", () => {
@@ -118,4 +127,39 @@ test("TFC 4.2.16 attenuates river groundwater using surface height", () => {
   assert.equal(modifyTfcBaseGroundwaterForSurface(80.5, 300), 150);
   assert.equal(modifyTfcBaseGroundwaterForSurface(88, 300), 0);
   assert.equal(modifyTfcBaseGroundwaterForSurface(100, 300), 0);
+});
+
+test("TFC monthly modifiers and hemisphere temperature wave match source formulas", () => {
+  assert.equal(getTfcMonthTemperatureModifier(0), -1);
+  assert.equal(getTfcMonthTemperatureModifier(48), 1);
+  assert.ok(Math.abs(getTfcMonthTemperatureModifier(4) + 0.933) < 0.001);
+  assert.equal(isTfcNorthernHemisphere(0, 20000), true);
+  assert.equal(isTfcNorthernHemisphere(40000, 20000), false);
+  assert.ok(Math.abs(getTfcLatitudeRadians(10000, 20000)) < 1e-10);
+  assert.equal(calculateTfcMonthlyTemperatureC(0, 0, 20000), -9);
+  assert.equal(calculateTfcMonthlyTemperatureC(40000, 0, 20000), 9);
+  assert.equal(calculateTfcMonthlyTemperatureC(0, 48, 20000), 9);
+});
+
+test("TFC solar day time and daily temperature variation use solar position", () => {
+  const year = 0.222;
+  assert.equal(calculateTfcSunBasedDayTime(10000, 20000, year, 0.5), 6000);
+  assert.equal(calculateTfcSunBasedDayTime(10000, 20000, year, 0), 18000);
+  assert.ok(Math.abs(calculateTfcDailyTemperatureOffset({z:10000,temperatureScale:20000,fractionOfYear:year,fractionOfDay:0.5,randomA:0.5,randomB:0.5})) < 1e-8);
+  assert.throws(() => calculateTfcDailyTemperatureOffset({z:0,temperatureScale:20000,fractionOfYear:0.2,fractionOfDay:0.2,randomA:1}), RangeError);
+});
+
+test("TFC position temperature attenuates seasonal and daily effects underground", () => {
+  const base={averageSeaLevelTemperatureC:12,z:0,dayOfYear:0,fractionOfDay:0.5,randomA:0.5,randomB:0.5,temperatureScale:20000};
+  assert.ok(Math.abs(calculateTfcTemperatureAtPosition({...base,y:63})-3) < 1e-8);
+  assert.ok(Math.abs(calculateTfcTemperatureAtPosition({...base,y:0})-12) < 1e-8);
+  assert.equal(calculateTfcTemperatureAtPosition({...base,y:-64}),15);
+  assert.ok(calculateTfcTemperatureAtPosition({...base,y:31}) < 12);
+});
+
+test("TFC seasonal rainfall and instantaneous groundwater follow source triangle", () => {
+  assert.equal(calculateTfcInstantRainfall(300,0,0.25),300);
+  assert.equal(calculateTfcInstantRainfall(300,0.5,0.5),450);
+  assert.equal(calculateTfcInstantGroundwater(100,300,0,0.25),400);
+  assert.equal(calculateTfcInstantGroundwater(900,300,0,0.25),1000);
 });
