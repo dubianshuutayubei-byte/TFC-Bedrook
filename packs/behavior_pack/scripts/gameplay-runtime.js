@@ -91,6 +91,7 @@ const ANIMAL_PROFILES={
  "minecraft:dolphin":{speciesId:"dolphin",displayName:"イルカ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon"],grazeBlocks:[],kind:"aquatic",domestic:false},
  "minecraft:cod":{speciesId:"cod",displayName:"タラ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
  "minecraft:salmon":{speciesId:"salmon",displayName:"サケ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
+ "tfc:salmon":{speciesId:"salmon",displayName:"サケ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
  "minecraft:tropicalfish":{speciesId:"tropical_fish",displayName:"熱帯魚",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
  "minecraft:pufferfish":{speciesId:"pufferfish",displayName:"フグ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
  "minecraft:turtle":{speciesId:"turtle",displayName:"ウミガメ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:["tfc:food/dried_kelp","tfc:food/dried_seaweed"],grazeBlocks:[],kind:"aquatic",domestic:false},
