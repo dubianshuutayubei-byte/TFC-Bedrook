@@ -11,6 +11,32 @@ export const BARREL_RECIPES = Object.freeze([
  Object.freeze({id:"tfc:soak_papyrus",inputType:"tfc:papyrus",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:soaked_papyrus_strip",outputItemAmount:1,durationTicks:7200,requiresSeal:true})
 ]);
 
+export function validateBarrelRecipeCatalog(recipes=BARREL_RECIPES) {
+ const errors=[],seen=new Set();
+ if(!Array.isArray(recipes))return ["recipe catalog must be an array"];
+ for(let index=0;index<recipes.length;index++){
+  const recipe=recipes[index];
+  const at=recipe?.id??`index:${index}`;
+  if(!recipe||typeof recipe!=="object"){errors.push(`${at}: recipe must be an object`);continue;}
+  if(typeof recipe.id!=="string"||!/^tfc:[a-z0-9_]+$/.test(recipe.id))errors.push(`${at}: invalid recipe id`);
+  else if(seen.has(recipe.id))errors.push(`${at}: duplicate recipe id`);
+  else seen.add(recipe.id);
+  if(typeof recipe.fluidId!=="string"||!/^tfc:[a-z0-9_]+$/.test(recipe.fluidId))errors.push(`${at}: invalid input fluid id`);
+  if(!Number.isInteger(recipe.fluidAmount)||recipe.fluidAmount<1||recipe.fluidAmount>BARREL_CAPACITY_MB)errors.push(`${at}: invalid input fluid amount`);
+  if(!Number.isInteger(recipe.durationTicks)||recipe.durationTicks<1)errors.push(`${at}: invalid duration`);
+  if(recipe.requiresSeal!==true)errors.push(`${at}: sealed recipe must require sealing`);
+  if(recipe.inputType!==null&&typeof recipe.inputType!=="string")errors.push(`${at}: invalid input type`);
+  if(recipe.inputType==="food"&&!Array.isArray(FOOD_INPUTS))errors.push(`${at}: food input registry unavailable`);
+  const hasItemOutput=typeof recipe.outputType==="string";
+  const hasFluidOutput=typeof recipe.outputFluidId==="string";
+  if(hasItemOutput===hasFluidOutput)errors.push(`${at}: define exactly one output type`);
+  if(hasItemOutput&&(!Number.isInteger(recipe.outputItemAmount)||recipe.outputItemAmount<1||recipe.outputItemAmount>64))errors.push(`${at}: invalid item output amount`);
+  if(hasFluidOutput&&(!/^tfc:[a-z0-9_]+$/.test(recipe.outputFluidId)||!Number.isInteger(recipe.outputFluidAmount)||recipe.outputFluidAmount<1||recipe.outputFluidAmount>BARREL_CAPACITY_MB))errors.push(`${at}: invalid fluid output`);
+  if(recipe.outputType==="same"&&typeof recipe.outputTrait!=="string")errors.push(`${at}: same-item output requires a trait`);
+ }
+ return errors;
+}
+
 const FOOD_INPUTS = new Set([
  "tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot",
  "tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:tomato","tfc:green_beans","tfc:radish",
