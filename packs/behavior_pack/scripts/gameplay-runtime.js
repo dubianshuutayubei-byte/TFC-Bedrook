@@ -6,7 +6,7 @@ import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, applyFertilizer, applyCropNutrientEffects, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
+import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { getFaunaPrey, getFaunaPredators } from "./core/fauna-ecology-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
@@ -1093,23 +1093,28 @@ function cropTick(block){
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},soil);
  const growing=evaluation.suitable&&hasWater&&hasSupport&&hasSpace&&age<3;
  const healthy=evaluation.healthy;
+ const growthPoints=growing?25*elapsedHours*evaluation.growthMultiplier:0;
+ const growthDelta=Math.min(1,growthPoints/100);
+ const absorbedKey=posKey(block,"crop_absorbed_nutrients");
+ const absorbed=readWorldState(absorbedKey,{nitrogen:0,phosphorus:0,potassium:0});
+ const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed);
+ soil=nutrientCycle.soil;
+ writeWorldState(absorbedKey,nutrientCycle.absorbed);
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=3});
  writeWorldState(posKey(block,"crop_expiry"),lifecycle.expiry);
- if(lifecycle.expired){writeWorldState(posKey(block,"crop_expired"),true);return;}
- if(age>=3){if(profile.spreading)trySpreadFruit(block,profile);return;}
- if(!growing)return;
- const growthWeight=25*elapsedHours*evaluation.growthMultiplier;
+ if(lifecycle.expired){writeWorldState(posKey(block,"crop_expired"),true);writeWorldState(soilKey(block.below()),soil);return;}
+ if(age>=3){writeWorldState(soilKey(block.below()),soil);if(profile.spreading)trySpreadFruit(block,profile);return;}
+ if(!growing){writeWorldState(soilKey(block.below()),soil);return;}
  const qualityKey=posKey(block,"crop_quality");
  const weightKey=posKey(block,"crop_yield_weight");
  const accumulated=accumulateCropYieldQuality(
-  Number(readWorldState(qualityKey,1)),Number(readWorldState(weightKey,0)),evaluation.nutrientFactor,growthWeight
+  Number(readWorldState(qualityKey,1)),Number(readWorldState(weightKey,0)),nutrientCycle.satisfaction,growthDelta
  );
  writeWorldState(qualityKey,accumulated.quality);
  writeWorldState(weightKey,accumulated.weight);
  const progressKey=posKey(block,"crop_progress");
  const growth=advanceCropGrowthProgress(Number(readWorldState(progressKey,0)),evaluation.growthMultiplier,25*elapsedHours);
  soil.hydration=Math.max(0,soil.hydration-2*evaluation.growthMultiplier*elapsedHours);
- soil=applyCropNutrientEffects(soil,profile.nutrientEffects,evaluation.growthMultiplier*elapsedHours);
  writeWorldState(soilKey(block.below()),soil);
  writeWorldState(progressKey,growth.progress);
  if(growth.stagesAdvanced>0){
