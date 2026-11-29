@@ -22,7 +22,8 @@ test("grazing clamps hunger at zero",()=>{
 });
 
 test("runtime grazing consumes one nearby forage block only when hungry",()=>{
-  assert.match(runtime,/if\(state\.hunger>=25&&forageCandidates\.length\)/);
+  assert.match(runtime,/if\(state\.hunger>=25&&forageCandidates\.length&&forageNow-lastGraze>=1200\)/);
+  assert.match(runtime,/forageNow-lastForageScan>=200/);
   assert.match(runtime,/forage\.setType\("minecraft:dirt"\)/);
   assert.match(runtime,/forage\.setType\("minecraft:air"\)/);
   assert.match(runtime,/grazeAnimal\(state,\{hungerReduction:15,currentTime:currentDay\}\)/);
