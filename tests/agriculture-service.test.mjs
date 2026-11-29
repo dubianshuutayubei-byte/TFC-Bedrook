@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  calculateCropYield, accumulateCropYieldQuality, advanceCropLifecycle, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
+  calculateCropYield, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
   advanceCropGrowthProgress, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
@@ -193,4 +193,28 @@ test("crop expiry accumulates while growth is blocked, continues after maturity,
  assert.deepEqual(advanceCropLifecycle(1,576,{growing:true,healthy:true,mature:true}),{expiry:2,expired:true,expiryDelta:1});
  assert.equal(advanceCropLifecycle(0,1,{growing:true,healthy:false}).expired,true);
  assert.equal(advanceCropLifecycle(1.9,576,{growing:false,healthy:true}).expiry,2);
+});
+
+
+test("crop NPK uptake is limited by soil stock and lifetime demand",()=>{
+ const profile={nutrientDemand:{nitrogen:100,phosphorus:20},nutrientEffects:{nitrogen:-1,phosphorus:-0.2,potassium:0.3}};
+ const first=advanceCropNutrientCycle({nitrogen:10,phosphorus:100,potassium:10},profile,28,0.25);
+ assert.equal(first.consumed.nitrogen,10);
+ assert.ok(first.consumed.phosphorus>0);
+ assert.equal(first.soil.nitrogen,0);
+ assert.equal(first.absorbed.nitrogen,10);
+ assert.ok(first.soil.potassium>10);
+ const second=advanceCropNutrientCycle(first.soil,profile,288,1,first.absorbed);
+ assert.equal(second.absorbed.nitrogen,100);
+ assert.equal(second.consumed.nitrogen,90);
+ assert.equal(second.absorbed.phosphorus,20);
+});
+
+test("legume-style positive nutrient effects replenish soil according to soil grade and uptake satisfaction",()=>{
+ const profile={nutrientDemand:{phosphorus:20,potassium:20},nutrientEffects:{nitrogen:0.8,phosphorus:-0.2,potassium:-0.2}};
+ const normal=advanceCropNutrientCycle({nitrogen:20,phosphorus:100,potassium:100,fertilityClass:"entisol"},profile,288,0.5);
+ const rich=advanceCropNutrientCycle({nitrogen:20,phosphorus:100,potassium:100,fertilityClass:"mollisol"},profile,288,0.5);
+ assert.ok(normal.soil.nitrogen>20);
+ assert.ok(rich.soil.nitrogen>normal.soil.nitrogen);
+ assert.equal(advanceCropNutrientCycle({nitrogen:20,phosphorus:0,potassium:0},profile,288,0.5).soil.nitrogen,20);
 });
