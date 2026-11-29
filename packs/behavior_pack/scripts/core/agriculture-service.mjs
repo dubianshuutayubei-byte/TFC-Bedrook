@@ -119,8 +119,8 @@ export function advanceCropGrowthProgress(currentProgress, growthMultiplier, gro
   const current = clamp(finiteOr(currentProgress, 0), 0, threshold);
   const multiplier = clamp(finiteOr(growthMultiplier, 0), 0, 1);
   const total = current + multiplier * growthPointsPerTick;
-  const stageAdvanced = total >= threshold;
-  return { progress: stageAdvanced ? total - threshold : total, stageAdvanced };
+  const stagesAdvanced = Math.floor(total / threshold);
+  return { progress: total % threshold, stageAdvanced: stagesAdvanced > 0, stagesAdvanced };
 }
 
 export function applyCropNutrientEffects(soilInput, effects = {}, intensity = 1) {
