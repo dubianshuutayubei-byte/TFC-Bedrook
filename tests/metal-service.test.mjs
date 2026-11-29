@@ -41,3 +41,20 @@ test("metal tier is independent from melting point", () => {
 test("zero total input has no recipe", () => {
   assert.deepEqual(findMatchingAlloys({ copper: 0, tin: 0 }, alloys), []);
 });
+
+
+test("all source alloy intervals can form a complete 100 percent melt", () => {
+  for (const recipe of alloys.recipes) {
+    const minimum = Object.values(recipe.components).reduce((sum, range) => sum + range[0], 0);
+    const maximum = Object.values(recipe.components).reduce((sum, range) => sum + range[1], 0);
+    assert.ok(minimum <= 1 + 1e-9, recipe.id + " minimum fractions exceed 100%");
+    assert.ok(maximum >= 1 - 1e-9, recipe.id + " maximum fractions cannot reach 100%");
+  }
+});
+
+test("database validator rejects mathematically impossible alloy recipes", () => {
+  const impossibleTooHigh = { recipes: [{ id: "bronze", components: { copper: [0.7, 0.8], tin: [0.3, 0.4] } }] };
+  const impossibleTooLow = { recipes: [{ id: "bronze", components: { copper: [0.2, 0.3], tin: [0.2, 0.3] } }] };
+  assert.throws(() => validateAlloyDatabase(impossibleTooHigh, ids), /unattainable total fraction range/);
+  assert.throws(() => validateAlloyDatabase(impossibleTooLow, ids), /unattainable total fraction range/);
+});

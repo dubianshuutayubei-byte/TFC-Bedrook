@@ -31,12 +31,19 @@ export function validateAlloyDatabase(database, metalIds) {
     if (!metalIds.has(recipe.id)) throw new Error(`unknown alloy output: ${recipe.id}`);
     const entries = Object.entries(recipe.components ?? {});
     if (entries.length < 2) throw new Error(`alloy needs at least two components: ${recipe.id}`);
+    let minimumTotal = 0;
+    let maximumTotal = 0;
     for (const [component, range] of entries) {
       if (!metalIds.has(component)) throw new Error(`unknown component ${component} in ${recipe.id}`);
       if (!Array.isArray(range) || range.length !== 2) throw new Error(`invalid range for ${component}`);
       const min = finite(range[0], `${recipe.id}.${component}.min`);
       const max = finite(range[1], `${recipe.id}.${component}.max`);
       if (min < 0 || max > 1 || min > max) throw new RangeError(`invalid fraction range for ${recipe.id}.${component}`);
+      minimumTotal += min;
+      maximumTotal += max;
+    }
+    if (minimumTotal > 1 + 1e-9 || maximumTotal < 1 - 1e-9) {
+      throw new RangeError(`unattainable total fraction range for alloy: ${recipe.id}`);
     }
   }
   return { alloyCount: recipeIds.size };
