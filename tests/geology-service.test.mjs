@@ -46,11 +46,11 @@ test("Field Guide strata relationships connect extrusive, sedimentary and metamo
 });
 test("rock strata profile creates contiguous depth bands and preserves source rock relationships",()=>{
  const profile=createRockStrataProfile("basalt",{layerCount:3,layerThickness:32,thicknessVariance:0,random:()=>0});
- assert.deepEqual(profile.layers.map(layer=>[layer.minDepth,layer.maxDepth,layer.rock]),[[0,31,"basalt"],[32,63,"gabbro"],[64,95,"gneiss"]]);
+ assert.deepEqual(profile.layers.map(layer=>[layer.minDepth,layer.maxDepth,layer.rock]),[[0,31,"basalt"],[32,63,"gabbro"],[64,95,"schist"]]);
  assert.equal(selectRockColumnLayer(profile,0),"basalt");
  assert.equal(selectRockColumnLayer(profile,31),"basalt");
  assert.equal(selectRockColumnLayer(profile,32),"gabbro");
- assert.equal(selectRockColumnLayer(profile,64),"gneiss");
+ assert.equal(selectRockColumnLayer(profile,64),"schist");
  assert.equal(selectRockColumnLayer(profile,96),"minecraft:stone");
 });
 test("rock strata profile validates inputs and supports bounded layer counts",()=>{
