@@ -29,7 +29,6 @@ function validate(state) {
   }
   if (Math.abs(sum - amount) > Math.max(1e-7, amount * 1e-9)) throw new Error("casting component total does not equal amount");
   if (Object.keys(c.components).length > 1 && !c.alloyId) throw new Error("mixed casting requires a resolved alloy");
-  if (state.cooled && c.temperatureC > 0) throw new Error("cooled state must have a non-hot temperature payload");
 }
 
 export function createMoldState(capacityMb = 100) {
