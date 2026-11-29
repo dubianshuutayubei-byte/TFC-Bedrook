@@ -5,6 +5,21 @@
       "identifier": "tfc:composter",
       "menu_category": {
         "category": "construction"
+      },
+      "states": {
+        "tfc:stage": {
+          "values": {
+            "min": 0,
+            "max": 8
+          }
+        },
+        "tfc:type": {
+          "values": [
+            "normal",
+            "ready",
+            "rotten"
+          ]
+        }
       }
     },
     "components": {
