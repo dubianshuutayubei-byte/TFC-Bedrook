@@ -12,7 +12,8 @@
     "check:syntax": "node tools/check-syntax.mjs",
     "test": "node --test tests/*.test.mjs",
     "verify": "npm run validate && npm run check:syntax && npm test",
-    "build": "npm run verify && node tools/build-pack.mjs",
-    "clean": "node tools/build-pack.mjs --clean"
+    "build": "npm run verify && node tools/build-pack.mjs && npm run verify:build",
+    "clean": "node tools/build-pack.mjs --clean",
+    "verify:build": "node tools/verify-build.mjs"
   }
 }
