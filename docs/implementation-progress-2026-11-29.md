@@ -1302,3 +1302,12 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 確認した公式実装に同種スクーリング処理は含まれないため、Bedrock側に追加していた独自の魚群寄せAI（`fauna-schooling-service.mjs`）とランタイム接続・テストを撤去。
 - 魚の再現は公式に記載された移動制御・釣り針への反応・捕食者回避・水中スポーン・バケツ回収の範囲を優先し、未確認の群れ行動を独自追加しない。
 - 参照：[Fish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/Fish.java)、[FreshwaterFish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/FreshwaterFish.java)。
+
+
+## 動物AI：淡水魚のプレイヤー回避を公式仕様へ修正（2026-11-29）
+- 公式 `FreshwaterFish.java` は `EntityHelpers.replaceAvoidEntityGoal(this, goalSelector, 2)` を使用し、`TFCAvoidEntityGoal` はプレイヤーを8ブロック範囲で回避対象にする。
+- 公式 `TFCAvoidEntityGoal.java` では、陸上で静止/スニークしているプレイヤーは回避対象にしない。また、釣り針に掛かっている間は回避を停止する。
+- 独自淡水魚15種の `avoid_mob_type` を `tfc_predator` から `player` ファミリーへ変更し、距離を8ブロックに統一。魚の回避対象を公式コードに合わせた。
+- Bedrock側の標準AIコンポーネントでは、静止/スニーク条件と釣り針状態による停止条件までは再現していないため、現時点では近似実装として記録。速度倍率もBedrock向けの控えめな値で、JavaのfarSpeed/nearSpeedを完全再現したものではない。
+- 15種のプレイヤー回避対象と距離をテスト。陸上家畜・野生動物の捕食者回避テストとは分離した。
+- 公式参照：[FreshwaterFish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/FreshwaterFish.java)、[TFCAvoidEntityGoal.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/ai/TFCAvoidEntityGoal.java)、[EntityHelpers.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/EntityHelpers.java)。
