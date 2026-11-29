@@ -1,0 +1,32 @@
+/** Species that naturally benefit from same-species group cohesion. Predators and aquatic fauna are intentionally excluded. */
+export const FAUNA_SOCIAL_SPECIES = Object.freeze(new Set([
+ "alpaca","bison","boar","bongo","caribou","deer","gazelle","goat","grouse",
+ "musk_ox","moose","peafowl","pheasant","quail","sheep","turkey","wildebeest",
+ "yak","cow","chicken","duck","pig","horse","donkey","mule","camel","rabbit"
+]));
+
+export function getFaunaCohesionVector(origin, neighbors, {
+ species,
+ minimumDistance = 4,
+ maximumDistance = 12,
+} = {}) {
+ if (!origin || !species || !FAUNA_SOCIAL_SPECIES.has(species) || !Array.isArray(neighbors)) return null;
+ let x = 0, z = 0, count = 0;
+ for (const candidate of neighbors) {
+  if (!candidate || candidate.species !== species || !candidate.location) continue;
+  const dx = Number(candidate.location.x) - Number(origin.x);
+  const dz = Number(candidate.location.z) - Number(origin.z);
+  const distance = Math.hypot(dx, dz);
+  if (!Number.isFinite(distance) || distance < 0.01 || distance > maximumDistance) continue;
+  x += Number(candidate.location.x);
+  z += Number(candidate.location.z);
+  count++;
+ }
+ if (count === 0) return null;
+ const centerX = x / count, centerZ = z / count;
+ const dx = centerX - Number(origin.x), dz = centerZ - Number(origin.z);
+ const distance = Math.hypot(dx, dz);
+ if (!Number.isFinite(distance) || distance <= minimumDistance) return null;
+ const strength = Math.min(1, (distance - minimumDistance) / Math.max(1, maximumDistance - minimumDistance));
+ return Object.freeze({ x: (dx / distance) * strength, z: (dz / distance) * strength, groupSize: count + 1 });
+}
