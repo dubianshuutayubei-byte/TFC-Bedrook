@@ -40,7 +40,7 @@ test("all 16 official freshwater fish are registered in the animal runtime", () 
   assert.equal(catalog.entries.length, 16);
   for (const profile of catalog.entries) {
     const escapedId = profile.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const entry = new RegExp('"tfc:' + escapedId + '"\\s*:\\s*\\{[^}]*speciesId:"' + escapedId + '"[^}]*kind:"aquatic"');
+    const entry = new RegExp('"tfc:' + escapedId + '"\\s*:\\s*\\{[^}]*["\\\\]?speciesId["\\\\]?\\s*:\\s*["\\\\]?'+ escapedId + '["\\\\]?[^}]*["\\\\]?kind["\\\\]?\\s*:\\s*["\\\\]?aquatic["\\\\]?');
     assert.match(runtime, entry, profile.id + " must be tracked by animalTick and natural habitat validation");
   }
 });
