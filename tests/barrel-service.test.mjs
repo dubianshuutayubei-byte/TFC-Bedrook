@@ -55,7 +55,7 @@ test("pickling requires a brined item and vinegar",()=>{
  assert.equal(findBarrelRecipe(state).id,"tfc:pickle_food");
  const started=startBarrelJob(state,0);
  const finished=advanceBarrelState(started.state,3001);
- assert.deepEqual(finished.output.traits,["brined","pickled"]);
+ assert.deepEqual(finished.output.traits,["brined","pickled","preserved_in_vinegar"]);
  assert.equal(finished.fluidAmount,125);
 });
 
