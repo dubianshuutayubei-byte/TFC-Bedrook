@@ -125,3 +125,7 @@ GitHub ActionsでJSON・manifestの静的検査、JavaScript構文検査、Node.
 - GitHub Actionsはpush / pull request時に検査・ビルドし、生成した.mcaddonを14日間のArtifactとして保存する。
 - GitHub Codespacesは個人アカウントの無料枠内で利用し、利用後は必ず停止する。課金設定を有効にしない。
 - 自動検査・ビルドはMinecraft実機での動作保証ではない。最終確認はBedrock 26.60の実機で行う。
+
+- [るつぼUI連携サービス](packs/behavior_pack/scripts/core/metal-vessel-gameplay-service.mjs)
+- [ランタイム用金属・合金データ](packs/behavior_pack/scripts/core/metal-runtime-data.mjs)
+- [るつぼUI連携テスト](tests/metal-vessel-gameplay-service.test.mjs)
