@@ -817,3 +817,11 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/tree/v3.2.26/src/main/resources/data/tfc/worldgen/configured_feature/vein
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/resources/data/tfc/worldgen/world_preset/overworld.json
 - https://terrafirmacraft.github.io/Field-Guide/20/en_us/the_world/geology.html
+
+
+### 鉱脈形状サンプラー（追加実装）
+- 公式TFC v3.2.26のDisc / Cluster / Pipe / Kaolin Discの配置式を照合し、メタボール場・垂直減衰・Pipeの傾斜/偏りを純粋関数として実装。
+- 乱数関数を注入可能にし、決定的なシード付き乱数へ後から接続できる形にした。乱数の具体的な生成器とJava版Xoroshiroシード処理は未接続のため、現段階では形状式の移植であり、Java版と同一配置結果ではない。
+- 公式JSONからDiscのheight/project/project_offset、Pipeのheight/radius/skew/slant/sign、Sulfurのnear_lava、Kaolinのindicator metadataを追加。
+- テストは形状別の配置確率、垂直範囲、密度、Pipe境界、Kaolinの例外処理を対象とする。
+- 実ブロックの母岩置換、チャンク跨ぎの近傍鉱脈共有、Feature Rule接続、露頭配置は未実装。
