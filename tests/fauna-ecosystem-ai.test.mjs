@@ -280,7 +280,7 @@ test("freshwater fish schooling roster exactly matches the official TFC fish inv
  const official=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json"),"utf8"));
  assert.deepEqual([...FAUNA_SCHOOL_SPECIES].sort(),official.entries.map(entry=>entry.id).sort());
  for(const species of FAUNA_SCHOOL_SPECIES){
-  assert.ok(gameplayRuntime.includes(`speciesId:"${species}"`)||gameplayRuntime.includes(`speciesId:"${species}",`),species+" must have a runtime animal profile");
+  assert.ok(gameplayRuntime.includes(`"speciesId":"${species}"`)||gameplayRuntime.includes(`speciesId:"${species}"`),species+" must have a runtime animal profile");
   assert.ok(getFaunaSchoolingRange(species),species+" must have a schooling range");
  }
 });
