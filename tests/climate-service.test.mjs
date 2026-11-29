@@ -21,6 +21,7 @@ import {
   calculateTfcTemperatureAtPosition,
   calculateTfcInstantRainfall,
   calculateTfcInstantGroundwater,
+  sampleTfcDailyTemperatureRandoms,
 } from "../packs/behavior_pack/scripts/core/climate-service.mjs";
 
 test("temperature follows season and elevation", () => {
@@ -162,4 +163,13 @@ test("TFC seasonal rainfall and instantaneous groundwater follow source triangle
   assert.equal(calculateTfcInstantRainfall(300,0.5,0.5),450);
   assert.equal(calculateTfcInstantGroundwater(100,300,0,0.25),400);
   assert.equal(calculateTfcInstantGroundwater(900,300,0,0.25),1000);
+});
+
+test("Bedrock daily climate randoms are stable and vary by day/location", () => {
+  const first = sampleTfcDailyTemperatureRandoms(12, 3456);
+  assert.deepEqual(sampleTfcDailyTemperatureRandoms(12, 3456), first);
+  assert.notDeepEqual(sampleTfcDailyTemperatureRandoms(13, 3456), first);
+  assert.notDeepEqual(sampleTfcDailyTemperatureRandoms(12, 3457), first);
+  assert.ok(first.randomA >= 0 && first.randomA < 1);
+  assert.ok(first.randomB >= 0 && first.randomB < 1);
 });

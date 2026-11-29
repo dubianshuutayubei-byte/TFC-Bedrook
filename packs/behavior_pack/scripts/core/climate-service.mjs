@@ -355,3 +355,23 @@ export function calculateTfcInstantGroundwater(baseGroundwater, averageRainfall,
   const total = finite(baseGroundwater, "baseGroundwater") + calculateTfcInstantRainfall(averageRainfall, rainVariance, fractionOfYear);
   return clamp(total, 0, 1000);
 }
+
+
+function climateHash32(value) {
+  let x = value | 0;
+  x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
+  x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
+  return (x ^ (x >>> 16)) >>> 0;
+}
+
+/** Deterministic Bedrock-side daily random pair; not Java Xoroshiro-compatible. */
+export function sampleTfcDailyTemperatureRandoms(day, z, seed = 0) {
+  const dayValue = Math.trunc(finite(day, "day"));
+  const zValue = Math.trunc(finite(z, "z"));
+  const seedValue = Math.trunc(finite(seed, "seed"));
+  const base = (Math.imul(dayValue, 374761393) ^ Math.imul(zValue, 668265263) ^ Math.imul(seedValue, 1442695041)) >>> 0;
+  return {
+    randomA: (climateHash32(base ^ 0x9e3779b9) + 0.5) / 4294967296,
+    randomB: (climateHash32(base ^ 0x85ebca6b) + 0.5) / 4294967296,
+  };
+}

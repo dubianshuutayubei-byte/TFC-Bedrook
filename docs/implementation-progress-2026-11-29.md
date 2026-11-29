@@ -877,3 +877,8 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 月温度係数、Z緯度・半球、TFC SolarCalculatorの日照時間、日変動温度、標高/地下温度減衰、季節降水量、瞬間地下水量を純粋関数で追加。
 - 公式Java式に対する境界・半球・昼夜・地下深度・降水・地下水のテストを追加。
 - Java Xoroshiro RNGと地域のRegionGenerator/ChunkDataノイズを含む完全一致は未完了。Bedrock向けの乱数と地域平均値の供給が必要。
+
+
+## 気温計算のゲームプレイ接続（2026-11-29）
+- 作物/動物などが参照するruntime気温をTFC式へ接続。位置Y/Z、96日暦、Bedrock時刻、日別の決定的乱数を渡す。
+- 日別乱数はBedrock用ハッシュでありJava Xoroshiroとは一致しない。年間平均気温もBiome family暫定値のまま。

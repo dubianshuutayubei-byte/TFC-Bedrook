@@ -25,3 +25,10 @@ Run the automated tests with `node --test tests/*.test.mjs`.
 - 季節降水量の三角波と瞬間地下水量（0～1000）を追加。
 - 日ごとのXoroshiro乱数はBedrock側と一致しないため、日変動式には乱数2値を外から渡す設計。完全なJava RNG一致は主張しない。
 - 地域の年間平均温度・降水量・基底地下水を生成するRegionGenerator/ChunkData相当の地質気候フィールドはまだ未接続。
+
+
+### Runtime接続
+
+- `gameplay-runtime.js` の現在気温計算をTFC 1.21.xの月温度・緯度/半球・太陽位置・標高/地下深度補正式へ切り替えた。
+- Bedrock側の日変動乱数は座標と日付から決定的に生成する。Java Xoroshiroと同じ乱数列ではない。
+- 年間平均気温の供給元は現状バニラBiome familyの暫定プロファイル。TFC RegionGeneratorのtemperatureNoise/oceanicInfluenceNoiseへの接続は未完了。
