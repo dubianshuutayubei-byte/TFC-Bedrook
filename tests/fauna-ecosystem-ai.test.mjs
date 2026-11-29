@@ -143,9 +143,9 @@ test("nearby predator-prey ecology runs on a separate player-centered 100-tick s
  assert.ok(scheduler.includes("runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay(),nearby)"),"predator-prey AI must consume the shared entity snapshot");
  assert.ok(gameplayRuntime.includes("system.runInterval(()=>{try{tickNearbyFaunaEcology();}catch(error){console.warn(\"[TFC-Bedrook] nearby fauna ecology scheduler failed:\",error);}},100);"));
  const tickStart=gameplayRuntime.indexOf("function animalTick(entity){");
- const tickEnd=gameplayRuntime.indexOf("\\nfunction animalInteract",tickStart);
+ const tickEnd=gameplayRuntime.indexOf("function animalInteract",tickStart);
  assert.ok(tickStart>=0&&tickEnd>tickStart,"animal state tick must exist");
- assert.doesNotMatch(gameplayRuntime.slice(tickStart,tickEnd),/runFaunaPredatorPreyInteraction\\(/,"per-animal state updates must not repeat the ecology entity query");
+ assert.equal(gameplayRuntime.slice(tickStart,tickEnd).includes("runFaunaPredatorPreyInteraction("),false,"per-animal state updates must not repeat the ecology entity query");
 
 });
 
