@@ -315,3 +315,38 @@ test("nearby fauna scheduler applies throttled low-strength fish schooling",()=>
  assert.ok(handler.includes("entity.applyImpulse({x:vector.x*range.impulseScale,y:vector.y*range.impulseScale,z:vector.z*range.impulseScale})"));
  assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile);runFaunaSchooling(entity,profile);runFaunaPredatorPreyInteraction"));
 });
+
+
+import { getFaunaGroundForageProfile, getFaunaGroundForageSpecies } from "../packs/behavior_pack/scripts/core/fauna-ground-forage-service.mjs";
+
+test("ground-foraging bird profiles cover the registered TFC bird roster without changing terrain",()=>{
+ const expected=["chicken","duck","grouse","peafowl","pheasant","quail","turkey"];
+ assert.deepEqual([...getFaunaGroundForageSpecies()].sort(),[...expected].sort());
+ for(const species of expected){
+  assert.ok(getFaunaGroundForageProfile(species),species+" needs a ground-forage profile");
+  const entityFile=species==="chicken"?"chicken.json":species+".json";
+  assert.ok(existsSync(join(folder,entityFile)),species+" entity file must exist");
+  assert.ok(gameplayRuntime.includes(`speciesId:"${species}"`)||gameplayRuntime.includes(`speciesId:"${species}",`),species+" must be connected to animal runtime");
+ }
+ assert.equal(getFaunaGroundForageProfile("wolf"),null);
+ assert.equal(getFaunaGroundForageProfile("bluegill"),null);
+});
+
+test("bird ground foraging is throttled, hunger-gated, and non-destructive",()=>{
+ for(const species of getFaunaGroundForageSpecies()){
+  const profile=getFaunaGroundForageProfile(species);
+  assert.deepEqual(profile.blocks,["minecraft:short_grass","minecraft:tall_grass"]);
+  assert.ok(profile.cooldownTicks>=1400);
+  assert.ok(profile.hungerReduction>0&&profile.hungerReduction<=10);
+ }
+ const start=gameplayRuntime.indexOf("const lastGroundForage=Number(entity.getDynamicProperty(\"tfc:ground_forage_at\")??-100000);");
+ const end=gameplayRuntime.indexOf("\n   }",start)+5;
+ assert.ok(start>=0&&end>start,"bird ground-foraging runtime must exist");
+ const handler=gameplayRuntime.slice(start,end);
+ assert.ok(handler.includes("state.hunger>=25"));
+ assert.ok(handler.includes("groundForageCandidates.length"));
+ assert.ok(handler.includes("groundForageProfile.cooldownTicks"));
+ assert.ok(handler.includes("groundForageProfile.hungerReduction"));
+ assert.ok(handler.includes('entity.setDynamicProperty("tfc:ground_forage_at",forageNow)'));
+ assert.doesNotMatch(handler,/setType\(/,"ground pecking must not destroy or replace terrain blocks");
+});
