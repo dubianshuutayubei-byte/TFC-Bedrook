@@ -17,6 +17,7 @@ import { getStationRecipes } from "./core/processing-recipes.mjs";
 import { addCompostInput, advanceComposterState, calculateComposterReadyTicks, classifyCompostInput, createComposterState, extractComposterOutput, getComposterStage } from "./core/composter-service.mjs";
 import { addBarrelFluid, addBarrelItem, advanceBarrelState, collectBarrelFluid, collectBarrelOutput, createBarrelState, removeBarrelItem, startBarrelJob, toggleBarrelSeal } from "./core/barrel-service.mjs";
 import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armadillo-service.mjs";
+import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
 import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
 import { calculateAmbientTemperatureC, getBiomeClimateProfile, getTfcCalendarDate } from "./core/climate-service.mjs";
@@ -1418,7 +1419,17 @@ async function animalInteract(player,entity){
 
 export function initializeGameplay(){
  loadTrackedFoodContainers();world.afterEvents.weatherChange.subscribe(event=>{const key=normalizeDimensionId(event.dimension?.id);if(key)WEATHER_BY_DIMENSION.set(key,normalizeWeather(event.newWeather));});
- world.afterEvents.playerBreakBlock.subscribe(event=>{
+ world.afterEvents.entityDie.subscribe(event=>{
+ const entity=event.deadEntity;
+ if(!entity)return;
+ try{
+  const drop=getAnimalHideDrop(entity.typeId);
+  if(!drop)return;
+  const amount=drop.min+Math.floor(Math.random()*(drop.max-drop.min+1));
+  entity.dimension.spawnItem(new ItemStack(drop.itemId,amount),entity.location);
+ }catch(error){console.warn("[TFC-Bedrook] animal hide drop failed:",error);}
+});
+world.afterEvents.playerBreakBlock.subscribe(event=>{
  const brokenId=event.brokenBlockPermutation?.type?.id,player=event.player;if(!player)return;
  try{
   if(brokenId==="tfc:firepit")player.dimension.spawnItem(new ItemStack("tfc:wood_ash",1),event.block.location);
