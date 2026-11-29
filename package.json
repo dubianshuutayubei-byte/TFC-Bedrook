@@ -11,7 +11,7 @@
     "validate": "node tools/validate-pack.mjs",
     "check:syntax": "node tools/check-syntax.mjs",
     "test": "node --test tests/*.test.mjs",
-    "verify": "npm run fix:check && npm run validate && npm run check:syntax && npm run check:api && npm run typecheck && npm run audit:refs && npm test && npm run test:runtime",
+    "verify": "npm run fix:check && npm run validate && npm run check:syntax && npm run check:api && npm run typecheck && npm run audit:refs && npm run check:ore-features && npm test && npm run test:runtime",
     "build": "npm run verify && node tools/build-pack.mjs && npm run verify:build",
     "clean": "node tools/build-pack.mjs --clean",
     "verify:build": "node tools/verify-build.mjs",
@@ -22,7 +22,9 @@
     "test:runtime": "node --test tests/bedrock-runtime-contract.test.mjs",
     "typecheck": "tsc --project tsconfig.bedrock.json",
     "audit:graph": "node tools/build-reference-graph.mjs --write",
-    "scaffold:feature": "node tools/scaffold-feature.mjs"
+    "scaffold:feature": "node tools/scaffold-feature.mjs",
+    "generate:ore-features": "node tools/generate-ore-vein-features.mjs",
+    "check:ore-features": "node tools/generate-ore-vein-features.mjs --check"
   },
   "devDependencies": {
     "@minecraft/server": "2.11.0",
