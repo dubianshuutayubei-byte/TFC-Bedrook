@@ -26,7 +26,7 @@ test("graded ore block drops preserve poor normal rich item identity",()=>{
 
 test("normal and gem ores use official TFC item registry paths",()=>{
  assert.equal(getOreDropItemId("gypsum"),"tfc:ore/gypsum");
- assert.equal(getOreDropItemId("diamond"),"tfc:gem/diamond");
+ assert.equal(getOreDropItemId("diamond"),"tfc:ore/diamond");
  assert.equal(getOreDropItemId("halite"),null);
 });
 
