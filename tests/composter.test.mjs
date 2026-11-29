@@ -17,6 +17,8 @@ test("compost and composter item/block definitions are registered",()=>{
  assert.equal(item.description.identifier,"tfc:composter");
  assert.equal(item.components["minecraft:block_placer"].block,"tfc:composter");
  assert.equal(block.description.identifier,"tfc:composter");
+ assert.deepEqual(block.description.states["tfc:stage"].values,{min:0,max:8});
+ assert.deepEqual(block.description.states["tfc:type"].values,["normal","ready","rotten"]);
  assert.equal(block.components["tfc:station_ui"].station,"composter");
  assert.deepEqual(block.components["minecraft:tick"].interval_range,[1200,1200]);
  assert.deepEqual(block.components["tfc:composter_tick"],{});
@@ -29,6 +31,8 @@ test("composter uses the stateful runtime instead of station recipes",()=>{
  assert.match(runtime,/const fertilizer=FERTILIZER_PROFILES\[held\?\.typeId\]/);
  assert.match(runtime,/async function composterStation\(player,block\)/);
  assert.match(runtime,/function composterTick\(block\)/);
+ assert.match(runtime,/function syncComposterBlockState\(block,state\)/);
+ assert.match(runtime,/withState\("tfc:stage",getComposterStage\(state\)\)/);
  assert.match(runtime,/tfc:composter_tick/);
  assert.match(runtime,/applyFertilizer\(soil,fertilizer\.nutrients\)/);
  assert.deepEqual(getStationRecipes("composter"),[]);
