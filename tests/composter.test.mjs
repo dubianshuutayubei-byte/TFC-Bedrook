@@ -23,17 +23,15 @@ test("compost and composter item/block definitions are registered",()=>{
  assert.equal(recipe.result.item,"tfc:composter");
 });
 
-test("composter is a passive station with long-duration preserved jobs",()=>{
+test("composter uses the stateful runtime instead of station recipes",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
- assert.match(runtime,/id==="anvil"\|\|id==="drying_rack"\|\|id==="composter"\|\|id==="quern"\|\|id==="smokehouse"\)\?null/);
  assert.match(runtime,/"tfc:compost":\{name:"堆肥",nutrients:\{nitrogen:20,potassium:20\}\}/);
  assert.match(runtime,/const fertilizer=FERTILIZER_PROFILES\[held\?\.typeId\]/);
  assert.match(runtime,/async function composterStation\(player,block\)/);
  assert.match(runtime,/function composterTick\(block\)/);
  assert.match(runtime,/tfc:composter_tick/);
  assert.match(runtime,/applyFertilizer\(soil,fertilizer\.nutrients\)/);
- assert.equal(getStationRecipes("composter").length,24);
- assert.ok(getStationRecipes("composter").every(r=>r.durationTicks===240000));
+ assert.deepEqual(getStationRecipes("composter"),[]);
 });
 
 test("field guide exposes composting and soil fertility",()=>{
