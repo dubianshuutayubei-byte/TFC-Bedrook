@@ -57,39 +57,7 @@ export function fillMold(state, casting) {
   return { ...clone(state), contents: { alloyId: casting.alloyId ?? null, components: { ...components }, amountMb: amount, temperatureC: temperature }, cooled: false };
 }
 
-
-/** Advance casting cooling by elapsed ticks using amount × specific heat capacity. */
-export function advanceMoldCooling(state, metalDatabase, elapsedTicks, ambientTemperatureC = 20, coolingModifier = 0.8) {
-  validate(state);
-  if (!Number.isInteger(elapsedTicks) || elapsedTicks < 0) throw new RangeError("elapsedTicks must be a non-negative integer");
-  const ambient = finite(ambientTemperatureC, "ambientTemperatureC");
-  const modifier = finite(coolingModifier, "coolingModifier");
-  if (ambient < 0 || modifier < 0) throw new RangeError("ambient temperature and cooling modifier cannot be negative");
-  if (!state.contents) return { cooled: false, reason: "empty_mold", state: clone(state), elapsedTicks };
-  if (state.cooled) return { cooled: true, reason: "already_cooled", state: clone(state), elapsedTicks };
-  const outputId = state.contents.alloyId ?? Object.keys(state.contents.components)[0];
-  const outputMetal = metalDatabase?.metals?.find(entry => entry.id === outputId);
-  if (!outputMetal) return { cooled: false, reason: "unknown_casting_metal", state: clone(state), elapsedTicks };
-  const solidification = finite(outputMetal.solidificationTemperatureC ?? outputMetal.meltTemperatureC, "solidificationTemperatureC");
-  if (ambient >= solidification) return { cooled: false, reason: "ambient_too_hot", requiredBelowC: solidification, state: clone(state), elapsedTicks };
-  const heatCapacity = Object.entries(state.contents.components).reduce((sum, [id, amount]) => {
-    const metal = metalDatabase.metals.find(entry => entry.id === id);
-    if (!metal || !Number.isFinite(metal.specificHeatCapacity) || metal.specificHeatCapacity <= 0) throw new Error(`missing specific heat capacity for casting component: ${id}`);
-    return sum + amount * metal.specificHeatCapacity;
-  }, 0);
-  if (!(heatCapacity > 0)) throw new RangeError("casting heat capacity must be positive");
-  const next = clone(state);
-  const candidate = Math.max(ambient, next.contents.temperatureC - elapsedTicks * modifier / heatCapacity);
-  if (candidate <= solidification) {
-    next.contents.temperatureC = solidification;
-    next.cooled = true;
-    return { cooled: true, reason: "cooled", state: next, outputItemId: `tfc:${outputId}_ingot`, heatCapacity, elapsedTicks };
-  }
-  next.contents.temperatureC = candidate;
-  return { cooled: false, reason: "cooling_in_progress", state: next, temperatureC: candidate, requiredTemperatureC: solidification, remainingTicksEstimate: modifier > 0 ? Math.ceil((candidate - solidification) * heatCapacity / modifier) : null, heatCapacity, elapsedTicks };
-}
-
-/** Instantaneous compatibility helper; gameplay uses advanceMoldCooling. */
+/** Cooling is evaluated against the registered output metal's solidification point. */
 export function coolMoldCasting(state, metalDatabase, ambientTemperatureC = 20) {
   validate(state);
   const ambient = finite(ambientTemperatureC, "ambientTemperatureC");

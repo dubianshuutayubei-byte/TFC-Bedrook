@@ -1,5 +1,5 @@
 import { createCrucibleState, resolveCrucibleAlloy, pourCrucible } from "./crucible-service.mjs";
-import { createMoldState, fillMold, coolMoldCasting, extractCooledCasting } from "./mold-casting-service.mjs";
+import { createMoldState, fillMold, advanceMoldCooling, extractCooledCasting } from "./mold-casting-service.mjs";
 import { loadCrucibleWorldState, saveCrucibleWorldState } from "./metal-vessel-world-store.mjs";
 import { createMetalVesselStorageKey } from "./metal-vessel-key.mjs";
 import { readMoldItemState, writeMoldItemState, clearMoldItemState } from "./metal-vessel-item-state.mjs";
