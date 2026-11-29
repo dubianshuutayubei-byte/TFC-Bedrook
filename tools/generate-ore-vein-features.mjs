@@ -19,12 +19,44 @@ export function compileOreVeinFeature(profile) {
     replaceRules.push({ places_block: output.block, may_replace: [...group.replace] });
   }
   return {
-    format_version: "1.13.0",
+    format_version: "1.21.20",
     "minecraft:ore_feature": {
       description: { identifier: `tfc:ore_vein_${profile.id}_feature` },
       // TFC size is used as a transparent first-pass count proxy, not an exact geometry conversion.
       count: profile.size,
       replace_rules: replaceRules,
+    },
+  };
+}
+
+export function compileSurfaceProjectionFeatureFiles(profile, baseFeatureId) {
+  if (!profile?.project || !Number.isInteger(profile.minY) || !Number.isInteger(profile.maxY) || profile.minY > profile.maxY) {
+    throw new TypeError("surface projection requires project=true and valid relative Y bounds");
+  }
+  const offsetName = `ore_vein_${profile.id}_surface_offset_feature`;
+  const projectName = `ore_vein_${profile.id}_surface_project_feature`;
+  const offsetId = `tfc:${offsetName}`;
+  return {
+    [`${offsetName}.json`]: {
+      format_version: "1.21.20",
+      "minecraft:scatter_feature": {
+        description: { identifier: offsetId },
+        places_feature: baseFeatureId,
+        distribution: {
+          iterations: 1, x: 0,
+          y: { distribution: "uniform", extent: [profile.minY, profile.maxY] },
+          z: 0,
+        },
+      },
+    },
+    [`${projectName}.json`]: {
+      format_version: "1.21.20",
+      "minecraft:scatter_feature": {
+        description: { identifier: `tfc:${projectName}` },
+        places_feature: offsetId,
+        project_input_to_floor: true,
+        distribution: { iterations: 1, x: 0, y: 0, z: 0 },
+      },
     },
   };
 }
@@ -35,7 +67,12 @@ export function buildOreVeinFeatureFiles(source) {
     if (profile.type === "pipe") continue;
     try {
       const feature = compileOreVeinFeature(profile);
-      files[`ore_vein_${profile.id}_feature.json`] = JSON.stringify(feature, null, 2) + "\n";
+      const featureName = `ore_vein_${profile.id}_feature.json`;
+      files[featureName] = JSON.stringify(feature, null, 2) + "\n";
+      if (profile.project === true) {
+        const wrappers = compileSurfaceProjectionFeatureFiles(profile, `tfc:${featureName.slice(0, -5)}`);
+        for (const [name, value] of Object.entries(wrappers)) files[name] = JSON.stringify(value, null, 2) + "\n";
+      }
     } catch {
       // Profiles with weighted outputs or special placement semantics are intentionally withheld.
     }
