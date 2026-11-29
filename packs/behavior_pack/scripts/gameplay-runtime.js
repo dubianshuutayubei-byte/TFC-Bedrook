@@ -10,7 +10,7 @@ import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evalu
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { getFaunaPrey, getFaunaPredators } from "./core/fauna-ecology-service.mjs";
 import { getFaunaDietItems } from "./core/fauna-diet-service.mjs";
-import { getFaunaCohesionVector, FAUNA_SOCIAL_SPECIES } from "./core/fauna-social-service.mjs";
+import { getFaunaCohesionVector, getFaunaSocialRange, FAUNA_SOCIAL_SPECIES } from "./core/fauna-social-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
 import { OFFICIAL_FAUNA_HABITATS_1_21 } from "./core/official-fauna-habitat-profiles.mjs";
 import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "./core/official-livestock-lifecycle.mjs";
@@ -1535,10 +1535,11 @@ function runFaunaSocialCohesion(entity,profile){
   if(candidateSpecies!==species)continue;
   neighbors.push({species:candidateSpecies,location:candidate.location});
  }
- const vector=getFaunaCohesionVector(entity.location,neighbors,{species});
+ const range=getFaunaSocialRange(species);
+ const vector=getFaunaCohesionVector(entity.location,neighbors,{species,minimumDistance:range.minimumDistance,maximumDistance:range.maximumDistance});
  if(!vector)return;
  try{
-  entity.applyImpulse({x:vector.x*0.025,y:0,z:vector.z*0.025});
+  entity.applyImpulse({x:vector.x*range.impulseScale,y:0,z:vector.z*range.impulseScale});
  }catch(error){console.warn("[TFC-Bedrook] fauna social cohesion skipped:",species,error);}
 }
 function tickNearbyFaunaEcology(){
