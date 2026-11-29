@@ -4,15 +4,15 @@ Baseline: TerraFirmaCraft Java 1.21.1-4.2.16 (v4.2.16), shared freshwater fish b
 
 ## Current Bedrock implementation
 
-- 15 of the 16 official freshwater fish currently have custom Bedrock entities with `minecraft:bucketable`, water breathing, swim movement and swim navigation. The engine-provided bucket interaction is the capture/release path; no duplicate scripted bucket system is added.
-- Official TFC registers salmon as `tfc:salmon`, not as vanilla `minecraft:salmon`. Bedrook currently has only the vanilla salmon runtime adapter; the TFC-specific salmon entity/client registration/spawn rule remains missing.
-- All 15 implemented custom freshwater fish have underwater spawn rules in the `water_animal` population.
+- All 16 official freshwater fish now have custom Bedrock entities with `minecraft:bucketable`, water breathing, swim movement and swim navigation. The engine-provided bucket interaction is the capture/release path; no duplicate scripted bucket system is added.
+- Official salmon is registered as `tfc:salmon`. Bedrook now has a TFC-specific salmon Entity, client registration using the vanilla salmon geometry/texture as the visual base, and a coarse underwater spawn rule. The vanilla `minecraft:salmon` adapter remains separately available for base-game salmon.
+- All 16 custom freshwater fish have underwater spawn rules in the `water_animal` population.
 - The official 16-species Java freshwater-fish inventory remains the source-of-truth list.
 - Existing fauna ecology data includes fish prey for the audited aquatic/semi-aquatic predators.
 
 ## Verification boundary
 
-Automated checks can confirm the 15 implemented entity components, spawn-rule registration and prey identifiers; they also keep the missing `tfc:salmon` entity visible as an implementation gap. They cannot prove that Bedrock actually captures and places every custom entity correctly on a live device, nor that custom names or any future individual fish attributes survive the bucket round-trip. That remains an in-game test requirement.
+Automated checks can confirm all 16 custom entity components, spawn-rule registration and prey identifiers. They cannot prove that the vanilla salmon geometry and texture references resolve correctly for the custom `tfc:salmon` client entity on a live device. They cannot prove that Bedrock actually captures and places every custom entity correctly on a live device, nor that custom names or any future individual fish attributes survive the bucket round-trip. That remains an in-game test requirement.
 
 No species-specific fish bucket items or scripted inventory mutation are introduced: native bucketable behavior avoids a second, competing capture system. No fish size, sex, breeding or population-recovery behavior is claimed unless supported by the pinned Java source and separately implemented.
 
