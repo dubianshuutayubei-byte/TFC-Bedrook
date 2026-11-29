@@ -33,6 +33,12 @@ Feature rules intentionally target project-owned biome tags rather than every va
 
 When a profile belongs to both `veins` and a more specific group, the generator selects the more specific group to avoid registering duplicate feature rules. These tags must be added to the matching custom biome definitions before any rule can attach. No TFC custom biome definitions are connected by this change; therefore the rules are currently dormant in worlds without those biome tags.
 
+## Automated worldgen reference audit
+
+`tools/audit-worldgen.mjs` validates feature/rule filename identifiers, ore block references, rule-to-feature references, placement pass names, scatter ranges, and custom biome-tag declarations. It runs as `npm run audit:worldgen` inside `npm run verify`.
+
+At the current stage, 16 rules refer to five project-owned biome tags, but no custom biome definitions have been added yet. The audit reports these tags as unresolved warnings rather than pretending that the rules are active. Three feature definitions also remain unattached because their source deposits require surface-relative projection.
+
 ## Adaptation boundaries
 
 The definitions are not full TFC parity. The native ore feature is blob-like; it cannot reproduce TFC's flat disc or long pipe shapes. TFC density, indicator blocks, surface projection, host geology sampling across a regional vein, and cross-chunk continuity are not represented by these feature rules. The region ore-vein service remains a separate planning/geometry layer and is not called by Bedrock's worldgen pipeline.
