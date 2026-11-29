@@ -38,8 +38,8 @@ test("official milk and wool cooldowns are wired to their matching runtime produ
   const line=runtimeProfile(species.id);
   assert.ok(line,species.id+" runtime profile missing");
   assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+species.id+".productCooldownDays"),species.id+" cooldown adapter");
-  assert.match(line,species.product.kind==="milk"?/dairy:true/:/wooly:true/);
-  assert.ok(line.includes("productFamiliarityMin:15"),species.id+" familiarity threshold");
+  assert.match(line,species.product.kind==="milk"?/"?dairy"?:true/:"?wooly"?:true/);
+  assert.match(line,/"?productFamiliarityMin"?:15/,species.id+" familiarity threshold");
  }
 });
 
@@ -49,6 +49,6 @@ test("official egg species share source-backed laying cooldown and hatch duratio
   assert.ok(line,species.id+" runtime profile missing");
   assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+species.id+".eggLayCooldownDays"),species.id+" laying cooldown adapter");
   assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+species.id+".hatchDays"),species.id+" hatch duration adapter");
-  assert.ok(line.includes("productFamiliarityMin:15"),species.id+" familiarity threshold");
+  assert.match(line,/"?productFamiliarityMin"?:15/,species.id+" familiarity threshold");
  }
 });
