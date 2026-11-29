@@ -17,5 +17,5 @@ export const OFFICIAL_LIVESTOCK_LIFECYCLE = Object.freeze({
   "cat": Object.freeze({"adultAgeDays":50,"gestationDays":19,"maxUses":60,"childCount":6}),
   "dog": Object.freeze({"adultAgeDays":50,"gestationDays":19,"maxUses":60,"childCount":2}),
   "dromedary_camel": Object.freeze({"adultAgeDays":80,"gestationDays":19,"maxUses":60,"childCount":1}),
-  "bactrian_camel": Object.freeze({"adultAgeDays":80,"gestationDays":24,"maxUses":80,"childCount":1})
+  "bactrian_camel": Object.freeze({"adultAgeDays":80,"gestationDays":24,"maxUses":80,"childCount":1,"productCooldownDays":7})
 });
