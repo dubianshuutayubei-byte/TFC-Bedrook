@@ -25,7 +25,7 @@ test("rolls back item payload when crucible save fails",()=>{
  const w=world(),mold=new Stack();
  addMetalToCrucibleAt(w,dimension,pos,{metalId:"copper",amountMb:100,temperatureC:1200},metals);
  const original=w.setDynamicProperty.bind(w);let writes=0;
- w.setDynamicProperty=(k,v)=>{writes++;if(writes===2)throw Error("save failure");return original(k,v);};
+ w.setDynamicProperty=(k,v)=>{writes++;if(writes===1)throw Error("save failure");return original(k,v);};
  const result=pourCrucibleIntoMoldItemAt(w,dimension,pos,mold,100,metals,alloys);
  assert.equal(result.ok,false);assert.equal(result.reason,"crucible_save_failed_rolled_back");
  assert.equal(readMoldItemState(mold).state.contents,null);
