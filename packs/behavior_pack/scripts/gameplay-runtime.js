@@ -15,7 +15,7 @@ import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "./core/official-livestock-lifecycl
 import { addNestBoxEgg, advanceNestBoxIncubation, takeNestBoxEgg } from "./core/nest-box-service.mjs";
 import { getStationRecipes } from "./core/processing-recipes.mjs";
 import { addCompostInput, advanceComposterState, calculateComposterReadyTicks, classifyCompostInput, createComposterState, extractComposterOutput, getComposterStage } from "./core/composter-service.mjs";
-import { addBarrelFluid, addBarrelItem, advanceBarrelState, collectBarrelFluid, collectBarrelOutput, createBarrelState, startBarrelJob, toggleBarrelSeal } from "./core/barrel-service.mjs";
+import { addBarrelFluid, addBarrelItem, advanceBarrelState, collectBarrelFluid, collectBarrelOutput, createBarrelState, removeBarrelItem, startBarrelJob, toggleBarrelSeal } from "./core/barrel-service.mjs";
 import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armadillo-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
 import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
@@ -574,7 +574,7 @@ async function crucibleStation(player,block,state){
  .button("投入金属を取り出す")
  .button("閉じる");
  let response;try{response=await form.show(player);}catch{player.sendMessage("§cるつぼUIを開けませんでした。");return;}
- if(response.canceled||response.selection===6)return;
+ if(response.canceled||response.selection===7)return;
  if(response.selection===0||response.selection===1){
   const recipe=response.selection===0?copperRecipe:tinRecipe;
   const oreId=Object.keys(recipe.inputs).find(id=>id.endsWith("_ore"));
