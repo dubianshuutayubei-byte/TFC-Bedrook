@@ -82,14 +82,14 @@ export function getOreHeatingProfile(oreId,sourceKind,metalDatabase){
  if(amountMb===undefined)return null;
  if(!metalDatabase||!Array.isArray(metalDatabase.metals))throw new TypeError("metalDatabase.metals is required");
  const metal=metalDatabase.metals.find(entry=>entry.id===ore.metal);
- if(!metal||!Number.isFinite(Number(metal.meltTemperatureC)))return null;
+ if(!metal||!Number.isFinite(Number(ore.heatingTemperatureC)))return null;
  return Object.freeze({
   oreId:ore.id,
   metalId:ore.metal,
   sourceKind:kind,
   fluidId:"tfc:metal/"+ore.metal,
   amountMb,
-  temperatureC:Number(metal.meltTemperatureC)
+  temperatureC:Number(ore.heatingTemperatureC)
  });
 }
 
