@@ -90,3 +90,12 @@ test("all 12 metal-bearing ores expose four heating yield profiles",()=>{
  assert.equal(new Set(profiles.map(x=>x.oreId+":"+x.sourceKind)).size,48);
  assert.ok(profiles.every(x=>x.amountMb>0&&x.temperatureC>0&&x.fluidId.startsWith("tfc:metal/")));
 });
+
+test("all 12 ore heating temperatures match TFC 1.21.x generated heating recipes",()=>{
+ const expected={native_copper:1080,native_gold:1060,hematite:1535,native_silver:961,cassiterite:230,bismuthinite:270,garnierite:1453,malachite:1080,magnetite:1535,limonite:1535,sphalerite:420,tetrahedrite:1080};
+ for(const [oreId,temperatureC] of Object.entries(expected)){
+  for(const kind of ["small_ore_block","poor","normal","rich"]){
+   assert.equal(getOreHeatingProfile(oreId,kind,metalDatabase).temperatureC,temperatureC,oreId+":"+kind);
+  }
+ }
+});
