@@ -10,6 +10,7 @@
 
 - ID、形状タイプ、rarity、density、Java側min_y/max_y、size、height
 - 母岩リストと配置グループ（通常、montane、river、collisional_mountains、kaolin）
+- 275個の `replace` / `with` グループと全weighted output。weight省略時はTFC `IWeighted` のsingleton既定値1として選択
 - Disc/Cluster/Pipeの形状パラメータ（Pipeのradius/skew/slant/signを含む）
 - project、project_offset、near_lava、random_name
 - Indicatorのdepth、rarity、地下indicatorの試行条件とブロック
@@ -26,7 +27,8 @@
 
 ## 実装状況
 
-- 52件のconfigured-feature定義を抽出し、データ構造検査を追加。
+- 52件のconfigured-feature定義と275個の母岩置換グループを抽出し、元データとランタイムの一致検査を追加。
+- `chooseOreVeinReplacement` はTFC `IWeighted.get(double)` と同じ累積weight選択を行う。
 - ランタイム用profile catalogueを1.21.xへ更新。
 - Disc/Cluster/Pipeの形状パラメータ生成と座標ごとのchance評価を追加。
 - 候補座標の列挙機能を追加。範囲は呼び出し側が明示し、host置換と最終乱数rollは別工程としている。
@@ -37,7 +39,7 @@
 - Javaのmin_y/max_yは元の座標値のまま保存している。Bedrockの高さ範囲や地表相対深度への変換は未実装。
 - rarity/densityはTFCのFeature配置・試行方式と結びつくため、Bedrockの配置確率へ直接コピーしない。
 - Pipeの半径端部noise、Java XoroshiroとBedrock乱数の完全一致、world seed/chunk placementとの統合は未完了。Pipeのchance関数にはedgeNoise入力を用意し、未接続時は0として扱う。
-- 母岩置換のweighted outputは、52件の配置定義からhost-rock集合を抽出した段階。各岩石ごとの全weighted replacement blockとBedrock側ブロック登録の完全接続は未完了。
+- 母岩置換のweighted outputデータは抽出済み。ただし出力先のTFC鉱石ブロック定義（poor/normal/rich ore、deposit variants等）とBedrock側ブロック登録は未完了。
 - Indicatorの実配置、地下indicatorの探索、地表投影、near-lava判定、地域タグによるworldgen配置は未接続。
 - したがって、現段階は「公式データベース＋地質グラフ＋鉱脈形状計算」の基盤完成であり、Bedrockの鉱脈生成Featureがゲーム内で生成される完成状態ではない。
 
