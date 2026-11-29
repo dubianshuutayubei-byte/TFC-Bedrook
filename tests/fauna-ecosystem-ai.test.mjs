@@ -349,3 +349,16 @@ test("bird ground foraging is throttled, hunger-gated, and non-destructive",()=>
  assert.ok(handler.includes('entity.setDynamicProperty("tfc:ground_forage_at",forageNow)'));
  assert.doesNotMatch(handler,/setType\(/,"ground pecking must not destroy or replace terrain blocks");
 });
+
+
+test("wild seed-eating birds follow the player only for their registered seed feed",()=>{
+ for(const species of ["grouse","peafowl","pheasant","turkey"]){
+  const entity=JSON.parse(readFileSync(join(folder,species+".json"),"utf8"))["minecraft:entity"];
+  const tempt=entity.components?.["minecraft:behavior.tempt"];
+  assert.ok(tempt,species+" must have a seed temptation behavior");
+  assert.equal(tempt.priority,3);
+  assert.equal(tempt.speed_multiplier,1);
+  assert.deepEqual(tempt.items,["minecraft:wheat_seeds"]);
+  assert.ok(gameplayRuntime.includes('"speciesId":"'+species+'"'),species+" must retain its runtime species profile");
+ }
+});
