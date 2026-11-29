@@ -7,7 +7,8 @@ import {
   canProduce,
   recordBreedingUse,
   recordEggLaid,
-  recordProduct
+  recordProduct,
+  beginPregnancy
 } from "../packs/behavior_pack/scripts/core/fauna-service.mjs";
 
 const runtime = readFileSync(
@@ -99,4 +100,29 @@ test("familiarity decay advances in whole days and preserves fractional time", (
   const second = advanceAnimalFamiliarityDecay(first, 3.2);
   assert.equal(second.familiarity, 16);
   assert.equal(second.lastFamiliarityDecay, 2);
+});
+
+
+test("breeding records mating time without rewriting the actual feeding history", () => {
+  const female = {
+    species: "cow", sex: "female", lifeStage: "adult", ageDays: 100,
+    familiarity: 50, health: 100, hunger: 0, thirst: 0,
+    lastFedAt: 199.2, lastFedDay: 199, lastBreedAt: 100,
+    pregnancyDays: 0, fertilized: false
+  };
+  const male = {
+    species: "cow", sex: "male", lifeStage: "adult", ageDays: 100,
+    familiarity: 50, health: 100, hunger: 0, thirst: 0,
+    lastFedAt: 199.8, lastFedDay: 199, lastBreedAt: 100,
+    pregnancyDays: 0, fertilized: false
+  };
+  const result = beginPregnancy(female, male, {
+    currentDay: 200, currentTime: 200.5,
+    adultAgeDays: 10, requiredFamiliarity: 30,
+    breedingCooldownDays: 1
+  });
+  assert.equal(result.started, true);
+  assert.equal(result.animal.lastFedAt, 199.2);
+  assert.equal(result.animal.lastFedDay, 199);
+  assert.equal(result.animal.lastBreedAt, 200.5);
 });
