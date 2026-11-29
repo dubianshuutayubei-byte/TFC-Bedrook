@@ -10,7 +10,7 @@ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runti
 
 test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
   assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},soil\)/);
-  assert.match(runtime,/applyCropNutrientEffects\(soil,profile\.nutrientEffects,evaluation\.growthMultiplier\)/);
+  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
   assert.match(runtime,/if\(!evaluation\.suitable\)return/);
   assert.match(runtime,/advanceCropGrowthProgress\(Number\(readWorldState\(progressKey,0\)\),evaluation\.growthMultiplier\)/);
 });
@@ -32,7 +32,7 @@ test("crop profiles use TFC Field Guide temperature and hydration ranges",()=>{
 
 test("crop harvest yield is based on accumulated nutrient quality",()=>{
  assert.match(runtime,/calculateCropYield\(cropType==="potato"\?2:3,quality\)/);
- assert.match(runtime,/Math\.min\(previousQuality,evaluation\.nutrientFactor\)/);
+ assert.match(runtime,/accumulateCropYieldQuality\(/);
  assert.match(runtime,/writeWorldState\(posKey\(top,"crop_quality"\),1\)/);
 });
 
@@ -40,7 +40,7 @@ test("maize requires two blocks of space, grows an upper segment and harvests fr
  assert.match(runtime,/seedProfile\.twoBlock\?\(top\.above\(\)\?\.isAir\?2:1\):1/);
  assert.match(runtime,/withState\("tfc:part","lower"\)/);
  assert.match(runtime,/if\(block\.permutation\.getState\("tfc:part"\)==="upper"\)return/);
- assert.match(runtime,/if\(profile\.twoBlock&&age===1&&!block\.above\(\)\?\.isAir\)return/);
+ assert.match(runtime,/const hasSpace=!profile\.twoBlock\|\|age>=2\|\|block\.above\(\)\?\.isAir===true/);
  assert.match(runtime,/if\(profile\.twoBlock&&nextAge===2\)/);
  assert.match(runtime,/withState\("tfc:part","upper"\)/);
  assert.match(runtime,/clicked\.permutation\.getState\("tfc:part"\)==="upper"\?clicked\.below\(\):clicked/);
@@ -49,8 +49,8 @@ test("maize requires two blocks of space, grows an upper segment and harvests fr
 test("rice, climbing crops and peppers enforce their special growth rules",()=>{
  assert.match(runtime,/function hasFreshWaterAdjacent\(block\)/);
  assert.match(runtime,/function hasCropSupport\(block\)/);
- assert.match(runtime,/if\(profile\.requiresWater&&!hasFreshWaterAdjacent\(block\.below\(\)\)\)return/);
- assert.match(runtime,/if\(profile\.supportRequired&&!hasCropSupport\(block\.below\(\)\)\)return/);
+ assert.match(runtime,/const hasWater=!profile\.requiresWater\|\|hasFreshWaterAdjacent\(block\.below\(\)\)/);
+ assert.match(runtime,/const hasSupport=!profile\.supportRequired\|\|hasCropSupport\(block\.below\(\)\)/);
  assert.match(runtime,/if\(profile\.pickable\)/);
  assert.match(runtime,/block\.setPermutation\(block\.permutation\.withState\("tfc:age",1\)\)/);
 });
