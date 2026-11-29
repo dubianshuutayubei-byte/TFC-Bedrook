@@ -15,7 +15,8 @@ test("all 16 official TFC freshwater fish have a Bedrock capture/release path", 
 
   for (const profile of catalog.entries) {
     if (profile.id === "salmon") {
-      // Salmon intentionally uses the vanilla entity and its native bucket interaction.
+      // TFC registers salmon as tfc:salmon; the custom Bedrock entity is still missing.
+      assert.equal(profile.identifier, "tfc:salmon");
       assert.equal(existsSync(join(root, "packs/behavior_pack/entities/salmon.json")), false);
       continue;
     }
