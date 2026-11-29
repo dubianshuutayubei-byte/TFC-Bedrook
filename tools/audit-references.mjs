@@ -18,7 +18,7 @@ const itemAtlas=atlasItems.texture_data??{},blockAtlas=atlasBlocks.texture_data?
 const lang=(await fs.readFile(path.join(rp,"texts/ja_JP.lang"),"utf8")).split(/\r?\n/);
 const langKeys=new Set(lang.filter(x=>x&&!x.trim().startsWith("#")&&x.includes("=")).map(x=>x.slice(0,x.indexOf("=")).trim()));
 for(const file of itemFiles){
- const d=await json(path.join(bp,"items",file))["minecraft:item"];const id=d.description.identifier;
+ const d=(await json(path.join(bp,"items",file)))["minecraft:item"];const id=d.description.identifier;
  const icon=d.components?.["minecraft:icon"];const key=typeof icon==="string"?icon:icon?.texture;
  if(key&&!itemAtlas[key])errors.push("item "+id+": missing item texture atlas key "+key);
  if(!langKeys.has("item."+id+".name"))warnings.push("item "+id+": missing Japanese display-name translation");
@@ -26,7 +26,7 @@ for(const file of itemFiles){
  if(placed&&!blockIds.has(placed))errors.push("item "+id+": block placer points to missing block "+placed);
 }
 for(const file of blockFiles){
- const d=await json(path.join(bp,"blocks",file))["minecraft:block"];const id=d.description.identifier;
+ const d=(await json(path.join(bp,"blocks",file)))["minecraft:block"];const id=d.description.identifier;
  for(const [slot,material] of Object.entries(d.components?.["minecraft:material_instances"]??{})){
   if(material.texture&&!blockAtlas[material.texture])errors.push("block "+id+" material "+slot+": missing terrain atlas key "+material.texture);
  }
