@@ -1,0 +1,10 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": { "identifier": "tfc:barrel" },
+    "tags": ["crafting_table"],
+    "pattern": ["PPP", "P P", "PPP"],
+    "key": { "P": { "item": "minecraft:oak_planks" } },
+    "result": { "item": "tfc:barrel", "count": 1 }
+  }
+}
