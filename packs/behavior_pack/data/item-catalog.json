@@ -12,7 +12,9 @@
       "canola",
       "sugarcane",
       "jute",
-      "papyrus"
+      "papyrus",
+      "jute_fiber",
+      "soaked_papyrus_strip"
     ],
     "stone_tools": [
       "stone_shard",
@@ -235,6 +237,7 @@
     "tfc:heated_copper_ingot",
     "tfc:heated_tin_ingot",
     "tfc:jute",
+    "tfc:jute_fiber",
     "tfc:jute_seed",
     "tfc:large_vessel",
     "tfc:lentils",
@@ -277,6 +280,7 @@
     "tfc:small_vessel",
     "tfc:smoked_meat",
     "tfc:smokehouse",
+    "tfc:soaked_papyrus_strip",
     "tfc:soybean",
     "tfc:soybean_seed",
     "tfc:spoiled_food",
@@ -304,7 +308,7 @@
   ],
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
-    "registeredItemCount": 123,
+    "registeredItemCount": 125,
     "registeredBlockCount": 16,
     "plannedButUnregistered": [
       "tfc:stone",
@@ -328,7 +332,8 @@
       "小型食品壺を追加。4スロットのItemStack動的プロパティ保存と食品鮮度低下半減に対応。",
       "密封樽による発酵・塩漬け・酢漬け・凝乳・チーズ加工を追加。",
       "樽の設置アイテムとクラフトレシピを登録。",
-      "乳＋酢の9:1混合による乳酢、凝乳、チーズの液体工程を追加。"
+      "乳＋酢の9:1混合による乳酢、凝乳、チーズの液体工程を追加。",
+      "樽のジュート繊維・砂糖・浸漬パピルス加工を追加。"
     ]
   }
 }
