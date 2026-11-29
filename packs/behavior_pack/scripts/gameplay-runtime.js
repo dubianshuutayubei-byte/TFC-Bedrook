@@ -12,6 +12,7 @@ import { getFaunaPrey, getFaunaPredators } from "./core/fauna-ecology-service.mj
 import { getFaunaDietItems } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, FAUNA_SOCIAL_SPECIES } from "./core/fauna-social-service.mjs";
 import { getFaunaSchoolingVector, getFaunaSchoolingRange, FAUNA_SCHOOL_SPECIES } from "./core/fauna-schooling-service.mjs";
+import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
 import { OFFICIAL_FAUNA_HABITATS_1_21 } from "./core/official-fauna-habitat-profiles.mjs";
 import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "./core/official-livestock-lifecycle.mjs";
@@ -1390,12 +1391,12 @@ function animalTick(entity){
   try{entity.setDynamicProperty("tfc:forage_scan_at",forageNow);}catch{}
   try{
    const base={x:Math.floor(entity.location.x),y:Math.floor(entity.location.y),z:Math.floor(entity.location.z)};
-   let waterNearby=false;const forageCandidates=[];
+   let waterNearby=false;const forageCandidates=[],groundForageProfile=getFaunaGroundForageProfile(profile.speciesId??entity.typeId.replace(/^tfc:/,"")),groundForageCandidates=[];
    for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){
     for(const y of [base.y,base.y-1]){
      const b=entity.dimension.getBlock({x:base.x+x,y,z:base.z+z});if(!b)continue;
      if(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water")waterNearby=true;
-     if(profile.grazeBlocks.includes(b.typeId))forageCandidates.push(b);
+     if(profile.grazeBlocks.includes(b.typeId))forageCandidates.push(b);if(groundForageProfile?.blocks.includes(b.typeId))groundForageCandidates.push(b);
     }
    }
    if(waterNearby&&state.thirst>0)state=waterAnimal(state,1.5);
@@ -1407,6 +1408,12 @@ function animalTick(entity){
     else if(forage.typeId==="minecraft:short_grass"||forage.typeId==="minecraft:tall_grass")forage.setType("minecraft:air");
     state=grazeAnimal(state,{hungerReduction:15,currentTime:currentDay});
     entity.setDynamicProperty("tfc:grazed_at",forageNow);
+   }
+   const lastGroundForage=Number(entity.getDynamicProperty("tfc:ground_forage_at")??-100000);
+   if(groundForageProfile&&state.hunger>=25&&groundForageCandidates.length&&forageNow-lastGroundForage>=groundForageProfile.cooldownTicks){
+    // Ground-pecking is a low-impact food search approximation; it does not destroy grass or alter terrain.
+    state=grazeAnimal(state,{hungerReduction:groundForageProfile.hungerReduction,currentTime:currentDay});
+    entity.setDynamicProperty("tfc:ground_forage_at",forageNow);
    }
   }catch(error){console.warn("[TFC-Bedrook] animal forage scan failed:",error);}
  }
