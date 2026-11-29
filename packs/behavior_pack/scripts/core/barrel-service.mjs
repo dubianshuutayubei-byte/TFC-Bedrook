@@ -2,10 +2,21 @@ export const BARREL_CAPACITY_MB = 1000;
 export const BARREL_RECIPES = Object.freeze([
  Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],outputType:"same",outputTrait:"brined",durationTicks:3000,requiresSeal:true}),
  Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],outputType:"same",outputTrait:"pickled",durationTicks:3000,requiresSeal:true}),
- Object.freeze({id:"tfc:ferment_fruit",inputType:"food",inputItems:["tfc:fruit","tfc:melon"],fluidId:"tfc:water",fluidAmount:500,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:alcohol_vessel",outputTrait:null,durationTicks:60000,requiresSeal:true}),
- Object.freeze({id:"tfc:make_vinegar",inputType:"food",inputItems:["tfc:fruit","tfc:melon"],fluidId:"tfc:alcohol",fluidAmount:250,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:vinegar_vessel",outputTrait:null,durationTicks:6000,requiresSeal:true}),
- Object.freeze({id:"tfc:curdle_milk",inputType:"tfc:milk_bottle",fluidId:"tfc:vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:curdled_milk_vessel",outputTrait:null,durationTicks:12000,requiresSeal:true}),
- Object.freeze({id:"tfc:make_cheese",inputType:"tfc:curdled_milk_vessel",fluidId:null,fluidAmount:0,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputTrait:null,durationTicks:24000,requiresSeal:true})
+ Object.freeze({id:"tfc:ferment_fruit",inputType:"food",inputItems:["tfc:fruit","tfc:melon"],fluidId:"tfc:water",fluidAmount:500,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:alcohol",outputFluidAmount:500,durationTicks:60000,requiresSeal:true}),
+ Object.freeze({id:"tfc:make_vinegar",inputType:"food",inputItems:["tfc:fruit","tfc:melon"],fluidId:"tfc:alcohol",fluidAmount:250,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:vinegar",outputFluidAmount:250,durationTicks:6000,requiresSeal:true}),
+ Object.freeze({id:"tfc:curdle_milk",inputType:null,fluidId:"tfc:milk_vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputFluidId:"tfc:curdled_milk",outputFluidAmount:1,durationTicks:12000,requiresSeal:true}),
+ Object.freeze({id:"tfc:make_cheese",inputType:null,fluidId:"tfc:curdled_milk",fluidAmount:625,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputItemAmount:1,durationTicks:24000,requiresSeal:true})
+]);
+
+const FOOD_INPUTS = new Set([
+ "tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot",
+ "tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:tomato","tfc:green_beans","tfc:radish",
+ "tfc:melon","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","tfc:lentils","tfc:soybean",
+ "tfc:peanuts","tfc:cassava","tfc:pumpkin","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper"
+]);
+const FLUID_MIXES = Object.freeze([
+ Object.freeze({primary:"tfc:salt_water",added:"tfc:vinegar",ratio:9,output:"tfc:brine"}),
+ Object.freeze({primary:"tfc:milk",added:"tfc:vinegar",ratio:9,output:"tfc:milk_vinegar"})
 ]);
 
 function cleanTraits(value) {
@@ -19,13 +30,12 @@ function cleanItem(item) {
  return {id:item.id,amount,traits:cleanTraits(item.traits),freshness:Number.isFinite(freshness)?Math.max(0,Math.min(100,freshness)):100};
 }
 export function createBarrelState(input={}) {
- const raw=input.item;
  const fluidId=typeof input.fluidId==="string"&&input.fluidId.includes(":")?input.fluidId:null;
  const fluidAmount=Number.isInteger(input.fluidAmount)?Math.max(0,Math.min(BARREL_CAPACITY_MB,input.fluidAmount)):0;
  const job=input.job&&typeof input.job.recipeId==="string"&&Number.isFinite(input.job.endsAtTick)?{
   recipeId:input.job.recipeId,endsAtTick:Math.max(0,input.job.endsAtTick)
  }:null;
- return {item:cleanItem(raw),fluidId:fluidAmount>0?fluidId:null,fluidAmount:fluidId?fluidAmount:0,sealed:input.sealed===true,job,output:cleanItem(input.output)};
+ return {item:cleanItem(input.item),fluidId:fluidAmount>0?fluidId:null,fluidAmount:fluidId?fluidAmount:0,sealed:input.sealed===true,job,output:cleanItem(input.output)};
 }
 export function addBarrelItem(input,item) {
  const state=createBarrelState(input),normalized=cleanItem(item);
@@ -56,13 +66,14 @@ export function addBarrelFluid(input,fluidId,amount) {
  if(state.output)return {ok:false,reason:"output_waiting",state};
  if(typeof fluidId!=="string"||!fluidId.includes(":")||!Number.isInteger(amount)||amount<1)return {ok:false,reason:"invalid_fluid",state};
  if(state.fluidId&&state.fluidId!==fluidId){
-  const saltWaterAmount=state.fluidId==="tfc:salt_water"?state.fluidAmount:fluidId==="tfc:salt_water"?amount:0;
-  const vinegarAmount=state.fluidId==="tfc:vinegar"?state.fluidAmount:fluidId==="tfc:vinegar"?amount:0;
-  if(!saltWaterAmount||!vinegarAmount)return {ok:false,reason:"different_fluid",state};
-  if(saltWaterAmount!==vinegarAmount*9)return {ok:false,reason:"ratio",state};
-  const brineAmount=saltWaterAmount+vinegarAmount;
-  if(brineAmount>BARREL_CAPACITY_MB)return {ok:false,reason:"full",state};
-  state.fluidId="tfc:brine";state.fluidAmount=brineAmount;
+  const mix=FLUID_MIXES.find(entry=>(entry.primary===state.fluidId&&entry.added===fluidId)||(entry.primary===fluidId&&entry.added===state.fluidId));
+  if(!mix)return {ok:false,reason:"different_fluid",state};
+  const primaryAmount=mix.primary===state.fluidId?state.fluidAmount:amount;
+  const addedAmount=mix.added===fluidId?amount:state.fluidAmount;
+  if(primaryAmount!==addedAmount*mix.ratio)return {ok:false,reason:"ratio",state};
+  const outputAmount=primaryAmount+addedAmount;
+  if(outputAmount>BARREL_CAPACITY_MB)return {ok:false,reason:"full",state};
+  state.fluidId=mix.output;state.fluidAmount=outputAmount;
   return {ok:true,state,mixed:true};
  }
  if(state.fluidAmount+amount>BARREL_CAPACITY_MB)return {ok:false,reason:"full",state};
@@ -85,13 +96,15 @@ export function toggleBarrelSeal(input) {
 }
 export function findBarrelRecipe(input) {
  const state=createBarrelState(input);
- if(!state.item)return null;
  return BARREL_RECIPES.find(recipe=>{
-  if(recipe.inputType!=="food"&&state.item.id!==recipe.inputType)return false;
-  if(recipe.inputItems&&!recipe.inputItems.includes(state.item.id))return false;
-  if(recipe.inputType==="food"&&!["tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:tomato","tfc:green_beans","tfc:radish","tfc:melon","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","tfc:potato","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:lentils","tfc:soybean","tfc:peanuts","tfc:cassava","tfc:pumpkin","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper"].includes(state.item.id))return false;
-  if(!recipe.requiredTraits.every(t=>state.item.traits.includes(t))||!recipe.forbiddenTraits.every(t=>!state.item.traits.includes(t)))return false;
-  if(recipe.fluidId===null)return state.fluidAmount===0;
+  if(recipe.inputType===null&&state.item)return false;
+  if(recipe.inputType!==null){
+   if(!state.item)return false;
+   if(recipe.inputType!=="food"&&state.item.id!==recipe.inputType)return false;
+   if(recipe.inputItems&&!recipe.inputItems.includes(state.item.id))return false;
+   if(recipe.inputType==="food"&&!FOOD_INPUTS.has(state.item.id))return false;
+   if(!recipe.requiredTraits.every(t=>state.item.traits.includes(t))||!recipe.forbiddenTraits.every(t=>!state.item.traits.includes(t)))return false;
+  }
   return state.fluidId===recipe.fluidId&&state.fluidAmount>=recipe.fluidAmount;
  })??null;
 }
@@ -111,13 +124,28 @@ export function advanceBarrelState(input,nowTick) {
  if(!state.job||!Number.isFinite(now)||now<=state.job.endsAtTick)return state;
  const recipe=BARREL_RECIPES.find(r=>r.id===state.job.recipeId);
  if(!recipe)return {...state,job:null};
- const source=state.item;
- let output;
- if(recipe.outputType==="same")output={...source,amount:1,traits:cleanTraits([...source.traits,recipe.outputTrait])};
- else output={id:recipe.outputType,amount:1,traits:[],freshness:100};
- if(source.amount>1)state.item={...source,amount:source.amount-1};else state.item=null;
- state.output=output;state.fluidAmount=Math.max(0,state.fluidAmount-recipe.fluidAmount);
- if(state.fluidAmount===0)state.fluidId=null;
+ const fluidMultiplier=Math.floor(state.fluidAmount/recipe.fluidAmount);
+ const itemMultiplier=recipe.inputType===null?Infinity:Math.floor((state.item?.amount??0)/(recipe.inputItemAmount??1));
+ const multiplier=Math.min(fluidMultiplier,itemMultiplier);
+ if(multiplier<1)return {...state,job:null};
+ if(recipe.inputType!==null&&state.item){
+  const used=multiplier*(recipe.inputItemAmount??1);
+  if(state.item.amount>used)state.item.amount-=used;else state.item=null;
+ }
+ const remainingFluid=state.fluidAmount-multiplier*recipe.fluidAmount;
+ if(recipe.outputFluidId){
+  state.fluidId=recipe.outputFluidId;
+  state.fluidAmount=Math.min(BARREL_CAPACITY_MB,multiplier*recipe.outputFluidAmount);
+ }else{
+  state.fluidAmount=remainingFluid;
+  if(state.fluidAmount===0)state.fluidId=null;
+ }
+ if(recipe.outputType==="same"){
+  const source=input.item;
+  state.output={...cleanItem(source),amount:multiplier*(recipe.outputItemAmount??1),traits:cleanTraits([...source.traits,recipe.outputTrait])};
+ }else if(recipe.outputType){
+  state.output={id:recipe.outputType,amount:multiplier*(recipe.outputItemAmount??1),traits:[],freshness:100};
+ }
  state.job=null;
  return state;
 }
@@ -128,14 +156,6 @@ export function collectBarrelOutput(input) {
  if(!state.item&&!state.fluidId)state.sealed=false;
  return {ok:true,output,state};
 }
-export function emptyBarrel(input) {
- const state=createBarrelState(input);
- if(state.job)return {ok:false,reason:"processing",state};
- const contents={item:state.item,fluidId:state.fluidId,fluidAmount:state.fluidAmount,output:state.output};
- state.item=null;state.fluidId=null;state.fluidAmount=0;state.output=null;state.sealed=false;
- return {ok:true,contents,state};
-}
-
 export function collectBarrelFluid(input) {
  const state=createBarrelState(input);
  if(!state.fluidId||state.fluidAmount<1)return {ok:false,reason:"no_fluid",state};
