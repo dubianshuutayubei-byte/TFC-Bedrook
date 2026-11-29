@@ -59,3 +59,53 @@ export function createRockStrataProfile(surfaceRock,{layerCount=3,layerThickness
  }
  return {surfaceRock:surface,layers,depth:depth-1};
 }
+
+/**
+ * The graph and weighted root pools below mirror the 1.21.x overworld preset.
+ * Each chosen rock points to the next layer group; "bottom" resolves to the
+ * source preset's basal rock pool. This preserves TFC's graph model instead
+ * of approximating all strata as a flat rock-to-rock lookup.
+ */
+export const TFC_ROCK_LAYER_SETTINGS = Object.freeze({
+ bottom:["gneiss","schist","diorite","granite","gabbro"],
+ land:["sedimentary","sedimentary","sedimentary","igneous_extrusive"],
+ ocean_floor:["igneous_extrusive"],
+ volcanic:["igneous_extrusive","igneous_extrusive_x2","igneous_intrusive"],
+ uplift:["uplift","uplift","uplift","sedimentary"],
+ layers:{
+  felsic:{granite:"bottom"},
+  intermediate:{diorite:"bottom"},
+  mafic:{gabbro:"bottom"},
+  igneous_extrusive:{andesite:"intermediate",basalt:"mafic",dacite:"intermediate",rhyolite:"felsic"},
+  igneous_extrusive_x2:{andesite:"igneous_extrusive",basalt:"igneous_extrusive",dacite:"igneous_extrusive",rhyolite:"igneous_extrusive"},
+  igneous_intrusive:{diorite:"intermediate",gabbro:"mafic",granite:"felsic"},
+  high_grade:{gneiss:"bottom",schist:"bottom"},
+  low_grade:{phyllite:"high_grade",slate:"high_grade"},
+  marble:{marble:"bottom"},
+  quartzite:{quartzite:"bottom"},
+  sedimentary:{chalk:"marble",chert:"quartzite",claystone:"low_grade",conglomerate:"low_grade",dolomite:"marble",limestone:"marble",shale:"low_grade"},
+  uplift:{diorite:"low_grade",gabbro:"low_grade",gneiss:"high_grade",granite:"low_grade",marble:"bottom",phyllite:"high_grade",quartzite:"bottom",schist:"high_grade",slate:"high_grade"}
+ }
+});
+
+export function sampleTfcRockStrata(regionType,{layerCount=3,random=Math.random}={}){
+ const root=TFC_ROCK_LAYER_SETTINGS[regionType];
+ if(!Array.isArray(root)||root.length===0)throw new RangeError("unknown TFC rock region type: "+regionType);
+ const count=Math.max(1,Math.min(16,Math.floor(Number(layerCount)||1)));
+ const pick=list=>list[Math.floor(checkedRandom(random)*list.length)];
+ let group=pick(root);
+ const layers=[];
+ for(let index=0;index<count;index++){
+  let rock,nextGroup;
+  if(group==="bottom"){
+   rock=pick(TFC_ROCK_LAYER_SETTINGS.bottom);nextGroup="bottom";
+  }else{
+   const choices=TFC_ROCK_LAYER_SETTINGS.layers[group];
+   if(!choices)throw new Error("invalid TFC rock layer group: "+group);
+   const ids=Object.keys(choices);rock=pick(ids);nextGroup=choices[rock];
+  }
+  layers.push({index,depthBand:index,rock,category:getRockCategory(rock)});
+  group=nextGroup;
+ }
+ return {regionType,layers};
+}
