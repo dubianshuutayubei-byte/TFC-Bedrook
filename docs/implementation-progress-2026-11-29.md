@@ -325,3 +325,15 @@
 - tests/composter.test.mjs、tests/crop-runtime-connection.test.mjs、tests/fauna-service.test.mjs、tests/processing-recipes.test.mjs を更新。
 - GitHub Actions run 46221339456：JSON/Manifest検証成功、JavaScript構文検査成功、Node.jsテスト487件成功・失敗0件。
 - この作業は既存実装と自動テストの不整合解消であり、Bedrock 26.60実機動作、ワールド生成、マルチプレイ、全TFC仕様再現の確認ではない。実機検証は最終工程に残す。
+
+
+## コンポスター動的システム実装（2026-11-29）
+- 固定レシピ24件によるコンポスター処理を廃止し、専用状態モデル `core/composter-service.mjs` に移行。
+- Java TFC 1.21.xの `ComposterBlockEntity` / `BuiltinItemTags` を参照し、緑・茶素材のLOW/MEDIUM/HIGHを1/2/4単位として分類。茶素材優先、各容量16、骨・骨粉・骨ブロック・肉類の腐敗判定、腐敗堆肥量 `floor(min(green,brown)/4)` を実装。
+- 熟成は標準240,000ゲームtick。降水量が150mm未満/350mm超でJava式の遅延倍率を適用し、隣接コンポスターごとに5%増加。
+- Bedrockのコンポスター操作UI、手持ち素材1個の投入、堆肥/腐敗堆肥の回収、状態のWorld Dynamic Property保存を接続。
+- ブロックに1200tick周期の `minecraft:tick` と独自 `tfc:composter_tick` を追加し、熟成状態を更新。
+- `tfc:rotten_compost` アイテム、カタログ登録、日本語表示名を追加。
+- テストを固定レシピ期待から状態モデル・素材分類検査へ移行。
+- 制限：Bedrock側にJava TFCの地域降水量データがないため、現段階の平均降水量はBiome IDに基づく近似値。Java版の全アイテムタグ、BlockState段階表示、腐敗食品の全タグ判定、実機でのtick/再起動/マルチプレイ検証は未完了。
+- 最新の自動検証はGitHub Actionsで実行中。成功結果を確認するまではCI合格と扱わない。
