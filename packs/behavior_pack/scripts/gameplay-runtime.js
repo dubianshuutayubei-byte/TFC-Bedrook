@@ -691,7 +691,7 @@ async function composterStation(player,block){
 const BARREL_FLUID_VESSELS=Object.freeze({
  "tfc:water_vessel":{fluidId:"tfc:water",defaultAmount:500},
  "tfc:brine_vessel":{fluidId:"tfc:brine",defaultAmount:250},
- "tfc:vinegar_vessel":{fluidId:"tfc:vinegar",defaultAmount:250},
+ "tfc:vinegar_vessel":{fluidId:"tfc:vinegar",defaultAmount:250},\n "tfc:alcohol_vessel":{fluidId:"tfc:alcohol",defaultAmount:500},
  "tfc:alcohol_vessel":{fluidId:"tfc:alcohol",defaultAmount:500}
 });
 const BARREL_TRAIT_MARKER="§0TFCBARRELTRAITS:";
