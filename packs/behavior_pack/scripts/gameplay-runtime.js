@@ -1561,6 +1561,11 @@ function tickNearbyFaunaEcology(){
   // so TFC predators can still recognize cod, salmon, tropical fish and pufferfish.
   try{nearby.push(...player.dimension.getEntities({location:player.location,maxDistance:36,families:["fish"]}));}
   catch(error){console.warn("[TFC-Bedrook] nearby native fish ecology query skipped:",error);}
+  // These native aquatic/amphibian entities are not guaranteed to belong to either queried family.
+  for(const type of ["minecraft:dolphin","minecraft:turtle","minecraft:frog","minecraft:squid"]){
+   try{nearby.push(...player.dimension.getEntities({location:player.location,maxDistance:36,type}));}
+   catch(error){console.warn("[TFC-Bedrook] nearby native aquatic fauna query skipped:",type,error);}
+  }
   for(const entity of nearby){
    const key=entity.id??entity;
    if(seen.has(key))continue;
@@ -1619,7 +1624,7 @@ event.blockComponentRegistry.registerCustomComponent("tfc:farmland_interaction",
 event.blockComponentRegistry.registerCustomComponent("tfc:nest_box_interaction",{onPlayerInteract:a=>{if(a.player)void nestBoxInteract(a.player,a.block);},onTick:a=>nestBoxTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:crop_growth",{onTick:a=>cropTick(a.block),onPlayerInteract:a=>{void cropInteract(a.player,a.block);}});
 system.runInterval(()=>{try{tickNearbyFaunaEcology();}catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology scheduler failed:",error);}},100);
-system.runInterval(()=>{for(const dimensionId of ["overworld","nether","the_end"]){let dimension;try{dimension=world.getDimension(dimensionId);}catch(error){console.warn("[TFC-Bedrook] fauna dimension scan skipped:",dimensionId,error);continue;}let entities=[];try{entities=dimension.getEntities({families:["animal"]});}catch(error){console.warn("[TFC-Bedrook] fauna family query skipped:",dimensionId,error);continue;}for(const type of ["minecraft:cod","minecraft:salmon","minecraft:tropicalfish","minecraft:pufferfish"]){try{entities.push(...dimension.getEntities({type}));}catch(error){console.warn("[TFC-Bedrook] native fish fauna query skipped:",type,error);}}const seen=new Set();for(const entity of entities){const key=entity.id??entity;if(seen.has(key))continue;seen.add(key);const profile=ANIMAL_PROFILES[entity.typeId];if(!profile)continue;try{animalTick(entity);}catch(error){console.warn("[TFC-Bedrook] individual fauna tick failed:",entity.typeId,error);}}}},1200);
+system.runInterval(()=>{for(const dimensionId of ["overworld","nether","the_end"]){let dimension;try{dimension=world.getDimension(dimensionId);}catch(error){console.warn("[TFC-Bedrook] fauna dimension scan skipped:",dimensionId,error);continue;}let entities=[];try{entities=dimension.getEntities({families:["animal"]});}catch(error){console.warn("[TFC-Bedrook] fauna family query skipped:",dimensionId,error);continue;}for(const type of ["minecraft:cod","minecraft:salmon","minecraft:tropicalfish","minecraft:pufferfish","minecraft:dolphin","minecraft:turtle","minecraft:frog","minecraft:squid"]){try{entities.push(...dimension.getEntities({type}));}catch(error){console.warn("[TFC-Bedrook] native aquatic fauna query skipped:",type,error);}}const seen=new Set();for(const entity of entities){const key=entity.id??entity;if(seen.has(key))continue;seen.add(key);const profile=ANIMAL_PROFILES[entity.typeId];if(!profile)continue;try{animalTick(entity);}catch(error){console.warn("[TFC-Bedrook] individual fauna tick failed:",entity.typeId,error);}}}},1200);
 system.runInterval(()=>{for(const player of world.getAllPlayers()){try{tickFoodFreshness(player,system.currentTick);}catch(error){console.warn("[TFC-Bedrook] food freshness tick failed:",error);}}},1200);
 system.runInterval(()=>{try{tickTrackedFoodContainers(system.currentTick);}catch(error){console.warn("[TFC-Bedrook] tracked food container tick failed:",error);}},1200);
 system.runInterval(()=>{for(const player of world.getAllPlayers()){try{tickMetalHeat(player,system.currentTick);}catch(error){console.warn("[TFC-Bedrook] metal heat tick failed:",error);}}},20);
