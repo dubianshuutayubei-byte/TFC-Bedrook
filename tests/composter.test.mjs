@@ -17,7 +17,7 @@ test("compost and composter item/block definitions are registered",()=>{
  assert.equal(item.description.identifier,"tfc:composter");
  assert.equal(item.components["minecraft:block_placer"].block,"tfc:composter");
  assert.equal(block.description.identifier,"tfc:composter");
- assert.equal(block.components["tfc:station_ui"].station,"composter");
+ assert.equal(block.components["tfc:station_ui"].station,"composter");\n assert.deepEqual(block.components["minecraft:tick"].interval_range,[1200,1200]);\n assert.deepEqual(block.components["tfc:composter_tick"],{});
  assert.equal(recipe.result.item,"tfc:composter");
 });
 
@@ -25,7 +25,7 @@ test("composter is a passive station with long-duration preserved jobs",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  assert.match(runtime,/id==="anvil"\|\|id==="drying_rack"\|\|id==="composter"\|\|id==="quern"\|\|id==="smokehouse"\)\?null/);
  assert.match(runtime,/"tfc:compost":\{name:"堆肥",nutrients:\{nitrogen:20,potassium:20\}\}/);
- assert.match(runtime,/const fertilizer=FERTILIZER_PROFILES\[held\?\.typeId\]/);
+ assert.match(runtime,/const fertilizer=FERTILIZER_PROFILES\[held\?\.typeId\]/);\n assert.match(runtime,/async function composterStation\(player,block\)/);\n assert.match(runtime,/function composterTick\(block\)/);\n assert.match(runtime,/tfc:composter_tick/);
  assert.match(runtime,/applyFertilizer\(soil,fertilizer\.nutrients\)/);
  assert.equal(getStationRecipes("composter").length,24);
  assert.ok(getStationRecipes("composter").every(r=>r.durationTicks===240000));
