@@ -1297,7 +1297,8 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 水面到達の成功率、深い海での経路探索、長時間の酸素管理はBedrock 26.60実機で未確認。
 
 
-## 動物AI：淡水魚スクーリングの網羅テスト（2026-11-29）
-- 既存の `fauna-schooling-service.mjs` を公式淡水魚16種カタログと照合する専用テストを追加。
-- 魚種ロスターの完全一致、群れの距離範囲、3次元の重心ベクトル、同種以外の除外、ランタイムの定期実行接続を検査。
-- 実装は最大10ブロック、最小距離2ブロック、インパルス係数0.012の控えめな同種追従。実機で群れの自然さや水中経路探索を確認したものではない。
+## 仕様監査による淡水魚AIの方針修正（2026-11-29）
+- 公式TFC 1.21.1の `FreshwaterFish.java` を直接確認。淡水魚はバニラの `Salmon` を継承し、`TFCFishMoveControl`、`GetHookedGoal`、`replaceAvoidEntityGoal` を使用する。
+- 確認した公式実装に同種スクーリング処理は含まれないため、Bedrock側に追加していた独自の魚群寄せAI（`fauna-schooling-service.mjs`）とランタイム接続・テストを撤去。
+- 魚の再現は公式に記載された移動制御・釣り針への反応・捕食者回避・水中スポーン・バケツ回収の範囲を優先し、未確認の群れ行動を独自追加しない。
+- 参照：[Fish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/Fish.java)、[FreshwaterFish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/FreshwaterFish.java)。
