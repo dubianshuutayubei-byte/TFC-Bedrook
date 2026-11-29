@@ -27,7 +27,7 @@ test("prospecting summary classifies ore samples by count",()=>{
  assert.throws(()=>summarizeOreSamples([]),TypeError);
 });
 
-import { TFC_ROCK_TYPES, getRockCategory, getUnderlyingRockCandidates, createRockStrataProfile } from "../packs/behavior_pack/scripts/core/rock-strata-profiles.mjs";
+import { TFC_ROCK_TYPES, TFC_ROCK_LAYER_SETTINGS, getRockCategory, getUnderlyingRockCandidates, createRockStrataProfile, sampleTfcRockStrata } from "../packs/behavior_pack/scripts/core/rock-strata-profiles.mjs";
 import { selectRockColumnLayer } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
 
 test("TFC 1.21 rock taxonomy includes all 21 official rock types",()=>{
@@ -83,4 +83,19 @@ test("eligible vein lookup filters source host and height without inventing a sp
  assert.ok(candidates.some(profile=>profile.id==="diamond"));
  assert.ok(candidates.every(profile=>profile.hostRocks.includes("gabbro")&&profile.minY<=0&&profile.maxY>=0));
  assert.deepEqual(getEligibleOreVeinProfiles({hostRock:"gabbro",sourceY:999}),[]);
+});
+
+test("TFC 1.21 overworld rock-layer graph preserves weighted region roots and depth transitions",()=>{
+ assert.deepEqual(TFC_ROCK_LAYER_SETTINGS.land,["sedimentary","sedimentary","sedimentary","igneous_extrusive"]);
+ assert.deepEqual(TFC_ROCK_LAYER_SETTINGS.ocean_floor,["igneous_extrusive"]);
+ const land=sampleTfcRockStrata("land",{layerCount:3,random:()=>0});
+ assert.deepEqual(land.layers.map(layer=>layer.rock),["chalk","marble","gneiss"]);
+ const ocean=sampleTfcRockStrata("ocean_floor",{layerCount:3,random:()=>0});
+ assert.deepEqual(ocean.layers.map(layer=>layer.rock),["andesite","diorite","gneiss"]);
+ const volcanic=sampleTfcRockStrata("volcanic",{layerCount:2,random:()=>0});
+ assert.deepEqual(volcanic.layers.map(layer=>layer.rock),["andesite","andesite"]);
+});
+test("TFC rock-layer sampler validates region type and random values",()=>{
+ assert.throws(()=>sampleTfcRockStrata("unknown"),RangeError);
+ assert.throws(()=>sampleTfcRockStrata("land",{random:()=>1}),RangeError);
 });
