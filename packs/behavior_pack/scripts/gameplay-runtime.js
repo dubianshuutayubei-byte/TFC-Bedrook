@@ -1568,7 +1568,7 @@ function sampleAnimalEnvironment(entity,profile=null){
  try{currentBlock=dimension.getBlock(blockLocation);brightness=currentBlock?.getLightLevel()??null;}catch{}
  try{groundBlock=dimension.getBlock({x:blockLocation.x,y:blockLocation.y-1,z:blockLocation.z});}catch{}
  const currentId=currentBlock?.typeId??"";
- const aquaticColumn=sampleLocalWaterColumn(position=>dimension.getBlock(position),blockLocation);
+ const aquaticColumn=profile?.placement==="in_water"?sampleLocalWaterColumn(position=>dimension.getBlock(position),blockLocation):{inWater:false,depth:0,surfaceY:null,bottomY:null,sampled:0};
  const inWater=aquaticColumn.inWater||currentBlock?.isLiquid===true||currentId==="minecraft:water"||currentId==="minecraft:flowing_water";
  const validSpawnGround=!!groundBlock&&!groundBlock.isAir&&!groundBlock.isLiquid;
  const onGround=validSpawnGround&&!inWater;
