@@ -86,8 +86,8 @@ test("custom freshwater fish use the TFC player-avoidance target and range", () 
     const avoid = components["minecraft:behavior.avoid_mob_type"];
     assert.ok(avoid, profile.id + " must avoid nearby players");
     assert.equal(avoid.priority, 2);
-    assert.ok(avoid.entity_types.some(entry => entry.filters?.value === "player"),
-      profile.id + " must use the player family as its avoidance target");
+    assert.deepEqual(avoid.entity_types.map(entry => entry.filters?.value), ["player"],
+      profile.id + " must avoid players only, not a custom predator family");
     assert.ok(avoid.entity_types.every(entry => entry.max_dist === 8));
   }
 });
