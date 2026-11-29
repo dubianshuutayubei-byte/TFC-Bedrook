@@ -13,7 +13,8 @@ test("prospecting tool registers block-use component and bounded scan",()=>{
  assert.ok(item.components["tfc:prospect"]);
  assert.match(runtime,/registerCustomComponent\("tfc:prospect",\{onUseOn:/);
  assert.match(runtime,/prospect\(a\.source,a\.block\)/);
- assert.match(runtime,/const center=centerBlock\.location,counts=\{\},radius=12/);\n assert.match(runtime,/for\(let dx=-radius;dx<=radius;dx\+\+\)for\(let dz=-radius;dz<=radius;dz\+\+\)for\(let dy=-radius;dy<=radius;dy\+\+\)/);
+ assert.match(runtime,/const center=centerBlock\.location,counts=\{\},radius=12/);
+ assert.match(runtime,/for\(let dx=-radius;dx<=radius;dx\+\+\)for\(let dz=-radius;dz<=radius;dz\+\+\)for\(let dy=-radius;dy<=radius;dy\+\+\)/);
  assert.match(runtime,/summarizeOreSamples\(counts\)/);
  assert.match(runtime,/new ActionFormData\(\)\.title\("地質調査結果"\)\.body\(body\)\.button\("閉じる"\)/);
  assert.match(runtime,/form\.show\(player\)\.catch/);
