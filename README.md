@@ -81,6 +81,8 @@ GitHub ActionsでJSON・manifestの静的検査、JavaScript構文検査、Node.
 - [鋳型注入・冷却テスト](tests/mold-casting-service.test.mjs)
 - [金属容器の保存・復元Codec](packs/behavior_pack/scripts/core/metal-vessel-state-codec.mjs)
 - [金属容器Codecテスト](tests/metal-vessel-state-codec.test.mjs)
+- [金属容器ワールド保存アダプター](packs/behavior_pack/scripts/core/metal-vessel-world-store.mjs)
+- [金属容器ワールド保存テスト](tests/metal-vessel-world-store.test.mjs)
 - [焚き火・燃焼ランタイムモデル](packs/behavior_pack/scripts/core/firepit-service.mjs)
 - [焚き火・燃焼テスト](tests/firepit-service.test.mjs)
 - [GitHub Actions workflow](.github/workflows/static-validation.yml)
