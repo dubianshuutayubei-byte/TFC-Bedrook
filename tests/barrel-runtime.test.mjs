@@ -15,7 +15,9 @@ test("barrel block registers interaction and persistent processing tick",()=>{
 test("barrel runtime exposes item, fluid, seal, process and output actions",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  assert.match(runtime,/async function barrelInteract\(player,block\)/);
- assert.match(runtime,/function barrelTick\(block\)/);\n assert.match(runtime,/removeBarrelItem\(state\)/);\n assert.match(runtime,/world\.getAbsoluteTime\(\)/);
+ assert.match(runtime,/function barrelTick\(block\)/);
+ assert.match(runtime,/removeBarrelItem\(state\)/);
+ assert.match(runtime,/world\.getAbsoluteTime\(\)/);
  assert.match(runtime,/tfc:barrel_interaction/);
  assert.match(runtime,/tfc:barrel_tick/);
  assert.match(runtime,/collectBarrelFluid/);
