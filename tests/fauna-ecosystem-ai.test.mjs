@@ -72,7 +72,7 @@ test("every predator-prey relationship references species in the official TFC ro
 
 test("every predator and prey species in the ecology graph resolves to a runtime animal profile",()=>{
  const start=gameplayRuntime.indexOf("const ANIMAL_PROFILES={");
- const end=gameplayRuntime.indexOf("\\n};",start);
+ const end=gameplayRuntime.indexOf("\n};",start);
  assert.ok(start>=0&&end>start,"ANIMAL_PROFILES declaration must exist");
  const block=gameplayRuntime.slice(start,end);
  const registered=new Set([...block.matchAll(/(?:speciesId"?\\s*:\\s*"?)([a-z0-9_]+)"?/g)].map(match=>match[1]));
