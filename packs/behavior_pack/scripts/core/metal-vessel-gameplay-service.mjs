@@ -27,7 +27,7 @@ export function addHeldHeatedIngotToCrucible(worldLike,dimensionId,location,stac
  const input=resolveHeatedIngotInput(stack);
  if(!input.ok) return input;
  const result=addMetalToCrucibleAt(worldLike,dimensionId,location,{metalId:input.metalId,amountMb:input.amountMb,temperatureC:input.temperatureC},METAL_DATABASE,capacityMb);
- return result.ok?{...result,consumedItemId:stack.typeId,consumedAmount:1}:result;
+ return result.ok?{...result,metalId:input.metalId,consumedItemId:stack.typeId,consumedAmount:1}:result;
 }
 
 export function pourHeldMold(worldLike,dimensionId,crucibleLocation,moldStack,amountMb=100,moldCapacityMb=100) {
