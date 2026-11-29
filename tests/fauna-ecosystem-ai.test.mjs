@@ -439,3 +439,14 @@ test("orca is registered as an aquatic predator with marine prey targeting",()=>
  assert.ok(components["minecraft:behavior.melee_attack"],"orca needs pursuit/attack behavior");
  assert.ok(getFaunaPrey("orca").includes("dolphin"));
 });
+
+
+test("orca breathes air and swims to the surface before its breath supply runs out",()=>{
+ const orca=entities.find(entry=>entry.name==="orca.json");
+ assert.ok(orca);
+ assert.equal(orca.entity.format_version,"1.21.20");
+ const components=orca.entity.components;
+ assert.equal(components["minecraft:breathable"]?.breathes_air,true);
+ assert.equal(components["minecraft:breathable"]?.breathes_water,false);
+ assert.equal(components["minecraft:behavior.swim_up_for_breath"]?.priority,1);
+});
