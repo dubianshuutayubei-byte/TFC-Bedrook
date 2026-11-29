@@ -18,8 +18,10 @@ export function createSoilState(input = {}) {
     potassium: clamp(finiteOr(input.potassium, 50), 0, 100),
     soilType: input.soilType ?? "loam",
     fertilityClass: Object.hasOwn(SOIL_FERTILITY_MULTIPLIERS, input.fertilityClass) ? input.fertilityClass : "entisol",
-    rainfallMultiplier: clamp(finiteOr(input.rainfallMultiplier, 1), 0, 2)
+    rainfallMultiplier: clamp(finiteOr(input.rainfallMultiplier, 1), 0, 2),
+    lastUpdateGameTick: input.lastUpdateGameTick == null ? null : Math.max(0, finiteOr(input.lastUpdateGameTick, 0))
   };
+
 }
 
 export function evaluateCropGrowth(profile, environment, soilInput) {
@@ -167,4 +169,11 @@ export function evaluateCropPlantingConditions(profile = {}, environment = {}) {
   if (profile.requiresWater === true && environment.hasFreshWater !== true) failures.push("fresh_water_required");
   if (profile.supportRequired === true && environment.hasSupport !== true) failures.push("support_required");
   return { suitable: failures.length === 0, failures, requiredSpace };
+}
+
+/** Convert elapsed in-game ticks to hours (a 24,000-tick Minecraft day has 24 game hours). */
+export function calculateElapsedSoilHours(previousGameTick, currentGameTick) {
+  const current = Math.max(0, finiteOr(currentGameTick, 0));
+  if (previousGameTick == null || !Number.isFinite(Number(previousGameTick))) return 0;
+  return Math.max(0, current - Math.max(0, Number(previousGameTick))) / 1000;
 }
