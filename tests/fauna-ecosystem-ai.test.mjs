@@ -79,14 +79,14 @@ test("fauna prey queries return isolated arrays",()=>{
 const gameplayRuntime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 test("predator and prey runtime uses one bounded local entity query for both directions",()=>{
  const start=gameplayRuntime.indexOf("function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay){");
- const end=gameplayRuntime.indexOf("\\nfunction animalTick(entity){",start);
+ const end=gameplayRuntime.indexOf("\nfunction animalTick(entity){",start);
  assert.ok(start>=0&&end>start,"runtime ecology handler must exist");
  const handler=gameplayRuntime.slice(start,end);
- assert.equal((handler.match(/dimension\\.getEntities\\(/g)??[]).length,1,"one local query must serve both hunting and fleeing");
- assert.match(handler,/getEntities\\(\\{location:entity\\.location,maxDistance:5\\}\\)/);
- assert.match(handler,/distanceSquared\\(candidate\\)<=1\\.8\\*1\\.8/,"hunting must retain its short strike range");
- assert.match(handler,/distanceSquared\\(candidate\\)<=5\\*5/,"flee response must retain its threat range");
- assert.match(handler,/bySpecies\\.get\\(prey\\)/);
- assert.match(handler,/bySpecies\\.get\\(predator\\)/);
- assert.doesNotMatch(handler,/for\\(const (?:prey|predator)[^}]*getEntities/s,"must not query the world separately for each species");
+ assert.equal((handler.match(/dimension\.getEntities\(/g)??[]).length,1,"one local query must serve both hunting and fleeing");
+ assert.match(handler,/getEntities\(\{location:entity\.location,maxDistance:5\}\)/);
+ assert.match(handler,/distanceSquared\(candidate\)<=1\.8\*1\.8/,"hunting must retain its short strike range");
+ assert.match(handler,/distanceSquared\(candidate\)<=5\*5/,"flee response must retain its threat range");
+ assert.match(handler,/bySpecies\.get\(prey\)/);
+ assert.match(handler,/bySpecies\.get\(predator\)/);
+ assert.doesNotMatch(handler,/for\(const (?:prey|predator)[^}]*getEntities/s,"must not query the world separately for each species");
 });
