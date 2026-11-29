@@ -3,7 +3,8 @@
     "repository": "TerraFirmaCraft/TerraFirmaCraft",
     "branch": "1.21.x",
     "directory": "src/main/resources/data/tfc/worldgen/configured_feature/vein",
-    "fieldGuide": "src/main/resources/assets/tfc/patchouli_books/field_guide/en_us/entries/the_world/geology.json"
+    "fieldGuide": "src/main/resources/assets/tfc/patchouli_books/field_guide/en_us/entries/the_world/geology.json",
+    "placementTagDirectory": "src/main/resources/data/tfc/tags/worldgen/placed_feature/in_biome/veins"
   },
   "coordinateNote": "Java minY/maxY are preserved as source values. Bedrock conversion to surface-relative depth/world height is not yet applied.",
   "veins": [
@@ -30,6 +31,9 @@
         "schist",
         "gneiss",
         "marble"
+      ],
+      "placementGroups": [
+        "river"
       ]
     },
     {
@@ -49,6 +53,9 @@
         "chert",
         "chalk",
         "tuff"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -63,6 +70,9 @@
         "claystone",
         "limestone",
         "shale"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -76,6 +86,9 @@
       "hosts": [
         "granite",
         "diorite"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -88,6 +101,9 @@
       "size": 22,
       "hosts": [
         "marble"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -100,6 +116,9 @@
       "size": null,
       "hosts": [
         "gabbro"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -132,6 +151,9 @@
         "schist",
         "gneiss",
         "marble"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -146,6 +168,9 @@
         "granite",
         "diorite",
         "gabbro"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -164,6 +189,9 @@
         "granite",
         "diorite",
         "gabbro"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -196,6 +224,9 @@
         "schist",
         "gneiss",
         "marble"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -217,7 +248,10 @@
         "blocks": [
           "tfc:ore/small_garnierite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "granite_dike",
@@ -249,6 +283,9 @@
         "schist",
         "gneiss",
         "marble"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -264,6 +301,9 @@
         "marble",
         "quartzite",
         "schist"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -296,6 +336,9 @@
         "schist",
         "gneiss",
         "marble"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -315,6 +358,9 @@
         "chert",
         "chalk",
         "tuff"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -334,6 +380,9 @@
         "chert",
         "chalk",
         "tuff"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -352,8 +401,14 @@
         "undergroundCount": 0,
         "blocks": [
           "tfc:plant/blood_lily"
-        ]
-      }
+        ],
+        "spread": 5
+      },
+      "placementGroups": [
+        "kaolin"
+      ],
+      "height": 6,
+      "project": true
     },
     {
       "id": "lapis_lazuli",
@@ -366,6 +421,9 @@
       "hosts": [
         "limestone",
         "marble"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -385,6 +443,9 @@
         "chert",
         "chalk",
         "tuff"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -413,7 +474,11 @@
         "blocks": [
           "tfc:ore/small_bismuthinite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins",
+        "montane"
+      ]
     },
     {
       "id": "montane_cassiterite",
@@ -436,7 +501,11 @@
         "blocks": [
           "tfc:ore/small_cassiterite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins",
+        "montane"
+      ]
     },
     {
       "id": "montane_cinnabar",
@@ -451,6 +520,10 @@
         "phyllite",
         "gneiss",
         "schist"
+      ],
+      "placementGroups": [
+        "veins",
+        "montane"
       ]
     },
     {
@@ -475,7 +548,11 @@
         "blocks": [
           "tfc:ore/small_hematite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins",
+        "montane"
+      ]
     },
     {
       "id": "montane_limonite",
@@ -503,7 +580,11 @@
         "blocks": [
           "tfc:ore/small_limonite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins",
+        "montane"
+      ]
     },
     {
       "id": "montane_magnetite",
@@ -531,7 +612,11 @@
         "blocks": [
           "tfc:ore/small_magnetite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins",
+        "montane"
+      ]
     },
     {
       "id": "montane_malachite",
@@ -555,7 +640,11 @@
         "blocks": [
           "tfc:ore/small_malachite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins",
+        "montane"
+      ]
     },
     {
       "id": "montane_native_copper",
@@ -579,7 +668,11 @@
         "blocks": [
           "tfc:ore/small_native_copper"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins",
+        "montane"
+      ]
     },
     {
       "id": "montane_native_silver",
@@ -601,7 +694,11 @@
         "blocks": [
           "tfc:ore/small_native_silver"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins",
+        "montane"
+      ]
     },
     {
       "id": "montane_sphalerite",
@@ -625,7 +722,11 @@
         "blocks": [
           "tfc:ore/small_sphalerite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins",
+        "montane"
+      ]
     },
     {
       "id": "montane_tetrahedrite",
@@ -651,7 +752,11 @@
         "blocks": [
           "tfc:ore/small_tetrahedrite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins",
+        "montane"
+      ]
     },
     {
       "id": "normal_bismuthinite",
@@ -674,7 +779,10 @@
         "blocks": [
           "tfc:ore/small_bismuthinite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "normal_cinnabar",
@@ -689,6 +797,9 @@
         "phyllite",
         "gneiss",
         "schist"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -712,7 +823,10 @@
         "blocks": [
           "tfc:ore/small_garnierite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "normal_malachite",
@@ -736,7 +850,10 @@
         "blocks": [
           "tfc:ore/small_malachite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "normal_native_gold",
@@ -763,7 +880,10 @@
         "blocks": [
           "tfc:ore/small_native_gold"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "normal_native_silver",
@@ -787,7 +907,10 @@
         "blocks": [
           "tfc:ore/small_native_silver"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "normal_sphalerite",
@@ -810,7 +933,10 @@
         "blocks": [
           "tfc:ore/small_sphalerite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "normal_tetrahedrite",
@@ -836,7 +962,10 @@
         "blocks": [
           "tfc:ore/small_tetrahedrite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "opal",
@@ -858,6 +987,9 @@
         "basalt",
         "andesite",
         "dacite"
+      ],
+      "placementGroups": [
+        "river"
       ]
     },
     {
@@ -881,7 +1013,10 @@
         "blocks": [
           "tfc:ore/small_native_gold"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "ruby_marble_belt",
@@ -905,6 +1040,9 @@
         "schist",
         "gneiss",
         "marble"
+      ],
+      "placementGroups": [
+        "collisional_mountains"
       ]
     },
     {
@@ -924,6 +1062,9 @@
         "chert",
         "chalk",
         "tuff"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -944,6 +1085,9 @@
         "schist",
         "gneiss",
         "marble"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -972,7 +1116,10 @@
         "blocks": [
           "tfc:ore/small_bismuthinite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "surface_hematite",
@@ -996,7 +1143,10 @@
         "blocks": [
           "tfc:ore/small_hematite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "surface_limonite",
@@ -1024,7 +1174,10 @@
         "blocks": [
           "tfc:ore/small_limonite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "surface_magnetite",
@@ -1052,7 +1205,10 @@
         "blocks": [
           "tfc:ore/small_magnetite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "surface_malachite",
@@ -1076,7 +1232,10 @@
         "blocks": [
           "tfc:ore/small_malachite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "surface_native_copper",
@@ -1100,7 +1259,10 @@
         "blocks": [
           "tfc:ore/small_native_copper"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "surface_sphalerite",
@@ -1124,7 +1286,10 @@
         "blocks": [
           "tfc:ore/small_sphalerite"
         ]
-      }
+      },
+      "placementGroups": [
+        "veins"
+      ]
     },
     {
       "id": "sylvite",
@@ -1138,6 +1303,9 @@
         "shale",
         "claystone",
         "chert"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     },
     {
@@ -1150,6 +1318,9 @@
       "size": 18,
       "hosts": [
         "tuff"
+      ],
+      "placementGroups": [
+        "veins"
       ]
     }
   ]
