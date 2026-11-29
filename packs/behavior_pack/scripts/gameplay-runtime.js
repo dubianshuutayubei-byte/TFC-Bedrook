@@ -23,7 +23,7 @@ import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfa
 import { calculateAmbientTemperatureC, getBiomeClimateProfile, getTfcCalendarDate } from "./core/climate-service.mjs";
 import { findMatchingAlloys } from "./core/metal-service.mjs";
 import { classifyTemperature, coolItemTemperature } from "./core/heat-service.mjs";
-import { summarizeOreSamples } from "./core/geology-service.mjs";
+import { summarizeOreSamples, getProspectingOreBlockMap } from "./core/geology-service.mjs";
 
 const STATE_KEY="tfc:player_state",PROGRESS_KEY="tfc:knapping_progress";
 const TRACKED_FOOD_CONTAINERS_KEY="tfc:tracked_food_containers";
@@ -278,6 +278,8 @@ const PROSPECTING_ORES=Object.freeze({
  "minecraft:emerald_ore":"エメラルド","minecraft:deepslate_emerald_ore":"エメラルド",
  "minecraft:nether_quartz_ore":"ネザークォーツ","minecraft:nether_gold_ore":"ネザー金"
 });
+const TFC_PROSPECTING_ORES=getProspectingOreBlockMap();
+const PROSPECTING_ORE_LABELS=Object.freeze({amethyst:"紫水晶",bituminous_coal:"瀝青炭",borax:"ホウ砂",cryolite:"氷晶石",ruby:"ルビー",diamond:"ダイヤモンド",emerald:"エメラルド",garnierite:"珪ニッケル鉱",graphite:"黒鉛",gypsum:"石膏",halite:"岩塩",lapis_lazuli:"ラピスラズリ",lignite:"褐炭",bismuthinite:"輝蒼鉛鉱",cassiterite:"錫石",cinnabar:"辰砂",hematite:"赤鉄鉱",limonite:"褐鉄鉱",magnetite:"磁鉄鉱",malachite:"孔雀石",native_copper:"自然銅",native_gold:"自然金",native_silver:"自然銀",sphalerite:"閃亜鉛鉱",tetrahedrite:"四面銅鉱",opal:"オパール",saltpeter:"硝石",sulfur:"硫黄",sylvite:"シルバイト",pyrite:"黄鉄鉱"});
 const PROSPECTING_ABUNDANCE={trace:"痕跡",small:"少量",medium:"中程度",large:"豊富",very_large:"非常に豊富"};
 function prospect(player,centerBlock){
  if(!player||!centerBlock)return;
@@ -287,11 +289,11 @@ function prospect(player,centerBlock){
   try{
    const block=centerBlock.dimension.getBlock({x:Math.floor(center.x)+dx,y:Math.floor(center.y)+dy,z:Math.floor(center.z)+dz});
    if(!block)continue;samples++;
-   const ore=PROSPECTING_ORES[block.typeId];if(ore)counts[ore]=(counts[ore]??0)+1;
+   const ore=PROSPECTING_ORES[block.typeId]??TFC_PROSPECTING_ORES[block.typeId];if(ore)counts[ore]=(counts[ore]??0)+1;
   }catch{}
  }
  const summary=summarizeOreSamples(counts);
- const lines=summary.slice(0,5).map(entry=>entry.ore+": "+entry.count+"ブロック（"+PROSPECTING_ABUNDANCE[entry.abundance]+"）");
+ const lines=summary.slice(0,5).map(entry=>(PROSPECTING_ORE_LABELS[entry.ore]??entry.ore)+": "+entry.count+"ブロック（"+PROSPECTING_ABUNDANCE[entry.abundance]+"）");
  const body="基準岩石: "+hostRock+"\n調査範囲: 25×25×25ブロック\n調査ブロック数: "+samples+"\n\n"+(lines.length?lines.join("\n"):"鉱石は検出されませんでした。")+"\n\nこれは周辺ブロックの簡易調査結果です。鉱脈の正確な形状・深度分布は地形/鉱脈生成の接続後に拡張します。";
  const form=new ActionFormData().title("地質調査結果").body(body).button("閉じる");
  void form.show(player).catch(()=>player.sendMessage("§6地質調査結果§r\n"+body));
