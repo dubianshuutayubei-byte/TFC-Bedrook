@@ -11,6 +11,7 @@ import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { getFaunaPrey, getFaunaPredators } from "./core/fauna-ecology-service.mjs";
 import { getFaunaDietItems } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, FAUNA_SOCIAL_SPECIES } from "./core/fauna-social-service.mjs";
+import { getFaunaSchoolingVector, getFaunaSchoolingRange, FAUNA_SCHOOL_SPECIES } from "./core/fauna-schooling-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
 import { OFFICIAL_FAUNA_HABITATS_1_21 } from "./core/official-fauna-habitat-profiles.mjs";
 import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "./core/official-livestock-lifecycle.mjs";
@@ -1542,6 +1543,34 @@ function runFaunaSocialCohesion(entity,profile){
   entity.applyImpulse({x:vector.x*range.impulseScale,y:0,z:vector.z*range.impulseScale});
  }catch(error){console.warn("[TFC-Bedrook] fauna social cohesion skipped:",species,error);}
 }
+
+function runFaunaSchooling(entity,profile){
+ const species=profile.speciesId??entity.typeId.replace(/^tfc:/,"");
+ if(!FAUNA_SCHOOL_SPECIES.includes(species))return;
+ const now=system.currentTick,last=Number(entity.getDynamicProperty("tfc:schooling_at")??-100000);
+ if(now-last<240)return;
+ try{entity.setDynamicProperty("tfc:schooling_at",now);}
+ catch(error){console.warn("[TFC-Bedrook] fauna schooling cooldown unavailable:",species,error);return;}
+ const range=getFaunaSchoolingRange(species);
+ if(!range)return;
+ let nearby=[];
+ try{nearby=entity.dimension.getEntities({location:entity.location,maxDistance:range.maximumDistance,families:["animal"]});}
+ catch(error){console.warn("[TFC-Bedrook] fauna schooling query unavailable:",species,error);return;}
+ const neighbors=[];
+ for(const candidate of nearby){
+  if(candidate.id===entity.id)continue;
+  const candidateProfile=ANIMAL_PROFILES[candidate.typeId];
+  if(!candidateProfile)continue;
+  const candidateSpecies=candidateProfile.speciesId??candidate.typeId.replace(/^tfc:/,"");
+  if(candidateSpecies!==species)continue;
+  neighbors.push({species:candidateSpecies,location:candidate.location});
+ }
+ const vector=getFaunaSchoolingVector(entity.location,neighbors,{species,minimumDistance:range.minimumDistance,maximumDistance:range.maximumDistance});
+ if(!vector)return;
+ try{entity.applyImpulse({x:vector.x*range.impulseScale,y:vector.y*range.impulseScale,z:vector.z*range.impulseScale});}
+ catch(error){console.warn("[TFC-Bedrook] fauna schooling skipped:",species,error);}
+}
+
 function tickNearbyFaunaEcology(){
  const seen=new Set();
  for(const player of world.getAllPlayers()){
@@ -1554,7 +1583,7 @@ function tickNearbyFaunaEcology(){
    seen.add(key);
    const profile=ANIMAL_PROFILES[entity.typeId];
    if(!profile)continue;
-   try{runFaunaSocialCohesion(entity,profile);runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay());}
+   try{runFaunaSocialCohesion(entity,profile);runFaunaSchooling(entity,profile);runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay());}
    catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology tick failed:",entity.typeId,error);}
   }
  }
