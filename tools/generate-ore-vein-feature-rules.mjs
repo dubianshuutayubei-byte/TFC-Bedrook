@@ -31,7 +31,7 @@ export function compileOreVeinFeatureRule(profile) {
     "minecraft:feature_rules": {
       description: {
         identifier: `tfc:ore_vein_${profile.id}_rule`,
-        places_feature: `tfc:ore_vein_${profile.id}_feature`,
+        places_feature: `tfc:${featureFile.slice(0, -5)}`,
       },
       conditions: {
         placement_pass: "underground_pass",
@@ -55,8 +55,12 @@ export function buildOreVeinFeatureRuleFiles(source, featureNames = []) {
   const available = new Set(featureNames);
   const files = {};
   for (const profile of source.veins ?? []) {
-    const featureFile = `ore_vein_${profile.id}_feature.json`;
-    if (!available.has(featureFile)) continue;
+    const directFeatureFile = `ore_vein_${profile.id}_feature.json`;
+    const weightedScatterFile = `ore_vein_${profile.id}_scatter_feature.json`;
+    const featureFile = available.has(directFeatureFile)
+      ? directFeatureFile
+      : available.has(weightedScatterFile) ? weightedScatterFile : null;
+    if (!featureFile) continue;
     try {
       const rule = compileOreVeinFeatureRule(profile);
       files[`ore_vein_${profile.id}_rule.json`] = JSON.stringify(rule, null, 2) + "\n";
