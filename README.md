@@ -78,7 +78,9 @@ GitHub ActionsでJSON・manifestの静的検査、JavaScript構文検査、Node.
 - [るつぼ・溶融金属サービス](packs/behavior_pack/scripts/core/crucible-service.mjs)
 - [るつぼサービスの単体テスト](tests/crucible-service.test.mjs)
 - [鋳型注入・冷却サービス](packs/behavior_pack/scripts/core/mold-casting-service.mjs)
-- [鋳型注入・冷却テスト](tests/mold-casting-service.test.mjs)\n- [焚き火・燃焼ランタイムモデル](packs/behavior_pack/scripts/core/firepit-service.mjs)\n- [焚き火・燃焼テスト](tests/firepit-service.test.mjs)
+- [鋳型注入・冷却テスト](tests/mold-casting-service.test.mjs)
+- [焚き火・燃焼ランタイムモデル](packs/behavior_pack/scripts/core/firepit-service.mjs)
+- [焚き火・燃焼テスト](tests/firepit-service.test.mjs)
 - [GitHub Actions workflow](.github/workflows/static-validation.yml)
 
 静的検査はゲーム内検証の代わりにはならない。地形生成・設備動作・セーブデータ・端末負荷はMinecraft実機で確認する。
