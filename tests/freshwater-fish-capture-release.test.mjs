@@ -79,15 +79,15 @@ test("custom freshwater fish are visible to predators through the shared prey fa
 });
 
 
-test("all custom freshwater fish avoid TFC predator-family mobs", () => {
+test("custom freshwater fish use the TFC player-avoidance target and range", () => {
   const catalog = readJson("packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json");
   for (const profile of catalog.entries.filter(entry => entry.id !== "salmon")) {
     const components = readJson(`packs/behavior_pack/entities/${profile.id}.json`)["minecraft:entity"].components;
     const avoid = components["minecraft:behavior.avoid_mob_type"];
-    assert.ok(avoid, profile.id + " must react to predators");
+    assert.ok(avoid, profile.id + " must avoid nearby players");
     assert.equal(avoid.priority, 2);
-    assert.ok(avoid.entity_types.some(entry => entry.filters?.value === "tfc_predator"),
-      profile.id + " must avoid the shared predator family");
-    assert.ok(avoid.entity_types.every(entry => entry.max_dist === 12));
+    assert.ok(avoid.entity_types.some(entry => entry.filters?.value === "player"),
+      profile.id + " must use the player family as its avoidance target");
+    assert.ok(avoid.entity_types.every(entry => entry.max_dist === 8));
   }
 });
