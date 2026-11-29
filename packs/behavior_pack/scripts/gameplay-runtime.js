@@ -1089,10 +1089,10 @@ function cropTick(block){
  let soil;try{soil=readSoil(block.below());}catch{return;}
  const hasWater=!profile.requiresWater||hasFreshWaterAdjacent(block.below());
  const hasSupport=!profile.supportRequired||hasCropSupport(block.below());
- const hasSpace=!profile.twoBlock||age<2||!block.above()?.isAir;
+ const hasSpace=!profile.twoBlock||age>=2||block.above()?.isAir===true;
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},soil);
  const growing=evaluation.suitable&&hasWater&&hasSupport&&hasSpace&&age<3;
- const healthy=evaluation.healthy&&hasWater&&hasSupport;
+ const healthy=evaluation.healthy;
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=3});
  writeWorldState(posKey(block,"crop_expiry"),lifecycle.expiry);
  if(lifecycle.expired){writeWorldState(posKey(block,"crop_expired"),true);return;}
