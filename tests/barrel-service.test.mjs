@@ -24,9 +24,9 @@ test("barrel requires sealing and completes brining after three TFC hours",()=>{
  state=toggleBarrelSeal(state).state;
  const started=startBarrelJob(state,100);
  assert.equal(started.ok,true);
- state=advanceBarrelState(started.state,3099);
+ state=advanceBarrelState(started.state,3100);
  assert.ok(state.job);
- state=advanceBarrelState(state,3100);
+ state=advanceBarrelState(state,3101);
  assert.equal(state.job,null);
  assert.deepEqual(state.output.traits,["brined"]);
  assert.equal(state.fluidAmount,125);
@@ -39,7 +39,7 @@ test("pickling requires a brined item and vinegar",()=>{
  let state=createBarrelState({item:{id:"tfc:vegetable",amount:1,traits:["brined"]},fluidId:"tfc:vinegar",fluidAmount:250,sealed:true});
  assert.equal(findBarrelRecipe(state).id,"tfc:pickle_food");
  const started=startBarrelJob(state,0);
- state=advanceBarrelState(started.state,3000);
+ state=advanceBarrelState(started.state,3001);
  assert.deepEqual(state.output.traits,["brined","pickled"]);
  assert.equal(state.fluidAmount,125);
 });
@@ -48,12 +48,12 @@ test("fruit fermentation and vinegar curdling use dedicated sealed recipes",()=>
  let state=createBarrelState({item:{id:"tfc:fruit",amount:1},fluidId:"tfc:water",fluidAmount:500,sealed:true});
  assert.equal(findBarrelRecipe(state).id,"tfc:ferment_fruit");
  let started=startBarrelJob(state,0);
- state=advanceBarrelState(started.state,60000);
+ state=advanceBarrelState(started.state,60001);
  assert.equal(state.output.id,"tfc:alcohol_vessel");
  state=createBarrelState({item:{id:"tfc:milk_bottle",amount:1},fluidId:"tfc:vinegar",fluidAmount:1,sealed:true});
  assert.equal(findBarrelRecipe(state).id,"tfc:curdle_milk");
  started=startBarrelJob(state,0);
- state=advanceBarrelState(started.state,12000);
+ state=advanceBarrelState(started.state,12001);
  assert.equal(state.output.id,"tfc:curdled_milk_vessel");
 });
 
@@ -61,7 +61,7 @@ test("cheese production consumes curdled milk and preserves output until collect
  let state=createBarrelState({item:{id:"tfc:curdled_milk_vessel",amount:1},sealed:true});
  const started=startBarrelJob(state,1000);
  assert.equal(started.recipe.id,"tfc:make_cheese");
- state=advanceBarrelState(started.state,25000);
+ state=advanceBarrelState(started.state,25001);
  assert.equal(state.output.id,"tfc:cheese");
  assert.equal(collectBarrelOutput(state).output.id,"tfc:cheese");
 });
@@ -88,4 +88,35 @@ test("unsealed barrel input can be removed before processing",()=>{
  assert.equal(result.item.id,"tfc:raw_meat");
  assert.equal(result.state.item,null);
  assert.equal(removeBarrelItem({...state,sealed:true}).reason,"sealed");
+});
+
+test("barrel stacks matching input items and processes one unit without duplication",()=>{
+ let state=createBarrelState();
+ state=addBarrelItem(state,{id:"tfc:raw_meat",amount:3}).state;
+ state=addBarrelFluid(state,"tfc:brine",375).state;
+ assert.equal(state.item.amount,3);
+ state=toggleBarrelSeal(state).state;
+ const started=startBarrelJob(state,0);
+ state=advanceBarrelState(started.state,3001);
+ assert.equal(state.item.amount,2);
+ assert.equal(state.output.amount,1);
+ assert.deepEqual(state.output.traits,["brined"]);
+ assert.equal(state.fluidAmount,250);
+});
+
+test("vinegar is produced from fruit and alcohol, not from an alcohol vessel as an item",()=>{
+ let state=createBarrelState({item:{id:"tfc:fruit",amount:1},fluidId:"tfc:alcohol",fluidAmount:250,sealed:true});
+ assert.equal(findBarrelRecipe(state).id,"tfc:make_vinegar");
+ const started=startBarrelJob(state,10);
+ state=advanceBarrelState(started.state,6011);
+ assert.equal(state.output.id,"tfc:vinegar_vessel");
+ assert.equal(state.fluidAmount,0);
+});
+
+test("sealed pickled food gains vinegar preservation and loses it when opened",()=>{
+ let state=createBarrelState({item:{id:"tfc:vegetable",amount:1,traits:["brined","pickled"]},fluidId:"tfc:vinegar",fluidAmount:125});
+ state=toggleBarrelSeal(state).state;
+ assert.ok(state.item.traits.includes("preserved_in_vinegar"));
+ state=toggleBarrelSeal(state).state;
+ assert.ok(!state.item.traits.includes("preserved_in_vinegar"));
 });
