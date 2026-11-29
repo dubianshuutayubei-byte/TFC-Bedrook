@@ -858,3 +858,10 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 現段階のブロック表示テクスチャは共通の既存陶器atlas画像を仮参照している。鉱石ごとの専用テクスチャではなく、完成アセットではない。
 - 採掘loot table、鉱石ドロップ、採掘道具tier、露頭表示、実ワールドへのFeature/Feature Rule配置は未実装。ブロック定義の存在を鉱脈生成完成とは扱わない。
 - geology-rock-blocks.test.mjs に327出力IDすべてのJSON定義・identifier・atlas key・日本語表示名の一括監査を追加。
+
+
+## 地質調査具とTFC鉱脈ブロックの接続（2026-11-29）
+- geology-service.mjs に getProspectingOreBlockMap() を追加。公式1.21.x鉱脈データの replacementGroups から、鉱石・鉱床ブロックIDを鉱物キーへ集約する。poor/normal/rich 品位は同一鉱物へまとめ、岩脈・砂利・母岩は除外。
+- gameplay-runtime.js の地質調査具は、従来のバニラ鉱石に加えてTFCの鉱石/鉱床ブロックも走査し、日本語の鉱物名で集計する。
+- これは既に配置されたブロックの周辺スキャンであり、未生成鉱脈を予測したり、Java TFCのprospecting算法を完全再現したりする機能ではない。
+- GitHub Actions run 46245668998: Node.js 22 / 24 の両方でJSON・manifest・script・API baseline・reference audit・607+ tests・Bedrock pack build・reference graph build が成功。
