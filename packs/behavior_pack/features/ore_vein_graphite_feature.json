@@ -1,0 +1,35 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_graphite_feature"
+    },
+    "count": 20,
+    "replace_rules": [
+      {
+        "places_block": "tfc:ore/graphite/gneiss",
+        "may_replace": [
+          "tfc:rock/raw/gneiss"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/graphite/marble",
+        "may_replace": [
+          "tfc:rock/raw/marble"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/graphite/quartzite",
+        "may_replace": [
+          "tfc:rock/raw/quartzite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/graphite/schist",
+        "may_replace": [
+          "tfc:rock/raw/schist"
+        ]
+      }
+    ]
+  }
+}
