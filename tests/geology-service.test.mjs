@@ -236,3 +236,17 @@ test("all 21 TFC raw rock block identifiers are registered with texture atlas en
   assert.ok(terrain.texture_data["tfc_rock_raw_"+rock],rock+" texture atlas entry missing");
  }
 });
+
+import { getProspectingOreBlockMap } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
+
+test("TFC prospecting map includes registered ore grades and deposits but excludes rock dikes",()=>{
+ const map=getProspectingOreBlockMap();
+ assert.ok(Object.keys(map).length>200);
+ assert.equal(map["tfc:ore/poor_native_copper/granite"],"native_copper");
+ assert.equal(map["tfc:ore/normal_native_copper/granite"],"native_copper");
+ assert.equal(map["tfc:ore/rich_native_copper/granite"],"native_copper");
+ assert.equal(map["tfc:deposit/native_copper/granite"],"native_copper");
+ assert.equal(map["tfc:ore/normal_bismuthinite/shale"],"bismuthinite");
+ assert.equal(map["tfc:bituminous_coal"],"bituminous_coal");
+ assert.equal(map["tfc:rock/raw/diorite"],undefined);
+});
