@@ -506,3 +506,41 @@
 ### 公式参照
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/data/java/net/dries007/tfc/data/recipes/BarrelRecipes.java
 - https://github.com/TerraFirmaCraft/Documentation/blob/main/1.21.x/recipes.md
+
+
+## 追加監査：公式樽レシピの不足範囲（2026-11-29）
+
+Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合した。
+
+### 現在Bedrookに実装済みの主な樽工程
+- ジュート繊維、砂糖、パピルス浸漬
+- オーク/シラカバ原木からタンニン液
+- 塩漬け、酢漬け、酢保存Trait
+- 乳酢、凝乳、チーズ
+
+### 公式に存在するがBedrook側に未実装の主な工程
+- 生皮＋石灰水 → 浸漬皮（サイズ別）
+- 削り皮＋水 → 下処理済み皮（サイズ別）
+- 下処理済み皮＋タンニン液 → 革（サイズ別）
+- 骨粉＋石灰水 → 膠
+- 砂＋石灰水 → モルタル
+- 石膏鉱石＋石灰水 → アラバスター
+- 糸＋獣脂 → ろうそく
+- アルコール発酵（大麦粉・果物・砂糖・米粉・ジャガイモ・小麦粉・トウモロコシ粉・ライ麦粉）
+- 果物＋アルコール → 酢
+- 染料液による染色、灰汁による脱色
+- オリーブ油水/キャノーラ油水＋ジュートネットによる油抽出
+- 泥化、塩水生成、硬化粘土の再加工などの即時レシピ
+
+### 実装ブロッカー
+- 現在のBedrookアイテム登録は皮素材・石灰/石灰水・膠・モルタル・石膏・獣脂・ろうそく・染料液・灰汁・油抽出用液体を網羅していない。
+- そのため、これらを樽サービスだけに仮IDで追加すると、実在しない素材を参照する壊れたレシピになる。素材・液体・タグ・レシピの順で追加する。
+- 公式 `TANNIN_LOGS` はオーク/シラカバだけではなく、チェスナット、ダグラスファー、ヒッコリー、メープル、セコイアも含む。Bedrookには対応する木材/原木セットが未登録のため、現在の2種対応を完全再現と扱わない。
+
+### 今回の修正
+- プレイヤー説明書の「酢で追加保存＝3時間」を誤記として訂正。公式は時間式レシピではなく、封印時/開封時のTrait modifier。
+- 食品保存の3時間工程（brined/pickled）と、封印状態の間だけ有効な追加保存Traitを区別。
+
+### 公式参照
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/data/java/net/dries007/tfc/data/recipes/BarrelRecipes.java
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/data/java/net/dries007/tfc/data/providers/BuiltinItemTags.java
