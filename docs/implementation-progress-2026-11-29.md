@@ -885,7 +885,7 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 
 
 ## TFC鉱石分類・採掘ドロップの公式対応表（2026-11-29）
-- TFC 1.21.x Ore.java / TFCItems.java に基づく31鉱石の分類データを追加。graded 12、normal 4、normal_with_powder 4、gem 9、item_only 3。
+- TFC 1.21.x Ore.java / TFCItems.java に基づく32鉱石の分類データを追加。graded 12、normal 4、normal_with_powder 4、gem 9、item_only 3。
 - 品位別鉱石アイテムID（poor/normal/rich）、通常鉱石ID、宝石アイテムID、粉末アイテム登録パス、金属系統を解決する ore-processing-service.mjs を追加。
 - 金属対応は公式 Ore.metal() の分岐を反映（例：hematite/magnetite/limonite→cast_iron、malachite/tetrahedrite/native_copper→copper）。
 - これはデータ分類・ID解決層。実際のブロック採掘ドロップ、ツール適性、粉砕・選鉱・加熱レシピのゲーム内接続は未完了。
