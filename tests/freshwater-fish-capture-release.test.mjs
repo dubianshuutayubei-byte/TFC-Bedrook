@@ -22,6 +22,12 @@ test("all 16 official TFC freshwater fish have a Bedrock capture/release path", 
     assert.ok(components["minecraft:navigation.swim"], profile.id + " must use swim navigation");
     assert.ok(components["minecraft:behavior.float"], profile.id + " must retain the native float approximation");
     assert.ok(components["minecraft:behavior.swim_wander"], profile.id + " must retain aquatic wandering");
+    const flocking = components["minecraft:flocking"];
+    assert.ok(flocking, profile.id + " must map inherited Salmon schooling");
+    assert.equal(flocking.in_water, true);
+    assert.equal(flocking.low_flock_limit, 4);
+    assert.equal(flocking.high_flock_limit, 8);
+    assert.equal(flocking.match_variants, false);
     assert.equal(components["minecraft:breathable"]?.breathes_water, true, profile.id + " must breathe water");
     assert.deepEqual(components["minecraft:collision_box"], {width:profile.width,height:profile.height}, profile.id + " collision dimensions must match official TFC Fish enum");
     assert.ok((components["minecraft:type_family"]?.family ?? []).includes("tfc_aquatic"));
