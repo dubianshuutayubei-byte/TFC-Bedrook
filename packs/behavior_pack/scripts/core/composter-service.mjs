@@ -59,12 +59,13 @@ export function addCompostInput(state, itemId, options = {}) {
   const current = createComposterState(state);
   const input = classifyCompostInput(itemId, options);
   if (input.type === "none") return { state: current, accepted: false, reason: "unsupported" };
+  if (current.rotten && input.type === "poison") return { state: current, accepted: false, reason: "rotten" };
   if (input.type === "poison") return { state: { ...current, rotten: true, ready: false }, accepted: true, reason: "poison" };
-  if (current.rotten) return { state: current, accepted: false, reason: "rotten" };
   const key = input.type;
   if (current[key] >= COMPOSTER_CAPACITY) return { state: current, accepted: false, reason: "full" };
+  const lastUpdateTick = options.nowTick === undefined ? current.lastUpdateTick : finiteNonNegative(options.nowTick, "nowTick");
   return {
-    state: { ...current, [key]: Math.min(COMPOSTER_CAPACITY, current[key] + input.amount), ready: false },
+    state: { ...current, [key]: Math.min(COMPOSTER_CAPACITY, current[key] + input.amount), lastUpdateTick, ready: false },
     accepted: true,
     reason: "added"
   };
