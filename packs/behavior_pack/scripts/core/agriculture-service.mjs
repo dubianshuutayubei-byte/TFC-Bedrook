@@ -139,6 +139,14 @@ export function advanceCropGrowthProgress(currentProgress, growthMultiplier, gro
  * fraction consumed during this update. The growth ratio is supplied by the
  * caller; Bedrook currently approximates totalGrowthDelta with actual growth.
  */
+/** Estimate TFC's total growth delta: baseline growth plus nutrient-uptake bonus. */
+export function calculateCropTotalGrowthDelta(baseGrowthDelta, totalConsumed, nutrientsForGrowth) {
+  const base = Math.max(0, finiteOr(baseGrowthDelta, 0));
+  const consumed = Math.max(0, finiteOr(totalConsumed, 0));
+  const capacity = Math.max(0, finiteOr(nutrientsForGrowth, 0));
+  return base + (capacity > 0 ? (consumed / capacity) * 0.5 : 0);
+}
+
 export function calculateCropNutrientSatisfaction(totalAvailable, totalRequired, growthDelta, totalGrowthDelta = growthDelta) {
   const growth = Math.max(0, finiteOr(growthDelta, 0));
   const required = Math.max(0, finiteOr(totalRequired, 0));
