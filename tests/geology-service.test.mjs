@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, evaluateOreVeinInRockColumn, getOreVeinProfiles, getEligibleOreVeinProfiles } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
+import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, evaluateOreVeinInRockColumn, evaluateOreVeinBlockCandidate, getOreVeinProfiles, getEligibleOreVeinProfiles } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
 import { createOreVeinShape, sampleOreVeinPlacementChance } from "../packs/behavior_pack/scripts/core/ore-vein-geometry.mjs";
 
 test("rock layer is selected by depth", () => {
@@ -194,4 +194,19 @@ test("ore vein eligibility uses the actual host rock resolved from regional dept
  const mismatch=evaluateOreVeinInRockColumn("normal_native_gold",{layers:[{minDepth:0,maxDepth:31,rock:"chalk",blockId:"tfc:rock/raw/chalk"}]},{depth:5,sourceY:20,placementGroup:"veins"});
  assert.equal(mismatch.host.rock,"chalk");
  assert.equal(mismatch.reason,"unsupported_host_rock");
+});
+
+test("ore vein block candidate requires eligible geology and positive source shape chance",()=>{
+ const column=createRockStrataProfile("granite",{layerCount:1,layerThickness:32,thicknessVariance:0});
+ const shape=createOreVeinShape("normal_native_gold",()=>0.5);
+ const valid=evaluateOreVeinBlockCandidate("normal_native_gold",shape,column,{depth:5,sourceY:20,placementGroup:"veins",x:0,y:0,z:0});
+ assert.equal(valid.eligible,true);
+ assert.equal(valid.candidate,true);
+ assert.equal(valid.chance,0.25);
+ const wrongHost=evaluateOreVeinBlockCandidate("normal_native_gold",shape,{layers:[{minDepth:0,maxDepth:31,rock:"chalk",blockId:"tfc:rock/raw/chalk"}]},{depth:5,sourceY:20,placementGroup:"veins"});
+ assert.equal(wrongHost.candidate,false);
+ assert.equal(wrongHost.reason,"unsupported_host_rock");
+ const wrongHeight=evaluateOreVeinBlockCandidate("normal_native_gold",shape,column,{depth:5,sourceY:100,placementGroup:"veins"});
+ assert.equal(wrongHeight.candidate,false);
+ assert.equal(wrongHeight.reason,"outside_vertical_range");
 });
