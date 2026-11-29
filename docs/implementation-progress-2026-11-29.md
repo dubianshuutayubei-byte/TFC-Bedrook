@@ -725,3 +725,32 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 ### 公式参照
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/crop/CropHelpers.java
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/crop/CropBlock.java
+
+
+## 農業修正：NPK吸収・土壌供給サイクル（2026-11-29）
+
+### Java版TFC 1.21.x照合
+- `CropHelpers.growthTickStep` の定数・処理順を確認。
+- 公式は作物が存在する限り成長/健康状態とは独立して養分を消費し、作物ごとのN/P/K要求量と土壌残量で吸収量を制限する。
+- 成長量に応じて土壌へ養分を戻し、土壌グレード補正はVery Rich=1.2、Rich=1.1、Normal=1.0、Poor=0.9、Very Poor=0.8。
+- 公式の養分消費定数は `1/(12 * CALENDAR_TICKS_IN_DAY)`。Bedrookはゲーム時間との換算が異なるため、288ゲーム内時間で作物の要求予算を消費する近似を採用。
+
+### 実装
+- `advanceCropNutrientCycle` を追加。NPKごとに土壌残量を上限として吸収し、作物個体ごとの累積吸収量を返す。
+- 吸収は成長停止中・成熟後も作物が存在する限り進行。土壌供給は実際の成長量と吸収充足度に応じて適用。
+- 肥沃度補正は既存の土壌グレード倍率を使用。
+- ランタイムは作物ごとの `crop_absorbed_nutrients` を保存し、植え付け/収穫時に初期化。
+- 収穫品質の期間平均に、現在の土壌残量比ではなく、その更新期間の実際のNPK吸収充足度を渡す。
+- 作物確認UIに株ごとの累積N/P/K吸収量を表示。
+
+### 近似・未完了
+- 公式はカレンダーtick区間を2日ごとに処理し、区間の始点/終点気候、乱数0.9〜1.1、cropGrowthModifier/cropExpiryModifier、growthLimitを用いて成長・expiryを配分する。Bedrookの288ゲーム内時間換算と時間単位更新はまだ近似。
+- 公式の土壌グレードはFarmland block tagsで決定。Bedrookは現状バイオーム推定クラスを使っているため、地形/土壌ブロックの公式分類との完全一致は未達。
+- Crop profileのNPK需要/供給値はBedrook側のデータセットを維持。Java版全作物の各値との完全な照合は別途必要。
+- Node.jsテスト未実行、CI未確認、Bedrock 26.60実機未検証。
+
+### 変更ファイル
+- `packs/behavior_pack/scripts/core/agriculture-service.mjs`
+- `packs/behavior_pack/scripts/gameplay-runtime.js`
+- `tests/agriculture-service.test.mjs`
+- `tests/agriculture-runtime-integration.test.mjs`
