@@ -29,12 +29,26 @@ for(const moduleName of ["@minecraft/server","@minecraft/server-ui"]){
 for(const [name,version] of deps){
  if(!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(version)))errors.push("Invalid version for "+name+": "+version);
 }
+// Compatibility baseline for the project's stated Bedrock 26.60 target.
+const targetEngine=[1,26,60];
+const targetApiVersions=new Map([
+ ["@minecraft/server","2.11.0"],
+ ["@minecraft/server-ui","2.3.0"]
+]);
 const engine=manifest.header?.min_engine_version;
+if(Array.isArray(engine)&&engine.join(".")!==targetEngine.join(".")){
+ warnings.push("Target engine changed from 1.26.60; update the documented API compatibility baseline after verifying official release notes.");
+}
+for(const [name,expected] of targetApiVersions){
+ if(deps.has(name)&&deps.get(name)!==expected){
+  errors.push(name+" version "+deps.get(name)+" does not match verified Bedrock 26.60 baseline "+expected);
+ }
+}
 if(!Array.isArray(engine)||engine.length!==3||engine.some(x=>!Number.isInteger(x)||x<0))errors.push("min_engine_version must be [major, minor, patch]");
 console.log("Bedrock runtime scripts inspected:",scripts.length);
 console.log("Manifest API dependencies:",[...deps].map(([k,v])=>k+"@"+v).join(", "));
 for(const w of warnings)console.warn("WARNING:",w);
 for(const e of errors)console.error("ERROR:",e);
 if(errors.length)process.exit(1);
-console.log("Bedrock API manifest/import compatibility checks passed.");
+console.log("Bedrock API manifest/import compatibility checks passed for the pinned 26.60 baseline.");
 console.log("Note: this checks declared API contract and imports; it does not query Mojang's live API schema or replace in-game validation.");
