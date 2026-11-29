@@ -3,7 +3,7 @@ export const BARREL_RECIPES = Object.freeze([
  Object.freeze({id:"tfc:brine_food",inputType:"food",fluidId:"tfc:brine",fluidAmount:125,requiredTraits:[],forbiddenTraits:["brined","pickled"],outputType:"same",outputTrait:"brined",durationTicks:3000,requiresSeal:true}),
  Object.freeze({id:"tfc:pickle_food",inputType:"food",fluidId:"tfc:vinegar",fluidAmount:125,requiredTraits:["brined"],forbiddenTraits:["pickled"],outputType:"same",outputTrait:"pickled",durationTicks:3000,requiresSeal:true}),
  Object.freeze({id:"tfc:ferment_fruit",inputType:"tfc:fruit",fluidId:"tfc:water",fluidAmount:500,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:alcohol_vessel",outputTrait:null,durationTicks:60000,requiresSeal:true}),
- Object.freeze({id:"tfc:make_vinegar",inputType:"food",fluidId:"tfc:alcohol",fluidAmount:250,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:vinegar_vessel",outputTrait:null,durationTicks:6000,requiresSeal:true}),
+ Object.freeze({id:"tfc:make_vinegar",inputType:"food",inputItems:["tfc:fruit","tfc:melon"],fluidId:"tfc:alcohol",fluidAmount:250,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:vinegar_vessel",outputTrait:null,durationTicks:6000,requiresSeal:true}),
  Object.freeze({id:"tfc:curdle_milk",inputType:"tfc:milk_bottle",fluidId:"tfc:vinegar",fluidAmount:1,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:curdled_milk_vessel",outputTrait:null,durationTicks:12000,requiresSeal:true}),
  Object.freeze({id:"tfc:make_cheese",inputType:"tfc:curdled_milk_vessel",fluidId:null,fluidAmount:0,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:cheese",outputTrait:null,durationTicks:24000,requiresSeal:true})
 ]);
@@ -79,6 +79,7 @@ export function findBarrelRecipe(input) {
  if(!state.item)return null;
  return BARREL_RECIPES.find(recipe=>{
   if(recipe.inputType!=="food"&&state.item.id!==recipe.inputType)return false;
+  if(recipe.inputItems&&!recipe.inputItems.includes(state.item.id))return false;
   if(recipe.inputType==="food"&&!["tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:tomato","tfc:green_beans","tfc:radish","tfc:melon","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","tfc:potato","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:lentils","tfc:soybean","tfc:peanuts","tfc:cassava","tfc:pumpkin","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper"].includes(state.item.id))return false;
   if(!recipe.requiredTraits.every(t=>state.item.traits.includes(t))||!recipe.forbiddenTraits.every(t=>!state.item.traits.includes(t)))return false;
   if(recipe.fluidId===null)return state.fluidAmount===0;
@@ -103,7 +104,7 @@ export function advanceBarrelState(input,nowTick) {
  if(!recipe)return {...state,job:null};
  const source=state.item;
  let output;
- if(recipe.outputType==="same")output={...source,traits:cleanTraits([...source.traits,recipe.outputTrait])};
+ if(recipe.outputType==="same")output={...source,amount:1,traits:cleanTraits([...source.traits,recipe.outputTrait])};
  else output={id:recipe.outputType,amount:1,traits:[],freshness:100};
  if(source.amount>1)state.item={...source,amount:source.amount-1};else state.item=null;
  state.output=output;state.fluidAmount=Math.max(0,state.fluidAmount-recipe.fluidAmount);
