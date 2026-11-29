@@ -51,3 +51,22 @@ test("combined regional environment rejects missing geographic inputs instead of
  assert.throws(()=>sampleTfcRegionEnvironment(0,0,{geographicContext:{isLand:true}}),/distanceToEdge is required/);
  assert.throws(()=>sampleTfcRegionEnvironment(0,0,{geographicContext:{...regionContext,distanceToOcean:""}}),/distanceToOcean must be a finite number/);
 });
+
+
+test("regional environment adds deterministic TFC rock strata for explicit land and uplift context",()=>{
+ const options={geographicContext:regionContext,geologyContext:{neighborhood:[{dx:1,dz:0,mountain:true}],layerCount:4,layerThickness:32}};
+ const a=sampleTfcRegionEnvironment(800,-1200,options);
+ const b=sampleTfcRegionEnvironment(800,-1200,options);
+ assert.equal(a.geology.regionType,"uplift");
+ assert.deepEqual(a.geology,b.geology);
+ assert.equal(a.geology.layers.length,4);
+ assert.equal(a.geology.layers[0].minDepth,0);
+ assert.equal(a.geology.layers[1].minDepth,a.geology.layers[0].maxDepth+1);
+ assert.match(a.geology.layers[0].blockId,/^tfc:rock\\/raw\\//);
+});
+
+test("regional environment selects ocean-floor strata without inferring volcanic or uplift features",()=>{
+ const result=sampleTfcRegionEnvironment(20,30,{geographicContext:{...regionContext,isLand:false}});
+ assert.equal(result.geology.regionType,"ocean_floor");
+ assert.equal(result.geology.layers[0].category,"igneous_extrusive");
+});
