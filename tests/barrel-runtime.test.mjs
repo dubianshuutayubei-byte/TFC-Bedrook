@@ -20,7 +20,11 @@ test("barrel runtime exposes item, fluid, seal, process and output actions",()=>
  assert.match(runtime,/world\.getAbsoluteTime\(\)/);
  assert.match(runtime,/tfc:barrel_interaction/);
  assert.match(runtime,/tfc:barrel_tick/);
- assert.match(runtime,/collectBarrelFluid/);\n assert.match(runtime,/ModalFormData/);\n assert.match(runtime,/tfc:salt_water_vessel/);\n assert.match(runtime,/tfc:salt_water/);\n assert.match(runtime,/9:1/);
+ assert.match(runtime,/collectBarrelFluid/);
+ assert.match(runtime,/ModalFormData/);
+ assert.match(runtime,/tfc:salt_water_vessel/);
+ assert.match(runtime,/tfc:salt_water/);
+ assert.match(runtime,/9:1/);
 });
 test("barrel preservation vessels and cheese are registered and localized",()=>{
  const lang=readFileSync(join(root,"packs/resource_pack/texts/ja_JP.lang"),"utf8");
