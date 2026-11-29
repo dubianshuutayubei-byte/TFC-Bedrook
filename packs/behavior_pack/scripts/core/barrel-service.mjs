@@ -15,8 +15,8 @@ const FOOD_INPUTS = new Set([
  "tfc:peanuts","tfc:cassava","tfc:pumpkin","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper"
 ]);
 const FLUID_MIXES = Object.freeze([
- Object.freeze({primary:"tfc:salt_water",added:"tfc:vinegar",ratio:9,output:"tfc:brine"}),
- Object.freeze({primary:"tfc:milk",added:"tfc:vinegar",ratio:9,output:"tfc:milk_vinegar"})
+ Object.freeze({primary:"tfc:salt_water",added:"tfc:vinegar",primaryAmount:9,addedAmount:1,output:"tfc:brine",outputAmount:10}),
+ Object.freeze({primary:"tfc:milk",added:"tfc:vinegar",primaryAmount:9,addedAmount:1,output:"tfc:milk_vinegar",outputAmount:10})
 ]);
 
 function cleanTraits(value) {
@@ -66,15 +66,15 @@ export function addBarrelFluid(input,fluidId,amount) {
  if(state.output)return {ok:false,reason:"output_waiting",state};
  if(typeof fluidId!=="string"||!fluidId.includes(":")||!Number.isInteger(amount)||amount<1)return {ok:false,reason:"invalid_fluid",state};
  if(state.fluidId&&state.fluidId!==fluidId){
-  const mix=FLUID_MIXES.find(entry=>(entry.primary===state.fluidId&&entry.added===fluidId)||(entry.primary===fluidId&&entry.added===state.fluidId));
+  const mix=FLUID_MIXES.find(entry=>entry.primary===state.fluidId&&entry.added===fluidId);
   if(!mix)return {ok:false,reason:"different_fluid",state};
-  const primaryAmount=mix.primary===state.fluidId?state.fluidAmount:amount;
-  const addedAmount=mix.added===fluidId?amount:state.fluidAmount;
-  if(primaryAmount!==addedAmount*mix.ratio)return {ok:false,reason:"ratio",state};
-  const outputAmount=primaryAmount+addedAmount;
+  const multiplier=Math.min(Math.floor(state.fluidAmount/mix.primaryAmount),Math.floor(amount/mix.addedAmount));
+  if(multiplier<1)return {ok:false,reason:"ratio",state};
+  const consumedAdded=multiplier*mix.addedAmount;
+  const outputAmount=multiplier*mix.outputAmount;
   if(outputAmount>BARREL_CAPACITY_MB)return {ok:false,reason:"full",state};
   state.fluidId=mix.output;state.fluidAmount=outputAmount;
-  return {ok:true,state,mixed:true};
+  return {ok:true,state,mixed:true,remainingAmount:amount-consumedAdded};
  }
  if(state.fluidAmount+amount>BARREL_CAPACITY_MB)return {ok:false,reason:"full",state};
  state.fluidId=fluidId;state.fluidAmount+=amount;
