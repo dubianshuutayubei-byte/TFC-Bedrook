@@ -759,7 +759,7 @@ async function barrelInteract(player,block){
   const available=Number(held.getDynamicProperty("tfc:fluid_amount")??profile.defaultAmount);
   let amount=available;
   if(available>1){
-   const amountForm=new ModalFormData().title("液体の投入量").slider("樽に投入する量 (mB)",1,available,1,available);
+   const amountForm=new ModalFormData().title("液体の投入量").slider("樽に投入する量 (mB)",1,available,{valueStep:1,defaultValue:available});
    let amountResponse;try{amountResponse=await amountForm.show(player);}catch{player.sendMessage("§c投入量を選択できませんでした。");return;}
    if(!amountResponse||amountResponse.canceled)return;
    amount=Math.floor(Number(amountResponse.formValues?.[0]));
