@@ -1,11 +1,11 @@
 import { createCrucibleState, resolveCrucibleAlloy, pourCrucible } from "./crucible-service.mjs";
-import { createMoldState, fillMold, coolMoldCasting, extractCooledCasting } from "./mold-casting-service.mjs";
+import { createMoldState, fillMold, advanceMoldCooling, extractCooledCasting } from "./mold-casting-service.mjs";
 import { loadCrucibleWorldState, saveCrucibleWorldState } from "./metal-vessel-world-store.mjs";
 import { createMetalVesselStorageKey } from "./metal-vessel-key.mjs";
 import { readMoldItemState, writeMoldItemState, clearMoldItemState } from "./metal-vessel-item-state.mjs";
 import { createCastingOutputStack } from "./metal-vessel-item-bridge.mjs";
 
-export function pourCrucibleIntoMoldItemAt(worldLike, dimensionId, crucibleLocation, moldItemStack, amountMb, metalDatabase, alloyDatabase, moldCapacityMb = 100) {
+export function pourCrucibleIntoMoldItemAt(worldLike, dimensionId, crucibleLocation, moldItemStack, amountMb, metalDatabase, alloyDatabase, moldCapacityMb = 100, nowTick = 0) {
   const key = createMetalVesselStorageKey(dimensionId, crucibleLocation, "crucible");
   const moldLoaded = readMoldItemState(moldItemStack, moldCapacityMb);
   if (!moldLoaded.ok) return { ok: false, reason: "mold_" + moldLoaded.reason, error: moldLoaded.error };
@@ -23,7 +23,7 @@ export function pourCrucibleIntoMoldItemAt(worldLike, dimensionId, crucibleLocat
     poured = pourCrucible(resolved, amountMb, moldCapacityMb);
     filled = fillMold(moldLoaded.state, poured.casting);
   } catch (error) { return { ok: false, reason: "pour_rejected", error }; }
-  const moldSaved = writeMoldItemState(moldItemStack, filled);
+  const moldSaved = writeMoldItemState(moldItemStack, filled, nowTick);
   if (!moldSaved.ok) return { ok: false, reason: "mold_" + moldSaved.reason, error: moldSaved.error };
   const crucibleSaved = saveCrucibleWorldState(worldLike, key, poured.state);
   if (!crucibleSaved.ok) {
@@ -35,13 +35,16 @@ export function pourCrucibleIntoMoldItemAt(worldLike, dimensionId, crucibleLocat
   return { ok: true, reason: "poured", casting: poured.casting, crucible: poured.state, mold: filled };
 }
 
-export function coolMoldItem(moldItemStack, metalDatabase, ambientTemperatureC = 20, capacityMb = 100) {
+export function coolMoldItem(moldItemStack, metalDatabase, nowTick, ambientTemperatureC = 20, capacityMb = 100) {
   const loaded = readMoldItemState(moldItemStack, capacityMb);
   if (!loaded.ok) return { ok: false, reason: loaded.reason, error: loaded.error };
-  const result = coolMoldCasting(loaded.state, metalDatabase, ambientTemperatureC);
-  if (!result.cooled) return { ok: false, ...result };
-  const saved = writeMoldItemState(moldItemStack, result.state);
-  return saved.ok ? { ok: true, reason: "cooled", state: result.state } : { ok: false, reason: saved.reason, error: saved.error };
+  if (!Number.isInteger(nowTick) || nowTick < 0) return { ok: false, reason: "invalid_tick" };
+  const previousTick = loaded.lastUpdatedTick;
+  const elapsedTicks = previousTick === undefined || nowTick < previousTick ? 0 : nowTick - previousTick;
+  const result = advanceMoldCooling(loaded.state, metalDatabase, elapsedTicks, ambientTemperatureC);
+  const saved = writeMoldItemState(moldItemStack, result.state, nowTick);
+  if (!saved.ok) return { ok: false, reason: saved.reason, error: saved.error };
+  return result.cooled ? { ok: true, reason: result.reason, state: result.state, temperatureC: result.state.contents?.temperatureC } : { ok: false, ...result, lastUpdatedTick: nowTick };
 }
 
 export function extractCooledMoldItem(moldItemStack, ItemStackConstructor, nowTick, capacityMb = 100) {
