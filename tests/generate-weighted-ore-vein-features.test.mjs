@@ -19,15 +19,15 @@ test("weighted output chain preserves host-specific weighted block choices", () 
       ] },
     ],
   });
-  const host = JSON.parse(files["ore_vein_sample_ore_host_0_feature.json"])["minecraft:single_block_feature"];
+  const host = files["ore_vein_sample_ore_host_0_feature.json"]["minecraft:single_block_feature"];
   assert.deepEqual(host.places_block, [
     { block: "tfc:ore/poor/granite", weight: 35 },
     { block: "tfc:ore/rich/granite", weight: 65 },
   ]);
   assert.deepEqual(host.may_replace, ["tfc:rock/raw/granite"]);
-  const aggregate = JSON.parse(files["ore_vein_sample_ore_aggregate_feature.json"])["minecraft:aggregate_feature"];
+  const aggregate = files["ore_vein_sample_ore_aggregate_feature.json"]["minecraft:aggregate_feature"];
   assert.equal(aggregate.features.length, 2);
-  const scatter = JSON.parse(files["ore_vein_sample_ore_scatter_feature.json"])["minecraft:scatter_feature"];
+  const scatter = files["ore_vein_sample_ore_scatter_feature.json"]["minecraft:scatter_feature"];
   assert.equal(scatter.distribution.iterations, 12);
   assert.equal(scatter.distribution.x.distribution, "gaussian");
 });
@@ -39,7 +39,7 @@ test("disc scatter is flatter vertically and overlapping host groups are rejecte
       { weight: 1, block: "tfc:ore/a/shale" }, { weight: 1, block: "tfc:ore/b/shale" },
     ] }],
   });
-  const scatter = JSON.parse(files["ore_vein_flat_ore_scatter_feature.json"])["minecraft:scatter_feature"];
+  const scatter = files["ore_vein_flat_ore_scatter_feature.json"]["minecraft:scatter_feature"];
   assert.deepEqual(scatter.distribution.y.extent, [-2, 2]);
   assert.throws(() => compileWeightedOreVeinFeatureChain({
     id: "overlap", size: 8, type: "cluster",
