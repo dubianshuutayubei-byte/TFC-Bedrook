@@ -14,7 +14,8 @@
           "mob",
           "tfc_aquatic",
           "tfc_fauna_red_piranha",
-          "tfc_small_fish"
+          "tfc_small_fish",
+          "tfc_prey"
         ]
       },
       "minecraft:nameable": {},
