@@ -19,7 +19,7 @@ test("molten batches are added with heat-capacity weighted temperature",()=>{
  state=addMoltenMetal(state,{metalId:"copper",amountMb:90,temperatureC:1100},metals);
  state=addMoltenMetal(state,{metalId:"tin",amountMb:10,temperatureC:1000},metals);
  assert.equal(getCrucibleAmount(state),100);
- assert.equal(state.temperatureC,1090);
+ assert.ok(Math.abs(state.temperatureC - (119000 / 110)) < 1e-9);
  assert.equal(state.alloyId,null);
 });
 test("rejects unmelted input, unknown metals and capacity overflow atomically",()=>{
