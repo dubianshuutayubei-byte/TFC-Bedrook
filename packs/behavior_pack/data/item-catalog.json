@@ -35,7 +35,8 @@
       "small_vessel",
       "vinegar_vessel",
       "alcohol_vessel",
-      "curdled_milk_vessel"
+      "curdled_milk_vessel",
+      "salt_water_vessel"
     ],
     "metals": [
       "copper_ingot",
@@ -271,6 +272,7 @@
     "tfc:rye",
     "tfc:rye_seed",
     "tfc:salt",
+    "tfc:salt_water_vessel",
     "tfc:salted_meat",
     "tfc:small_vessel",
     "tfc:smoked_meat",
@@ -302,7 +304,7 @@
   ],
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
-    "registeredItemCount": 122,
+    "registeredItemCount": 123,
     "registeredBlockCount": 16,
     "plannedButUnregistered": [
       "tfc:stone",
