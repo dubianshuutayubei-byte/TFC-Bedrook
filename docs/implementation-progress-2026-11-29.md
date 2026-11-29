@@ -1132,3 +1132,12 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 成長・繁殖・空腹/渇きなどのライフサイクル処理は従来どおり1,200tick周期を維持し、重い処理を頻繁に回さない。
 - `tests/fauna-ecosystem-ai.test.mjs` に周期分離、プレイヤー中心検索、重複Entity除外、登録済み動物のみ処理する契約テストを追加。
 - Node.jsテスト、GitHub Actions、Bedrock 26.60実機での実際のAI反応/負荷は未確認。
+
+
+## 幼獣の親追従AI監査・修正（2026-11-29）
+
+- 幼獣生成イベントを持つ動物エンティティを横断監査し、アヒルとウズラだけ juvenile component group に `minecraft:behavior.follow_parent` が欠けていることを確認。
+- 両種の幼獣グループへ親追従AI（priority 5 / speed multiplier 1.1）を追加。成長イベントでグループを外す既存設計は維持。
+- 他の幼獣対応種も含め、全ての `tfc:spawn_baby` が親追従コンポーネントを持ち、`tfc:grow_up` で幼獣グループを解除することを検査する回帰テストを追加。
+- 群れ全体の成獣追従・群れ形成・巣への帰巣は別機能であり、今回の修正で完成したとは扱わない。
+- Bedrock 26.60実機での親追従挙動は未確認。
