@@ -57,7 +57,7 @@ export function findBarrelRecipe(input) {
  if(!state.item)return null;
  return BARREL_RECIPES.find(recipe=>{
   if(recipe.inputType!=="food"&&state.item.id!==recipe.inputType)return false;
-  if(recipe.inputType==="food"&&!["tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:tomato","tfc:green_beans","tfc:radish","tfc:melon"].includes(state.item.id))return false;
+  if(recipe.inputType==="food"&&!["tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:tomato","tfc:green_beans","tfc:radish","tfc:melon","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","tfc:potato","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:lentils","tfc:soybean","tfc:peanuts","tfc:cassava","tfc:pumpkin","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper"].includes(state.item.id))return false;
   if(recipe.fluidId===null)return state.fluidAmount===0;
   return state.fluidId===recipe.fluidId&&state.fluidAmount>=recipe.fluidAmount&&recipe.requiredTraits.every(t=>state.item.traits.includes(t))&&recipe.forbiddenTraits.every(t=>!state.item.traits.includes(t));
  })??null;
@@ -100,4 +100,13 @@ export function emptyBarrel(input) {
  const contents={item:state.item,fluidId:state.fluidId,fluidAmount:state.fluidAmount,output:state.output};
  state.item=null;state.fluidId=null;state.fluidAmount=0;state.output=null;state.sealed=false;
  return {ok:true,contents,state};
+}
+
+export function collectBarrelFluid(input) {
+ const state=createBarrelState(input);
+ if(!state.fluidId||state.fluidAmount<1)return {ok:false,reason:"no_fluid",state};
+ if(state.sealed||state.job)return {ok:false,reason:state.job?"processing":"sealed",state};
+ const fluid={id:state.fluidId,amount:state.fluidAmount};
+ state.fluidId=null;state.fluidAmount=0;
+ return {ok:true,fluid,state};
 }
