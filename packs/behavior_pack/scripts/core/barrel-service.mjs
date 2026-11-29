@@ -101,7 +101,8 @@ export function findBarrelRecipe(input) {
    if(recipe.inputType!=="food"&&state.item.id!==recipe.inputType)return false;
    if(recipe.inputItems&&!recipe.inputItems.includes(state.item.id))return false;
    if(recipe.inputType==="food"&&!FOOD_INPUTS.has(state.item.id))return false;
-   if(!recipe.requiredTraits.every(t=>state.item.traits.includes(t))||!recipe.forbiddenTraits.every(t=>!state.item.traits.includes(t)))return false;\n   if(recipe.requiresFresh&&state.item.freshness<=0)return false;
+   if(!recipe.requiredTraits.every(t=>state.item.traits.includes(t))||!recipe.forbiddenTraits.every(t=>!state.item.traits.includes(t)))return false;
+   if(recipe.requiresFresh&&state.item.freshness<=0)return false;
   }
   return state.fluidId===recipe.fluidId&&state.fluidAmount>=recipe.fluidAmount;
  })??null;
