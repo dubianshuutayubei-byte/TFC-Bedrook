@@ -1299,8 +1299,9 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 
 ## 仕様監査による淡水魚AIの方針修正（2026-11-29）
 - 公式TFC 1.21.1の `FreshwaterFish.java` を直接確認。淡水魚はバニラの `Salmon` を継承し、`TFCFishMoveControl`、`GetHookedGoal`、`replaceAvoidEntityGoal` を使用する。
-- 確認した公式実装に同種スクーリング処理は含まれないため、Bedrock側に追加していた独自の魚群寄せAI（`fauna-schooling-service.mjs`）とランタイム接続・テストを撤去。
-- 魚の再現は公式に記載された移動制御・釣り針への反応・捕食者回避・水中スポーン・バケツ回収の範囲を優先し、未確認の群れ行動を独自追加しない。
+- Java側の独自クラスに群れ処理は直接書かれていないが、親クラスが `Salmon` であるため、サケ由来の群れ行動を引き継ぐ前提を見落としていた。
+- 独自スクリプトの重心追従AI（`fauna-schooling-service.mjs`）は撤去したままにし、Bedrock標準の `minecraft:flocking` を16種すべてへ追加。Bedrockサケのネイティブ群れ制御を、Java Salmon継承の近似として利用する。
+- これはAIの完全一致ではない。群れサイズ・間隔・移動の自然さはBedrock 26.60実機で未確認。
 - 参照：[Fish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/Fish.java)、[FreshwaterFish.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/common/entities/aquatic/FreshwaterFish.java)。
 
 
