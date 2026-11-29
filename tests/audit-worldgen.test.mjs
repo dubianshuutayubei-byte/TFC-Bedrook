@@ -58,12 +58,18 @@ test("worldgen audit reports missing block and feature references as errors", ()
 });
 
 test("worldgen audit explicitly reports unresolved biome tags and unattached definitions", () => {
+  const orphan = { path: "features/orphan_feature.json", data: {
+    format_version: "1.13.0",
+    "minecraft:ore_feature": { description: { identifier: "tfc:orphan_feature" }, count: 2,
+      replace_rules: [{ places_block: "tfc:ore/sample", may_replace: ["tfc:rock/raw/shale"] }] },
+  } };
   const report = auditWorldgen({
-    features: [feature], rules: [],
+    features: [feature, orphan], rules: [rule],
     blockIds: new Set(["tfc:ore/sample", "tfc:rock/raw/shale"]),
     biomeTags: new Set(),
   });
-  assert.deepEqual(report.unresolvedBiomeTags, []);
-  assert.deepEqual(report.unattachedFeatures, ["features/sample_ore_feature.json"]);
+  assert.deepEqual(report.unresolvedBiomeTags, ["tfc_veins"]);
+  assert.deepEqual(report.unattachedFeatures, ["features/orphan_feature.json"]);
+  assert.ok(report.warnings.some(message => message.includes("not defined in a custom biome")));
   assert.ok(report.warnings.some(message => message.includes("no feature rule attachment")));
 });
