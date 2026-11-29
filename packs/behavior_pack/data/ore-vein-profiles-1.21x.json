@@ -3391,7 +3391,66 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "normal_garnierite",
-      "replacementGroupCount": 3
+      "replacementGroupCount": 3,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/granite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_garnierite/granite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_garnierite/granite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_garnierite/granite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/diorite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_garnierite/diorite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_garnierite/diorite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_garnierite/diorite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gabbro"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_garnierite/gabbro"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_garnierite/gabbro"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_garnierite/gabbro"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "normal_malachite",
@@ -3423,7 +3482,85 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "normal_malachite",
-      "replacementGroupCount": 4
+      "replacementGroupCount": 4,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/marble"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_malachite/marble"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_malachite/marble"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_malachite/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/limestone"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_malachite/limestone"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_malachite/limestone"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_malachite/limestone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chalk"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_malachite/chalk"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_malachite/chalk"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_malachite/chalk"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dolomite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_malachite/dolomite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_malachite/dolomite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_malachite/dolomite"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "normal_native_gold",
@@ -3458,7 +3595,142 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "normal_native_gold",
-      "replacementGroupCount": 7
+      "replacementGroupCount": 7,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/rhyolite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_native_gold/rhyolite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_native_gold/rhyolite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_native_gold/rhyolite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/basalt"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_native_gold/basalt"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_native_gold/basalt"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_native_gold/basalt"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/andesite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_native_gold/andesite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_native_gold/andesite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_native_gold/andesite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dacite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_native_gold/dacite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_native_gold/dacite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_native_gold/dacite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/granite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_native_gold/granite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_native_gold/granite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_native_gold/granite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/diorite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_native_gold/diorite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_native_gold/diorite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_native_gold/diorite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gabbro"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_native_gold/gabbro"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_native_gold/gabbro"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_native_gold/gabbro"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "normal_native_silver",
@@ -3490,7 +3762,85 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "normal_native_silver",
-      "replacementGroupCount": 4
+      "replacementGroupCount": 4,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/granite"
+          ],
+          "with": [
+            {
+              "weight": 15,
+              "block": "tfc:ore/poor_native_silver/granite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_native_silver/granite"
+            },
+            {
+              "weight": 60,
+              "block": "tfc:ore/rich_native_silver/granite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/diorite"
+          ],
+          "with": [
+            {
+              "weight": 15,
+              "block": "tfc:ore/poor_native_silver/diorite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_native_silver/diorite"
+            },
+            {
+              "weight": 60,
+              "block": "tfc:ore/rich_native_silver/diorite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gneiss"
+          ],
+          "with": [
+            {
+              "weight": 15,
+              "block": "tfc:ore/poor_native_silver/gneiss"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_native_silver/gneiss"
+            },
+            {
+              "weight": 60,
+              "block": "tfc:ore/rich_native_silver/gneiss"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/schist"
+          ],
+          "with": [
+            {
+              "weight": 15,
+              "block": "tfc:ore/poor_native_silver/schist"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_native_silver/schist"
+            },
+            {
+              "weight": 60,
+              "block": "tfc:ore/rich_native_silver/schist"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "normal_sphalerite",
@@ -3521,7 +3871,66 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "normal_sphalerite",
-      "replacementGroupCount": 3
+      "replacementGroupCount": 3,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/granite"
+          ],
+          "with": [
+            {
+              "weight": 15,
+              "block": "tfc:ore/poor_sphalerite/granite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_sphalerite/granite"
+            },
+            {
+              "weight": 60,
+              "block": "tfc:ore/rich_sphalerite/granite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/diorite"
+          ],
+          "with": [
+            {
+              "weight": 15,
+              "block": "tfc:ore/poor_sphalerite/diorite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_sphalerite/diorite"
+            },
+            {
+              "weight": 60,
+              "block": "tfc:ore/rich_sphalerite/diorite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gabbro"
+          ],
+          "with": [
+            {
+              "weight": 15,
+              "block": "tfc:ore/poor_sphalerite/gabbro"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_sphalerite/gabbro"
+            },
+            {
+              "weight": 60,
+              "block": "tfc:ore/rich_sphalerite/gabbro"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "normal_tetrahedrite",
@@ -3555,7 +3964,123 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "normal_tetrahedrite",
-      "replacementGroupCount": 6
+      "replacementGroupCount": 6,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/quartzite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_tetrahedrite/quartzite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_tetrahedrite/quartzite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_tetrahedrite/quartzite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/slate"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_tetrahedrite/slate"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_tetrahedrite/slate"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_tetrahedrite/slate"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/phyllite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_tetrahedrite/phyllite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_tetrahedrite/phyllite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_tetrahedrite/phyllite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/schist"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_tetrahedrite/schist"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_tetrahedrite/schist"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_tetrahedrite/schist"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gneiss"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_tetrahedrite/gneiss"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_tetrahedrite/gneiss"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_tetrahedrite/gneiss"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/marble"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_tetrahedrite/marble"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_tetrahedrite/marble"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_tetrahedrite/marble"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "opal",
@@ -3586,7 +4111,129 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "opal",
-      "replacementGroupCount": 12
+      "replacementGroupCount": 12,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/shale"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/shale"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/claystone"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/claystone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/limestone"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/limestone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/conglomerate"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/conglomerate"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dolomite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/dolomite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chert"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/chert"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chalk"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/chalk"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/tuff"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/tuff"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/rhyolite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/rhyolite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/basalt"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/basalt"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/andesite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/andesite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dacite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/opal/dacite"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "rich_native_gold",
@@ -3617,7 +4264,66 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "rich_native_gold",
-      "replacementGroupCount": 3
+      "replacementGroupCount": 3,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/granite"
+          ],
+          "with": [
+            {
+              "weight": 15,
+              "block": "tfc:ore/poor_native_gold/granite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_native_gold/granite"
+            },
+            {
+              "weight": 60,
+              "block": "tfc:ore/rich_native_gold/granite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/diorite"
+          ],
+          "with": [
+            {
+              "weight": 15,
+              "block": "tfc:ore/poor_native_gold/diorite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_native_gold/diorite"
+            },
+            {
+              "weight": 60,
+              "block": "tfc:ore/rich_native_gold/diorite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gabbro"
+          ],
+          "with": [
+            {
+              "weight": 15,
+              "block": "tfc:ore/poor_native_gold/gabbro"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_native_gold/gabbro"
+            },
+            {
+              "weight": 60,
+              "block": "tfc:ore/rich_native_gold/gabbro"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "ruby_marble_belt",
