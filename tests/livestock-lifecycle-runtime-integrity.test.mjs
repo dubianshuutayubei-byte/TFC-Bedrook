@@ -57,9 +57,15 @@ test("official egg species share source-backed laying cooldown and hatch duratio
 test("supported livestock offspring defaults are sourced from the official lifecycle adapter",()=>{
  for(const id of ["pig","donkey","horse","rabbit","cow","goat","sheep"]){
   const species=lifecycle.species.find(value=>value.id===id);
-  assert.ok(species?.childCount!==undefined,id+" official child count missing");
-  assert.equal(OFFICIAL_LIVESTOCK_LIFECYCLE[id].childCount,species.childCount,id+" adapter child count");
+  const officialCount=species?.childCountDefault??species?.childCount;
+  assert.ok(officialCount!==undefined,id+" official child count missing");
+  assert.equal(OFFICIAL_LIVESTOCK_LIFECYCLE[id].childCount,officialCount,id+" adapter child count");
   const line=runtimeProfile(id);
   assert.ok(line.includes("OFFICIAL_LIVESTOCK_LIFECYCLE."+id+".childCount"),id+" runtime child count must use official adapter");
  }
+ const pig=lifecycle.species.find(value=>value.id==="pig");
+ assert.equal(OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCountMin,pig.childCountMin,"pig minimum litter size");
+ assert.equal(OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCountMax,pig.childCountMax,"pig maximum litter size");
+ assert.ok(runtimeProfile("pig").includes("OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCountMin"),"pig runtime minimum litter size");
+ assert.ok(runtimeProfile("pig").includes("OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCountMax"),"pig runtime maximum litter size");
 });
