@@ -4356,7 +4356,204 @@
       "projectOffset": true,
       "nearLava": false,
       "randomName": "ruby_marble_belt",
-      "replacementGroupCount": 13
+      "replacementGroupCount": 13,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/rhyolite"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/basalt"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/andesite"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dacite"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/granite"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/diorite"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gabbro"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/quartzite"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/slate"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/phyllite"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/schist"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gneiss"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/marble"
+          ],
+          "with": [
+            {
+              "weight": 94,
+              "block": "tfc:rock/raw/marble"
+            },
+            {
+              "weight": 6,
+              "block": "tfc:ore/ruby/marble"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "saltpeter",
@@ -4384,7 +4581,89 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "saltpeter",
-      "replacementGroupCount": 8
+      "replacementGroupCount": 8,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/shale"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/saltpeter/shale"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/claystone"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/saltpeter/claystone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/limestone"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/saltpeter/limestone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/conglomerate"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/saltpeter/conglomerate"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dolomite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/saltpeter/dolomite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chert"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/saltpeter/chert"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chalk"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/saltpeter/chalk"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/tuff"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/saltpeter/tuff"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "sulfur",
@@ -4413,7 +4692,99 @@
       "projectOffset": false,
       "nearLava": true,
       "randomName": "sulfur",
-      "replacementGroupCount": 9
+      "replacementGroupCount": 9,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/granite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sulfur/granite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/diorite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sulfur/diorite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gabbro"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sulfur/gabbro"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/quartzite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sulfur/quartzite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/slate"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sulfur/slate"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/phyllite"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sulfur/phyllite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/schist"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sulfur/schist"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/gneiss"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sulfur/gneiss"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/marble"
+          ],
+          "with": [
+            {
+              "block": "tfc:ore/sulfur/marble"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "surface_bismuthinite",
@@ -4449,7 +4820,161 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "surface_bismuthinite",
-      "replacementGroupCount": 8
+      "replacementGroupCount": 8,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/shale"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_bismuthinite/shale"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_bismuthinite/shale"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_bismuthinite/shale"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/claystone"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_bismuthinite/claystone"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_bismuthinite/claystone"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_bismuthinite/claystone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/limestone"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_bismuthinite/limestone"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_bismuthinite/limestone"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_bismuthinite/limestone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/conglomerate"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_bismuthinite/conglomerate"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_bismuthinite/conglomerate"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_bismuthinite/conglomerate"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dolomite"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_bismuthinite/dolomite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_bismuthinite/dolomite"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_bismuthinite/dolomite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chert"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_bismuthinite/chert"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_bismuthinite/chert"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_bismuthinite/chert"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chalk"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_bismuthinite/chalk"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_bismuthinite/chalk"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_bismuthinite/chalk"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/tuff"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_bismuthinite/tuff"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_bismuthinite/tuff"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_bismuthinite/tuff"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "surface_hematite",
@@ -4481,7 +5006,85 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "surface_hematite",
-      "replacementGroupCount": 4
+      "replacementGroupCount": 4,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/rhyolite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_hematite/rhyolite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_hematite/rhyolite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_hematite/rhyolite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/basalt"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_hematite/basalt"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_hematite/basalt"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_hematite/basalt"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/andesite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_hematite/andesite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_hematite/andesite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_hematite/andesite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dacite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_hematite/dacite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_hematite/dacite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_hematite/dacite"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "surface_limonite",
@@ -4517,7 +5120,161 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "surface_limonite",
-      "replacementGroupCount": 8
+      "replacementGroupCount": 8,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/shale"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_limonite/shale"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_limonite/shale"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_limonite/shale"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/claystone"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_limonite/claystone"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_limonite/claystone"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_limonite/claystone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/limestone"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_limonite/limestone"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_limonite/limestone"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_limonite/limestone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/conglomerate"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_limonite/conglomerate"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_limonite/conglomerate"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_limonite/conglomerate"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dolomite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_limonite/dolomite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_limonite/dolomite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_limonite/dolomite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chert"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_limonite/chert"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_limonite/chert"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_limonite/chert"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chalk"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_limonite/chalk"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_limonite/chalk"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_limonite/chalk"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/tuff"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_limonite/tuff"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_limonite/tuff"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_limonite/tuff"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "surface_magnetite",
@@ -4553,7 +5310,161 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "surface_magnetite",
-      "replacementGroupCount": 8
+      "replacementGroupCount": 8,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/shale"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_magnetite/shale"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_magnetite/shale"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_magnetite/shale"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/claystone"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_magnetite/claystone"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_magnetite/claystone"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_magnetite/claystone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/limestone"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_magnetite/limestone"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_magnetite/limestone"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_magnetite/limestone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/conglomerate"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_magnetite/conglomerate"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_magnetite/conglomerate"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_magnetite/conglomerate"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dolomite"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_magnetite/dolomite"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_magnetite/dolomite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_magnetite/dolomite"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chert"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_magnetite/chert"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_magnetite/chert"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_magnetite/chert"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chalk"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_magnetite/chalk"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_magnetite/chalk"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_magnetite/chalk"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/tuff"
+          ],
+          "with": [
+            {
+              "weight": 35,
+              "block": "tfc:ore/poor_magnetite/tuff"
+            },
+            {
+              "weight": 40,
+              "block": "tfc:ore/normal_magnetite/tuff"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/rich_magnetite/tuff"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "surface_malachite",
@@ -4585,7 +5496,85 @@
       "projectOffset": false,
       "nearLava": false,
       "randomName": "surface_malachite",
-      "replacementGroupCount": 4
+      "replacementGroupCount": 4,
+      "replacementGroups": [
+        {
+          "replace": [
+            "tfc:rock/raw/marble"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_malachite/marble"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_malachite/marble"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_malachite/marble"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/limestone"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_malachite/limestone"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_malachite/limestone"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_malachite/limestone"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/chalk"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_malachite/chalk"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_malachite/chalk"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_malachite/chalk"
+            }
+          ]
+        },
+        {
+          "replace": [
+            "tfc:rock/raw/dolomite"
+          ],
+          "with": [
+            {
+              "weight": 70,
+              "block": "tfc:ore/poor_malachite/dolomite"
+            },
+            {
+              "weight": 25,
+              "block": "tfc:ore/normal_malachite/dolomite"
+            },
+            {
+              "weight": 5,
+              "block": "tfc:ore/rich_malachite/dolomite"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "surface_native_copper",
