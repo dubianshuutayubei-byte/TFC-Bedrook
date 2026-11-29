@@ -1,16 +1,17 @@
 /** Species that naturally benefit from same-species group cohesion. Predators and aquatic fauna are intentionally excluded. */
-export const FAUNA_SOCIAL_SPECIES = Object.freeze(new Set([
+export const FAUNA_SOCIAL_SPECIES = Object.freeze([
  "alpaca","bison","boar","bongo","caribou","deer","gazelle","goat","grouse",
  "musk_ox","moose","peafowl","pheasant","quail","sheep","turkey","wildebeest",
- "yak","cow","chicken","duck","pig","horse","donkey","mule","camel","rabbit"
-]));
+ "yak","cow","chicken","duck","pig","horse","donkey","mule","bactrian_camel","dromedary_camel","rabbit"
+]);
+const socialSpeciesSet = new Set(FAUNA_SOCIAL_SPECIES);
 
 export function getFaunaCohesionVector(origin, neighbors, {
  species,
  minimumDistance = 4,
  maximumDistance = 12,
 } = {}) {
- if (!origin || !species || !FAUNA_SOCIAL_SPECIES.has(species) || !Array.isArray(neighbors)) return null;
+ if (!origin || !species || !socialSpeciesSet.has(species) || !Array.isArray(neighbors)) return null;
  let x = 0, z = 0, count = 0;
  for (const candidate of neighbors) {
   if (!candidate || candidate.species !== species || !candidate.location) continue;
