@@ -42,5 +42,5 @@ test("crucible capacity failure does not report input consumption",()=>{
  assert.equal(addHeldHeatedIngotToCrucible(storage,dimensionId,location,stack,200).ok,true);
  const third=addHeldHeatedIngotToCrucible(storage,dimensionId,location,stack,200);
  assert.equal(third.ok,false);
- assert.equal(third.reason,"crucible_invalid_batch");
+ assert.equal(third.reason,"invalid_batch");
 });
