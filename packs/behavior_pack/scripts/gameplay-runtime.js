@@ -1340,10 +1340,6 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbyS
   if(!bySpecies.has(candidateSpecies))bySpecies.set(candidateSpecies,[]);
   bySpecies.get(candidateSpecies).push(candidate);
  }
- const distanceSquared=(candidate)=>{
-  const dx=candidate.location.x-entity.location.x,dy=candidate.location.y-entity.location.y,dz=candidate.location.z-entity.location.z;
-  return dx*dx+dy*dy+dz*dz;
- };
  // Hungry predators make a short-range strike; no pathfinding or world-wide entity scan.
  if(preySpecies.length&&state.hunger>=40){
   for(const prey of preySpecies){
