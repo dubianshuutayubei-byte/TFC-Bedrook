@@ -182,7 +182,7 @@ test("nearby fauna scheduler applies throttled low-strength cohesion only to reg
  assert.ok(handler.includes("maxDistance:range.maximumDistance"));
  assert.ok(handler.includes("getFaunaCohesionVector"));
  assert.ok(handler.includes("entity.applyImpulse({x:vector.x*range.impulseScale,y:0,z:vector.z*range.impulseScale})"));
- assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile);runFaunaSchooling(entity,profile);runFaunaPredatorPreyInteraction"));
+ assert.ok(gameplayRuntime.includes("runFaunaSocialCohesion(entity,profile);runFaunaPredatorPreyInteraction"));
 });
 
 
@@ -403,7 +403,7 @@ test("orca is registered as an aquatic predator with marine prey targeting",()=>
 test("orca breathes air and swims to the surface before its breath supply runs out",()=>{
  const orca=entities.find(entry=>entry.name==="orca.json");
  assert.ok(orca);
- assert.equal(orca.entity.format_version,"1.21.20");
+ assert.equal(JSON.parse(readFileSync(join(folder,"orca.json"),"utf8")).format_version,"1.21.20");
  const components=orca.entity.components;
  assert.equal(components["minecraft:breathable"]?.breathes_air,true);
  assert.equal(components["minecraft:breathable"]?.breathes_water,false);
