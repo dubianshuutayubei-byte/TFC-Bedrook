@@ -10,7 +10,7 @@ const lifecycle=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/offi
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 
 function runtimeProfile(speciesId){
- return runtime.split("\n").find(line=>line.includes('speciesId:"'+speciesId+'"')||line.includes('speciesId:"'+speciesId+'",'))??"";
+ return runtime.split("\n").find(line=>new RegExp('(?:"speciesId"|speciesId):"' + speciesId + '"').test(line))??"";
 }
 
 test("official lifecycle source and runtime adapter cover every configured livestock species",()=>{
