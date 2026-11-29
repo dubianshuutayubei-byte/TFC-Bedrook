@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
- BARREL_RECIPES,addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,
+ BARREL_RECIPES,validateBarrelRecipeCatalog,addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,
  createBarrelState,removeBarrelItem,findBarrelRecipe,startBarrelJob,toggleBarrelSeal
 } from "../packs/behavior_pack/scripts/core/barrel-service.mjs";
 
@@ -214,4 +214,18 @@ test("an unsealed saved barrel cannot continue a timed recipe",()=>{
  assert.equal(advanced.job,null);
  assert.equal(advanced.item.amount,1);
  assert.equal(advanced.fluidAmount,125);
+});
+
+test("official sealed barrel recipe catalog passes structural validation",()=>{
+ assert.deepEqual(validateBarrelRecipeCatalog(),[]);
+});
+test("barrel recipe catalog validator catches duplicate IDs and invalid quantities",()=>{
+ const invalid=[
+  {...BARREL_RECIPES[0]},
+  {...BARREL_RECIPES[0],fluidAmount:0},
+  {...BARREL_RECIPES[0],id:BARREL_RECIPES[0].id}
+ ];
+ const errors=validateBarrelRecipeCatalog(invalid);
+ assert.ok(errors.some(error=>error.includes("duplicate recipe id")));
+ assert.ok(errors.some(error=>error.includes("invalid input fluid amount")));
 });
