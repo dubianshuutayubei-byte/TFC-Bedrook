@@ -14,26 +14,21 @@ test("all 16 official TFC freshwater fish have a Bedrock capture/release path", 
   assert.equal(catalog.entries.length, 16);
 
   for (const profile of catalog.entries) {
-    if (profile.id === "salmon") {
-      // TFC registers salmon as tfc:salmon; the custom Bedrock entity is still missing.
-      assert.equal(profile.identifier, "tfc:salmon");
-      assert.equal(existsSync(join(root, "packs/behavior_pack/entities/salmon.json")), false);
-      continue;
-    }
-
     const entity = readJson(`packs/behavior_pack/entities/${profile.id}.json` )["minecraft:entity"];
     const components = entity.components ?? {};
+    assert.equal(entity.description.identifier, profile.identifier, profile.id + " must use its official TFC identifier");
     assert.deepEqual(components["minecraft:bucketable"], {}, profile.id + " must support bucket pickup");
     assert.ok(components["minecraft:movement.swim"], profile.id + " must swim");
     assert.ok(components["minecraft:navigation.swim"], profile.id + " must use swim navigation");
     assert.equal(components["minecraft:breathable"]?.breathes_water, true, profile.id + " must breathe water");
     assert.ok((components["minecraft:type_family"]?.family ?? []).includes("tfc_aquatic"));
+    assert.ok(existsSync(join(root, "packs/resource_pack/entity", profile.id + ".entity.json")), profile.id + " must have a client entity");
   }
 });
 
-test("all 15 custom freshwater fish spawn underwater as water animals", () => {
+test("all 16 TFC freshwater fish spawn underwater as water animals", () => {
   const catalog = readJson("packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json");
-  for (const profile of catalog.entries.filter(entry => entry.id !== "salmon")) {
+  for (const profile of catalog.entries) {
     const rule = readJson(`packs/behavior_pack/spawn_rules/${profile.id}.json`)["minecraft:spawn_rules"];
     assert.equal(rule.description.identifier, profile.identifier);
     assert.equal(rule.description.population_control, "water_animal");
