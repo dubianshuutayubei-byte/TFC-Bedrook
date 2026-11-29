@@ -1425,3 +1425,12 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - Node.js 24互換性チェック：成功。
 - Behavior Pack / Resource Pack / mcaddon生成：成功。
 - CodeQLは別ワークフローで確認中。Bedrock 26.60実機での狩猟・逃走・標準魚類ファミリー検索は未検証。
+
+
+## 動物の採食ブロック検索をNeeds連動に変更（2026-11-29）
+
+- 旧処理では空腹・渇きが満たされている個体も200 tickごとに周囲3×3×3（最大27ブロック）の採食・水場スキャンを行っていた。
+- `state.hunger >= 25 || state.thirst > 0` の場合だけスキャンするよう変更。満腹かつ水分需要なしの個体は採食ブロック検索をスキップする。
+- 採食・飲水の仕組み、採食候補、地形ブロックの変更条件、クールダウンは維持。空腹または渇きが発生すれば次の200 tick間隔で探索を再開する。
+- これは不要なBlock API呼び出しを抑える最適化。実測TPS改善率は未計測。
+- `tests/animal-grazing-runtime.test.mjs` に需要がない場合の検索スキップを検査する回帰テストを追加。
