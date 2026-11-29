@@ -83,3 +83,15 @@ test("official spawn chance is evaluated even when non-measured habitat fields d
  assert.ok(failure>=0&&chance>failure&&missing>chance,"hard habitat failures must reject first, independent chance must run next, and missing measurements must defer last");
  assert.match(validator,/if\(official\.chance>1&&Math\.random\(\)>=1\/official\.chance\)\{entity\.remove\(\);return;\}/);
 });
+
+test("aquatic runtime sampling is restricted to official in-water profiles and exposes measured column bounds",()=>{
+ const start=source.indexOf("function sampleAnimalEnvironment");
+ const end=source.indexOf("function validateNaturalFaunaSpawn",start);
+ const sampler=source.slice(start,end);
+ assert.match(sampler,/profile\?\.placement===\"in_water\"\?sampleLocalWaterColumn/);
+ assert.match(sampler,/aquaticColumnDepth:aquaticColumn\.depth/);
+ assert.match(sampler,/aquaticSurfaceY:aquaticColumn\.surfaceY/);
+ assert.match(sampler,/aquaticBottomY:aquaticColumn\.bottomY/);
+ assert.match(sampler,/const inWater=aquaticColumn\.inWater\|\|currentBlock/);
+ assert.match(source,/official\.placement===\"in_water\"&&environment\.inWater!==true/);
+});
