@@ -203,6 +203,7 @@ test("ore vein block candidate requires eligible geology and positive source sha
  assert.equal(valid.eligible,true);
  assert.equal(valid.candidate,true);
  assert.equal(valid.chance,0.25);
+ assert.deepEqual(valid.replacementOptions,[{block:"tfc:ore/normal_native_gold/granite"}]);
  const wrongHost=evaluateOreVeinBlockCandidate("normal_native_gold",shape,{layers:[{minDepth:0,maxDepth:31,rock:"chalk",blockId:"tfc:rock/raw/chalk"}]},{depth:5,sourceY:20,placementGroup:"veins"});
  assert.equal(wrongHost.candidate,false);
  assert.equal(wrongHost.reason,"unsupported_host_rock");
