@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, getOreVeinProfiles, getEligibleOreVeinProfiles } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
+import { createOreVeinShape, sampleOreVeinPlacementChance } from "../packs/behavior_pack/scripts/core/ore-vein-geometry.mjs";
 
 test("rock layer is selected by depth", () => {
   assert.equal(selectRockLayer({ layers: [{ minDepth: 0, maxDepth: 10, rock: "granite" }] }, 5), "granite");
@@ -113,4 +114,30 @@ test("ore vein geometry parameters match source configured features",()=>{
  assert.equal(profiles.find(profile=>profile.id==="sulfur").nearLava,true);
  assert.equal(profiles.find(profile=>profile.id==="kaolin_disc").indicator.depth,35);
  assert.equal(profiles.find(profile=>profile.id==="kaolin_disc").indicator.blocks[0].block,"tfc:plant/blood_lily");
+});
+
+test("disc and kaolin-disc samplers enforce their vertical extent and density",()=>{
+ const disc=createOreVeinShape("amethyst",()=>0.5);
+ assert.equal(disc.type,"disc");
+ assert.equal(sampleOreVeinPlacementChance("amethyst",disc,0,0,0),0.2*0.4);
+ assert.equal(sampleOreVeinPlacementChance("amethyst",disc,0,5,0),0);
+ const kaolin=createOreVeinShape("kaolin_disc",()=>0.5);
+ assert.equal(sampleOreVeinPlacementChance("kaolin_disc",kaolin,0,0,0),1);
+});
+test("cluster sampler uses a three-dimensional metaball field",()=>{
+ const shape=createOreVeinShape("normal_native_gold",()=>0.5);
+ assert.equal(shape.type,"cluster");
+ assert.equal(sampleOreVeinPlacementChance("normal_native_gold",shape,0,0,0),0.25);
+ assert.equal(sampleOreVeinPlacementChance("normal_native_gold",shape,100,100,100),0);
+});
+test("pipe sampler applies skew, slant, height and source density",()=>{
+ const shape=createOreVeinShape("diamond",()=>0.5);
+ assert.equal(shape.type,"pipe");
+ assert.equal(sampleOreVeinPlacementChance("diamond",shape,0,0,0),0.15);
+ assert.equal(sampleOreVeinPlacementChance("diamond",shape,0,60,0),0);
+ assert.equal(sampleOreVeinPlacementChance("diamond",shape,100,0,100),0);
+});
+test("vein geometry rejects invalid random sources and mismatched shapes",()=>{
+ assert.throws(()=>createOreVeinShape("diamond",()=>1),RangeError);
+ assert.equal(sampleOreVeinPlacementChance("diamond",{type:"cluster",balls:[]},0,0,0),0);
 });
