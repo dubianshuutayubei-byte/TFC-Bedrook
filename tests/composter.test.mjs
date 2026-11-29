@@ -33,6 +33,12 @@ test("composter uses the stateful runtime instead of station recipes",()=>{
  assert.match(runtime,/async function station\(player,id,block\)\{\s*if\(id==="composter"\)\{await composterStation\(player,block\);return;\}/);
  assert.match(runtime,/function composterTick\(block\)/);
  assert.match(runtime,/function syncComposterBlockState\(block,state\)/);
+ assert.match(runtime,/function composterEnvironment\(block\)/);
+ assert.match(runtime,/block\.dimension\.getBiome\(block\.location\)/);
+ assert.match(runtime,/if\(next\.ready!==state\.ready\)writeWorldState\(key,next\)/);
+ assert.match(runtime,/syncComposterBlockState\(block,result\.state\)/);
+ assert.match(runtime,/syncComposterBlockState\(block,createComposterState\(\{lastUpdateTick:now\}\)\)/);
+ assert.match(runtime,/if\(id==="composter"\)\{await composterStation\(player,block\);return;\}/);
  assert.match(runtime,/if\(!writeWorldState\(key,state\)\)\{player\.sendMessage\("§cコンポスター状態を保存できませんでした。"/);
  assert.match(runtime,/const currentBlock=block\.dimension\.getBlock\(block\.location\)/);
  assert.match(runtime,/state=readWorldState\(key,null\)\?\?createComposterState\(\{lastUpdateTick:now\}\)/);
