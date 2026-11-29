@@ -96,14 +96,6 @@
             "filters": {
               "test": "is_family",
               "subject": "other",
-              "value": "tfc_fauna_salmon"
-            },
-            "max_dist": 16
-          },
-          {
-            "filters": {
-              "test": "is_family",
-              "subject": "other",
               "value": "tfc_fauna_rainbow_trout"
             },
             "max_dist": 16
