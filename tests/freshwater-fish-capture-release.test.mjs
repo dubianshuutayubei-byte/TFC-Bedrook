@@ -77,19 +77,24 @@ test("freshwater fish capture audit does not claim unverified entity-data retent
 });
 
 
-test("custom freshwater fish are visible to predators through the shared prey family", () => {
+test("custom freshwater fish use species-specific predator target families", () => {
   const catalog = readJson("packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json");
   for (const profile of catalog.entries) {
     const entity = readJson(`packs/behavior_pack/entities/${profile.id}.json` )["minecraft:entity"];
     assert.ok(entity.components["minecraft:type_family"].family.includes("tfc_prey"),
-      profile.id + " must be targetable by predators using the TFC prey family");
+      profile.id + " must retain its prey ecology family for script-side predator logic");
+    assert.ok(entity.components["minecraft:type_family"].family.includes("tfc_fauna_" + profile.id),
+      profile.id + " must expose a species-specific target family");
   }
   const crocodile = readJson("packs/behavior_pack/entities/crocodile.json")["minecraft:entity"];
   const targets = crocodile.components["minecraft:behavior.nearest_attackable_target"].entity_types;
-  assert.ok(targets.some(target => target.filters?.value === "tfc_prey"),
-    "crocodile must target custom TFC prey");
-  assert.ok(targets.some(target => target.filters?.value === "fish"),
-    "crocodile must target vanilla fish such as cod and salmon");
+  const targetFamilies = targets.map(target => target.filters?.value);
+  for (const profile of catalog.entries) {
+    assert.ok(targetFamilies.includes("tfc_fauna_" + profile.id),
+      "crocodile must target custom TFC prey " + profile.id);
+  }
+  assert.ok(targetFamilies.includes("fish"),
+    "crocodile must target vanilla fish such as cod");
 });
 
 
