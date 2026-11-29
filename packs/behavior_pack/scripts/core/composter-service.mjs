@@ -18,11 +18,13 @@ const GREEN_HIGH = new Set([
 const BROWN_LOW = new Set([
   "minecraft:oak_leaves", "minecraft:spruce_leaves", "minecraft:birch_leaves",
   "minecraft:jungle_leaves", "minecraft:acacia_leaves", "minecraft:dark_oak_leaves",
-  "minecraft:mangrove_leaves", "minecraft:cherry_leaves", "tfc:canola"
+  "minecraft:mangrove_leaves", "minecraft:cherry_leaves", "minecraft:pale_oak_leaves",
+  "minecraft:azalea_leaves", "minecraft:flowering_azalea_leaves", "minecraft:hanging_roots", "tfc:canola"
 ]);
 const BROWN_MEDIUM = new Set(["tfc:wood_ash", "tfc:jute"]);
 const BROWN_HIGH = new Set(["minecraft:paper", "tfc:jute_fiber", "tfc:humus", "tfc:driftwood", "tfc:pinecone"]);
-const POISONS = new Set(["minecraft:bone", "minecraft:bone_meal", "minecraft:bone_block", "tfc:raw_meat", "minecraft:beef", "minecraft:porkchop", "minecraft:chicken", "minecraft:mutton", "minecraft:rabbit"]);
+const POISONS = new Set(["minecraft:bone", "minecraft:bone_meal", "minecraft:bone_block", "tfc:raw_meat", "minecraft:beef", "minecraft:porkchop", "minecraft:chicken", "minecraft:mutton", "minecraft:rabbit",
+  "tfc:cooked_meat", "tfc:dried_meat", "tfc:salted_meat", "tfc:smoked_meat"]);
 
 export function createComposterState({ green = 0, brown = 0, lastUpdateTick = 0, rotten = false, ready = false } = {}) {
   return {
