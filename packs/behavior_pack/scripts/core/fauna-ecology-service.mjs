@@ -36,3 +36,10 @@ export function getFaunaPredators(species) {
     .filter(([, profile]) => profile.prey.includes(target))
     .map(([predator]) => predator);
 }
+
+/** Normalize Bedrock entity identifiers to the species keys used by FAUNA_ECOLOGY. */
+export function normalizeFaunaSpeciesId(typeId, speciesId = null) {
+  if (speciesId) return String(speciesId);
+  const id = String(typeId ?? "").replace(/^(?:tfc|minecraft):/, "");
+  return id === "tropicalfish" ? "tropical_fish" : id;
+}
