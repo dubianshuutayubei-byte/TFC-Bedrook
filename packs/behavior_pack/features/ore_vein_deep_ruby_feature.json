@@ -1,0 +1,17 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_deep_ruby_feature"
+    },
+    "count": 22,
+    "replace_rules": [
+      {
+        "places_block": "tfc:ore/ruby/marble",
+        "may_replace": [
+          "tfc:rock/raw/marble"
+        ]
+      }
+    ]
+  }
+}
