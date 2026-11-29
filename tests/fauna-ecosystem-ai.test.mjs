@@ -134,3 +134,16 @@ test("nearby predator-prey ecology runs on a separate player-centered 100-tick s
  assert.ok(scheduler.includes("runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay())"));
  assert.ok(gameplayRuntime.includes("system.runInterval(()=>{try{tickNearbyFaunaEcology();}catch(error){console.warn(\"[TFC-Bedrook] nearby fauna ecology scheduler failed:\",error);}},100);"));
 });
+
+
+test("every fauna juvenile spawn event includes parent-follow behavior",()=>{
+ const juvenileEntities=entities.filter(entry=>entry.entity.events?.["tfc:spawn_baby"]);
+ assert.ok(juvenileEntities.length>=10,"expected the registered juvenile fauna roster");
+ for(const entry of juvenileEntities){
+  const groups=entry.entity.events["tfc:spawn_baby"].add?.component_groups??[];
+  assert.ok(groups.length>0,entry.name+" has no juvenile component group");
+  assert.ok(groups.some(group=>entry.entity.component_groups?.[group]?.["minecraft:behavior.follow_parent"]),entry.name+" juvenile does not follow its parent");
+  const removed=entry.entity.events["tfc:grow_up"]?.remove?.component_groups??[];
+  for(const group of groups)assert.ok(removed.includes(group),entry.name+" does not remove juvenile group on maturity");
+ }
+});
