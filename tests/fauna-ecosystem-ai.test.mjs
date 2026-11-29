@@ -365,8 +365,8 @@ test("wild seed-eating birds follow the player only for their registered seed fe
 });
 
 
-test("custom herbivore temptation lists exactly match official TFC food tags",()=>{
- for(const species of ["alpaca","bactrian_camel","dromedary_camel","musk_ox","yak"]){
+test("custom TFC fauna temptation lists exactly match official TFC food tags",()=>{
+ for(const species of ["alpaca","bactrian_camel","dromedary_camel","musk_ox","yak","chicken","duck","quail","penguin","leopard_seal","pond_turtle"]){
   const entity=JSON.parse(readFileSync(join(folder,species+".json"),"utf8"))["minecraft:entity"];
   const tempt=entity.components?.["minecraft:behavior.tempt"];
   assert.ok(tempt,species+" must expose its official feed items as temptation");
