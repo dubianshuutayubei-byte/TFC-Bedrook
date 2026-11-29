@@ -149,7 +149,7 @@ test("every fauna juvenile spawn event includes parent-follow behavior",()=>{
 });
 
 
-import { getFaunaCohesionVector, FAUNA_SOCIAL_SPECIES } from "../packs/behavior_pack/scripts/core/fauna-social-service.mjs";
+import { getFaunaCohesionVector, getFaunaSocialRange, FAUNA_SOCIAL_SPECIES, FAUNA_FLOCK_SPECIES } from "../packs/behavior_pack/scripts/core/fauna-social-service.mjs";
 
 test("fauna cohesion gently centers eligible same-species groups without mixing species",()=>{
  assert.ok(FAUNA_SOCIAL_SPECIES.includes("caribou"));
@@ -245,4 +245,14 @@ test("animal forage scans and actual grazing have separate per-entity cooldowns"
  assert.ok(forage.includes("state.hunger>=25"));
  assert.ok(forage.includes('forage.setType("minecraft:dirt")'));
  assert.ok(!forage.includes('minecraft:tallgrass'),"legacy invalid tallgrass identifier must not be used");
+});
+
+
+test("bird flocks use tighter cohesion distance and gentler impulses than large herds",()=>{
+ for(const species of ["chicken","duck","grouse","peafowl","pheasant","quail","turkey"])assert.ok(FAUNA_FLOCK_SPECIES.includes(species),species);
+ const flock=getFaunaSocialRange("duck"),herd=getFaunaSocialRange("caribou");
+ assert.deepEqual(flock,{minimumDistance:2,maximumDistance:8,impulseScale:0.018});
+ assert.deepEqual(herd,{minimumDistance:4,maximumDistance:12,impulseScale:0.025});
+ assert.ok(gameplayRuntime.includes("getFaunaSocialRange(species)"));
+ assert.ok(gameplayRuntime.includes("vector.x*range.impulseScale"));
 });
