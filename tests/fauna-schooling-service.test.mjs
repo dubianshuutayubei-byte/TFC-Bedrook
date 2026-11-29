@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { FAUNA_SCHOOL_SPECIES, getFaunaSchoolingRange, getFaunaSchoolingVector } from "../packs/behavior_pack/scripts/core/fauna-schooling-service.mjs";
 
-const root=resolve(new URL("..",import.meta.url).pathname);
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const catalog=JSON.parse(readFileSync(resolve(root,"packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json"),"utf8"));
 const runtime=readFileSync(resolve(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 
