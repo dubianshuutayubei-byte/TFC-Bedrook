@@ -4,15 +4,15 @@ The generators compile the official TFC 1.21.x vein catalogue into Bedrock featu
 
 ## Generated definitions
 
-- 19 `minecraft:ore_feature` JSON files under `packs/behavior_pack/features/`.
+- 19 direct `minecraft:ore_feature` JSON files under `packs/behavior_pack/features/`.
 - The generator uses TFC `size` as Bedrock `count`, a first-pass tuning proxy only. Bedrock's ore feature has a block count but no exposed control for TFC disc, metaball cluster, or pipe geometry.
-- 27 weighted/multi-output profiles are withheld because ordered ore replacement rules cannot preserve TFC weighted selection.
-- 5 pipe/dike profiles are withheld because the native ore feature cannot reproduce pipe geometry.
+- 27 weighted/multi-output profiles use a separate weighted scatter chain: host-specific `minecraft:single_block_feature` definitions preserve the weighted output list, `minecraft:aggregate_feature` tries the mutually exclusive host groups, and `minecraft:scatter_feature` distributes the attempts. This adds 138 host features plus 27 aggregate and 27 scatter features.
+- 5 pipe/dike profiles are withheld because neither the ore blob nor scatter approximation reproduces TFC pipe geometry.
 - 1 kaolin profile is withheld because it uses special layered-clay/indicator behavior and has no ordinary block replacement list.
 
 ## Generated placement rules
 
-- 16 `minecraft:feature_rules` JSON files under `packs/behavior_pack/feature_rules/`.
+- 42 `minecraft:feature_rules` JSON files under `packs/behavior_pack/feature_rules/` (16 direct ore features + 26 weighted scatter chains).
 - Each rule makes one placement attempt per chunk with `scatter_chance: { "numerator": 1, "denominator": rarity }`. TFC 1.21.x documentation defines `rarity` as the average frequency of one occurrence per that many chunks.
 - X/Z are scattered uniformly across the chunk (0 through 15); Y is scattered uniformly across the source absolute bounds.
 - The lower Y bound is clamped to -64, the Bedrock Overworld minimum. This is a compatibility adaptation, not source parity.
@@ -51,6 +51,8 @@ The rules and definitions are static data. Their presence does not prove that Be
 - `npm run check:ore-features`: verify feature JSON files match source data.
 - `npm run generate:ore-feature-rules`: regenerate feature rule JSON files.
 - `npm run check:ore-feature-rules`: verify rule JSON files match source data; included in `npm run verify`.
+- `npm run generate:weighted-ore-features`: generate host-specific weighted scatter chains.
+- `npm run check:weighted-ore-features`: verify weighted feature chains match source data; included in `npm run verify`.
 
 ## References
 
