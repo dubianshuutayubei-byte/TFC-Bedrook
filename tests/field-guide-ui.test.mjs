@@ -47,3 +47,8 @@ test("field guide documents the implemented leather barrel stages and remaining 
   assert.match(source, /下処理済み皮/);
   assert.match(source, /石灰水の生成・供給と、その後の中間処理は未接続/);
 });
+
+test("leather guide button and page stay aligned before troubleshooting", () => {
+  assert.ok(source.indexOf('.button("皮素材・革加工")') < source.indexOf('.button("実装状況・トラブル対応")'));
+  assert.ok(source.indexOf('["皮素材・革加工",') < source.indexOf('["実装状況・トラブル対応",'));
+});
