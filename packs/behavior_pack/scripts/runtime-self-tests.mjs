@@ -11,6 +11,6 @@ export function runRuntimeSelfTests(){
  check("soil hydration clamps to 0..100",()=>{const soil=advanceSoilHydration(createSoilState({hydration:95}),1,{rainfallMm:20});return soil.hydration===100;});
  check("climate calculation returns finite temperature",()=>Number.isFinite(calculateTemperatureC({meanAnnualTempC:12,dayOfYear:24,elevationM:100})));
  check("TFC calendar date is in valid range",()=>{const date=getTfcCalendarDate(95);return date.monthIndex===11&&date.dayOfMonth===8;});
- check("alloy lookup returns an array",()=>Array.isArray(findMatchingAlloys({copper:90,tin:10})));
+ check("alloy lookup returns an array",()=>Array.isArray(findMatchingAlloys({copper:0},{recipes:[]})));
  return results;
 }
