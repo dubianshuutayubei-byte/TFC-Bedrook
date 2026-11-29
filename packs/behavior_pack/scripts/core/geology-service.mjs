@@ -1,4 +1,5 @@
 import { getTfcRockBlockId } from "./rock-strata-profiles.mjs";
+import { sampleOreVeinPlacementChance } from "./ore-vein-geometry.mjs";
 import { getOreVeinProfile, getOreVeinProfiles, getEligibleOreVeinProfiles } from "./ore-vein-profiles.mjs";
 export function selectRockLayer(profile, depth) {
   const layers = [...(profile.layers ?? [])].sort((a, b) => a.minDepth - b.minDepth);
@@ -88,4 +89,17 @@ export function evaluateOreVeinInRockColumn(veinId,rockColumn,{
  const blockId=layer?.blockId??(rock==="minecraft:stone"?rock:getTfcRockBlockId(rock));
  const eligibility=evaluateOreVeinPlacement(veinId,{sourceY,hostRock:rock,placementGroup,biomeTags});
  return {...eligibility,host:{rock,blockId,depth:Number(depth),layerIndex:layer?.index??null}};
+}
+
+/**
+ * Combines source vein geometry with regional host-rock and source-Y checks.
+ * The returned chance is not rolled and no world blocks are modified.
+ */
+export function evaluateOreVeinBlockCandidate(veinId,shape,rockColumn,{
+ depth,sourceY,placementGroup,biomeTags=[],x=0,y=0,z=0,edgeNoise=0
+}={}){
+ const geology=evaluateOreVeinInRockColumn(veinId,rockColumn,{depth,sourceY,placementGroup,biomeTags});
+ if(!geology.eligible)return {...geology,candidate:false,chance:0,reason:geology.reason};
+ const chance=sampleOreVeinPlacementChance(veinId,shape,x,y,z,edgeNoise);
+ return {...geology,candidate:chance>0,chance,reason:chance>0?null:"outside_vein_shape"};
 }
