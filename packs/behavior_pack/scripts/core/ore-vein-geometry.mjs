@@ -100,3 +100,26 @@ export function sampleOreVeinPlacementChance(profileOrId,shape,x,y,z,edgeNoise=0
  }
  return shiftedX*shiftedX+shiftedZ*shiftedZ<trueRadius*trueRadius?profile.density:0;
 }
+
+/**
+ * Enumerates candidate coordinates whose source vein shape has non-zero
+ * placement chance. This is geometry-only: host replacement and RNG rolls
+ * must be applied by the caller.
+ */
+export function enumerateOreVeinCandidates(profileOrId,shape,bounds,edgeNoise=0){
+ const profile=resolveProfile(profileOrId);
+ if(!bounds||![bounds.minX,bounds.maxX,bounds.minY,bounds.maxY,bounds.minZ,bounds.maxZ].every(Number.isInteger)) {
+  throw new TypeError("bounds must contain integer min/max coordinates");
+ }
+ if(bounds.minX>bounds.maxX||bounds.minY>bounds.maxY||bounds.minZ>bounds.maxZ)throw new RangeError("bounds minimum must not exceed maximum");
+ const candidates=[];
+ for(let y=bounds.minY;y<=bounds.maxY;y++){
+  for(let z=bounds.minZ;z<=bounds.maxZ;z++){
+   for(let x=bounds.minX;x<=bounds.maxX;x++){
+    const chance=sampleOreVeinPlacementChance(profile,shape,x,y,z,edgeNoise);
+    if(chance>0)candidates.push({x,y,z,chance});
+   }
+  }
+ }
+ return candidates;
+}
