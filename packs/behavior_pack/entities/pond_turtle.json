@@ -96,6 +96,14 @@
         "search_range": 16,
         "search_height": 5,
         "goal_radius": 0.5
+      },
+      "minecraft:behavior.tempt": {
+        "priority": 3,
+        "speed_multiplier": 1,
+        "items": [
+          "tfc:food/dried_kelp",
+          "tfc:food/dried_seaweed"
+        ]
       }
     }
   }
