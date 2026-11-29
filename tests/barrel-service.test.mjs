@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
- addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelOutput,createBarrelState,
+ addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,createBarrelState,
  findBarrelRecipe,startBarrelJob,toggleBarrelSeal
 } from "../packs/behavior_pack/scripts/core/barrel-service.mjs";
 
@@ -71,4 +71,12 @@ test("barrel state sanitizes invalid item and fluid records",()=>{
  assert.equal(state.item,null);
  assert.equal(state.fluidAmount,0);
  assert.equal(state.sealed,true);
+});
+
+test("remaining barrel fluid can be recovered after opening",()=>{
+ let state=createBarrelState({fluidId:"tfc:vinegar",fluidAmount:125,sealed:false});
+ const result=collectBarrelFluid(state);
+ assert.equal(result.ok,true);
+ assert.deepEqual(result.fluid,{id:"tfc:vinegar",amount:125});
+ assert.equal(result.state.fluidAmount,0);
 });
