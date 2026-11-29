@@ -78,6 +78,11 @@ test("official TFC weighted catalogue generates deterministic chains", async () 
     assert.ok(type, name);
     assert.equal(parsed[type].description.identifier, `tfc:${name.slice(0, -5)}`);
   }
-  const actualGenerated = (await readdir(featureDir)).filter(name => name.includes("_host_") || name.endsWith("_aggregate_feature.json") || name.endsWith("_scatter_feature.json") || name.endsWith("_surface_offset_feature.json") || name.endsWith("_surface_project_feature.json"));
+  const weightedProfileIds = source.veins
+    .filter(profile => profile.type !== "pipe" && (profile.replacementGroups ?? []).some(group =>
+      (group.with ?? []).length > 1 || (group.with ?? []).some(output => Number(output.weight ?? 1) !== 1)
+    ))
+    .map(profile => `ore_vein_${profile.id}_`);
+  const actualGenerated = (await readdir(featureDir)).filter(name => weightedProfileIds.some(prefix => name.startsWith(prefix)));
   assert.deepEqual(actualGenerated.sort(), Object.keys(generated).sort());
 });
