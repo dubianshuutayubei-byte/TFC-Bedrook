@@ -199,3 +199,33 @@ test("TFC regional climate rejects invalid scales and coordinates", () => {
   assert.throws(() => sampleTfcRegionalClimate({x:0,z:0,temperatureScale:-1}), RangeError);
   assert.throws(() => sampleTfcRegionalClimate({x:NaN,z:0}), TypeError);
 });
+
+
+test("TFC average groundwater follows the 4.2.16 source formula and cap",()=>{
+ assert.equal(calculateTfcAverageGroundwater(80,120),200);
+ assert.equal(calculateTfcAverageGroundwater(450,100),500);
+ assert.equal(calculateTfcAverageGroundwater(0,0),0);
+});
+
+test("TFC base groundwater surface attenuation matches sea-level transition",()=>{
+ assert.equal(modifyTfcBaseGroundwaterForSurface(73,200),200);
+ assert.equal(modifyTfcBaseGroundwaterForSurface(80.5,200),100);
+ assert.equal(modifyTfcBaseGroundwaterForSurface(88,200),0);
+ assert.equal(modifyTfcBaseGroundwaterForSurface(100,200),0);
+});
+
+test("TFC instant groundwater clamps seasonal water to its source range",()=>{
+ assert.equal(calculateTfcInstantGroundwater(100,0,0,0),100);
+ assert.equal(calculateTfcInstantGroundwater(1000,500,1,0),1000);
+ assert.equal(calculateTfcInstantGroundwater(0,0,0,0),0);
+});
+
+test("regional climate sampler exposes its approximation and deterministic outputs",()=>{
+ const input={x:12000,z:-8000,seed:12345};
+ const a=sampleTfcRegionalClimate(input),b=sampleTfcRegionalClimate(input);
+ assert.deepEqual(a,b);
+ assert.equal(a.noiseModel,"bedrock_value_noise_approximation");
+ assert.ok(a.averageRainfall>=0&&a.averageRainfall<=500);
+ assert.ok(a.rainfallVariance>=-1&&a.rainfallVariance<=1);
+ assert.ok(Number.isFinite(a.temperatureC));
+});
