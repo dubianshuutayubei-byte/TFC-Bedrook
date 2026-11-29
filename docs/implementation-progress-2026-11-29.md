@@ -1503,3 +1503,14 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - cod / salmon / tropicalfish / pufferfish / turtle / squid / dolphin のバニラID変換を検査。
 - カスタム種の明示 `speciesId` が優先されること、ランタイムの捕食/逃走候補構築で正規化関数が使われることを検査。
 - Bedrock 26.60実機での標準魚・海洋生物の狩猟/逃走は引き続き実機確認待ち。
+
+
+## 捕食者回避AIの上下方向ベクトル修正（2026-11-30）
+
+- 監査で、捕食者との水平座標が同じ場合に逃走ノックバックの水平ベクトルがゼロとなり、垂直方向の脅威に対して常に上向きの力だけが加わることを確認。
+- 逃走インパルスを生態系サービスへ分離し、通常時は従来どおり水平に脅威から離れる方向へ移動。
+- 捕食者が真上にいる場合は下向き、真下にいる場合は上向きの垂直インパルスを適用。高度差がほぼない場合は従来の上向きノックバックを維持。
+- Entity.applyKnockback(VectorXZ, verticalStrength) の現行Script APIシグネチャに合わせて呼び出し、水平ベクトルと垂直強度を分離。
+- 純粋関数テストで水平逃走、真上/真下の脅威、位置データ欠落を検証。
+- 公式API参照：[Entity.applyKnockback](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/entity?view=minecraft-bedrock-stable)。
+- Bedrock 26.60実機で負の垂直強度が想定どおり反映されるかは未確認。CI成功と実機挙動は区別して扱う。
