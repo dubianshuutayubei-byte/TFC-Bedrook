@@ -73,7 +73,7 @@ test("freshwater fish capture audit does not claim unverified entity-data retent
 
 test("custom freshwater fish are visible to predators through the shared prey family", () => {
   const catalog = readJson("packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json");
-  for (const profile of catalog.entries.filter(entry => entry.id !== "salmon")) {
+  for (const profile of catalog.entries) {
     const entity = readJson(`packs/behavior_pack/entities/${profile.id}.json` )["minecraft:entity"];
     assert.ok(entity.components["minecraft:type_family"].family.includes("tfc_prey"),
       profile.id + " must be targetable by predators using the TFC prey family");
@@ -89,7 +89,7 @@ test("custom freshwater fish are visible to predators through the shared prey fa
 
 test("custom freshwater fish use the TFC player-avoidance target and range", () => {
   const catalog = readJson("packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json");
-  for (const profile of catalog.entries.filter(entry => entry.id !== "salmon")) {
+  for (const profile of catalog.entries) {
     const components = readJson(`packs/behavior_pack/entities/${profile.id}.json`)["minecraft:entity"].components;
     const avoid = components["minecraft:behavior.avoid_mob_type"];
     assert.ok(avoid, profile.id + " must avoid nearby players");
