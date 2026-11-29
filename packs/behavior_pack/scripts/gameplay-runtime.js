@@ -14,6 +14,7 @@ import { OFFICIAL_FAUNA_HABITATS_1_21 } from "./core/official-fauna-habitat-prof
 import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "./core/official-livestock-lifecycle.mjs";
 import { addNestBoxEgg, advanceNestBoxIncubation, takeNestBoxEgg } from "./core/nest-box-service.mjs";
 import { getStationRecipes } from "./core/processing-recipes.mjs";
+import { addCompostInput, advanceComposterState, calculateComposterReadyTicks, classifyCompostInput, createComposterState, extractComposterOutput, getComposterStage } from "./core/composter-service.mjs";
 import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armadillo-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
 import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
@@ -619,6 +620,72 @@ function hasActiveSmokeSource(block){
  }
  return false;
 }
+function composterAverageRainfallMm(biomeId){
+ const id=String(biomeId??"").toLowerCase();
+ if(/desert|badlands/.test(id))return 75;
+ if(/jungle|mangrove_swamp/.test(id))return 450;
+ if(/swamp/.test(id))return 400;
+ if(/savanna/.test(id))return 175;
+ if(/forest|birch|cherry_grove/.test(id))return 300;
+ if(/ocean|river|beach/.test(id))return 275;
+ if(/taiga|snowy|frozen|grove/.test(id))return 225;
+ return 250;
+}
+function composterEnvironment(block){
+ let biomeId="minecraft:plains";
+ try{biomeId=block.dimension.getBiome(block.location).id;}catch{}
+ let adjacentComposters=0;
+ for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  try{if(block.dimension.getBlock({x:block.location.x+dx,y:block.location.y,z:block.location.z+dz})?.typeId==="tfc:composter")adjacentComposters++;}catch{}
+ }
+ return{averageRainfallMm:composterAverageRainfallMm(biomeId),adjacentComposters};
+}
+function composterTick(block){
+ try{
+  const key=posKey(block,"composter"),now=world.getAbsoluteTime();
+  let state=readWorldState(key,null);
+  if(!state){writeWorldState(key,createComposterState({lastUpdateTick:now}));return;}
+  const environment=composterEnvironment(block);
+  const next=advanceComposterState(state,{nowTick:now,...environment});
+  if(next.ready!==state.ready)writeWorldState(key,next);
+ }catch(error){console.warn("[TFC-Bedrook] composter tick failed:",error);}
+}
+async function composterStation(player,block){
+ const key=posKey(block,"composter"),now=world.getAbsoluteTime(),environment=composterEnvironment(block);
+ let state=readWorldState(key,null)??createComposterState({lastUpdateTick:now});
+ state=advanceComposterState(state,{nowTick:now,...environment});
+ writeWorldState(key,state);
+ const readyTicks=calculateComposterReadyTicks(environment),elapsed=Math.max(0,now-state.lastUpdateTick);
+ const progress=state.rotten?0:state.ready?100:Math.min(99,Math.floor(elapsed/readyTicks*100));
+ const status=state.rotten?"§c腐敗":state.ready?"§a熟成完了":state.green===16&&state.brown===16?"§e熟成中":"§7素材投入待ち";
+ const form=new ActionFormData().title("コンポスター").body(
+  status+"\n緑素材: "+state.green+" / 16\n茶素材: "+state.brown+" / 16\n熟成進捗: "+progress+"%\n必要時間: 約"+Math.ceil(readyTicks/24000)+"日"+
+  (environment.adjacentComposters?"\n隣接コンポスター: "+environment.adjacentComposters+"（熟成速度低下）":"")+
+  "\n\n緑素材・茶素材をそれぞれ最大16単位まで投入します。骨・骨粉・肉類は腐敗の原因になります。"
+ ).button("手持ち素材を投入").button("堆肥を取り出す").button("閉じる");
+ let response;try{response=await form.show(player);}catch{player.sendMessage("§cコンポスターUIを開けませんでした。");return;}
+ if(response.canceled||response.selection===2)return;
+ if(response.selection===0){
+  const held=inv(player)?.getItem(player.selectedSlotIndex);
+  if(!held){player.sendMessage("§e投入する素材を手に持ってください。");return;}
+  const itemRotten=readStackFreshness(held.getLore?.()??[]).freshness<=0;
+  const input=classifyCompostInput(held.typeId,{itemRotten});
+  if(input.type==="none"){player.sendMessage("§eこのアイテムは堆肥素材ではありません。");return;}
+  const result=addCompostInput(state,held.typeId,{itemRotten,nowTick:now});
+  if(!result.accepted){player.sendMessage(result.reason==="full"?"§eその素材は既に最大量です。":"§c腐敗したコンポスターには追加投入できません。");return;}
+  if(!take(player,held.typeId,1)){player.sendMessage("§c素材を取り出せませんでした。");return;}
+  if(!writeWorldState(key,result.state)){give(player,held.typeId,1);player.sendMessage("§c状態保存に失敗したため素材を返却しました。");return;}
+  player.sendMessage(input.type==="poison"?"§c有害素材が混入し、堆肥が腐敗しました。":"§a素材を投入しました。緑 "+result.state.green+"/16・茶 "+result.state.brown+"/16");
+  return;
+ }
+ if(response.selection===1){
+  const output=extractComposterOutput(state);
+  if(!output.amount||!output.itemId){player.sendMessage("§eまだ回収できる堆肥はありません。緑・茶素材を各16まで投入してください。");return;}
+  if(!writeWorldState(key,createComposterState({lastUpdateTick:now}))){player.sendMessage("§c状態をリセットできませんでした。回収を中止しました。");return;}
+  try{block.dimension.spawnItem(createOutputStack(output.itemId,output.amount),{x:block.location.x,y:block.location.y+1,z:block.location.z});player.sendMessage("§a"+(output.itemId==="tfc:compost"?"堆肥":"腐敗堆肥")+"を "+output.amount+" 個回収しました。");}
+  catch(error){writeWorldState(key,state);player.sendMessage("§c回収に失敗したためコンポスター状態を復元しました。");}
+ }
+}
 async function station(player,id,block){
  const recipes=getStationRecipes(id);if(!recipes.length)return;
  const key=stationJobKey(block),existing=readWorldState(key,null);
@@ -1182,7 +1249,7 @@ event.itemComponentRegistry.registerCustomComponent("tfc:consume_food",{onConsum
 event.itemComponentRegistry.registerCustomComponent("tfc:fill_water_vessel",{onUseOn:a=>{if(a.source?.typeId==="minecraft:player")fillWaterVessel(a.source,a.block);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:drink_water",{onUse:a=>{if(a.source?.typeId==="minecraft:player")drinkWaterVessel(a.source);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:mix_dough",{onUse:a=>{if(a.source?.typeId==="minecraft:player")mixDough(a.source);}});
-event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player)void station(a.player,a.block.typeId.split(":")[1],a.block);}});
+event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player)void station(a.player,a.block.typeId.split(":")[1],a.block);}});\nevent.blockComponentRegistry.registerCustomComponent("tfc:composter_tick",{onTick:a=>composterTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:large_vessel_interaction",{onPlayerInteract:a=>{if(a.player)void largeVesselInteract(a.player,a.block);},onBreak:a=>dropLargeVesselContents(a.block)});event.blockComponentRegistry.registerCustomComponent("tfc:heated_station_tick",{onTick:a=>fireTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:farmland_interaction",{onPlayerInteract:a=>void farmlandInteract(a.player,a.block),onTick:a=>soilTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:nest_box_interaction",{onPlayerInteract:a=>{if(a.player)void nestBoxInteract(a.player,a.block);},onTick:a=>nestBoxTick(a.block)});
