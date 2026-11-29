@@ -691,3 +691,14 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 通常作物は成熟段階3、摘み取り型作物は段階2以上、拡散型作物は直接収穫不可という判定を `canHarvestCrop` に集約し、UI表示時と確定時で同じルールを使用。
 - 同時に複数の収穫UIが開かれても、先に確定した収穫で段階が戻った後は、後続UIが古い成熟状態のまま二重収穫できない。
 - 単体テストとランタイム統合テストを追加。Node.jsテストは未実行、CI未確認、Bedrock 26.60実機未確認。
+
+
+## 農業修正：収穫量の生涯養分充足度モデル（2026-11-29）
+- Java版TFC 1.21.x `CropHelpers` の公式定数 `YIELD_MIN=0.2` / `YIELD_LIMIT=1.0` を確認し、Bedrookの収穫量補正下限を従来40%から20%へ修正。
+- 収穫品質を「一番悪かったtickの養分値」で固定する方式から、成長量で重み付けした養分充足度の累積平均へ変更。作物ごとに `crop_yield_weight` を保存し、植え付け・収穫後に初期化。
+- Java版は実際のN/P/K吸収量・土壌残量・成長量から nutrientSatisfaction を算出する。Bedrookの現行NPKモデルはまだ近似であり、今回の変更は累積平均と20〜100%の公式レンジを反映したもの。NPK吸収アルゴリズム自体の完全一致ではない。
+- 単体テストとランタイム統合テストを追加。テスト未実行、CI未確認、Bedrock 26.60実機未確認。
+
+### 公式参照
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/crop/CropHelpers.java
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/util/loot/CropYieldProvider.java
