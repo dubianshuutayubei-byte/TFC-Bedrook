@@ -115,12 +115,17 @@ test("all custom freshwater fish implement the shared TFC fish water and bucket 
  }
 });
 
-test("freshwater fish profile inventory and Bedrock spawn registry have no missing custom species", () => {
+test("15 implemented freshwater fish have entity and spawn registrations, while TFC salmon gap is explicit", () => {
  const source=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json"),"utf8"));
  for(const fish of source.entries.filter(entry=>entry.id!=="salmon")){
   assert.ok(entities.some(entry=>entry.name===fish.id+".json"),"missing entity "+fish.id);
   assert.ok(readFileSync(join(root,"packs/behavior_pack/spawn_rules",fish.id+".json"),"utf8"),"missing spawn rule "+fish.id);
  }
+ const salmon=source.entries.find(entry=>entry.id==="salmon");
+ assert.equal(salmon.identifier,"tfc:salmon");
+ assert.equal(entities.some(entry=>entry.name==="salmon.json"),false,"TFC salmon custom entity is a known missing item, not a vanilla equivalent");
+ const coverage=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/fauna-runtime-coverage.json"),"utf8"));
+ assert.ok(coverage.speciesAudit.freshwater_fish_16.includes("salmon_custom_tfc_entity_not_yet_implemented"));
 });
 
 test("nearby predator-prey ecology runs on a separate player-centered 100-tick schedule",()=>{
