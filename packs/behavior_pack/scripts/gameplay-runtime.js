@@ -785,7 +785,7 @@ async function barrelInteract(player,block){
   try{
    container.setItem(heldSlot,remaining>0?(()=>{const partial=createOutputStack(held.typeId,1);partial.setDynamicProperty("tfc:fluid_amount",remaining);return partial;})():createOutputStack(profile.emptyItem??"tfc:fired_vessel",1));
   }catch(error){writeWorldState(key,state);player.sendMessage("§c土器を更新できなかったため投入を取り消しました。");return;}
-  player.sendMessage(result.mixed?"§b海水と酢を混合し、塩水（ブライン） "+result.state.fluidAmount+" mB を作りました。":"§b液体を "+amount+" mB 投入しました。"+(remaining>0?"残量 "+remaining+" mB の土器が戻りました。":"空の土器が戻りました。"));return;
+  player.sendMessage(result.mixed?(result.state.fluidId==="tfc:brine"?"§b海水と酢を混合し、ブライン "+result.state.fluidAmount+" mB を作りました。":"§b牛乳と酢を混合し、乳酢 "+result.state.fluidAmount+" mB を作りました。"):"§b液体を "+amount+" mB 投入しました。"+(remaining>0?"残量 "+remaining+" mB の土器が戻りました。":"空の土器が戻りました。"));return;
  }
  if(response.selection===2){
   if(state.job){player.sendMessage("§c加工中は封印を変更できません。");return;}
