@@ -1013,6 +1013,7 @@ async function cropInteract(player,clicked){
  if(readWorldState(posKey(block,"crop_expired"),false)===true){player.sendMessage("§cこの作物は枯死しています。ブロックを破壊して片付けてください。");return;}
  const progress=Math.max(0,Math.min(100,Number(readWorldState(posKey(block,"crop_progress"),0))||0));
  const quality=Math.max(0,Math.min(1,Number(readWorldState(posKey(block,"crop_quality"),1))||0));
+ const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
  const soil=readSoil(block.below());
  const temperature=temperatureAt(block.dimension,block.location);
  const calendar=getTfcCalendarDate(((world.getDay()%96)+96)%96);
@@ -1042,7 +1043,8 @@ async function cropInteract(player,clicked){
   "現在気温: "+temperature.toFixed(1)+"°C",
   "土壌水分: "+Math.floor(soil.hydration)+"%",
   "窒素 N: "+Math.floor(soil.nitrogen)+" / リン P: "+Math.floor(soil.phosphorus)+" / カリウム K: "+Math.floor(soil.potassium),
-  "養分充足度: "+Math.floor(evaluation.nutrientFactor*100)+"%",
+  "現在の土壌養分比: "+Math.floor(evaluation.nutrientFactor*100)+"%",
+  "この株の累積吸収量 N/P/K: "+Math.floor(absorbed.nitrogen??0)+" / "+Math.floor(absorbed.phosphorus??0)+" / "+Math.floor(absorbed.potassium??0),
   "",
   "栽培条件",
   ...requirements,
