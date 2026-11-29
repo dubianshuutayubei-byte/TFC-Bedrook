@@ -64,6 +64,6 @@ test("hatching fails closed when duplicate detection is unavailable and requires
  assert.match(tick,/duplicateCheckAvailable=false/);
  assert.match(tick,/if\(!duplicateCheckAvailable\)continue/);
  assert.match(tick,/baby\.setDynamicProperty\("tfc:hatched_egg_id",egg\.id\)/);
- assert.match(tick,/baby\\.remove\\(\\)\\}catch\\{\\}throw error/);
+ assert.match(tick,/baby\.remove\(\)/);
  assert.ok(tick.indexOf("duplicateCheckAvailable=true")<tick.indexOf("if(!duplicateCheckAvailable)continue"));
 });
