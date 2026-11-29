@@ -75,7 +75,7 @@ test("every predator and prey species in the ecology graph resolves to a runtime
  const end=gameplayRuntime.indexOf("\n};",start);
  assert.ok(start>=0&&end>start,"ANIMAL_PROFILES declaration must exist");
  const block=gameplayRuntime.slice(start,end);
- const registered=new Set([...block.matchAll(/(?:speciesId"?\\s*:\\s*"?)([a-z0-9_]+)"?/g)].map(match=>match[1]));
+ const registered=new Set([...block.matchAll(/(?:speciesId"?\s*:\s*"?)([a-z0-9_]+)"?/g)].map(match=>match[1]));
  for(const [predator,profile] of Object.entries(FAUNA_ECOLOGY)){
   assert.ok(registered.has(predator),predator+" predator must resolve to animal runtime state");
   for(const preySpecies of profile.prey){
