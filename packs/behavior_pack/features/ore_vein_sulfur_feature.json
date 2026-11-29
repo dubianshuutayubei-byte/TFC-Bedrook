@@ -1,0 +1,65 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_sulfur_feature"
+    },
+    "count": 18,
+    "replace_rules": [
+      {
+        "places_block": "tfc:ore/sulfur/granite",
+        "may_replace": [
+          "tfc:rock/raw/granite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/sulfur/diorite",
+        "may_replace": [
+          "tfc:rock/raw/diorite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/sulfur/gabbro",
+        "may_replace": [
+          "tfc:rock/raw/gabbro"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/sulfur/quartzite",
+        "may_replace": [
+          "tfc:rock/raw/quartzite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/sulfur/slate",
+        "may_replace": [
+          "tfc:rock/raw/slate"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/sulfur/phyllite",
+        "may_replace": [
+          "tfc:rock/raw/phyllite"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/sulfur/schist",
+        "may_replace": [
+          "tfc:rock/raw/schist"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/sulfur/gneiss",
+        "may_replace": [
+          "tfc:rock/raw/gneiss"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/sulfur/marble",
+        "may_replace": [
+          "tfc:rock/raw/marble"
+        ]
+      }
+    ]
+  }
+}
