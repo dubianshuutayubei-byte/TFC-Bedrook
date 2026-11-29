@@ -1,5 +1,4 @@
 {
-  "format_version": "1.21.0",
   "minecraft:entity": {
     "description": {
       "identifier": "tfc:moose",
@@ -18,15 +17,15 @@
       },
       "minecraft:nameable": {},
       "minecraft:health": {
-        "value": 18,
-        "max": 18
+        "value": 40,
+        "max": 40
       },
       "minecraft:collision_box": {
         "width": 0.8,
         "height": 1.2
       },
       "minecraft:movement": {
-        "value": 0.2
+        "value": 0.12
       },
       "minecraft:physics": {},
       "minecraft:pushable": {
@@ -71,6 +70,29 @@
             "sprint_speed_multiplier": 1.6
           }
         ]
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:attack": {
+        "damage": 6
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 2
+      },
+      "minecraft:behavior.ram_attack": {
+        "priority": 3,
+        "run_speed": 0.8,
+        "ram_speed": 1.6,
+        "min_ram_distance": 4,
+        "ram_distance": 9,
+        "knockback_force": 2.5,
+        "knockback_height": 0.08,
+        "baby_knockback_modifier": 0.4,
+        "cooldown_range": {
+          "min": 30,
+          "max": 80
+        }
       }
     }
   }
