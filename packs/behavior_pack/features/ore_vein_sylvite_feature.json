@@ -1,0 +1,29 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_sylvite_feature"
+    },
+    "count": 35,
+    "replace_rules": [
+      {
+        "places_block": "tfc:ore/sylvite/shale",
+        "may_replace": [
+          "tfc:rock/raw/shale"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/sylvite/claystone",
+        "may_replace": [
+          "tfc:rock/raw/claystone"
+        ]
+      },
+      {
+        "places_block": "tfc:ore/sylvite/chert",
+        "may_replace": [
+          "tfc:rock/raw/chert"
+        ]
+      }
+    ]
+  }
+}
