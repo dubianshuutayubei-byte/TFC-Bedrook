@@ -32,8 +32,12 @@ export function summarizeOreSamples(counts) {
     .filter(([, count]) => Number.isFinite(Number(count)) && Number(count) > 0)
     .map(([ore, count]) => {
       const amount = Math.floor(Number(count));
-      const evaluation = evaluateOreProspecting({ radius: 4, abundance: amount * 12 }, { distance: 0 });
-      return { ore, count: amount, abundance: evaluation.abundance, confidence: evaluation.confidence };
+      const abundance = amount >= 80 ? "very_large"
+        : amount >= 40 ? "large"
+        : amount >= 20 ? "medium"
+        : amount >= 10 ? "small"
+        : "trace";
+      return { ore, count: amount, abundance, confidence: 1 };
     })
     .sort((a, b) => b.count - a.count || a.ore.localeCompare(b.ore));
 }
