@@ -21,10 +21,9 @@ test("terrain classification separates ocean, coast, hills and mountains", () =>
 
 import { summarizeOreSamples } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
 test("prospecting summary classifies ore samples by count",()=>{
- const summary=summarizeOreSamples({copper:2,iron:5,coal:0});
- assert.deepEqual(summary.map(x=>x.ore),["iron","copper"]);
- assert.equal(summary[0].abundance,"large");
- assert.equal(summary[1].abundance,"small");
+ const summary=summarizeOreSamples({very_large:80,large:40,medium:20,small:10,traces:5,zero:0});
+ assert.deepEqual(summary.map(x=>x.ore),["very_large","large","medium","small","traces"]);
+ assert.deepEqual(summary.map(x=>x.abundance),["very_large","large","medium","small","trace"]);
  assert.throws(()=>summarizeOreSamples([]),TypeError);
 });
 
