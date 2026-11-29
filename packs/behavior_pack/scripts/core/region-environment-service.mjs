@@ -7,7 +7,18 @@ import {
   calculateTfcAverageGroundwater,
 } from "./climate-service.mjs";
 
-function createCoordinateRandom(x, z, seed = 0) {\n  let state = (Math.imul(Math.trunc(x), 374761393) ^ Math.imul(Math.trunc(z), 668265263) ^ Math.imul(Math.trunc(seed), 1442695041)) >>> 0;\n  return () => {\n    state = (state + 0x6D2B79F5) >>> 0;\n    let value = state;\n    value = Math.imul(value ^ (value >>> 15), value | 1);\n    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);\n    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;\n  };\n}\n\nfunction finite(value, name) {
+function createCoordinateRandom(x, z, seed = 0) {
+  let state = (Math.imul(Math.trunc(x), 374761393) ^ Math.imul(Math.trunc(z), 668265263) ^ Math.imul(Math.trunc(seed), 1442695041)) >>> 0;
+  return () => {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function finite(value, name) {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     throw new TypeError(`${name} must be a finite number`);
   }
