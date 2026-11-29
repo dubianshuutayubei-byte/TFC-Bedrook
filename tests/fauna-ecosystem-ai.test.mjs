@@ -95,8 +95,8 @@ test("predator and prey runtime uses one bounded local entity query for both dir
 test("all custom freshwater fish implement the shared TFC fish water and bucket contract", () => {
  const source=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json"),"utf8"));
  assert.equal(source.entries.length,16,"official freshwater fish source inventory must remain complete");
- const custom=source.entries.filter(entry=>entry.id!=="salmon");
- assert.equal(custom.length,15,"salmon is intentionally supplied by the vanilla adapter");
+ const custom=source.entries;
+ assert.equal(custom.length,16,"all official freshwater fish use TFC entity registrations");
  for(const fish of custom){
   const entity=JSON.parse(readFileSync(join(folder,fish.id+".json"),"utf8"))["minecraft:entity"];
   const components=entity.components??{};
