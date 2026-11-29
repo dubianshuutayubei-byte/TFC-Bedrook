@@ -8,7 +8,7 @@ import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, a
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
 import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
-import { getFaunaPrey, getFaunaPredators } from "./core/fauna-ecology-service.mjs";
+import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId } from "./core/fauna-ecology-service.mjs";
 import { getFaunaDietItems } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, FAUNA_SOCIAL_SPECIES } from "./core/fauna-social-service.mjs";
 import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
@@ -1320,7 +1320,7 @@ function layAnimalEgg(entity,state,profile,currentDay){
  return recordEggLaid(state,currentDay,eggUseOptions);
 }
 function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbySnapshot=null){
- const species=profile.speciesId??entity.typeId.replace(/^tfc:/,"");
+ const species=normalizeFaunaSpeciesId(entity.typeId,profile.speciesId);
  const preySpecies=getFaunaPrey(species),predators=getFaunaPredators(species);
  if(!preySpecies.length&&!predators.length)return state;
  const now=system.currentTick,lastAction=Number(entity.getDynamicProperty("tfc:ecology_action_at")??-100000);
@@ -1335,7 +1335,7 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbyS
  for(const candidate of nearby){
   if(candidate.id===entity.id)continue;
   const candidateProfile=ANIMAL_PROFILES[candidate.typeId];
-  const candidateSpecies=candidateProfile?.speciesId??candidate.typeId?.replace(/^tfc:/,"");
+  const candidateSpecies=normalizeFaunaSpeciesId(candidate.typeId,candidateProfile?.speciesId);
   if(!candidateSpecies)continue;
   if(!bySpecies.has(candidateSpecies))bySpecies.set(candidateSpecies,[]);
   bySpecies.get(candidateSpecies).push(candidate);
