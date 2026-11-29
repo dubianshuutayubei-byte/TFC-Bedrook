@@ -54,10 +54,9 @@ export function getOreSmallPieceItemId(oreId){
 
 /** Resolve a TFC ore block ID (including host rock suffix) to its source ore item drop. */
 export function getOreBlockDropItemId(blockId){
- const value=String(blockId??"");
- const match=value.match(/^tfc:ore\\/([^/]+)\\/[^/]+$/);
- if(!match)return null;
- const key=match[1];
+ const parts=String(blockId??"").split("/");
+ if(parts.length!==3||parts[0]!=="tfc:ore"||!parts[1]||!parts[2])return null;
+ const key=parts[1];
  const gradeMatch=key.match(/^(poor|normal|rich)_(.+)$/);
  return gradeMatch?getOreDropItemId(gradeMatch[2],gradeMatch[1]):getOreDropItemId(key);
 }
