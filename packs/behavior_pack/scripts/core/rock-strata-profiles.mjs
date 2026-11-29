@@ -130,3 +130,26 @@ export function chooseTfcRockRegionType(center={},neighborhood=[]){
  }
  return type;
 }
+
+/**
+ * Converts the official regional rock-layer graph into a contiguous local
+ * column. Layer thickness is an explicit Bedrock adaptation parameter.
+ */
+export function createTfcRockColumnProfile(regionType,{
+ layerCount=3,layerThickness=48,thicknessVariance=0,random=Math.random
+}={}){
+ const source=sampleTfcRockStrata(regionType,{layerCount,random});
+ const base=Math.floor(Number(layerThickness));
+ const variance=Math.floor(Number(thicknessVariance));
+ if(!Number.isFinite(base)||base<1)throw new RangeError("layerThickness must be a positive finite number");
+ if(!Number.isFinite(variance)||variance<0)throw new RangeError("thicknessVariance must be a non-negative finite number");
+ let depth=0;
+ const layers=source.layers.map((entry,index)=>{
+  const offset=variance===0?0:Math.floor(checkedRandom(random)*(variance*2+1))-variance;
+  const thickness=Math.max(1,base+offset);
+  const layer={index,minDepth:depth,maxDepth:depth+thickness-1,thickness,rock:entry.rock,category:entry.category,sourceDepthBand:entry.depthBand};
+  depth+=thickness;
+  return layer;
+ });
+ return {regionType,surfaceRock:layers[0].rock,layers,depth:depth-1};
+}
