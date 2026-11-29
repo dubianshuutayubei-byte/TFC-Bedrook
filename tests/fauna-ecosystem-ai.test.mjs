@@ -229,3 +229,20 @@ test("animal dropped-food consumption prefers official species diet and retains 
  assert.ok(handler.includes("officialDiet.length?officialDiet:(profile.feedItems??[])"));
  assert.ok(handler.includes("acceptedItems.includes(stack.typeId)"));
 });
+
+
+test("animal forage scans and actual grazing have separate per-entity cooldowns",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ const start=runtime.indexOf("const forageNow=system.currentTick");
+ const end=runtime.indexOf("\n try{const hp=entity.getComponent",start);
+ assert.ok(start>=0&&end>start,"bounded forage scheduler must exist");
+ const forage=runtime.slice(start,end);
+ assert.ok(forage.includes('entity.getDynamicProperty("tfc:forage_scan_at")'));
+ assert.ok(forage.includes("forageNow-lastForageScan>=200"),"local block scans must be throttled");
+ assert.ok(forage.includes('entity.setDynamicProperty("tfc:forage_scan_at",forageNow)'));
+ assert.ok(forage.includes('entity.getDynamicProperty("tfc:grazed_at")'));
+ assert.ok(forage.includes("forageNow-lastGraze>=1200"),"plant consumption must be slower than local scans");
+ assert.ok(forage.includes("state.hunger>=25"));
+ assert.ok(forage.includes('forage.setType("minecraft:dirt")'));
+ assert.ok(!forage.includes('minecraft:tallgrass'),"legacy invalid tallgrass identifier must not be used");
+});
