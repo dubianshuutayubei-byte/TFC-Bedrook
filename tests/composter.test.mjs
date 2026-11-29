@@ -30,6 +30,7 @@ test("composter uses the stateful runtime instead of station recipes",()=>{
  assert.match(runtime,/"tfc:compost":\{name:"堆肥",nutrients:\{nitrogen:20,potassium:20\}\}/);
  assert.match(runtime,/const fertilizer=FERTILIZER_PROFILES\[held\?\.typeId\]/);
  assert.match(runtime,/async function composterStation\(player,block\)/);
+ assert.match(runtime,/async function station\(player,id,block\)\{\s*if\(id==="composter"\)\{await composterStation\(player,block\);return;\}/);
  assert.match(runtime,/function composterTick\(block\)/);
  assert.match(runtime,/function syncComposterBlockState\(block,state\)/);
  assert.match(runtime,/withState\("tfc:stage",getComposterStage\(state\)\)/);
