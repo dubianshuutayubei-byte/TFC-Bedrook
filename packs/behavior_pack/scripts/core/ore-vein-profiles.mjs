@@ -12,7 +12,7 @@ export const TFC_ORE_VEIN_PROFILES=Object.freeze(RAW.map(profile=>Object.freeze(
  placementGroups:Object.freeze([...(profile.placementGroups??[])]),
  replacementGroups:Object.freeze((profile.replacementGroups??[]).map(group=>Object.freeze({
   replace:Object.freeze([...(group.replace??[])]),
-  with:Object.freeze((group.with??[]).map(entry=>Object.freeze({weight:Number.isFinite(Number(entry.weight))?Number(entry.weight):1,block:entry.block})))
+  with:Object.freeze((group.with??[]).map(entry=>Object.freeze({...entry})))
  }))),
  indicator:profile.indicator?Object.freeze({...profile.indicator,blocks:Object.freeze([...(profile.indicator.blocks??[])])}):null
 })));
@@ -30,17 +30,18 @@ export function chooseOreVeinReplacement(veinId,hostBlock,random=Math.random){
  if(typeof random!=="function")throw new TypeError("random must be a function");
  const roll=Number(random());
  if(!Number.isFinite(roll)||roll<0||roll>=1)throw new RangeError("random must return a number in [0, 1)");
- const total=group.with.reduce((sum,entry)=>sum+Math.max(0,Number(entry.weight)||0),0);
+ const weightOf=entry=>entry.weight===undefined?1:Math.max(0,Number(entry.weight)||0);
+ const total=group.with.reduce((sum,entry)=>sum+weightOf(entry),0);
  if(total<=0)return null;
  const target=roll*total;
  let cumulative=0;
  for(const entry of group.with){
-  const weight=Math.max(0,Number(entry.weight)||0);
+  const weight=weightOf(entry);
   if(weight<=0)continue;
   cumulative+=weight;
   if(target<cumulative)return entry.block;
  }
- return group.with.filter(entry=>Number(entry.weight)>0).at(-1)?.block??null;
+ return group.with.filter(entry=>weightOf(entry)>0).at(-1)?.block??null;
 }
 /** sourceY is original Java TFC Y; never pass Bedrock Y without a conversion. */
 export function getEligibleOreVeinProfiles({hostRock,sourceY,placementGroup,biomeTags=[]}={}){
