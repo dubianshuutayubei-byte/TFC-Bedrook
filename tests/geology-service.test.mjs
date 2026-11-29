@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { selectRockLayer, evaluateOreProspecting, classifyTerrain } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
+import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, getOreVeinProfiles, getEligibleOreVeinProfiles } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
 
 test("rock layer is selected by depth", () => {
   assert.equal(selectRockLayer({ layers: [{ minDepth: 0, maxDepth: 10, rock: "granite" }] }, 5), "granite");
@@ -58,4 +58,29 @@ test("rock strata profile validates inputs and supports bounded layer counts",()
  assert.throws(()=>createRockStrataProfile("granite",{layerCount:3,thicknessVariance:3,random:()=>1}),RangeError);
  assert.equal(createRockStrataProfile("granite",{layerCount:99,thicknessVariance:0}).layers.length,8);
  assert.equal(selectRockColumnLayer({layers:[{minDepth:10,maxDepth:2,rock:"invalid"}]},5),"minecraft:stone");
+});
+
+test("TFC v3.2.26 ore vein catalogue retains all 41 configured features",()=>{
+ const profiles=getOreVeinProfiles();
+ assert.equal(profiles.length,41);
+ assert.equal(new Set(profiles.map(profile=>profile.id)).size,41);
+ assert.equal(profiles.find(profile=>profile.id==="diamond").type,"pipe");
+ assert.equal(profiles.find(profile=>profile.id==="kaolin_disc").type,"kaolin_disc");
+});
+test("ore vein eligibility enforces source vertical range and host rock",()=>{
+ assert.equal(evaluateOreVeinPlacement("normal_native_gold",{sourceY:20,hostRock:"granite"}).eligible,true);
+ assert.equal(evaluateOreVeinPlacement("normal_native_gold",{sourceY:20,hostRock:"limestone"}).reason,"unsupported_host_rock");
+ assert.equal(evaluateOreVeinPlacement("normal_native_gold",{sourceY:100,hostRock:"granite"}).reason,"outside_vertical_range");
+ assert.equal(evaluateOreVeinPlacement("missing",{sourceY:20,hostRock:"granite"}).reason,"unknown_vein");
+});
+test("kaolin vein requires the official biome tag rather than a host rock",()=>{
+ assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:90,biomeTags:[]}).reason,"missing_biome_tag");
+ assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:90,biomeTags:["tfc:kaolin_clay_spawns_in"]}).eligible,true);
+ assert.equal(evaluateOreVeinPlacement("kaolin_disc",{sourceY:120,biomeTags:["tfc:kaolin_clay_spawns_in"]}).reason,"outside_vertical_range");
+});
+test("eligible vein lookup filters source host and height without inventing a spawn chance",()=>{
+ const candidates=getEligibleOreVeinProfiles({hostRock:"gabbro",sourceY:0});
+ assert.ok(candidates.some(profile=>profile.id==="diamond"));
+ assert.ok(candidates.every(profile=>profile.hostRocks.includes("gabbro")&&profile.minY<=0&&profile.maxY>=0));
+ assert.deepEqual(getEligibleOreVeinProfiles({hostRock:"gabbro",sourceY:999}),[]);
 });
