@@ -11,9 +11,14 @@
     "validate": "node tools/validate-pack.mjs",
     "check:syntax": "node tools/check-syntax.mjs",
     "test": "node --test tests/*.test.mjs",
-    "verify": "npm run validate && npm run check:syntax && npm test",
+    "verify": "npm run fix:check && npm run validate && npm run check:syntax && npm run check:api && npm run audit:refs && npm test && npm run test:runtime",
     "build": "npm run verify && node tools/build-pack.mjs && npm run verify:build",
     "clean": "node tools/build-pack.mjs --clean",
-    "verify:build": "node tools/verify-build.mjs"
+    "verify:build": "node tools/verify-build.mjs",
+    "fix": "node tools/auto-fix.mjs --write",
+    "fix:check": "node tools/auto-fix.mjs",
+    "check:api": "node tools/check-bedrock-api.mjs",
+    "audit:refs": "node tools/audit-references.mjs",
+    "test:runtime": "node --test tests/bedrock-runtime-contract.test.mjs"
   }
-}
+}\n
