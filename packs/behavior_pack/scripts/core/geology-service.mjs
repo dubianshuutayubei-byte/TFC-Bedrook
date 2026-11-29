@@ -148,6 +148,14 @@ export function getProspectingOreBlockMap(){
     if(mineral)result[block]=mineral;
    }
   }
+  // TFC indicator blocks include genuine small-ore blocks as well as non-ore
+  // indicators (for example blood lily). Only small-ore block IDs are added
+  // to the prospecting ore map; plant indicators remain a separate signal.
+  for(const indicatorBlock of vein.indicator?.blocks??[]){
+   if(!indicatorBlock.startsWith("tfc:ore/small_"))continue;
+   const mineral=indicatorBlock.slice("tfc:ore/small_".length);
+   if(mineral)result[indicatorBlock]=mineral;
+  }
  }
  return Object.freeze(result);
 }
