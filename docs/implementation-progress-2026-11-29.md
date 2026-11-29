@@ -844,3 +844,9 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - サンプル量の分類を公式しきい値へ修正：1～9 Traces、10～19 Small、20～39 Medium、40～79 Large、80以上 Very Large。
 - 以前の「個数×12」換算は誤りとして撤去。未実装の金属鉱脈ブロックや代表ブロック統合、Tierごとのfalse-negative（0.3～0）と座標seed決定性は未接続。
 - Bedrock実行時の15,625ブロック参照負荷は実機測定が必要。現在はプレイヤーが手動で調査具を使った時だけ走査し、定期tickには接続しない。
+
+
+## 岩石ブロック群（2026-11-29）
+- 21岩石種すべてのraw block定義を追加。identifier、terrain atlas key、日本語表示名を登録。
+- 21種のブロック登録と表示名/atlas参照を確認するテストを追加。
+- テクスチャは汎用画像への仮接続。hardened/gravel/cobble/加工ブロック、地形生成、採掘・ドロップ、鉱脈置換は未接続。
