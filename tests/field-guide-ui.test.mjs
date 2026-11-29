@@ -14,13 +14,13 @@ test("Japanese field guide exposes separate livestock basics and lifecycle pages
   assert.match(source, /\["動物・畜産（繁殖・産出）",/);
 });
 
-test("field guide return index matches its fourteen content pages", () => {
-  assert.match(source, /if \(response\.selection === 14\) return void await showMainMenu\(player\);/);
+test("field guide return index matches its fifteen content pages", () => {
+  assert.match(source, /if \(response\\.selection === 15\) return void await showMainMenu\(player\);/);
   const pageArrayStart = source.indexOf("  const pages = [");
   const pageArrayEnd = source.indexOf("\n  ];", pageArrayStart);
   assert.ok(pageArrayStart >= 0 && pageArrayEnd > pageArrayStart);
   const pageCount = (source.slice(pageArrayStart, pageArrayEnd).match(/^    \[/gm) ?? []).length;
-  assert.equal(pageCount, 14);
+  assert.equal(pageCount, 15);
 });
 
 test("livestock guide documents implemented limits without claiming full 78-species completion", () => {
