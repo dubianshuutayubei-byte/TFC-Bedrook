@@ -111,7 +111,7 @@ test("all custom freshwater fish implement the shared TFC fish water and bucket 
   const spawn=JSON.parse(readFileSync(join(root,"packs/behavior_pack/spawn_rules",fish.id+".json"),"utf8"))["minecraft:spawn_rules"];
   const condition=spawn.conditions?.[0]??{};
   assert.ok(condition["minecraft:spawns_underwater"],fish.id+" must spawn underwater");
-  assert.ok(condition["minecraft:biome_filter"],fish.id+" must retain freshwater biome placement");
+  assert.equal(condition["minecraft:biome_filter"],undefined,fish.id+" must not substitute ocean/river biome tags for TFC climate placement");
  }
 });
 
