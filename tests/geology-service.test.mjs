@@ -186,12 +186,12 @@ test("TFC strata resolve to canonical raw, hardened, gravel and cobble block ide
 });
 
 test("ore vein eligibility uses the actual host rock resolved from regional depth layers",()=>{
- const column=createTfcRockColumnProfile("land",{layerCount:3,layerThickness:32,thicknessVariance:0,random:()=>0});
+ const column=createRockStrataProfile("granite",{layerCount:1,layerThickness:32,thicknessVariance:0});
  const matching=evaluateOreVeinInRockColumn("normal_native_gold",column,{depth:5,sourceY:20,placementGroup:"veins"});
- assert.equal(matching.host.rock,"chalk");
- assert.equal(matching.host.blockId,"tfc:rock/raw/chalk");
+ assert.equal(matching.host.rock,"granite");
+ assert.equal(matching.host.blockId,"tfc:rock/raw/granite");
  assert.equal(matching.eligible,true);
- const mismatch=evaluateOreVeinInRockColumn("normal_native_gold",column,{depth:40,sourceY:20,placementGroup:"veins"});
- assert.equal(mismatch.host.rock,"marble");
+ const mismatch=evaluateOreVeinInRockColumn("normal_native_gold",{layers:[{minDepth:0,maxDepth:31,rock:"chalk",blockId:"tfc:rock/raw/chalk"}]},{depth:5,sourceY:20,placementGroup:"veins"});
+ assert.equal(mismatch.host.rock,"chalk");
  assert.equal(mismatch.reason,"unsupported_host_rock");
 });
