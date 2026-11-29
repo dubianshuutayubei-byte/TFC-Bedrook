@@ -38,7 +38,7 @@ export function evaluateHabitat(p,e){
  */
 export function evaluateOfficialFaunaHabitat(profile,environment){
  const p=profile??{},e=environment??{},failures=[],missing=[];
- const number=(key)=>e[key]!==undefined&&e[key]!==null&&Number.isFinite(Number(e[key]))?Number(e[key]):null;
+ const number=(key)=>{const value=e[key];if(typeof value==="number")return Number.isFinite(value)?value:null;if(typeof value==="string"&&value.trim()!==""){const parsed=Number(value);return Number.isFinite(parsed)?parsed:null;}return null;};
  const checkRange=(valueKey,min,max,lowFail,highFail)=>{
   if(min===undefined&&max===undefined)return;
   const value=number(valueKey);
