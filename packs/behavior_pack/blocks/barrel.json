@@ -3,18 +3,33 @@
   "minecraft:block": {
     "description": {
       "identifier": "tfc:barrel",
-      "menu_category": { "category": "construction" }
+      "menu_category": {
+        "category": "construction"
+      }
     },
     "components": {
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
-        "*": { "texture": "tfc_barrel", "render_method": "opaque" }
+        "*": {
+          "texture": "tfc_barrel",
+          "render_method": "opaque"
+        }
       },
-      "minecraft:destructible_by_mining": { "seconds_to_destroy": 2 },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2
+      },
       "minecraft:collision_box": true,
       "minecraft:selection_box": true,
       "tfc:barrel_interaction": {},
-      "minecraft:display_name": "tile.tfc:barrel.name"
+      "minecraft:display_name": "tile.tfc:barrel.name",
+      "tfc:barrel_tick": {},
+      "minecraft:tick": {
+        "interval_range": [
+          20,
+          20
+        ],
+        "looping": true
+      }
     }
   }
 }
