@@ -83,3 +83,39 @@ test("official ForestType density lookup covers all 29 Java forest types",()=>{
   if(profile.maxForestDensity!==undefined)assert.ok(profile.maxForestDensity>=0&&profile.maxForestDensity<=4,profile.id);
  }
 });
+
+test("all 29 official in-water fauna retain their exact placement and sea-depth constraints",()=>{
+ const placement=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-fauna-spawn-profiles.json"),"utf8"));
+ const water=placement.species.filter(entry=>entry.placement==="in_water");
+ assert.equal(water.length,29);
+ const marineDepthSpecies=[];
+ for(const entry of water){
+  const habitatProfile=byId[entry.id];
+  assert.ok(habitatProfile,entry.id+" missing official 1.21.x habitat profile");
+  const sourceDepth=habitatProfile.distanceBelowSeaLevel;
+  if(sourceDepth!==undefined){
+   marineDepthSpecies.push(entry.id);
+   assert.equal(entry.distanceBelowSeaLevel,sourceDepth,entry.id+" spawn profile depth differs from pinned Java habitat");
+  }else{
+   assert.equal(entry.distanceBelowSeaLevel,undefined,entry.id+" must not gain an invented depth restriction");
+  }
+ }
+ assert.ok(marineDepthSpecies.includes("octopoteuthis"));
+ assert.equal(byId.octopoteuthis.distanceBelowSeaLevel,40);
+ assert.equal(byId.isopod.distanceBelowSeaLevel,20);
+ assert.equal(byId.squid.distanceBelowSeaLevel,15);
+ assert.equal(byId.orca.distanceBelowSeaLevel,6);
+ assert.equal(byId.dolphin.distanceBelowSeaLevel,6);
+});
+
+test("freshwater fish season and river-ignoring flags are preserved separately from marine depth rules",()=>{
+ const freshwater=habitat.species.filter(profile=>profile.ignoreRivers===true);
+ assert.equal(freshwater.length,16);
+ for(const profile of freshwater){
+  assert.deepEqual(profile.months,["MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER"],profile.id);
+  assert.equal(byId[profile.id].ignoreRivers,true);
+ }
+ for(const id of ["isopod","lobster","horseshoe_crab","cod","pufferfish","tropical_fish","jellyfish","orca","dolphin","manatee","squid","octopoteuthis"]){
+  assert.notEqual(byId[id].ignoreRivers,true,id+" marine/deep-water habitat must not inherit freshwater seasonal semantics");
+ }
+});
