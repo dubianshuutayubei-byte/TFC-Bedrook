@@ -15,8 +15,8 @@ test("fertilizer items are consumed only after a fertilizer profile is matched",
 
 test("weather changes feed regional rainfall into soil hydration", () => {
   assert.match(runtime, /world\.afterEvents\.weatherChange\.subscribe\(event=>\{const key=normalizeDimensionId\(event\.dimension\?\.id\);if\(key\)WEATHER_BY_DIMENSION\.set\(key,normalizeWeather\(event\.newWeather\)\);\}\)/);
-  assert.match(runtime, /getRainfallMm\(weather,0\.8,soil\.rainfallMultiplier\)/);
-  assert.match(runtime, /advanceSoilHydration\(soil,1\/60,\{rainfallMm/);
+  assert.match(runtime, /getRainfallMm\(weather,0\.8\*elapsedHours,soil\.rainfallMultiplier\)/);
+  assert.match(runtime, /advanceSoilHydration\(soil,elapsedHours,\{rainfallMm/);
 });
 
 test("crop growth consumes hydration and applies each crop's NPK effects", () => {
@@ -58,4 +58,10 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
   assert.match(runtime,/applyCropNutrientEffects\(soil,profile\.nutrientEffects,evaluation\.growthMultiplier\*elapsedHours\)/);
   assert.match(runtime,/posKey\(top,"crop_last_update"\)/);
   assert.match(runtime,/posKey\(block,"crop_last_update"\)/);
+});
+
+test("crop runtime applies multiple accumulated growth stages in one update and caps at maturity",()=>{
+ assert.match(runtime,/const nextAge=Math\.min\(3,age\+growth\.stagesAdvanced\)/);
+ assert.match(runtime,/if\(profile\.twoBlock&&age<2&&nextAge>=2\)/);
+ assert.match(runtime,/if\(profile\.spreading&&nextAge===3\)trySpreadFruit/);
 });
