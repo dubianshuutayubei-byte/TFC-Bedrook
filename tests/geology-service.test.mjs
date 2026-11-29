@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, evaluateOreVeinInRockColumn, evaluateOreVeinBlockCandidate, chooseOreReplacementBlock, getOreVeinProfiles, getEligibleOreVeinProfiles } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
+import { selectRockLayer, evaluateOreProspecting, classifyTerrain, evaluateOreVeinPlacement, evaluateOreVeinInRockColumn, evaluateOreVeinBlockCandidate, resolveOreVeinBlockPlacement, chooseOreReplacementBlock, getOreVeinProfiles, getEligibleOreVeinProfiles } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
 import { createOreVeinShape, sampleOreVeinPlacementChance } from "../packs/behavior_pack/scripts/core/ore-vein-geometry.mjs";
 
 test("rock layer is selected by depth", () => {
@@ -252,7 +252,6 @@ test("TFC prospecting map includes registered ore grades and deposits but exclud
 });
 
 
-import { resolveOreVeinBlockPlacement, evaluateOreVeinBlockCandidate } from "../packs/behavior_pack/scripts/core/geology-service.mjs";
 
 test("ore placement resolver applies geometry chance then weighted host replacement",()=>{
  const column={defaultRock:"granite",layers:[{index:0,minDepth:0,maxDepth:32,maxDepth:32,rock:"granite",blockId:"tfc:rock/raw/granite"}]};
