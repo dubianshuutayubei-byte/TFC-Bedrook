@@ -24,11 +24,9 @@ export function sampleLocalWaterColumn(getBlock,{x,y,z,maxSteps=40}={}){
   let block;try{block=getBlock({x:bx,y:by+step,z:bz});}catch{break;}
   sampled++;if(!isWaterBlock(block)){surfaceKnown=true;break;}surfaceY=by+step;
  }
- if(!surfaceKnown&&sampled>0&&surfaceY===by+limit)surfaceKnown=true;
  for(let step=1;step<=limit;step++){
   let block;try{block=getBlock({x:bx,y:by-step,z:bz});}catch{break;}
   sampled++;if(!isWaterBlock(block)){bottomKnown=true;break;}bottomY=by-step;
  }
- if(!bottomKnown&&bottomY===by-limit)bottomKnown=true;
  return{inWater:true,depth:surfaceY-bottomY+1,surfaceY,bottomY,sampled,surfaceKnown,bottomKnown,complete:surfaceKnown&&bottomKnown};
 }
