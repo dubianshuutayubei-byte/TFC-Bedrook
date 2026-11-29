@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.20",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "tfc:ore_vein_ruby_marble_belt_surface_offset_feature"
+    },
+    "places_feature": "tfc:ore_vein_ruby_marble_belt_scatter_feature",
+    "distribution": {
+      "iterations": 1,
+      "x": 0,
+      "y": {
+        "distribution": "uniform",
+        "extent": [
+          -40,
+          -4
+        ]
+      },
+      "z": 0
+    }
+  }
+}
