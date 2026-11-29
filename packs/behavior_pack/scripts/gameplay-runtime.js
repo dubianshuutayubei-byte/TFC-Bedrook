@@ -18,7 +18,7 @@ import { addCompostInput, advanceComposterState, calculateComposterReadyTicks, c
 import { addBarrelFluid, addBarrelItem, advanceBarrelState, collectBarrelFluid, collectBarrelOutput, createBarrelState, removeBarrelItem, startBarrelJob, toggleBarrelSeal } from "./core/barrel-service.mjs";
 import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armadillo-service.mjs";
 import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
-import { sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
+import { isWaterBlock, sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
 import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
 import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms } from "./core/climate-service.mjs";
@@ -1568,8 +1568,9 @@ function sampleAnimalEnvironment(entity,profile=null){
  try{currentBlock=dimension.getBlock(blockLocation);brightness=currentBlock?.getLightLevel()??null;}catch{}
  try{groundBlock=dimension.getBlock({x:blockLocation.x,y:blockLocation.y-1,z:blockLocation.z});}catch{}
  const currentId=currentBlock?.typeId??"";
- const aquaticColumn=profile?.placement==="in_water"?sampleLocalWaterColumn(position=>dimension.getBlock(position),blockLocation):{inWater:false,depth:0,surfaceY:null,bottomY:null,sampled:0};
- const inWater=aquaticColumn.inWater||currentBlock?.isLiquid===true||currentId==="minecraft:water"||currentId==="minecraft:flowing_water";
+ const aquaticColumn=profile?.placement==="in_water"?sampleLocalWaterColumn(position=>dimension.getBlock(position),blockLocation):{inWater:false,depth:0,surfaceY:null,bottomY:null,sampled:0,complete:true};
+ // Aquatic placement uses only observed water. An unavailable block read is unknown, not dry.
+ const inWater=profile?.placement==="in_water"?(aquaticColumn.inWater?true:aquaticColumn.complete?false:null):isWaterBlock(currentBlock);
  const validSpawnGround=!!groundBlock&&!groundBlock.isAir&&!groundBlock.isLiquid;
  const onGround=validSpawnGround&&!inWater;
  const terrain=/mountain|windswept|peaks|highlands/.test(biomeId)?"highlands":/plains|savanna/.test(biomeId)?"plains":/forest|taiga|jungle/.test(biomeId)?"forest":"other";
@@ -1590,7 +1591,7 @@ function validateNaturalFaunaSpawn(event){
    if(!entity.isValid())return;
    const environment=sampleAnimalEnvironment(entity,official);
    const result=evaluateOfficialFaunaHabitat(official,environment);
-   const placementFailure=(official.placement==="in_water"&&environment.inWater!==true)||(official.placement==="on_ground"&&environment.onGround!==true);
+   const placementFailure=(official.placement==="in_water"&&environment.inWater===false)||(official.placement==="on_ground"&&environment.onGround!==true);
    // A measured hard failure is conclusive even when a separate measurement is unavailable.
    if(placementFailure||result.failures.length){entity.remove();return;}
    // The source chance roll is independent of unavailable habitat measurements.
