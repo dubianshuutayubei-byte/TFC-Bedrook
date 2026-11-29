@@ -198,13 +198,14 @@ test("crop expiry accumulates while growth is blocked, continues after maturity,
 
 test("crop NPK uptake is limited by soil stock and lifetime demand",()=>{
  const profile={nutrientDemand:{nitrogen:100,phosphorus:20},nutrientEffects:{nitrogen:-1,phosphorus:-0.2,potassium:0.3}};
- const first=advanceCropNutrientCycle({nitrogen:10,phosphorus:100,potassium:10},profile,28,0.25);
+ const first=advanceCropNutrientCycle({nitrogen:10,phosphorus:100,potassium:10},profile,30,0.25);
  assert.equal(first.consumed.nitrogen,10);
  assert.ok(first.consumed.phosphorus>0);
  assert.equal(first.soil.nitrogen,0);
  assert.equal(first.absorbed.nitrogen,10);
  assert.ok(first.soil.potassium>10);
- const second=advanceCropNutrientCycle(first.soil,profile,288,1,first.absorbed);
+ const refertilized=applyFertilizer(first.soil,{nitrogen:100});
+ const second=advanceCropNutrientCycle(refertilized,profile,288,1,first.absorbed);
  assert.equal(second.absorbed.nitrogen,100);
  assert.equal(second.consumed.nitrogen,90);
  assert.equal(second.absorbed.phosphorus,20);
