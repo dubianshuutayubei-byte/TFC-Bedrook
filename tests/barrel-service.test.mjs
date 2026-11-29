@@ -164,6 +164,29 @@ test("all official TFC tannin log woods and wood blocks produce tannin",()=>{
  }
 });
 
+test("all hide sizes support official water preparation and tannin conversion",()=>{
+ const sizes=[
+  {size:"small",water:300,tannin:300,leather:1},
+  {size:"medium",water:400,tannin:400,leather:2},
+  {size:"large",water:500,tannin:500,leather:3}
+ ];
+ for(const entry of sizes){
+  const preparedInput=createBarrelState({item:{id:"tfc:"+entry.size+"_scraped_hide",amount:1},fluidId:"tfc:water",fluidAmount:entry.water,sealed:true});
+  const preparedStart=startBarrelJob(preparedInput,100);
+  assert.equal(preparedStart.recipe.id,"tfc:"+entry.size+"_prepared_hide");
+  const prepared=advanceBarrelState(preparedStart.state,7300);
+  assert.equal(prepared.output.id,"tfc:"+entry.size+"_prepared_hide");
+  assert.equal(prepared.fluidAmount,0);
+  const tanningInput=createBarrelState({item:prepared.output,fluidId:"tfc:tannin",fluidAmount:entry.tannin,sealed:true});
+  const tanningStart=startBarrelJob(tanningInput,1000);
+  assert.equal(tanningStart.recipe.id,"tfc:"+entry.size+"_leather");
+  const leather=advanceBarrelState(tanningStart.state,8200);
+  assert.equal(leather.output.id,"minecraft:leather");
+  assert.equal(leather.output.amount,entry.leather);
+  assert.equal(leather.fluidAmount,0);
+ }
+});
+
 test("official TFC barrel durations use the 1200-tick game-hour scale",()=>{
  const cases=[
   [{item:{id:"tfc:raw_meat",amount:1},fluidId:"tfc:brine",fluidAmount:125,sealed:true},"tfc:brine_food",3600],
@@ -187,6 +210,7 @@ test("barrel recipe durations match TFC hour timing",()=>{
  assert.equal(byId["tfc:jute_fiber"],7200);
  assert.equal(byId["tfc:sugar"],7200);
  assert.equal(byId["tfc:tannin_oak"],7200);
+ for(const size of ["small","medium","large"]){assert.equal(byId["tfc:"+size+"_prepared_hide"],7200);assert.equal(byId["tfc:"+size+"_leather"],7200);}
  assert.equal(byId["tfc:soak_papyrus"],7200);
 });
 
