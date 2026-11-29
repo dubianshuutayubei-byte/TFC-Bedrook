@@ -161,7 +161,7 @@ export function advanceCropNutrientCycle(soilInput, profile = {}, elapsedHours =
     totalRequired += need;
     totalAvailable += Math.min(stock, capacity);
   }
-  const satisfaction = totalRequired > 0 ? clamp(totalConsumed / totalRequired, 0, 1) : 0;
+  const satisfaction = totalRequired > 0 ? clamp(totalConsumed / totalRequired, 0, 1) : 1;
   // Positive profile effects replenish soil; negative effects are represented by demand/uptake above.
   for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
     const supplied = Math.max(0, finiteOr(effects[nutrient], 0)) * growth * multiplier * satisfaction;
