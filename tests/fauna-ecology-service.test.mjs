@@ -98,3 +98,13 @@ test("prey flee response is bounded to the local threat radius and shares the sa
   assert.match(implementation, /entity\.applyKnockback/, "prey must have a flee response");
   assert.match(implementation, /now-lastAction<100/, "flee response must share the per-animal action throttle");
 });
+
+
+test("crocodile ecology includes every official custom freshwater fish prey species", () => {
+  const fishCatalog = JSON.parse(readFileSync(new URL("../packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json", import.meta.url), "utf8"));
+  const crocodilePrey = new Set(getFaunaPrey("crocodile"));
+  for (const fish of fishCatalog.entries.filter(entry => entry.id !== "salmon")) {
+    assert.ok(crocodilePrey.has(fish.id), `Crocodile ecology must include ${fish.id}`);
+    assert.ok(getFaunaPredators(fish.id).includes("crocodile"), `${fish.id} must resolve crocodile as a threat`);
+  }
+});
