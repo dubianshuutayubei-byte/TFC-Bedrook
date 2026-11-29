@@ -150,6 +150,9 @@ const ANIMAL_PROFILES={
  "tfc:leopard_seal":{speciesId:"leopard_seal",displayName:"ヒョウアザラシ",requiredFamiliarity:0,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon"],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:8,thirstPerDay:0,healthLossPerDay:0,archetype:"leopard_seal"},
  "tfc:pond_turtle":{speciesId:"pond_turtle",displayName:"池のカメ",requiredFamiliarity:0,customBreeding:false,feedItems:["tfc:food/dried_kelp","tfc:food/dried_seaweed"],grazeBlocks:[],kind:"amphibian",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"turtle"},
 };
+const FAUNA_ENTITY_TYPE_BY_SPECIES=Object.freeze(Object.fromEntries(
+ Object.entries(ANIMAL_PROFILES).map(([entityType,profile])=>[profile.speciesId??entityType.replace(/^tfc:/,""),entityType])
+));
 const inv=p=>p.getComponent("minecraft:inventory")?.container;
 function count(p,id){const c=inv(p);if(!c)return 0;let n=0;for(let i=0;i<c.size;i++){const s=c.getItem(i);if(s?.typeId===id)n+=s.amount;}return n;}
 function take(p,id,n){const c=inv(p);if(!c||count(p,id)<n)return false;for(let i=0;i<c.size&&n>0;i++){const s=c.getItem(i);if(!s||s.typeId!==id)continue;const k=Math.min(n,s.amount);if(k===s.amount)c.setItem(i,undefined);else{s.amount-=k;c.setItem(i,s);}n-=k;}return n===0;}
@@ -1314,17 +1317,31 @@ function layAnimalEgg(entity,state,profile,currentDay){
 }
 function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay){
  const species=profile.speciesId??entity.typeId.replace(/^tfc:/,"");
- const now=system.currentTick;
- const lastAction=Number(entity.getDynamicProperty("tfc:ecology_action_at")??-100000);
+ const preySpecies=getFaunaPrey(species),predators=getFaunaPredators(species);
+ if(!preySpecies.length&&!predators.length)return state;
+ const now=system.currentTick,lastAction=Number(entity.getDynamicProperty("tfc:ecology_action_at")??-100000);
  if(now-lastAction<100)return state;
+ // One bounded local query serves both hunting and fleeing; avoid one API scan per species.
+ let nearby=[];
+ try{nearby=entity.dimension.getEntities({location:entity.location,maxDistance:5});}
+ catch(error){console.warn("[TFC-Bedrook] fauna local ecology query unavailable:",error);return state;}
+ const bySpecies=new Map();
+ for(const candidate of nearby){
+  if(candidate.id===entity.id)continue;
+  const candidateProfile=ANIMAL_PROFILES[candidate.typeId];
+  const candidateSpecies=candidateProfile?.speciesId??candidate.typeId?.replace(/^tfc:/,"");
+  if(!candidateSpecies)continue;
+  if(!bySpecies.has(candidateSpecies))bySpecies.set(candidateSpecies,[]);
+  bySpecies.get(candidateSpecies).push(candidate);
+ }
+ const distanceSquared=(candidate)=>{
+  const dx=candidate.location.x-entity.location.x,dy=candidate.location.y-entity.location.y,dz=candidate.location.z-entity.location.z;
+  return dx*dx+dy*dy+dz*dz;
+ };
  // Hungry predators make a short-range strike; no pathfinding or world-wide entity scan.
- const preySpecies=getFaunaPrey(species);
  if(preySpecies.length&&state.hunger>=40){
   for(const prey of preySpecies){
-   const preyType=Object.keys(ANIMAL_PROFILES).find(id=>ANIMAL_PROFILES[id].speciesId===prey);
-   if(!preyType)continue;
-   let candidates=[];try{candidates=entity.dimension.getEntities({type:preyType,location:entity.location,maxDistance:1.8});}catch{}
-   const target=candidates.find(candidate=>candidate.id!==entity.id);
+   const target=(bySpecies.get(prey)??[]).find(candidate=>distanceSquared(candidate)<=1.8*1.8);
    if(!target)continue;
    try{
     const damaged=target.applyDamage(3);
@@ -1338,22 +1355,16 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay){
   }
  }
  // Prey use a brief knockback when a listed predator is close; throttled per entity.
- const predators=getFaunaPredators(species);
- if(predators.length){
-  for(const predator of predators){
-   const predatorType=Object.keys(ANIMAL_PROFILES).find(id=>ANIMAL_PROFILES[id].speciesId===predator);
-   if(!predatorType)continue;
-   let threats=[];try{threats=entity.dimension.getEntities({type:predatorType,location:entity.location,maxDistance:5});}catch{}
-   const threat=threats.find(candidate=>candidate.id!==entity.id);
-   if(!threat)continue;
-   try{
-    const dx=entity.location.x-threat.location.x,dz=entity.location.z-threat.location.z;
-    const length=Math.hypot(dx,dz)||1;
-    entity.applyKnockback({x:(dx/length)*0.55,z:(dz/length)*0.55},0.12);
-    entity.setDynamicProperty("tfc:ecology_action_at",now);
-   }catch(error){console.warn("[TFC-Bedrook] fauna flee response unavailable:",species,predator,error);}
-   break;
-  }
+ for(const predator of predators){
+  const threat=(bySpecies.get(predator)??[]).find(candidate=>distanceSquared(candidate)<=5*5);
+  if(!threat)continue;
+  try{
+   const dx=entity.location.x-threat.location.x,dz=entity.location.z-threat.location.z;
+   const length=Math.hypot(dx,dz)||1;
+   entity.applyKnockback({x:(dx/length)*0.55,z:(dz/length)*0.55},0.12);
+   entity.setDynamicProperty("tfc:ecology_action_at",now);
+  }catch(error){console.warn("[TFC-Bedrook] fauna flee response unavailable:",species,predator,error);}
+  break;
  }
  return state;
 }
