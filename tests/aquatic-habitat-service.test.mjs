@@ -45,3 +45,14 @@ test("failed block reads mark a water column incomplete instead of treating part
  assert.equal(sample.bottomKnown,true);
  assert.equal(sample.complete,false);
 });
+
+test("unavailable center and neighbor blocks remain unknown, not dry land or a measured boundary",()=>{
+ const center=sampleLocalWaterColumn(()=>undefined,{x:0,y:64,z:0});
+ assert.equal(center.complete,false);
+ assert.equal(center.surfaceKnown,false);
+ const neighbor=sampleLocalWaterColumn(({y})=>y===64?{typeId:"minecraft:water"}:undefined,{x:0,y:64,z:0});
+ assert.equal(neighbor.inWater,true);
+ assert.equal(neighbor.complete,false);
+ assert.equal(neighbor.surfaceKnown,false);
+ assert.equal(neighbor.bottomKnown,false);
+});
