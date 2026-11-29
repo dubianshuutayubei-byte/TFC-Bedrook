@@ -901,3 +901,11 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - ore-drop-service.mjs は公式鉱脈replacement出力を鉱石アイテムIDへ変換。poor/normal/richの区別、宝石鉱石の未加工鉱石アイテム、鉱床ブロックの自己ドロップ、bituminous coal/lignite/haliteの特殊ドロップを扱う。
 - gameplay-runtime.js の playerBreakBlock から採掘ドロップを生成。haliteは塩粉1～3個。
 - アイコンは既存の石テクスチャを暫定使用。専用鉱石・粉末・宝石アイコン、道具適性/幸運/シルクタッチ、採掘速度、耐久消費は未実装。ゲーム内での採掘動作は未検証。
+
+
+## TFC鉱石の加熱・溶融量プロファイル（2026-11-29）
+- 公式TFC 1.21.x HeatRecipes.java の addOres() に基づき、12種の金属系鉱石について加熱時の溶融金属量を実装。
+- 小型鉱石ブロック=10mB、貧鉱=15mB、普通鉱=25mB、富鉱=35mB。温度は対応金属の公式 metals.json meltTemperatureC を参照。
+- getOreHeatingProfile() と getOreHeatingProfiles() を追加。合計48通りの鉱石×入力形態を検証するテストを追加。
+- 現段階はレシピ計算データのみ。Bedrockのるつぼ/液体容量/鋳型/金属流体へのランタイム接続は未実装。JavaのFluidStackとBedrock側の表現差も残る。
+- 公式参照: https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/data/java/net/dries007/tfc/data/recipes/HeatRecipes.java

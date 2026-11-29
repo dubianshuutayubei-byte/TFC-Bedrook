@@ -60,3 +60,48 @@ export function getOreBlockDropItemId(blockId){
  const gradeMatch=key.match(/^(poor|normal|rich)_(.+)$/);
  return gradeMatch?getOreDropItemId(gradeMatch[2],gradeMatch[1]):getOreDropItemId(key);
 }
+
+
+const ORE_HEATING_OUTPUT_MB=Object.freeze({
+ small_ore_block:10,
+ poor:15,
+ normal:25,
+ rich:35
+});
+
+/**
+ * Resolve TFC 1.21.x heating output for a graded ore.
+ * sourceKind is "small_ore_block", "poor", "normal", or "rich".
+ * Amounts and melt temperature mirror HeatRecipes.addOres / metal profiles.
+ */
+export function getOreHeatingProfile(oreId,sourceKind,metalDatabase){
+ const ore=getOreProcessingProfile(oreId);
+ if(!ore||ore.type!=="graded")return null;
+ const kind=String(sourceKind??"").toLowerCase();
+ const amountMb=ORE_HEATING_OUTPUT_MB[kind];
+ if(amountMb===undefined)return null;
+ if(!metalDatabase||!Array.isArray(metalDatabase.metals))throw new TypeError("metalDatabase.metals is required");
+ const metal=metalDatabase.metals.find(entry=>entry.id===ore.metal);
+ if(!metal||!Number.isFinite(Number(metal.meltTemperatureC)))return null;
+ return Object.freeze({
+  oreId:ore.id,
+  metalId:ore.metal,
+  sourceKind:kind,
+  fluidId:"tfc:metal/"+ore.metal,
+  amountMb,
+  temperatureC:Number(metal.meltTemperatureC)
+ });
+}
+
+/** Returns all four official heating profiles for every metal-bearing ore. */
+export function getOreHeatingProfiles(metalDatabase){
+ const results=[];
+ for(const ore of ORE_DATA.ores){
+  if(ore.type!=="graded")continue;
+  for(const sourceKind of Object.keys(ORE_HEATING_OUTPUT_MB)){
+   const profile=getOreHeatingProfile(ore.id,sourceKind,metalDatabase);
+   if(profile)results.push(profile);
+  }
+ }
+ return results;
+}

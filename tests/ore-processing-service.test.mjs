@@ -65,3 +65,28 @@ test("ore block identifiers resolve to the correct source ore item drop",()=>{
  assert.equal(getOreBlockDropItemId("tfc:rock/raw/granite"),null);
  assert.equal(getOreBlockDropItemId("tfc:ore/poor_native_copper"),null);
 });
+
+
+import { readFileSync } from "node:fs";
+import { getOreHeatingProfile, getOreHeatingProfiles } from "../packs/behavior_pack/scripts/core/ore-processing-service.mjs";
+const metalDatabase=JSON.parse(readFileSync(new URL("../packs/behavior_pack/data/metals.json",import.meta.url),"utf8"));
+
+test("official TFC ore heating yields match small/poor/normal/rich source values",()=>{
+ assert.deepEqual(
+  ["small_ore_block","poor","normal","rich"].map(kind=>getOreHeatingProfile("native_copper",kind,metalDatabase).amountMb),
+  [10,15,25,35]
+ );
+ assert.equal(getOreHeatingProfile("native_copper","normal",metalDatabase).fluidId,"tfc:metal/copper");
+ assert.equal(getOreHeatingProfile("native_copper","normal",metalDatabase).temperatureC,1080);
+ assert.equal(getOreHeatingProfile("hematite","rich",metalDatabase).metalId,"cast_iron");
+ assert.equal(getOreHeatingProfile("hematite","rich",metalDatabase).temperatureC,1535);
+ assert.equal(getOreHeatingProfile("gypsum","normal",metalDatabase),null);
+ assert.equal(getOreHeatingProfile("native_copper","excellent",metalDatabase),null);
+});
+
+test("all 12 metal-bearing ores expose four heating yield profiles",()=>{
+ const profiles=getOreHeatingProfiles(metalDatabase);
+ assert.equal(profiles.length,48);
+ assert.equal(new Set(profiles.map(x=>x.oreId+":"+x.sourceKind)).size,48);
+ assert.ok(profiles.every(x=>x.amountMb>0&&x.temperatureC>0&&x.fluidId.startsWith("tfc:metal/")));
+});
