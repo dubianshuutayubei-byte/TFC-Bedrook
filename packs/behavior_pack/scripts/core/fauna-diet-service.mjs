@@ -276,6 +276,10 @@ export function getFaunaDietItems(species) {
  return [...items];
 }
 
+export function hasFaunaDiet(species) {
+ return Object.hasOwn(DIETS, String(species));
+}
+
 export function hasFaunaDietItem(species, itemId) {
  return (DIETS[String(species)] ?? []).includes(String(itemId));
 }
