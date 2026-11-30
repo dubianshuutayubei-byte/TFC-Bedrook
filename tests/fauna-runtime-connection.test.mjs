@@ -356,3 +356,27 @@ test("manual watering refunds the filled vessel when animal state persistence fa
  assert.ok(watering.indexOf("saveAnimal(entity,wateredState)")<watering.indexOf('give(player,"tfc:fired_vessel",1)'));
  assert.match(watering,/if\(!saveAnimal\(entity,wateredState\)\)\{give\(player,"tfc:water_vessel",1\);/);
 });
+
+test("passive animal hydration is persisted before the tick can finish",()=>{
+ const start=runtime.indexOf("function animalTick(entity)");
+ const end=runtime.indexOf("\nfunction ",start+20);
+ const tick=runtime.slice(start,end);
+ assert.match(tick,/if\(waterNearby&&state\.thirst>0\)\{const wateredState=waterAnimal\(state,1\.5\);if\(saveAnimal\(entity,wateredState\)\)state=wateredState/);
+});
+test("grass grazing persists the feeding benefit before changing the forage block",()=>{
+ const start=runtime.indexOf("function animalTick(entity)");
+ const end=runtime.indexOf("\nfunction ",start+20);
+ const tick=runtime.slice(start,end);
+ const save=tick.indexOf("if(saveAnimal(entity,fedState))");
+ const mutate=tick.indexOf('forage.setType("minecraft:dirt")');
+ assert.ok(save>=0&&mutate>save);
+ assert.match(tick,/if\(!saveAnimal\(entity,previousState\)\)console\.warn\("\[TFC-Bedrook\] forage rollback failed/);
+});
+test("ground forage persists nutrition before advancing its cooldown",()=>{
+ const start=runtime.indexOf("function animalTick(entity)");
+ const end=runtime.indexOf("\nfunction ",start+20);
+ const tick=runtime.slice(start,end);
+ const save=tick.indexOf("if(saveAnimal(entity,groundFedState))");
+ const cooldown=tick.indexOf('entity.setDynamicProperty("tfc:ground_forage_at",forageNow)');
+ assert.ok(save>=0&&cooldown>save);
+});
