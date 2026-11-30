@@ -24,7 +24,7 @@ test("grazing clamps hunger at zero",()=>{
 test("runtime grazing consumes one nearby forage block only when hungry",()=>{
   assert.match(runtime,/if\(state\.hunger>=25&&forageCandidates\.length&&forageNow-lastGraze>=1200\)/);
   assert.match(runtime,/if\(\(needsWater\|\|\(needsFood\&\&hasLocalFoodSource\)\)\&\&forageNow-lastForageScan>=200\)/,"animals without a current need or local food source must skip the 27-block scan");
-  assert.match(runtime,/Avoid 27 block reads per animal when both hunger and thirst are already satisfied/);
+  assert.match(runtime,/Aquatic fauna without terrestrial thirst or forage profiles skip all 27 block reads/);
   assert.match(runtime,/forageNow-lastForageScan>=200/);
   assert.match(runtime,/forage\.setType\("minecraft:dirt"\)/);
   assert.match(runtime,/forage\.setType\("minecraft:air"\)/);
