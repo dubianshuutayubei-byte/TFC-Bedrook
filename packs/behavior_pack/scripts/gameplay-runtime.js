@@ -517,7 +517,7 @@ function spawnRecoverableDrop(block,stack,token){
  const entity=block.dimension.spawnItem(stack,block.location);
  if(!entity)return false;
  try{entity.addTag(token);return true;}
- catch(error){console.warn("[TFC-Bedrook] spawned drop could not be tagged:",token,error);return false;}
+ catch(error){try{entity.remove();}catch{}console.warn("[TFC-Bedrook] spawned drop could not be tagged:",token,error);return false;}
 }
 function dropBatchId(raw,key){
  if(typeof raw?._dropBatchId==="string"&&raw._dropBatchId.length>0)return raw._dropBatchId;
@@ -887,7 +887,9 @@ function advanceBarrelFoodFreshness(state,block,nowTick){
 }
 function barrelTick(block){
  try{
-  const key=barrelKey(block),now=world.getAbsoluteTime(),state=createBarrelState(readWorldState(key,{}));
+  const key=barrelKey(block);
+  if(containerInteractionLocks.has(key))return;
+  const now=world.getAbsoluteTime(),state=createBarrelState(readWorldState(key,{}));
   const freshnessChanged=advanceBarrelFoodFreshness(state,block,now);
   const next=state.job?advanceBarrelState(state,now):state;
   if(freshnessChanged||next.job!==state.job)writeWorldState(key,next);
