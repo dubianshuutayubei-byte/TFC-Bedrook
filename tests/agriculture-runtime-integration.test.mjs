@@ -124,3 +124,18 @@ test("crop growth commits through a recoverable write-ahead journal and advances
  assert.match(commit,/if\(!writeWorldState\(stateKey,value\)\)return false/);
  assert.match(commit,/journal\.createUpper/);
 });
+
+
+test("fertilizer is refunded when soil persistence fails",()=>{
+ assert.match(runtime,/if\(!writeWorldState\(soilKey\(block\),nextSoil\)\)\{const refunded=give\(player,held\.typeId,1\)/);
+ assert.match(runtime,/土壌保存に失敗したため肥料を返却しました/);
+ assert.match(runtime,/土壌保存と肥料返却に失敗しました/);
+});
+
+test("crop journal recovery can finish an upper-half write after a partial block update",()=>{
+ const start=runtime.indexOf("function applyCropTickJournal(block,journal){");
+ const end=runtime.indexOf("\nfunction cropTick(block)",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/if\(upper\?\.isAir\)upper\.setType\("tfc:crop"\)/);
+ assert.match(section,/if\(upper\?\.typeId!=="tfc:crop"\)return false;[\s\S]*?upper\.setPermutation/);
+});
