@@ -448,7 +448,7 @@ test("male breeding increments the shared livestock use counter by five as in Ja
  const section=runtime.slice(start,end);
  assert.match(section,/recordBreedingUse\(\{\.\.\.other,lastBreedAt:breedingTime\},breedingTime/);
  assert.match(section,/recordBreedingUse\(\{\.\.\.other,lastBreedAt:breedingTime\},breedingTime/);
- assert.match(section,/recordBreedingUse\(other,breedingTime/,"male breeding must add five uses through the shared service");
+ assert.match(section,/recordBreedingUse\(\{\.\.\.other,lastBreedAt:breedingTime\},breedingTime/,"male breeding must add five uses through the shared service");
  assert.match(section,/useCost:5/,"male breeding must add five uses");
  assert.doesNotMatch(section,/recordBreedingUse\(started\.animal/,"pregnant female must not gain breeding uses");
 });
