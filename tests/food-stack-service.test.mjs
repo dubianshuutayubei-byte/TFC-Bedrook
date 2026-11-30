@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { advanceStackFreshness, readStackFreshness, readStackPreservation, writeStackFreshness } from "../packs/behavior_pack/scripts/core/food-stack-service.mjs";
+import { advanceStackFreshness, copyStackFreshnessForSplit, mergeStackFreshness, readStackFreshness, readStackPreservation, writeStackFreshness } from "../packs/behavior_pack/scripts/core/food-stack-service.mjs";
 
 test("freshness metadata stays with the stack lore and preserves unrelated lore",()=>{
  const lore=writeStackFreshness(["品質: 上質"],72.4,1200);
@@ -42,4 +42,27 @@ test("barrel traits are translated into food preservation methods",()=>{
  assert.equal(readStackPreservation(["§0TFCBARRELTRAITS:[\"brined\"]"]),"salted");
  assert.equal(readStackPreservation(["§0TFCBARRELTRAITS:[\"pickled\"]"]),"pickled");
  assert.equal(readStackPreservation([]),"none");
+});
+
+test("split food stacks retain identical freshness metadata",()=>{
+ const source=writeStackFreshness(["品質: 上質"],61.5,1200);
+ const split=copyStackFreshnessForSplit(source,8400,{temperatureC:20,baseDecayPerHour:10});
+ assert.equal(readStackFreshness(split.firstLore).freshness,readStackFreshness(split.secondLore).freshness);
+ assert.equal(readStackFreshness(split.firstLore).lastTick,8400);
+ assert.ok(split.firstLore.includes("品質: 上質"));
+});
+test("merge freshness is amount-weighted and rejects different preservation",()=>{
+ const fresh=writeStackFreshness([],100,72000),aged=writeStackFreshness([],50,72000);
+ const merged=mergeStackFreshness(fresh,3,aged,1,72000);
+ assert.equal(merged.ok,true);
+ assert.equal(merged.freshness,87.5);
+ const brined=writeStackFreshness(['§0TFCBARRELTRAITS:["brined"]'],80,72000);
+ assert.equal(mergeStackFreshness(fresh,1,brined,1,72000).reason,"different_preservation");
+});
+test("freshness clock never moves backwards",()=>{
+ const source=writeStackFreshness([],80,9000);
+ const result=advanceStackFreshness(source,1000,{temperatureC:20,baseDecayPerHour:10});
+ assert.equal(result.elapsedTicks,0);
+ assert.equal(readStackFreshness(result.lore).lastTick,9000);
+ assert.equal(result.food.freshness,80);
 });
