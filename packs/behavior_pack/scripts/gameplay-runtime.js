@@ -1551,7 +1551,9 @@ async function animalInteract(player,entity){
  if(!isHungry){player.sendMessage("§e前回の給餌から24時間が経過していません。");return;}
  if(!take(player,held.typeId,1))return;
  let healPercent=0;try{const hp=entity.getComponent("minecraft:health");if(hp&&hp.effectiveMax>0)healPercent=100/hp.effectiveMax;}catch{}
- state=feedAnimal(state,6,healPercent,{currentDay,currentTime,adultFamiliarityCap:profile.familiarityCap??100});saveAnimal(entity,state);
+ const fedState=feedAnimal(state,6,healPercent,{currentDay,currentTime,adultFamiliarityCap:profile.familiarityCap??100});
+ if(!saveAnimal(entity,fedState)){give(player,held.typeId,1);player.sendMessage("§e動物データを保存できなかったため、餌を返しました。");return;}
+ state=fedState;
  player.sendMessage("§a餌を与えました。なつき度: "+Math.floor(state.familiarity));
 }
 
