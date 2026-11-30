@@ -1638,7 +1638,12 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbyS
     const predationState={...state,hunger:Math.max(0,state.hunger-18)};
     if(!saveAnimal(entity,predationState)){console.warn("[TFC-Bedrook] predation deferred: hunter state save failed");return state;}
     state=predationState;
-    target.applyDamage(3);
+    const damageApplied=target.applyDamage(3);
+    if(damageApplied!==true){
+     if(!saveAnimal(entity,previousState))console.warn("[TFC-Bedrook] predation rollback deferred: target rejected damage and hunter state restore failed");
+     state=previousState;
+     continue;
+    }
     try{entity.setDynamicProperty("tfc:ecology_action_at",now);}catch(error){console.warn("[TFC-Bedrook] predation cooldown unavailable:",error);}
     return state;
    }catch(error){
