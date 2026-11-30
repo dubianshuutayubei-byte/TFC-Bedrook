@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getFaunaPrey } from "../packs/behavior_pack/scripts/core/fauna-ecology-service.mjs";
+import { getFaunaGroundForageProfile } from "../packs/behavior_pack/scripts/core/fauna-ground-forage-service.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const folder=join(root,"packs/behavior_pack/entities");
@@ -522,4 +523,11 @@ test("dropped-food runtime checks official diet membership without allocating co
  assert.doesNotMatch(handler,/getFaunaDietItems\(/);
  assert.equal(hasFaunaDiet("cow"),true);
  assert.equal(hasFaunaDiet("unlisted_species"),false);
+});
+
+test("unknown and prototype-key fauna do not resolve ground-forage profiles",()=>{
+ for(const species of ["unknown_species","toString","constructor","__proto__"]){
+  assert.equal(getFaunaGroundForageProfile(species),null,species);
+ }
+ assert.ok(getFaunaGroundForageProfile("chicken"));
 });
