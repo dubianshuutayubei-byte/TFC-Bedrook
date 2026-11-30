@@ -182,20 +182,25 @@ function give(p,id,n=1){
 function fillWaterVessel(player,block){
  if(!player||!block)return;
  if(block.typeId!=="minecraft:water"&&block.typeId!=="minecraft:flowing_water"){player.sendMessage("§c水源に向けて土器を使ってください。");return;}
- if(!take(player,"tfc:fired_vessel",1)){player.sendMessage("§c空の焼成土器が必要です。");return;}
  let oceanWater=false;
  try{const biomeId=String(block.dimension.getBiome(block.location).id);oceanWater=/(?:^|:)(?:deep_)?(?:cold_|lukewarm_|warm_|frozen_)?ocean$/.test(biomeId);}catch{}
- if(oceanWater){give(player,"tfc:salt_water_vessel",1);player.sendMessage("§b海水を土器に汲みました。樽で酢と9:1の割合で混ぜると塩水（ブライン）になります。");}
- else{give(player,"tfc:water_vessel",1);player.sendMessage("§b淡水を土器に汲みました。飲むと水分が回復します。");}
+ const output=oceanWater?"tfc:salt_water_vessel":"tfc:water_vessel";
+ if(count(player,"tfc:fired_vessel")<1){player.sendMessage("§c空の焼成土器が必要です。");return;}
+ if(!give(player,output,1)){player.sendMessage("§c水入り土器を受け取れませんでした。空の土器は消費していません。");return;}
+ if(!take(player,"tfc:fired_vessel",1)){take(player,output,1);player.sendMessage("§c空の土器を取り出せませんでした。");return;}
+ if(oceanWater)player.sendMessage("§b海水を土器に汲みました。樽で酢と9:1の割合で混ぜると塩水（ブライン）になります。");
+ else player.sendMessage("§b淡水を土器に汲みました。飲むと水分が回復します。");
 }
 function drinkWaterVessel(player){
  if(!player||player.typeId!=="minecraft:player")return;
  const state=deserializePlayerState(String(player.getDynamicProperty(STATE_KEY)??""));
  const result=consumeFood(state,{freshness:100,hydration:35,nutrition:{}});
  if(!result.consumed)return;
- if(!take(player,"tfc:water_vessel",1)){player.sendMessage("§c水入り土器を手に持ってください。");return;}
- player.setDynamicProperty(STATE_KEY,serializePlayerState(result.playerState));
- give(player,"tfc:fired_vessel",1);
+ if(count(player,"tfc:water_vessel")<1){player.sendMessage("§c水入り土器を手に持ってください。");return;}
+ if(!give(player,"tfc:fired_vessel",1)){player.sendMessage("§c空の土器を受け取れませんでした。水入り土器は消費していません。");return;}
+ if(!take(player,"tfc:water_vessel",1)){take(player,"tfc:fired_vessel",1);player.sendMessage("§c水入り土器を取り出せませんでした。");return;}
+ try{player.setDynamicProperty(STATE_KEY,serializePlayerState(result.playerState));}
+ catch(error){give(player,"tfc:water_vessel",1);take(player,"tfc:fired_vessel",1);console.warn("[TFC-Bedrook] hydration state save failed:",error);player.sendMessage("§c水分状態を保存できませんでした。処理を取り消しました。");return;}
  player.sendMessage("§b水を飲みました。水分 +35。空の土器が戻りました。");
 }
 function mixDough(player){
@@ -203,9 +208,10 @@ function mixDough(player){
  const held=inv(player)?.getItem(player.selectedSlotIndex);
  if(held?.typeId!=="tfc:flour"){player.sendMessage("§e小麦粉を手に持って使ってください。");return;}
  if(count(player,"tfc:water_vessel")<1){player.sendMessage("§c水入り土器が必要です。");return;}
- if(!take(player,"tfc:flour",1)){player.sendMessage("§c小麦粉を取り出せませんでした。");return;}
- if(!take(player,"tfc:water_vessel",1)){give(player,"tfc:flour",1);player.sendMessage("§c水入り土器を取り出せませんでした。小麦粉を返却しました。");return;}
- give(player,"tfc:dough",1);give(player,"tfc:fired_vessel",1);
+ if(!give(player,"tfc:dough",1)){player.sendMessage("§c生地を受け取れませんでした。材料は消費していません。");return;}
+ if(!give(player,"tfc:fired_vessel",1)){take(player,"tfc:dough",1);player.sendMessage("§c空の土器を受け取れませんでした。材料は消費していません。");return;}
+ if(!take(player,"tfc:flour",1)){take(player,"tfc:dough",1);take(player,"tfc:fired_vessel",1);player.sendMessage("§c小麦粉を取り出せませんでした。");return;}
+ if(!take(player,"tfc:water_vessel",1)){give(player,"tfc:flour",1);take(player,"tfc:dough",1);take(player,"tfc:fired_vessel",1);player.sendMessage("§c水入り土器を取り出せませんでした。小麦粉を返却しました。");return;}
  player.sendMessage("§a小麦粉と水を混ぜて生地を作りました。空の土器が戻りました。");
 }
 function food(event,params){const p=event?.source;if(!p||p.typeId!=="minecraft:player")return;const s=deserializePlayerState(String(p.getDynamicProperty(STATE_KEY)??""));const itemId=String(params.itemId??"");const freshness=readStackFreshness(event.itemStack?.getLore?.()??[])?.freshness??100;const nutrition=params.category?{[params.category]:Number(params.nutrition??0)}:{};const result=consumeFood(s,{freshness,hydration:Number(params.hydration??0),nutrition});if(!result.consumed){p.sendMessage("§cこの食品は腐敗していて食べられません。");return;}p.setDynamicProperty(STATE_KEY,serializePlayerState(result.playerState));p.sendMessage("§a"+(itemId||"食品")+"の栄養・水分を反映しました。");}
