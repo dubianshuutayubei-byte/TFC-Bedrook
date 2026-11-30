@@ -84,3 +84,7 @@ test("all four official TFC wool-producing mammals are connected, including Bact
  assert.match(camel,/"maxUses":OFFICIAL_LIVESTOCK_LIFECYCLE\.bactrian_camel\.maxUses/);
  assert.match(runtime,/give\(player,"tfc:wool",amount\)/);
 });
+
+test("nest-box egg fertilization excludes dead, unhealthy, and expired livestock",()=>{
+ assert.match(runtime,/if\(!state\.isAlive\|\|state\.health<=0\|\|state\.lifeStage!=="adult"\|\|state\.ageDays<\(profile\?\.adultAgeDays\?\?0\)\|\|state\.familiarity<30\|\|\(state\.oldDay>=0&&currentTime>state\.oldDay\)\|\|lastFedAt<0\|\|currentTime-lastFedAt>1\)continue;/);
+});
