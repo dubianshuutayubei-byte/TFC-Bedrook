@@ -31,3 +31,10 @@ test("sealed container UI reports each stored food's freshness",()=>{
  assert.match(runtime,/食品容器を開封しました/);
  assert.match(runtime,/foodContainerSummary\(container\)/);
 });
+
+test("failed container registry saves are marked dirty and retried on later ticks",()=>{
+ assert.match(runtime,/let trackedFoodContainersDirty=false/);
+ assert.match(runtime,/catch\(error\)\{trackedFoodContainersDirty=true;[\s\S]*return false;\}/);
+ assert.match(runtime,/if\(trackedFoodContainersDirty\)saveTrackedFoodContainers\(\)/);
+ assert.match(runtime,/trackedFoodContainersDirty=true;saveTrackedFoodContainers\(\)/);
+});
