@@ -578,6 +578,7 @@ async function largeVesselInteractUnlocked(player,block){
   .button(state.sealed?"封印を開く":"粘土の封印具で封印")
   .button("閉じる");
  let response;try{response=await form.show(player);}catch{return;}
+ if(block.typeId!=="tfc:large_vessel"){player.sendMessage("§e大型壺が破壊されたため操作を中止しました。");return;}
  if(response.canceled||response.selection===3)return;
  if(response.selection===0){
   if(state.sealed){player.sendMessage("§c先に封印を開いてください。");return;}
@@ -599,6 +600,7 @@ async function largeVesselInteractUnlocked(player,block){
   for(const entry of choices)pick.button(vesselSlotLabel(entry.slot,entry.index));
   pick.button("戻る");
   let selected;try{selected=await pick.show(player);}catch{return;}
+  if(block.typeId!=="tfc:large_vessel"){player.sendMessage("§e大型壺が破壊されたため操作を中止しました。");return;}
   if(selected.canceled||selected.selection>=choices.length)return;
   const chosen=choices[selected.selection],removed=removeLargeVesselItem(state,chosen.index);
   if(!removed.ok)return;
@@ -947,6 +949,7 @@ async function barrelInteractUnlocked(player,block){
   .button("残った液体を回収")
   .button("閉じる");
  let response;try{response=await form.show(player);}catch{player.sendMessage("§c樽の画面を開けませんでした。");return;}
+ if(block.typeId!=="tfc:barrel"){player.sendMessage("§e樽が破壊されたため操作を中止しました。");return;}
  if(response.canceled||response.selection===7)return;
  if(response.selection===0){
   const held=inv(player)?.getItem(player.selectedSlotIndex);
@@ -967,6 +970,7 @@ async function barrelInteractUnlocked(player,block){
   if(available>1){
    const amountForm=new ModalFormData().title("液体の投入量").slider("樽に投入する量 (mB)",1,available,{valueStep:1,defaultValue:available});
    let amountResponse;try{amountResponse=await amountForm.show(player);}catch{player.sendMessage("§c投入量を選択できませんでした。");return;}
+   if(block.typeId!=="tfc:barrel"){player.sendMessage("§e樽が破壊されたため操作を中止しました。");return;}
    if(!amountResponse||amountResponse.canceled)return;
    amount=Math.floor(Number(amountResponse.formValues?.[0]));
   }
