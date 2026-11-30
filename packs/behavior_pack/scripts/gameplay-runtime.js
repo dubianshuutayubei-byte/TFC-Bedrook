@@ -1254,8 +1254,8 @@ function nestBoxTick(block){
     if(!saveAnimal(hatchling,newbornState)){try{hatchling.remove();}catch{}throw new Error("hatchling state save failed; hatch deferred");}
    }else{
     // Repair an existing hatchling before consuming an egg after an interrupted nest save.
-    const restoredState=animalState(hatchling);
-    if(!restoredState||!saveAnimal(hatchling,restoredState))throw new Error("existing hatchling state repair failed; hatch deferred");
+    const restoredState=animalState(hatchling)??createAnimalOffspringState({familiarity:0},egg.species,"unknown",day);
+    if(!saveAnimal(hatchling,restoredState))throw new Error("existing hatchling state repair failed; hatch deferred");
    }
    state={...state,eggs:takeNestBoxEgg(state,egg.id).state.eggs};
   }catch(error){console.warn("[TFC-Bedrook] nest box hatch deferred:",error);}
