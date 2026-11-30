@@ -1195,7 +1195,7 @@ function nearbyBreedingPair(block,entityType){
   const nearby=block.dimension.getEntities({type:entityType,location:block.location,maxDistance:6}),profile=ANIMAL_PROFILES[entityType],currentTime=currentAnimalDay();
   for(const entity of nearby){
    let state=animalState(entity);if(!state)continue;
-   if(state.sex==="unknown"){const originalState=state;state={...state,sex:profile.fixedSex??(Math.random()<0.5?"male":"female")};if(!saveAnimal(entity,state)){state=originalState;player.sendMessage("§e性別データを保存できないため、操作を延期しました。");return;}}
+   if(state.sex==="unknown"){const originalState=state;state={...state,sex:profile.fixedSex??(Math.random()<0.5?"male":"female")};if(!saveAnimal(entity,state)){state=originalState;console.warn("[TFC-Bedrook] nest-box sex initialization deferred: animal state save failed");return false;}}
    const lastFedAt=state.lastFedAt>=0?state.lastFedAt:state.lastFedDay;if(!state.isAlive||state.health<=0||state.lifeStage!=="adult"||state.ageDays<(profile?.adultAgeDays??0)||state.familiarity<30||(state.oldDay>=0&&currentTime>state.oldDay)||lastFedAt<0||currentTime-lastFedAt>1)continue;
    if(state.sex==="male")male=true;
    if(state.sex==="female")female=true;
