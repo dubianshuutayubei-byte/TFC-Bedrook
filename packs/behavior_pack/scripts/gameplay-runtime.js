@@ -9,7 +9,7 @@ import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "
 import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscapeImpulse, getNearestFaunaCandidate } from "./core/fauna-ecology-service.mjs";
-import { getFaunaDietItems } from "./core/fauna-diet-service.mjs";
+import { hasFaunaDiet, hasFaunaDietItem } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, isFaunaSocialSpecies } from "./core/fauna-social-service.mjs";
 import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
 import { getFaunaForageBlocks } from "./core/fauna-forage-service.mjs";
@@ -1552,14 +1552,14 @@ function commitBreedingTransaction(female,male,femaleState,maleState){
  try{female.setDynamicProperty("tfc:breeding_transaction","");return true;}catch(error){console.warn("[TFC-Bedrook] breeding journal cleanup deferred:",error);return false;}
 }
 function consumeDroppedAnimalFood(entity,profile,state){
- const officialDiet=getFaunaDietItems(profile.speciesId);
- const acceptedItems=officialDiet.length?officialDiet:(profile.feedItems??[]);
- if(!acceptedItems.length||state.hunger<25)return state;
+ const hasOfficialDiet=hasFaunaDiet(profile.speciesId);
+ const fallbackItems=hasOfficialDiet?null:(profile.feedItems??[]);
+ if((hasOfficialDiet?false:fallbackItems.length===0)||state.hunger<25)return state;
  try{
   const items=entity.dimension.getEntities({type:"minecraft:item",location:entity.location,maxDistance:1.5});
   for(const dropped of items){
    const stack=dropped.getComponent("minecraft:item")?.itemStack;
-   if(!stack||stack.amount<1||!acceptedItems.includes(stack.typeId))continue;
+   if(!stack||stack.amount<1||!(hasOfficialDiet?hasFaunaDietItem(profile.speciesId,stack.typeId):fallbackItems.includes(stack.typeId)))continue;
    let remainder=null;
    if(stack.amount>1){
     try{remainder=entity.dimension.spawnItem(new ItemStack(stack.typeId,stack.amount-1),dropped.location);if(!remainder)continue;}catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
