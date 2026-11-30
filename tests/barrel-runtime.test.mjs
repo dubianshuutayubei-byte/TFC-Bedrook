@@ -49,3 +49,13 @@ test("barrel output, input and fluid collection restore state when delivery fail
  assert.match(runtime,/if\(!deliverBarrelStack\(player,stack\)\)\{writeWorldState\(key,state\)/);
  assert.match(runtime,/if\(!deliverBarrelStack\(player,vessel\)\)\{writeWorldState\(key,state\)/);
 });
+
+test("barrel-stored food freshness advances even when no processing job is active",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ assert.match(runtime,/function advanceBarrelFoodFreshness\(state,block,nowTick\)/);
+ assert.match(runtime,/for\(const item of \[state\.item,state\.output\]\)/);
+ assert.match(runtime,/item\.freshnessTick=nowTick/);
+ assert.match(runtime,/baseDecayPerHour:FOOD_DECAY_PROFILES\[item\.id\]\*\(state\.sealed\?0\.5:1\)/);
+ assert.match(runtime,/const freshnessChanged=advanceBarrelFoodFreshness/);
+ assert.match(runtime,/if\(freshnessChanged\|\|next\.job!==state\.job\)writeWorldState\(key,next\)/);
+});
