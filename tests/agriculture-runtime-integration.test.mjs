@@ -218,3 +218,8 @@ test("crop harvest output delivery is preflighted and rolled back before crop st
  assert.ok(harvest.indexOf("giveCropOutputs")<harvest.indexOf('block.setPermutation(block.permutation.withState("tfc:age",0))'));
  assert.ok(harvest.indexOf("giveCropOutputs")<harvest.indexOf('block.setPermutation(block.permutation.withState("tfc:age",1))'));
 });
+
+test("breaking a pickable crop returns fruit without incorrectly dropping its seed",()=>{
+ assert.ok(runtime.includes("const pickable=profile.pickable===true;"));
+ assert.ok(runtime.includes("if(!pickable)player.dimension.spawnItem(new ItemStack(profile.seed,1),event.block.location)"));
+});
