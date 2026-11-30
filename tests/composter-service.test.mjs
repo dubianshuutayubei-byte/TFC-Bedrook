@@ -121,3 +121,12 @@ test("compost becomes ready exactly at the required maturation tick",()=>{
  assert.equal(advanceComposterState(full,{nowTick:240099,averageRainfallMm:250}).ready,false);
  assert.equal(advanceComposterState(full,{nowTick:240100,averageRainfallMm:250}).ready,true);
 });
+
+
+test("composter maturation does not advance when the world clock moves backwards",()=>{
+ const full=createComposterState({green:16,brown:16,lastUpdateTick:500000});
+ const rolledBack=advanceComposterState(full,{nowTick:1000,averageRainfallMm:250});
+ assert.deepEqual(rolledBack,full);
+ assert.equal(advanceComposterState(full,{nowTick:739999,averageRainfallMm:250}).ready,false);
+ assert.equal(advanceComposterState(full,{nowTick:740000,averageRainfallMm:250}).ready,true);
+});
