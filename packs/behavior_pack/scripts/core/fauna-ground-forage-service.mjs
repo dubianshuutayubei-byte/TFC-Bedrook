@@ -10,7 +10,8 @@ const GROUND_FORAGE_PROFILES=Object.freeze({
 });
 
 export function getFaunaGroundForageProfile(species){
- return GROUND_FORAGE_PROFILES[String(species)]??null;
+ const key=String(species);
+ return Object.prototype.hasOwnProperty.call(GROUND_FORAGE_PROFILES,key)?GROUND_FORAGE_PROFILES[key]:null;
 }
 
 export function getFaunaGroundForageSpecies(){
