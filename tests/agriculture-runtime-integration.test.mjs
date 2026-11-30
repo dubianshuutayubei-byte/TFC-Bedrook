@@ -209,7 +209,7 @@ test("crop harvest output delivery is preflighted and rolled back before crop st
  assert.match(helper,/for\(const \[index,plan\] of applied\.reverse\(\)\)/);
  assert.match(helper,/plan\.stack\.amount=plan\.originalAmount/);
  const harvestStart=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
- const harvestEnd=runtime.indexOf("\\nasync function cropInteract(player,clicked){",harvestStart);
+ const harvestEnd=runtime.indexOf("async function cropInteract(player,clicked){",harvestStart);
  const harvest=runtime.slice(harvestStart,harvestEnd);
  assert.ok(harvestStart>=0&&harvestEnd>harvestStart);
  assert.match(harvest,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\]\]\)\)\{player\.sendMessage/);
