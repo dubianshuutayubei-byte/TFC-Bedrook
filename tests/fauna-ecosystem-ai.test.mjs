@@ -264,7 +264,7 @@ test("fauna cohesion ignores invalid coordinates and invalid distance thresholds
 });
 
 
-import { getFaunaDietItems, hasFaunaDietItem, getFaunaDietSpecies } from "../packs/behavior_pack/scripts/core/fauna-diet-service.mjs";
+import { getFaunaDietItems, hasFaunaDiet, hasFaunaDietItem, getFaunaDietSpecies } from "../packs/behavior_pack/scripts/core/fauna-diet-service.mjs";
 const officialFoodTags=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-animal-food-tags-1.21.1-4.2.16.json"),"utf8"));
 
 test("Bedrock animal diets exactly mirror all explicit official TFC food-tag equivalents",()=>{
@@ -504,4 +504,16 @@ test("salmon has its own dedicated geometry instead of reusing rainbow trout",()
  const client=JSON.parse(readFileSync(join(root,"packs/resource_pack/entity/salmon.entity.json"),"utf8"));
  assert.equal(client["minecraft:client_entity"].description.geometry.default,"geometry.tfc.fauna.salmon");
  assert.equal(salmon.bones.find(bone=>bone.name==="body").cubes[0].size[2],9);
+});
+
+test("dropped-food runtime checks official diet membership without allocating copied diet arrays",()=>{
+ const start=gameplayRuntime.indexOf("function consumeDroppedAnimalFood(entity,profile,state){");
+ const end=gameplayRuntime.indexOf("\\nfunction ",start+10);
+ assert.ok(start>=0&&end>start,"dropped food handler must exist");
+ const handler=gameplayRuntime.slice(start,end);
+ assert.match(handler,/hasFaunaDiet\\(profile\\.speciesId\\)/);
+ assert.match(handler,/hasFaunaDietItem\\(profile\\.speciesId,stack\\.typeId\\)/);
+ assert.doesNotMatch(handler,/getFaunaDietItems\\(/);
+ assert.equal(hasFaunaDiet("cow"),true);
+ assert.equal(hasFaunaDiet("unlisted_species"),false);
 });
