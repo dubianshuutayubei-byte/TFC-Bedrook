@@ -1571,8 +1571,14 @@ function shearAnimal(player,entity){
  const amount=state.familiarity>99?2:1;
  const productState=recordProduct(state,currentDay,{maxUses:profile.maxUses??Infinity,oldDayDelay:1+Math.floor(Math.random()*5)});
  if(!saveAnimal(entity,productState)){player.sendMessage("§e動物データを保存できないため、羊毛の採取を延期しました。");return;}
+ const container=inv(player),toolSlot=player.selectedSlotIndex,toolBefore=container?.getItem(toolSlot)?.clone();
  if(!damageSelectedTool(player)){saveAnimal(entity,state);player.sendMessage("§cハサミを使用できません。採取状態を元に戻しました。");return;}
- give(player,"tfc:wool",amount);
+ if(!give(player,"tfc:wool",amount)){
+  try{if(toolBefore)container.setItem(toolSlot,toolBefore);}catch(error){console.warn("[TFC-Bedrook] shears rollback failed:",error);}
+  if(!saveAnimal(entity,state))console.warn("[TFC-Bedrook] wool product rollback could not be persisted:",entity.id);
+  player.sendMessage("§e羊毛の受け渡しに失敗したため、採取状態を戻しました。");
+  return;
+ }
  player.sendMessage("§a羊毛を"+amount+"個採取しました。");
 }
 async function animalInteract(player,entity){
@@ -1606,7 +1612,12 @@ async function animalInteract(player,entity){
   if(!take(player,"minecraft:glass_bottle",1)){player.sendMessage("§c空き瓶を取り出せません。");return;}
   const productState=recordProduct(state,currentDay,{maxUses:profile.maxUses??Infinity,oldDayDelay:1+Math.floor(Math.random()*5)});
   if(!saveAnimal(entity,productState)){give(player,"minecraft:glass_bottle",1);player.sendMessage("§e動物データを保存できないため、乳の採取を延期しました。空き瓶を返却しました。");return;}
-  give(player,"tfc:milk_bottle",1);
+  if(!give(player,"tfc:milk_bottle",1)){
+   if(!saveAnimal(entity,state))console.warn("[TFC-Bedrook] milk product rollback could not be persisted:",entity.id);
+   give(player,"minecraft:glass_bottle",1);
+   player.sendMessage("§e乳の受け渡しに失敗したため、採取状態を戻しました。");
+   return;
+  }
   player.sendMessage("§a乳を採取しました。");
   return;
  }
