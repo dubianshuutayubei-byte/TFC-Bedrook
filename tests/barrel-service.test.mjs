@@ -259,3 +259,11 @@ test("barrel recipe catalog validator catches duplicate IDs and invalid quantiti
  assert.ok(errors.some(error=>error.includes("invalid input fluid amount")));
  assert.ok(errors.some(error=>error.includes("invalid item input list")));
 });
+
+test("barrel item freshness timestamps survive state normalization",()=>{
+ const state=createBarrelState({item:{id:"tfc:raw_meat",amount:1,freshness:82,freshnessTick:72000}});
+ assert.equal(state.item.freshness,82);
+ assert.equal(state.item.freshnessTick,72000);
+ const legacy=createBarrelState({item:{id:"tfc:raw_meat",amount:1,freshness:82}});
+ assert.equal(legacy.item.freshnessTick,null);
+});
