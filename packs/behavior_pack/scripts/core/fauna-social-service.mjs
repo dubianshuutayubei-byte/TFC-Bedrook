@@ -5,6 +5,10 @@ export const FAUNA_SOCIAL_SPECIES = Object.freeze([
  "yak","cow","chicken","duck","penguin","pig","horse","donkey","mule","bactrian_camel","dromedary_camel","rabbit"
 ]);
 const socialSpeciesSet = new Set(FAUNA_SOCIAL_SPECIES);
+
+export function isFaunaSocialSpecies(species) {
+ return socialSpeciesSet.has(String(species));
+}
 export const FAUNA_FLOCK_SPECIES = Object.freeze(["chicken","duck","grouse","peafowl","pheasant","quail","turkey","penguin"]);
 const flockSpeciesSet = new Set(FAUNA_FLOCK_SPECIES);
 
