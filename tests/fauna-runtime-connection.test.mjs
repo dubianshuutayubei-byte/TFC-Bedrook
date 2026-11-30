@@ -281,7 +281,7 @@ test("animal death is persisted before the Bedrock entity is removed and stops f
  const save=tick.indexOf("saveAnimal(entity,state)",death);
  const remove=tick.indexOf("entity.remove()",death);
  const returnAt=tick.indexOf("return;",remove);
- assert.ok(save>death&&remove>save&&returnAt>remove,"death state must be saved, entity removed, and tick terminated in order");
+ const kill=tick.indexOf("entity.kill()",death);\n assert.ok(save>death&&kill>save&&returnAt>kill,"death state must be saved, Bedrock death pipeline invoked, and tick terminated in order");\n assert.ok(tick.slice(death,returnAt).includes("entity.remove()"),"entity removal remains a fallback if the death pipeline is unavailable");
  assert.ok(!tick.slice(death,returnAt).includes("tickArmadilloScuteProduction"),"dead animals must not produce after death");
  assert.match(tick,/advanceAnimalNeeds\(state,elapsedAgeDays/);
 });
