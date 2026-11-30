@@ -36,6 +36,7 @@ const TFC_ORE_BLOCK_DROPS=getOreBlockDropMap();
 const STATE_KEY="tfc:player_state",PROGRESS_KEY="tfc:knapping_progress";
 const TRACKED_FOOD_CONTAINERS_KEY="tfc:tracked_food_containers";
 const trackedFoodContainers=new Map();
+let trackedFoodContainersDirty=false;
 const FOOD_DECAY_PROFILES={"tfc:raw_meat":0.16,"tfc:cooked_meat":0.12,"tfc:salted_meat":0.025,"tfc:smoked_meat":0.03,"tfc:grain":0.025,"tfc:maize":0.025,"tfc:potato":0.1,"tfc:vegetable":0.1,"tfc:fruit":0.11,"tfc:milk_bottle":0.18,"tfc:cheese":0.06,"tfc:dried_meat":0.04,"tfc:dried_fruit":0.03,"tfc:dried_vegetables":0.03,"tfc:bread":0.05,"tfc:barley":0.025,"tfc:oat":0.025,"tfc:rye":0.025,"tfc:beet":0.1,"tfc:cabbage":0.1,"tfc:carrot":0.1,"tfc:garlic":0.1,"tfc:onion":0.1,"tfc:squash":0.1,"tfc:lentils":0.08,"tfc:soybean":0.08,"tfc:peanuts":0.08,"tfc:rice":0.025,"tfc:cassava":0.1,"tfc:green_beans":0.1,"tfc:pumpkin":0.1,"tfc:melon":0.11,"tfc:tomato":0.1,"tfc:green_bell_pepper":0.1,"tfc:radish":0.1};
 const ITEM_TEMPERATURE_KEY="tfc:temperature_c",ITEM_HEAT_TICK_KEY="tfc:heat_updated_tick";
 function createOutputStack(id,amount=1){
@@ -229,7 +230,8 @@ function tickFoodContainerFreshness(container,dimension,location,nowTick,{sealed
 }
 function saveTrackedFoodContainers(){
  const entries=[...trackedFoodContainers.entries()].map(([key,value])=>({key,dimensionId:value.dimensionId,location:value.location}));
- try{world.setDynamicProperty(TRACKED_FOOD_CONTAINERS_KEY,JSON.stringify(entries));}catch(error){console.warn("[TFC-Bedrook] tracked food container save failed:",error);}
+ try{world.setDynamicProperty(TRACKED_FOOD_CONTAINERS_KEY,JSON.stringify(entries));trackedFoodContainersDirty=false;return true;}
+ catch(error){trackedFoodContainersDirty=true;console.warn("[TFC-Bedrook] tracked food container save failed:",error);return false;}
 }
 function loadTrackedFoodContainers(){
  try{
@@ -240,6 +242,7 @@ function loadTrackedFoodContainers(){
   for(const entry of entries.slice(-128)){
    if(!entry?.key||!entry?.dimensionId||!entry?.location)continue;
    trackedFoodContainers.set(entry.key,{dimensionId:entry.dimensionId,location:entry.location});
+  trackedFoodContainersDirty=false;
   }
  }catch(error){console.warn("[TFC-Bedrook] tracked food container load failed:",error);}
 }
@@ -272,12 +275,14 @@ function trackFoodContainer(block){
   const dimensionId=normalizeDimensionId(block.dimension.id),key=dimensionId+":"+location.x+","+location.y+","+location.z;
   if(trackedFoodContainers.has(key))return;
   trackedFoodContainers.set(key,{dimensionId,location});
+  trackedFoodContainersDirty=true;
   while(trackedFoodContainers.size>128)trackedFoodContainers.delete(trackedFoodContainers.keys().next().value);
   saveTrackedFoodContainers();
  }catch{}
 }
 function tickTrackedFoodContainers(nowTick){
  let changed=false;
+ if(trackedFoodContainersDirty)saveTrackedFoodContainers();
  for(const [key,entry] of trackedFoodContainers){
   try{
    const dimension=world.getDimension(entry.dimensionId),block=dimension.getBlock(entry.location);
@@ -287,7 +292,7 @@ function tickTrackedFoodContainers(nowTick){
    tickFoodContainerFreshness(container,dimension,entry.location,nowTick,{sealed:readWorldState(posKey(block,"container_sealed"),false)===true});
   }catch{}
  }
- if(changed)saveTrackedFoodContainers();
+ if(changed){trackedFoodContainersDirty=true;saveTrackedFoodContainers();}
 }
 function tickFoodFreshness(player,nowTick){
  const container=inv(player);if(!container)return;
