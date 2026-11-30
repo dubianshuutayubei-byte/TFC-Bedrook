@@ -1,0 +1,84 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { getFaunaDietItems, getFaunaDietSpecies } from "../packs/behavior_pack/scripts/core/fauna-diet-service.mjs";
+import { getFaunaPrey, getFaunaPredators } from "../packs/behavior_pack/scripts/core/fauna-ecology-service.mjs";
+import { FAUNA_SOCIAL_SPECIES } from "../packs/behavior_pack/scripts/core/fauna-social-service.mjs";
+import { getFaunaGroundForageSpecies } from "../packs/behavior_pack/scripts/core/fauna-ground-forage-service.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const sets = {
+  diet: new Set(getFaunaDietSpecies()),
+  social: new Set(FAUNA_SOCIAL_SPECIES),
+  groundForage: new Set(getFaunaGroundForageSpecies())
+};
+
+export function buildFaunaAiAudit(root = ROOT) {
+  const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
+  const roster = read("packs/behavior_pack/data/fauna-roster.json");
+  const coverage = read("packs/behavior_pack/data/fauna-runtime-coverage.json");
+  const custom = new Set(coverage.customEntitySpecies);
+  const runtime = new Set(coverage.runtimeTrackedSpecies);
+  const species = roster.species.map((entry) => {
+    const id = entry.id;
+    const entityPath = join(root, "packs/behavior_pack/entities", id + ".json");
+    let families = [];
+    let behaviorComponents = [];
+    if (existsSync(entityPath)) {
+      const entity = JSON.parse(readFileSync(entityPath, "utf8"))["minecraft:entity"];
+      const components = entity?.components ?? {};
+      families = components["minecraft:type_family"]?.family ?? [];
+      behaviorComponents = Object.keys(components).filter((key) => key.startsWith("minecraft:behavior."));
+    }
+    const prey = getFaunaPrey(id);
+    const predators = getFaunaPredators(id);
+    const capabilities = [];
+    if (runtime.has(id)) capabilities.push("runtime-state");
+    if (custom.has(id)) capabilities.push("custom-entity");
+    if (sets.diet.has(id)) capabilities.push("diet-data");
+    if (prey.length) capabilities.push("predator-diet");
+    if (predators.length) capabilities.push("predator-threat");
+    if (sets.social.has(id)) capabilities.push("social-cohesion");
+    if (sets.groundForage.has(id)) capabilities.push("ground-forage");
+    if (families.includes("tfc_aquatic")) capabilities.push("aquatic-family");
+    if (families.includes("tfc_predator")) capabilities.push("predator-family");
+    return {
+      id, group: entry.group, sourceStatus: entry.status,
+      runtimeTracked: runtime.has(id), customEntity: custom.has(id),
+      dietItemCount: getFaunaDietItems(id).length,
+      preySpeciesCount: prey.length, predatorSpeciesCount: predators.length,
+      socialCohesion: sets.social.has(id), groundForage: sets.groundForage.has(id),
+      entityBehaviorComponentCount: behaviorComponents.length, capabilities
+    };
+  });
+  const count = (predicate) => species.filter(predicate).length;
+  return {
+    sourceVersion: coverage.officialSourceVersion,
+    total: species.length,
+    summary: {
+      runtimeTracked: count((x) => x.runtimeTracked),
+      customEntities: count((x) => x.customEntity),
+      dietData: count((x) => x.dietItemCount > 0),
+      predatorProfiles: count((x) => x.preySpeciesCount > 0),
+      preyThreatProfiles: count((x) => x.predatorSpeciesCount > 0),
+      socialCohesion: count((x) => x.socialCohesion),
+      groundForage: count((x) => x.groundForage),
+      withNativeEntityBehaviors: count((x) => x.entityBehaviorComponentCount > 0)
+    },
+    species
+  };
+}
+
+function main() {
+  const audit = buildFaunaAiAudit();
+  if (process.argv.includes("--json")) {
+    process.stdout.write(JSON.stringify(audit, null, 2) + "\\n");
+    return;
+  }
+  process.stdout.write("TFC fauna AI coverage: " + audit.total + " species (" + audit.sourceVersion + ")\\n");
+  for (const [name, value] of Object.entries(audit.summary)) process.stdout.write(name.padEnd(30) + value + "/" + audit.total + "\\n");
+  process.stdout.write("\\nSpecies without any recorded species-level behavior data:\\n");
+  const gaps = audit.species.filter((x) => x.dietItemCount === 0 && x.preySpeciesCount === 0 && x.predatorSpeciesCount === 0 && !x.socialCohesion && !x.groundForage);
+  process.stdout.write(gaps.map((x) => x.id).join(", ") + "\\n");
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
