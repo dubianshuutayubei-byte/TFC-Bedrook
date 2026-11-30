@@ -332,3 +332,18 @@ test("manual animal feeding refunds the item when lifecycle state persistence fa
  assert.ok(save>=0&&refund>save,"failed state persistence must refund the consumed feed item");
  assert.match(interaction,/if\(!saveAnimal\(entity,fedState\)\)\{give\(player,held\.typeId,1\);/);
 });
+
+test("milk collection saves product cooldown before issuing the milk item",()=>{
+ const start=runtime.indexOf("if(profile.dairy&&held.typeId");
+ const end=runtime.indexOf('if(held.typeId==="tfc:water_vessel")',start);
+ const milk=runtime.slice(start,end);
+ assert.ok(milk.indexOf("saveAnimal(entity,productState)")<milk.indexOf('give(player,"tfc:milk_bottle",1)'));
+ assert.match(milk,/if\(!saveAnimal\(entity,productState\)\)\{give\(player,"minecraft:glass_bottle",1\);/);
+});
+test("wool collection persists its cooldown before issuing wool",()=>{
+ const start=runtime.indexOf("function shearAnimal");
+ const end=runtime.indexOf("async function animalInteract",start);
+ const wool=runtime.slice(start,end);
+ assert.ok(wool.indexOf("saveAnimal(entity,productState)")<wool.indexOf('give(player,"tfc:wool",amount)'));
+ assert.match(wool,/if\(!saveAnimal\(entity,productState\)\)\{player\.sendMessage/);
+});
