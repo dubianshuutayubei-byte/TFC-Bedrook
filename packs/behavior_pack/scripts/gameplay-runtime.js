@@ -1678,7 +1678,7 @@ function animalTick(entity){
   const currentDay=currentAnimalDay(),lastAgeUpdateAt=state.lastAgeUpdateAt>=0?state.lastAgeUpdateAt:currentDay,elapsedAgeDays=Math.max(0,currentDay-lastAgeUpdateAt);
  state.lastAgeUpdateAt=currentDay;
  state=advanceAnimalNeeds(state,elapsedAgeDays,{hungerPerDay:profile.hungerPerDay??8,thirstPerDay:profile.thirstPerDay??(profile.kind==="aquatic"?0:12),healthLossPerDay:profile.healthLossPerDay??2,ageElapsedDays:elapsedAgeDays});
- if(!state.isAlive){if(!saveAnimal(entity,state))return;try{entity.remove();}catch{}return;}
+ if(!state.isAlive){if(!saveAnimal(entity,state))return;try{entity.kill();}catch(error){console.warn("[TFC-Bedrook] natural fauna death could not use the Bedrock death pipeline; removing entity as fallback:",entity.typeId,error);try{entity.remove();}catch{}}return;}
  tickArmadilloScuteProduction(entity,state);
  state=advanceAnimalFamiliarityDecay(state,currentDay,{decayLimit:30,decayPerDay:2});
  if(profile.maxUses>0&&state.uses>profile.maxUses&&state.oldDay<0)state.oldDay=currentDay+1+Math.floor(Math.random()*5);
