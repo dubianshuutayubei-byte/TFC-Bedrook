@@ -288,6 +288,11 @@ test("species food lookup is isolated and unknown species do not inherit another
  chicken.push("tfc:unknown_food");
  assert.equal(hasFaunaDietItem("chicken","tfc:unknown_food"),false);
  assert.deepEqual(getFaunaDietItems("unlisted_species"),[]);
+ for(const key of ["toString","constructor","__proto__"]) {
+  assert.deepEqual(getFaunaDietItems(key),[],key+" must not resolve an inherited object property");
+  assert.equal(hasFaunaDiet(key),false,key+" must not be treated as a registered species");
+  assert.equal(hasFaunaDietItem(key,"minecraft:wheat"),false,key+" must not inherit food tags");
+ }
  assert.equal(hasFaunaDietItem("pig","minecraft:cod"),true);
  assert.equal(hasFaunaDietItem("cow","minecraft:cod"),false);
 });
