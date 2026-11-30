@@ -446,8 +446,8 @@ test("male breeding increments the shared livestock use counter by five as in Ja
  const end=runtime.indexOf("\n saveAnimal(entity,state);",start);
  assert.ok(start>=0&&end>start,"custom breeding block must exist");
  const section=runtime.slice(start,end);
- assert.match(section,/other\.lastBreedAt=breedingTime/);
- assert.match(section,/recordBreedingUse\(other,breedingTime/);
+ assert.match(section,/recordBreedingUse\(\{\.\.\.other,lastBreedAt:breedingTime\},breedingTime/);
+ assert.match(section,/recordBreedingUse\(\{\.\.\.other,lastBreedAt:breedingTime\},breedingTime/);
  assert.match(section,/recordBreedingUse\(other,breedingTime/,"male breeding must add five uses through the shared service");
  assert.match(section,/useCost:5/,"male breeding must add five uses");
  assert.doesNotMatch(section,/recordBreedingUse\(started\.animal/,"pregnant female must not gain breeding uses");
