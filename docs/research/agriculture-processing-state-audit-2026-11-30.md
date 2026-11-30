@@ -116,3 +116,12 @@ Node.jsテストとCIで静的・サービスレベルの整合性を確認す�
 - `advanceCropNutrientCycle` のゼロ要求時満足度を0へ戻し、供給効率を公式どおり30%とする。`calculateCropNutrientSatisfaction` は成長がある場合の要求ゼロを0、成長ゼロの場合は1とする。
 - 回帰テストを追加し、成長停止中の養分消費は維持しつつ、土壌への再生は成長時のみであることを固定。
 - 公式参照: `CropHelpers.java` / `IFarmland.java`（TerraFirmaCraft 1.21.x）。
+
+
+## 収穫配送の冪等性キー候補を公式API仕様で再評価（2026-11-30）
+- ItemStack の公式API資料を再確認。\`ItemStack.clone()\` はカスタムデータ/プロパティを含めて複製する一方、\`ItemStack.setDynamicProperty()\` は「non-stackable items」のみで動作する。
+- 小麦・種など通常のスタック可能な収穫物に、個体別の収穫トランザクションIDを ItemStack dynamic property として付ける案は採用できない。非スタック化を前提とした独自アイテム化も、TFC標準アイテム挙動・スタック性を変えるため採用しない。
+- \ `Container.addItem()\` は未収容分を残余 ItemStack として返すため、通常実行中の部分配送検出には利用できる。ただし、残余の有無確認だけでは、アイテム配布成功後・作物状態確定前のプロセス中断をまたぐ重複配布を防げない。
+- プレイヤーインベントリの clone/setItem によるスナップショット復元は、同一実行内の失敗補償には使える可能性があるが、インベントリ・ワールド動的プロパティ・ブロック状態の複数保存領域をまたぐ永続的な原子コミットを意味しない。
+- したがって、現時点では収穫配送本体を変更しない。次の実装候補は、(1) 同一実行内の全出力事前検証、(2) 失敗時のインベントリスナップショット復元、(3) 収穫ジャーナルの各中断点を模した障害注入テスト。ただし、この段階の保証範囲は「同一実行内のAPI失敗補償」であり、アプリ/ワールド強制終了をまたぐ完全な exactly-once 配送とは明確に区別する。
+- 公式参照: [ItemStack](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/itemstack?view=minecraft-bedrock-stable)、[Container](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/container?view=minecraft-bedrock-stable)。
