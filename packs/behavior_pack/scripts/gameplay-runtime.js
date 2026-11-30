@@ -221,9 +221,9 @@ function giveCropOutputs(player,outputs){
  const applied=[];
  try{
   for(const [index,plan] of plans){
+   applied.push([index,plan]);
    if(plan.kind==="existing"){plan.stack.amount=plan.amount;container.setItem(index,plan.stack);}
    else container.setItem(index,new ItemStack(plan.id,plan.amount));
-   applied.push([index,plan]);
   }
   return true;
  }catch(error){
