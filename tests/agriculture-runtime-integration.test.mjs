@@ -165,3 +165,23 @@ test("crop planting checks every persisted initialization field and rolls back t
  assert.match(section,/else\{[\s\S]*?種の二重返却を防ぎました/);
  assert.doesNotMatch(section,/writeWorldState\(soilKey\(block\),soil\)/);
 });
+
+
+test("crop interactions serialize concurrent harvest forms by crop position",()=>{
+ assert.match(runtime,/const cropInteractionLocks=new Map\(\)/);
+ assert.match(runtime,/async function cropInteract\(player,clicked\)/);
+ assert.match(runtime,/cropInteractionLocks\.has\(key\)/);
+ assert.match(runtime,/cropInteractionLocks\.set\(key,token\)/);
+ assert.match(runtime,/finally\{if\(cropInteractionLocks\.get\(key\)===token\)cropInteractionLocks\.delete\(key\);\}/);
+ assert.match(runtime,/async function cropInteractUnlocked\(player,clicked\)/);
+});
+
+test("crop harvest revalidates expiry and uses current quality after the async form",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("\nasync function cropInteract(player,clicked){",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(section.indexOf("await form.show(player)")<section.indexOf('readWorldState(posKey(block,"crop_expired"),false)===true',section.indexOf("await form.show(player)")));
+ assert.match(section,/const currentQuality=Math\.max\(0,Math\.min\(1,Number\(readWorldState\(posKey\(block,"crop_quality"\),1\)\)\|\|0\)\)/);
+ assert.match(section,/calculateCropYield\(cropType==="potato"\?2:3,currentQuality\)/);
+});
