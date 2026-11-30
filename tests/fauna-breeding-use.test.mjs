@@ -24,8 +24,8 @@ test("TFC breeding adds five uses to the male parent only", () => {
   );
   assert.equal(male.uses, 15);
   assert.equal(male.oldDay, -1);
-  assert.match(runtime, /state=started\.animal;other\.lastBreedAt=breedingTime;/);
-  assert.match(runtime, /recordBreedingUse\(other,breedingTime/);
+  assert.match(runtime, /state=started\.animal;/);
+  assert.match(runtime, /recordBreedingUse\(\{\.\.\.other,lastBreedAt:breedingTime\},breedingTime/);
   assert.doesNotMatch(runtime, /recordBreedingUse\(started\.animal/);
 });
 
