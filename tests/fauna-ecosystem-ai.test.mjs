@@ -508,12 +508,12 @@ test("salmon has its own dedicated geometry instead of reusing rainbow trout",()
 
 test("dropped-food runtime checks official diet membership without allocating copied diet arrays",()=>{
  const start=gameplayRuntime.indexOf("function consumeDroppedAnimalFood(entity,profile,state){");
- const end=gameplayRuntime.indexOf("\\nfunction ",start+10);
+ const end=gameplayRuntime.indexOf("\nfunction ",start+10);
  assert.ok(start>=0&&end>start,"dropped food handler must exist");
  const handler=gameplayRuntime.slice(start,end);
- assert.match(handler,/hasFaunaDiet\\(profile\\.speciesId\\)/);
- assert.match(handler,/hasFaunaDietItem\\(profile\\.speciesId,stack\\.typeId\\)/);
- assert.doesNotMatch(handler,/getFaunaDietItems\\(/);
+ assert.match(handler,/hasFaunaDiet\(profile\.speciesId\)/);
+ assert.match(handler,/hasFaunaDietItem\(profile\.speciesId,stack\.typeId\)/);
+ assert.doesNotMatch(handler,/getFaunaDietItems\(/);
  assert.equal(hasFaunaDiet("cow"),true);
  assert.equal(hasFaunaDiet("unlisted_species"),false);
 });
