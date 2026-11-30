@@ -39,5 +39,5 @@ test("all registered grass-block grazers use the shared cached forage expansion"
   const deerLine = body.split(String.fromCharCode(10)).find(value => value.includes('"tfc:deer":{'));
   assert.ok(deerLine && deerLine.includes("grazeBlocks:["), "deer retains its explicit forage list");
   assert.ok(runtime.includes("const grazeBlocks=getFaunaForageBlocks(profile.grazeBlocks)"));
-  assert.ok(runtime.includes("if(grazeBlocks.includes(b.typeId))forageCandidates.push(b)"));
+  assert.ok(runtime.includes("if(needsFood&&grazeBlocks.includes(b.typeId))forageCandidates.push(b)"));
 });
