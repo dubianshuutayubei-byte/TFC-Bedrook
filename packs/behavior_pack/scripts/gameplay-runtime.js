@@ -1362,8 +1362,8 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbyS
   for(const prey of preySpecies){
    const target=getNearestFaunaCandidate(entity,bySpecies.get(prey)??[],1.8);
    if(!target)continue;
+   const previousState=state;
    try{
-    const previousState=state;
     const predationState={...state,hunger:Math.max(0,state.hunger-18)};
     if(!saveAnimal(entity,predationState)){console.warn("[TFC-Bedrook] predation deferred: hunter state save failed");return state;}
     state=predationState;
