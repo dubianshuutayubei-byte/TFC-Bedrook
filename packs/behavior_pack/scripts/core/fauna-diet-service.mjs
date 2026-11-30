@@ -271,17 +271,21 @@ const DIETS = Object.freeze({
   ]
 });
 
+function getDiet(species) {
+ const key = String(species);
+ return Object.prototype.hasOwnProperty.call(DIETS, key) ? DIETS[key] : [];
+}
+
 export function getFaunaDietItems(species) {
- const items = DIETS[String(species)] ?? [];
- return [...items];
+ return [...getDiet(species)];
 }
 
 export function hasFaunaDiet(species) {
- return Object.prototype.hasOwnProperty.call(DIETS, String(species));
+ return getDiet(species).length > 0;
 }
 
 export function hasFaunaDietItem(species, itemId) {
- return (DIETS[String(species)] ?? []).includes(String(itemId));
+ return getDiet(species).includes(String(itemId));
 }
 
 export function getFaunaDietSpecies() {
