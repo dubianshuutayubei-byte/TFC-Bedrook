@@ -39,6 +39,7 @@ const trackedFoodContainers=new Map();
 let trackedFoodContainersDirty=false;
 let trackedFoodContainerCursor=0;
 const containerInteractionLocks=new Map();
+const cropInteractionLocks=new Map();
 async function runContainerInteraction(key,player,action){
  if(containerInteractionLocks.has(key)){player?.sendMessage?.("§e別のプレイヤーがこの容器を操作中です。少し待ってから再試行してください。");return;}
  const token={playerId:player?.id??"unknown"};containerInteractionLocks.set(key,token);
@@ -1241,7 +1242,7 @@ function trySpreadFruit(block,profile){
  if(existing>=2||candidates.length===0||Math.random()>=0.2)return;
  candidates[Math.floor(Math.random()*candidates.length)].setType(fruitBlock);
 }
-async function cropInteract(player,clicked){
+async function cropInteractUnlocked(player,clicked){
  if(!player||!clicked||clicked.typeId!=="tfc:crop")return;
  const block=clicked.permutation.getState("tfc:part")==="upper"?clicked.below():clicked;
  if(!block||block.typeId!=="tfc:crop"||block.permutation.getState("tfc:part")==="upper")return;
@@ -1294,11 +1295,13 @@ async function cropInteract(player,clicked){
  form.button("閉じる");
  let response;try{response=await form.show(player);}catch{return;}
  if(response.canceled||response.selection===undefined||!canHarvest||response.selection!==0)return;
- if(block.typeId!=="tfc:crop"||(block.permutation.getState("tfc:crop_type")??"wheat")!==cropType){player.sendMessage("§e収穫前に作物が置き換わりました。");return;}
+ if(block.typeId!=="tfc:crop"||block.permutation.getState("tfc:part")==="upper"||(block.permutation.getState("tfc:crop_type")??"wheat")!==cropType){player.sendMessage("§e収穫前に作物が置き換わりました。");return;}
+ if(readWorldState(posKey(block,"crop_expired"),false)===true){player.sendMessage("§e収穫前に作物が枯死しました。");return;}
  const currentAge=Number(block.permutation.getState("tfc:age")??0);
  if(!canHarvestCrop(profile,currentAge)){player.sendMessage("§e収穫前に作物の状態が変化しました。");return;}
+ const currentQuality=Math.max(0,Math.min(1,Number(readWorldState(posKey(block,"crop_quality"),1))||0));
  if(profile.pickable){
-  const yieldCount=calculateCropYield(1,quality);
+  const yieldCount=calculateCropYield(1,currentQuality);
   give(player,profile.harvest,yieldCount);
   block.setPermutation(block.permutation.withState("tfc:age",1));
   writeWorldState(posKey(block,"crop_progress"),0);writeWorldState(posKey(block,"crop_quality"),1);writeWorldState(posKey(block,"crop_yield_weight"),0);writeWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});writeWorldState(posKey(block,"crop_expiry"),0);writeWorldState(posKey(block,"crop_expired"),false);writeWorldState(posKey(block,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());
@@ -1306,12 +1309,25 @@ async function cropInteract(player,clicked){
   return;
  }
  if(profile.spreading)return;
- const yieldCount=calculateCropYield(cropType==="potato"?2:3,quality);
+ const yieldCount=calculateCropYield(cropType==="potato"?2:3,currentQuality);
  give(player,profile.harvest,yieldCount);give(player,profile.seed,1);
  if(profile.twoBlock){const upper=block.above();if(upper?.typeId==="tfc:crop"&&upper.permutation.getState("tfc:part")==="upper")upper.setType("minecraft:air");}
  block.setPermutation(block.permutation.withState("tfc:age",0));
  writeWorldState(posKey(block,"crop_progress"),0);writeWorldState(posKey(block,"crop_quality"),1);writeWorldState(posKey(block,"crop_yield_weight"),0);writeWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});writeWorldState(posKey(block,"crop_expiry"),0);writeWorldState(posKey(block,"crop_expired"),false);writeWorldState(posKey(block,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());
- player.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(quality*100)+"% / "+yieldCount+"個");
+ player.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(currentQuality*100)+"% / "+yieldCount+"個");
+}
+
+
+async function cropInteract(player,clicked){
+ if(!player||!clicked||clicked.typeId!=="tfc:crop")return;
+ let block;try{block=clicked.permutation.getState("tfc:part")==="upper"?clicked.below():clicked;}catch{return;}
+ if(!block)return;
+ const key=posKey(block,"crop_harvest_lock");
+ if(cropInteractionLocks.has(key)){player.sendMessage("§eこの作物は別のプレイヤーが操作中です。");return;}
+ const token={playerId:player.id??"unknown"};
+ cropInteractionLocks.set(key,token);
+ try{return await cropInteractUnlocked(player,clicked);}
+ finally{if(cropInteractionLocks.get(key)===token)cropInteractionLocks.delete(key);}
 }
 
 function applyCropTickJournal(block,journal){
