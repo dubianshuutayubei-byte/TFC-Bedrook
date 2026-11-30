@@ -36,7 +36,7 @@ export function evaluateHabitat(p,e){
  }
  if(p.waterType&&p.waterType!==e.waterType)failures.push("waterType");
  if(p.terrain&&!p.terrain.includes(e.terrain))failures.push("terrain");
- return{suitable:failures.length===0&&missing.length===0,failures,missing};
+ return{suitable:failures.length===0&&missing.length===0,failures:[...new Set(failures)],missing:[...new Set(missing)]};
 }
 /**
  * Evaluates the 1.21.x BuiltinFauna/ClimatePlacement profile schema.
