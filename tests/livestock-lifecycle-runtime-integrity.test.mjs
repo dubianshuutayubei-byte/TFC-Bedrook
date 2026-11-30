@@ -108,6 +108,6 @@ test("existing token-matched offspring has its animal state repaired before pare
  const from=runtime.indexOf("const birthToken=String(entity.id)");
  const to=runtime.indexOf("state.birthsRemaining-=1",from);
  const section=runtime.slice(from,to);
- assert.match(section,/saveAnimal\(baby,animalState\(baby\)\)/);
- assert.ok(section.indexOf("saveAnimal(baby,animalState(baby))")>section.indexOf("if(!baby)"));
+ assert.match(section,/const restoredBabyState=animalState\(baby\);if\(!restoredBabyState\)throw new Error\("offspring state unreadable; delivery deferred"\);saveAnimal\(baby,restoredBabyState\)/);
+ assert.ok(section.indexOf("saveAnimal(baby,restoredBabyState)")>section.indexOf("if(!baby)"));
 });
