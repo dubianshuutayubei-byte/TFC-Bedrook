@@ -842,8 +842,11 @@ async function composterStation(player,block){
   if(!output.amount||!output.itemId){player.sendMessage("§eまだ回収できる堆肥はありません。緑・茶素材を各16まで投入してください。");return;}
   if(!writeWorldState(key,createComposterState({lastUpdateTick:now}))){player.sendMessage("§c状態をリセットできませんでした。回収を中止しました。");return;}
   syncComposterBlockState(block,createComposterState({lastUpdateTick:now}));
-  try{block.dimension.spawnItem(createOutputStack(output.itemId,output.amount),{x:block.location.x,y:block.location.y+1,z:block.location.z});player.sendMessage("§a"+(output.itemId==="tfc:compost"?"堆肥":"腐敗堆肥")+"を "+output.amount+" 個回収しました。");}
-  catch(error){writeWorldState(key,state);syncComposterBlockState(block,state);player.sendMessage("§c回収に失敗したためコンポスター状態を復元しました。");}
+  try{
+   const dropped=block.dimension.spawnItem(createOutputStack(output.itemId,output.amount),{x:block.location.x,y:block.location.y+1,z:block.location.z});
+   if(!dropped){if(!writeWorldState(key,state))console.warn("[TFC-Bedrook] composter output rollback failed:",key);syncComposterBlockState(block,state);player.sendMessage("§c完成品を生成できなかったため、堆肥の状態を復元しました。");return;}
+   player.sendMessage("§a"+(output.itemId==="tfc:compost"?"堆肥":"腐敗堆肥")+"を "+output.amount+" 個回収しました。");
+  }catch(error){if(!writeWorldState(key,state))console.warn("[TFC-Bedrook] composter output rollback failed:",key);syncComposterBlockState(block,state);player.sendMessage("§c回収に失敗したためコンポスター状態を復元しました。");}
  }
 }
 const BARREL_FLUID_VESSELS=Object.freeze({
@@ -1156,7 +1159,7 @@ async function knap(player){
 }
 function soilKey(block){return posKey(block,"soil");}
 function readSoil(block){const saved=readWorldState(soilKey(block),{});let substrate,biomeId="minecraft:plains";try{substrate=block.below()?.typeId;biomeId=block.dimension.getBiome({x:Math.floor(block.location.x),y:Math.floor(block.location.y),z:Math.floor(block.location.z)}).id;}catch{}return createSoilState({...saved,soilType:saved.soilType??inferSoilTypeFromBlockId(substrate),fertilityClass:saved.fertilityClass??inferSoilFertilityClassFromBiomeId(biomeId),rainfallMultiplier:saved.rainfallMultiplier??inferBiomeRainfallMultiplierFromBiomeId(biomeId)});}
-function soilTick(block){const soil=readSoil(block);const nowGameTick=world.getDay()*24000+world.getTimeOfDay();const elapsedHours=calculateElapsedSoilHours(soil.lastUpdateGameTick,nowGameTick);let nearbyWater=false;for(let x=-2;x<=2&&!nearbyWater;x++)for(let z=-2;z<=2;z++){try{const b=block.dimension.getBlock({x:block.location.x+x,y:block.location.y,z:block.location.z+z});if(b&&b.typeId==="minecraft:water"){nearbyWater=true;break;}}catch{}}const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";const rainfallMm=getRainfallMm(weather,0.8*elapsedHours,soil.rainfallMultiplier);const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:nearbyWater?0.02:0.15,shadeFactor:0.7});if(nearbyWater)next.hydration=Math.min(100,next.hydration+0.5*elapsedHours);next.lastUpdateGameTick=nowGameTick;writeWorldState(soilKey(block),next);}
+function soilTick(block){const soil=readSoil(block);const requestedTick=world.getDay()*24000+world.getTimeOfDay();const nowGameTick=soil.lastUpdateGameTick===null?requestedTick:Math.max(soil.lastUpdateGameTick,requestedTick);const elapsedHours=calculateElapsedSoilHours(soil.lastUpdateGameTick,nowGameTick);let nearbyWater=false;for(let x=-2;x<=2&&!nearbyWater;x++)for(let z=-2;z<=2;z++){try{const b=block.dimension.getBlock({x:block.location.x+x,y:block.location.y,z:block.location.z+z});if(b&&b.typeId==="minecraft:water"){nearbyWater=true;break;}}catch{}}const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";const rainfallMm=getRainfallMm(weather,0.8*elapsedHours,soil.rainfallMultiplier);const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:nearbyWater?0.02:0.15,shadeFactor:0.7});if(nearbyWater)next.hydration=Math.min(100,next.hydration+0.5*elapsedHours);next.lastUpdateGameTick=nowGameTick;if(!writeWorldState(soilKey(block),next))console.warn("[TFC-Bedrook] soil update deferred; clock retained:",soilKey(block));}
 
 function hasFreshWaterAdjacent(block){
  const l=block.location;
@@ -1277,12 +1280,14 @@ function cropTick(block){
  if(readWorldState(posKey(block,"crop_expired"),false)===true)return;
  const cropType=block.permutation.getState("tfc:crop_type")??"wheat";
  const profile=CROP_PROFILES[cropType]??CROP_PROFILES.wheat;
- const nowGameTick=world.getDay()*24000+world.getTimeOfDay();
- const lastUpdate=readWorldState(posKey(block,"crop_last_update"),null);
+ const requestedGameTick=world.getDay()*24000+world.getTimeOfDay();
+ const cropClockKey=posKey(block,"crop_last_update");
+ const lastUpdate=readWorldState(cropClockKey,null);
+ const nowGameTick=lastUpdate===null?requestedGameTick:Math.max(Number(lastUpdate)||0,requestedGameTick);
  const elapsedHours=calculateElapsedSoilHours(lastUpdate,nowGameTick);
- writeWorldState(posKey(block,"crop_last_update"),nowGameTick);
  if(elapsedHours<=0)return;
  let soil;try{soil=readSoil(block.below());}catch{return;}
+ if(!writeWorldState(cropClockKey,nowGameTick))return;
  const hasWater=!profile.requiresWater||hasFreshWaterAdjacent(block.below());
  const hasSupport=!profile.supportRequired||hasCropSupport(block.below());
  const hasSpace=!profile.twoBlock||age>=2||block.above()?.isAir===true;
