@@ -158,7 +158,26 @@ const ANIMAL_PROFILES={
 const inv=p=>p.getComponent("minecraft:inventory")?.container;
 function count(p,id){const c=inv(p);if(!c)return 0;let n=0;for(let i=0;i<c.size;i++){const s=c.getItem(i);if(s?.typeId===id)n+=s.amount;}return n;}
 function take(p,id,n){const c=inv(p);if(!c||count(p,id)<n)return false;for(let i=0;i<c.size&&n>0;i++){const s=c.getItem(i);if(!s||s.typeId!==id)continue;const k=Math.min(n,s.amount);if(k===s.amount)c.setItem(i,undefined);else{s.amount-=k;c.setItem(i,s);}n-=k;}return n===0;}
-function give(p,id,n=1){const c=inv(p);if(!c)return false;const rest=c.addItem(createOutputStack(id,n));if(rest)p.dimension.spawnItem(rest,p.location);return true;}
+function give(p,id,n=1){
+ const c=inv(p);if(!c)return false;
+ const before=count(p,id);
+ try{
+  const rest=c.addItem(createOutputStack(id,n));
+  if(rest){
+   const dropped=p.dimension.spawnItem(rest,p.location);
+   if(!dropped){
+    const added=Math.max(0,count(p,id)-before);
+    if(added>0)take(p,id,added);
+    return false;
+   }
+  }
+  return true;
+ }catch(error){
+  try{const added=Math.max(0,count(p,id)-before);if(added>0)take(p,id,added);}catch{}
+  console.warn("[TFC-Bedrook] item delivery failed:",id,error);
+  return false;
+ }
+}
 
 function fillWaterVessel(player,block){
  if(!player||!block)return;
