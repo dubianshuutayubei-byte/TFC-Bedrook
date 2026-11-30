@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getFaunaPrey } from "../packs/behavior_pack/scripts/core/fauna-ecology-service.mjs";
-import { getFaunaGroundForageProfile } from "../packs/behavior_pack/scripts/core/fauna-ground-forage-service.mjs";
+import { getFaunaGroundForageProfile, getFaunaGroundForageSpecies } from "../packs/behavior_pack/scripts/core/fauna-ground-forage-service.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const folder=join(root,"packs/behavior_pack/entities");
