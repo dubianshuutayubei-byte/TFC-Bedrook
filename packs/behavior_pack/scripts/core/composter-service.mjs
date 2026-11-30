@@ -31,7 +31,7 @@ export function createComposterState({ green = 0, brown = 0, lastUpdateTick = 0,
     brown: clampInteger(brown, 0, COMPOSTER_CAPACITY),
     lastUpdateTick: finiteNonNegative(lastUpdateTick, "lastUpdateTick"),
     rotten: Boolean(rotten),
-    ready: Boolean(ready) && !rotten
+    ready: Boolean(ready) && !rotten && Number(green) >= COMPOSTER_CAPACITY && Number(brown) >= COMPOSTER_CAPACITY
   };
 }
 
@@ -63,7 +63,7 @@ export function addCompostInput(state, itemId, options = {}) {
   if (current.rotten) return { state: current, accepted: false, reason: "rotten" };
   if (input.type === "poison") return { state: { ...current, rotten: true, ready: false }, accepted: true, reason: "poison" };
   const key = input.type;
-  if (current[key] >= COMPOSTER_CAPACITY) return { state: current, accepted: false, reason: "full" };
+  if (current[key] + input.amount > COMPOSTER_CAPACITY) return { state: current, accepted: false, reason: "full" };
   const lastUpdateTick = options.nowTick === undefined ? current.lastUpdateTick : finiteNonNegative(options.nowTick, "nowTick");
   return {
     state: { ...current, [key]: Math.min(COMPOSTER_CAPACITY, current[key] + input.amount), lastUpdateTick, ready: false },
@@ -103,7 +103,7 @@ export function advanceComposterState(state, {
   if (current.rotten || current.ready || current.green < COMPOSTER_CAPACITY || current.brown < COMPOSTER_CAPACITY) return current;
   const elapsed = Math.max(0, now - current.lastUpdateTick);
   const required = calculateComposterReadyTicks({ baseTicks, averageRainfallMm, adjacentComposters });
-  return elapsed > required ? { ...current, ready: true } : current;
+  return elapsed >= required ? { ...current, ready: true } : current;
 }
 
 export function extractComposterOutput(state) {
