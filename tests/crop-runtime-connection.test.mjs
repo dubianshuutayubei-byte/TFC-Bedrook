@@ -1,7 +1,7 @@
 import test from "node:test";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -74,9 +74,9 @@ test("soil and crop runtime clocks never move backwards and failed soil reads do
 
 test("mature lower crop blocks drop quality-scaled harvests and return their matching seed",()=>{
  assert.ok(runtime.includes('if(profile&&part!=="upper"&&canHarvestCrop(profile,age)){'));
- assert.ok(runtime.includes('calculateCropYield(cropType==="potato"?2:3,Number.isFinite(quality)?quality:1)'));
+ assert.ok(runtime.includes('calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1)'));
  assert.ok(runtime.includes("new ItemStack(profile.harvest,amount)"));
- assert.ok(runtime.includes("new ItemStack(profile.seed,1)"));
+ assert.ok(runtime.includes("if(!pickable)player.dimension.spawnItem(new ItemStack(profile.seed,1),event.block.location)"));
 });
 
 test("every crop seed and harvest output resolves to an exact registered item definition",()=>{
