@@ -832,6 +832,23 @@ function barrelFluidVesselFor(fluidId){
   fluidId==="tfc:curdled_milk"?"tfc:curdled_milk_vessel":
   fluidId==="tfc:tannin"?"tfc:tannin_vessel":null;
 }
+function deliverBarrelStack(player,stack){
+ const container=inv(player);if(!container||!stack)return false;
+ const before=count(player,stack.typeId);
+ try{
+  const rest=container.addItem(stack);
+  if(rest&&!player.dimension.spawnItem(rest,player.location)){
+   const added=Math.max(0,count(player,stack.typeId)-before);
+   if(added>0)take(player,stack.typeId,added);
+   return false;
+  }
+  return true;
+ }catch(error){
+  try{const added=Math.max(0,count(player,stack.typeId)-before);if(added>0)take(player,stack.typeId,added);}catch{}
+  console.warn("[TFC-Bedrook] barrel item delivery failed:",stack.typeId,error);
+  return false;
+ }
+}
 async function barrelInteract(player,block){
  if(!player||!block)return;
  const key=barrelKey(block),now=world.getAbsoluteTime();
@@ -915,7 +932,7 @@ async function barrelInteract(player,block){
    let lore=collected.output.id in FOOD_DECAY_PROFILES?writeStackFreshness([],collected.output.freshness,now):[];
    lore=writeBarrelTraits(lore,collected.output.traits);
    if(lore.length)stack.setLore(lore);
-   const rest=inv(player)?.addItem(stack);if(rest)player.dimension.spawnItem(rest,player.location);
+   if(!deliverBarrelStack(player,stack)){writeWorldState(key,state);player.sendMessage("§c所持品に空きがないか、搬出に失敗しました。完成品は樽に戻しました。");return;}
    player.sendMessage("§a"+(ITEM_LABELS[collected.output.id]??collected.output.id)+"を回収しました。");
   }catch(error){writeWorldState(key,state);player.sendMessage("§c回収に失敗しました。状態を復元しました。");console.warn("[TFC-Bedrook] barrel output:",error);}
   return;
@@ -929,7 +946,7 @@ async function barrelInteract(player,block){
    let lore=removed.item.id in FOOD_DECAY_PROFILES?writeStackFreshness([],removed.item.freshness,now):[];
    lore=writeBarrelTraits(lore,removed.item.traits);
    if(lore.length)stack.setLore(lore);
-   const rest=inv(player)?.addItem(stack);if(rest)player.dimension.spawnItem(rest,player.location);
+   if(!deliverBarrelStack(player,stack)){writeWorldState(key,state);player.sendMessage("§c搬出に失敗しました。材料は樽に戻しました。");return;}
    player.sendMessage("§a投入材料を取り出しました。");
   }catch(error){writeWorldState(key,state);player.sendMessage("§c材料の回収に失敗しました。");}
   return;
@@ -942,7 +959,7 @@ async function barrelInteract(player,block){
   if(!writeWorldState(key,extracted.state)){player.sendMessage("§c樽の状態を保存できませんでした。");return;}
   try{
    const vessel=createOutputStack(vesselId,1);vessel.setDynamicProperty("tfc:fluid_amount",extracted.fluid.amount);
-   const rest=inv(player)?.addItem(vessel);if(rest)player.dimension.spawnItem(rest,player.location);
+   if(!deliverBarrelStack(player,vessel)){writeWorldState(key,state);player.sendMessage("§c液体の搬出に失敗しました。樽に戻しました。");return;}
    player.sendMessage("§b液体 "+extracted.fluid.amount+" mB を回収しました。");
   }catch(error){writeWorldState(key,state);player.sendMessage("§c液体回収に失敗しました。状態を復元しました。");}
  }
