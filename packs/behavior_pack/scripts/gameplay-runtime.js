@@ -1437,6 +1437,16 @@ function tickArmadilloScuteProduction(entity,state){
 }
 function animalState(entity){const profile=ANIMAL_PROFILES[entity.typeId];try{const raw=entity.getDynamicProperty("tfc:animal_state");let base={};if(raw!==undefined&&raw!==null&&raw!==""){if(typeof raw!=="string")return null;base=JSON.parse(raw);if(!base||typeof base!=="object"||Array.isArray(base))return null;}const isBaby=entity.hasComponent("minecraft:is_baby");return initializeAnimalLifeStage({...base,species:profile?.speciesId??base.species??entity.typeId.replace(":","_")},{isBaby,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}catch(error){console.warn("[TFC-Bedrook] animal state read deferred:",entity.typeId,error);return null;}}
 function saveAnimal(entity,state){try{entity.setDynamicProperty("tfc:animal_state",JSON.stringify(state));return true;}catch(error){console.warn("[TFC-Bedrook] animal state save:",error);return false;}}
+function recoverPendingMilkTransaction(entity){
+ let raw;
+ try{raw=entity.getDynamicProperty("tfc:milk_transaction");}catch(error){console.warn("[TFC-Bedrook] milk journal read deferred:",error);return false;}
+ if(raw===undefined||raw===null||raw==="")return true;
+ let journal;
+ try{journal=JSON.parse(String(raw));}catch(error){console.warn("[TFC-Bedrook] invalid milk journal; preserving animal state:",error);return false;}
+ if(!journal||journal.version!==1||!journal.productState)return false;
+ if(!saveAnimal(entity,journal.productState))return false;
+ try{entity.setDynamicProperty("tfc:milk_transaction","");return true;}catch(error){console.warn("[TFC-Bedrook] milk journal cleanup deferred:",error);return false;}
+}
 function recoverPendingBreedingTransaction(entity){
  let raw;
  try{raw=entity.getDynamicProperty("tfc:breeding_transaction");}catch(error){console.warn("[TFC-Bedrook] breeding journal read deferred:",error);return false;}
@@ -1445,7 +1455,7 @@ function recoverPendingBreedingTransaction(entity){
  try{journal=JSON.parse(String(raw));}catch(error){console.warn("[TFC-Bedrook] invalid breeding journal; preserving entity state:",error);return false;}
  if(!journal||journal.version!==1||typeof journal.partnerId!=="string"||!journal.femaleState||!journal.partnerState)return false;
  let partner;
- try{partner=entity.dimension.getEntities({location:entity.location,maxDistance:16}).find(candidate=>candidate.id===journal.partnerId)??null;}catch(error){console.warn("[TFC-Bedrook] breeding partner recovery scan deferred:",error);return false;}
+ try{partner=entity.dimension.getEntities().find(candidate=>candidate.id===journal.partnerId)??null;}catch(error){console.warn("[TFC-Bedrook] breeding partner recovery scan deferred:",error);return false;}
  if(!partner)return false;
  if(!saveAnimal(partner,journal.partnerState)||!saveAnimal(entity,journal.femaleState))return false;
  try{entity.setDynamicProperty("tfc:breeding_transaction","");return true;}catch(error){console.warn("[TFC-Bedrook] breeding journal cleanup deferred:",error);return false;}
@@ -1565,6 +1575,8 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbyS
 function animalTick(entity){
  const profile=ANIMAL_PROFILES[entity.typeId];if(!profile)return;
  let state=animalState(entity);if(!state)return;
+ if(!recoverPendingMilkTransaction(entity)||!recoverPendingBreedingTransaction(entity))return;
+ state=animalState(entity);if(!state)return;
   try{const health=entity.getComponent("minecraft:health");if(health)state=syncAnimalHealth(state,health.currentValue,health.effectiveMax);}catch{}
   const currentDay=currentAnimalDay(),lastAgeUpdateAt=state.lastAgeUpdateAt>=0?state.lastAgeUpdateAt:currentDay,elapsedAgeDays=Math.max(0,currentDay-lastAgeUpdateAt);
  state.lastAgeUpdateAt=currentDay;
@@ -1682,7 +1694,7 @@ function animalTick(entity){
    }
   }catch(error){console.warn("[TFC-Bedrook] animal breeding transaction deferred:",error);}
  }
- saveAnimal(entity,state);
+ if(!saveAnimal(entity,state))console.warn("[TFC-Bedrook] animal tick state save deferred:",entity.typeId,entity.id);
 }
 function damageSelectedTool(player){
  const container=inv(player),slot=player.selectedSlotIndex,stack=container?.getItem(slot);
@@ -1748,24 +1760,34 @@ async function animalInteract(player,entity){
   if(!canProduce(state,{requiredFamiliarity:minimumFamiliarity,cooldownDays:cooldown,currentDay,requiredSex:"female",minimumAgeDays:profile.adultAgeDays,minimumHealth:40,maximumHunger:60,maximumThirst:60,maxUses:profile.maxUses??Infinity})){player.sendMessage("§e今は乳を採取できません。");return;}
   if(!take(player,"minecraft:glass_bottle",1)){player.sendMessage("§c空き瓶を取り出せません。");return;}
   const productState=recordProduct(state,currentDay,{maxUses:profile.maxUses??Infinity,oldDayDelay:1+Math.floor(Math.random()*5)});
-  if(!saveAnimal(entity,productState)){give(player,"minecraft:glass_bottle",1);player.sendMessage("§e動物データを保存できないため、乳の採取を延期しました。空き瓶を返却しました。");return;}
+  // Persist an at-most-once journal before changing animal state or delivering milk.
+  // If delivery is interrupted, recovery commits the cooldown rather than duplicating milk.
+  try{entity.setDynamicProperty("tfc:milk_transaction",JSON.stringify({version:1,productState}));}
+  catch(error){if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);player.sendMessage("§e採取記録を保存できないため、乳の採取を延期しました。");return;}
+  if(!saveAnimal(entity,productState)){try{entity.setDynamicProperty("tfc:milk_transaction","");}catch{}if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);player.sendMessage("§e動物データを保存できないため、乳の採取を延期しました。");return;}
   if(!give(player,"tfc:milk_bottle",1)){
-   if(!saveAnimal(entity,state))console.warn("[TFC-Bedrook] milk product rollback could not be persisted:",entity.id);
-   give(player,"minecraft:glass_bottle",1);
-   player.sendMessage("§e乳の受け渡しに失敗したため、採取状態を戻しました。");
+   if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);
+   console.warn("[TFC-Bedrook] milk delivery failed; production cooldown retained to prevent duplicate output:",entity.id);
+   player.sendMessage("§e乳の受け渡しに失敗しました。重複防止のため今回の産出記録は維持されます。");
    return;
   }
+  try{entity.setDynamicProperty("tfc:milk_transaction","");}
+  catch(error){console.warn("[TFC-Bedrook] milk journal cleanup deferred; next tick will safely reapply the same production state:",entity.id,error);}
   player.sendMessage("§a乳を採取しました。");
   return;
  }
  if(held.typeId==="tfc:water_vessel"){
   if(profile.kind==="aquatic"){player.sendMessage("§e水生動物に土器の水を与える必要はありません。");return;}
   if(state.thirst<=0){player.sendMessage("§eこの動物は今、水を必要としていません。");return;}
-  if(!take(player,"tfc:water_vessel",1)){player.sendMessage("§c水入り土器を取り出せませんでした。");return;}
+  if(!give(player,"tfc:fired_vessel",1)){player.sendMessage("§e空の土器を受け取れないため、水やりを中止しました。");return;}
+  if(!take(player,"tfc:water_vessel",1)){take(player,"tfc:fired_vessel",1);player.sendMessage("§c水入り土器を取り出せませんでした。");return;}
   const wateredState=waterAnimal(state,40);
-  if(!saveAnimal(entity,wateredState)){give(player,"tfc:water_vessel",1);player.sendMessage("§e動物データを保存できなかったため、水入り土器を返却しました。");return;}
+  if(!saveAnimal(entity,wateredState)){
+   const waterReturned=give(player,"tfc:water_vessel",1),vesselRemoved=take(player,"tfc:fired_vessel",1);
+   if(!waterReturned||!vesselRemoved)console.warn("[TFC-Bedrook] animal watering rollback incomplete:",entity.id);
+   player.sendMessage("§e動物データを保存できなかったため、水やりを取り消しました。");return;
+  }
   state=wateredState;
-  give(player,"tfc:fired_vessel",1);
   player.sendMessage("§b水を与えました。渇き: "+Math.floor(state.thirst)+"/100");
   return;
  }
