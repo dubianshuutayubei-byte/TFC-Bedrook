@@ -55,3 +55,13 @@ test("laid egg identifiers remain recorded after an egg is collected",()=>{
   assert.deepEqual(retry.state.eggs,[]);
   assert.deepEqual(retry.state.laidEggIds,["durable-token"]);
 });
+
+
+test("nest-box history normalizes duplicate IDs and always records active eggs",()=>{
+  const state=createNestBoxState({
+    eggs:[{id:"active-a"},{id:"active-b"}],
+    laidEggIds:["old","old","active-a"]
+  });
+  assert.deepEqual(state.laidEggIds,["old","active-a","active-b"]);
+  assert.equal(addNestBoxEgg(state,{id:"active-a"}).reason,"duplicate_egg_id");
+});
