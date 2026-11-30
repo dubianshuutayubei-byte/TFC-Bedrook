@@ -25,11 +25,10 @@ test("sheep wool uses TFC product logic and oviparous animals use nest boxes",()
  assert.doesNotMatch(runtime,/spawnItem\(new ItemStack\("minecraft:white_wool"/);
 });
 
-test("egg laying uses a stable per-animal cooldown token so retries cannot duplicate eggs",()=>{
- assert.ok(runtime.includes("const eggWindow=Math.floor(currentDay/Math.max(1,profile.eggLayCooldownDays??1))"));
- assert.ok(runtime.includes("const eggId=\"hen-\"+String(entity.id)"));
+test("egg laying uses the last committed lay as a retry-stable idempotency token",()=>{
+ assert.ok(runtime.includes("const eggId=\"hen-\"+String(entity.id).replace(/[^a-zA-Z0-9_-]/g,\"\").slice(-20)+\"-\"+String(state.lastEggAt)"));
  assert.ok(runtime.includes("stored.eggs?.some(egg=>egg.id===eggId)"));
- assert.ok(!runtime.includes("Math.floor(currentDay*1000)"));
+ assert.ok(!runtime.includes("eggWindow"));
 });
 
 test("livestock status displays age, needs, health and product instructions",()=>{
