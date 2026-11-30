@@ -484,8 +484,9 @@ test("orca breathes air and swims to the surface before its breath supply runs o
 test("predation commits the hunter's hunger cost before applying damage and rolls back failed strikes",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  const start=runtime.indexOf("function runFaunaPredatorPreyInteraction(");
- const end=runtime.indexOf("\\nfunction ",start+10);
+ const end=runtime.indexOf("\nfunction animalTick",start);
  const section=runtime.slice(start,end);
  assert.ok(section.indexOf("if(!saveAnimal(entity,predationState))")<section.indexOf("target.applyDamage(3)"));
- assert.match(section,/if\\(!damaged\\)[\\s\\S]*?saveAnimal\\(entity,previousState\\)/);
+ assert.match(section,/target\.applyDamage\(3\);[\s\S]*?return state;/);
+ assert.match(section,/catch\(error\)[\s\S]*?saveAnimal\(entity,previousState\)/);
 });
