@@ -18,6 +18,9 @@ export function validateFoodDatabase(database) {
     if (profile.preservation !== undefined && !Object.hasOwn(PRESERVATION_MULTIPLIERS, profile.preservation)) {
       throw new Error(`unknown preservation method in ${profile.id}: ${profile.preservation}`);
     }
+    if (profile.baseDecayPerHour !== undefined && (!Number.isFinite(profile.baseDecayPerHour) || profile.baseDecayPerHour < 0)) {
+      throw new RangeError(`invalid base decay rate: ${profile.id}`);
+    }
     for (const [category, amount] of Object.entries(profile.nutrition ?? {})) {
       if (!NUTRITION_CATEGORIES.includes(category)) throw new Error(`unknown nutrition category in ${profile.id}: ${category}`);
       if (!Number.isFinite(amount) || amount < 0 || amount > 100) throw new RangeError(`invalid nutrition amount: ${profile.id}.${category}`);
