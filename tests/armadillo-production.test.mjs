@@ -40,5 +40,6 @@ test("armadillo scute cooldown is persisted before item spawning and rolled back
  const end=runtime.indexOf("function animalState",start);
  const tick=runtime.slice(start,end);
  assert.ok(tick.indexOf('setDynamicProperty("tfc:armadillo_last_scute_tick",now)')<tick.indexOf('spawnItem(new ItemStack("minecraft:armadillo_scute",1)'));
- assert.match(tick,/if\(!dropped\)entity\.setDynamicProperty\("tfc:armadillo_last_scute_tick",previous\)/);
+ assert.match(tick,/if\(!dropped\)throw new Error\("scute item spawn returned no entity"\)/);
+ assert.match(tick,/if\(clockAdvanced\)\{try\{entity\.setDynamicProperty\("tfc:armadillo_last_scute_tick",previous\)/);
 });
