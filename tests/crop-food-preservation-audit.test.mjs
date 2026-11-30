@@ -48,3 +48,9 @@ test("drying, salting and smoking station outputs are registered as preserved fo
   }
  }
 });
+
+
+test("generated crop data stays byte-for-byte equivalent in meaning to the runtime profile registry",()=>{
+ const exported=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/crops.json"),"utf8"));
+ assert.deepEqual(exported,CROP_PROFILES,"data/crops.json must be regenerated whenever crop-profiles.mjs changes");
+});
