@@ -58,7 +58,7 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
   assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,25\*elapsedHours\)/);
   assert.match(runtime,/soil\.hydration-2\*evaluation\.growthMultiplier\*elapsedHours/);
   assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
-  assert.match(runtime,/posKey\(top,"crop_last_update"\)/);
+  assert.match(runtime,/\["crop_last_update",world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)\]/);
   assert.match(runtime,/posKey\(block,"crop_last_update"\)/);
 });
 
@@ -87,7 +87,7 @@ test("crop runtime advances expiry for immature and mature plants and blocks exp
  assert.ok(runtime.includes("mature:age>=3"));
  assert.ok(runtime.includes("expired:lifecycle.expired"));
  assert.ok(runtime.includes('readWorldState(posKey(block,"crop_expired"),false)===true'));
- assert.ok(runtime.includes('writeWorldState(posKey(top,"crop_expiry"),0)'));
+ assert.ok(runtime.includes('["crop_expiry",0]'));
 });
 
 
@@ -95,7 +95,7 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
  assert.ok(runtime.includes("advanceCropNutrientCycle("));
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
  assert.ok(runtime.includes("calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,totalGrowthDelta)"));
- assert.ok(runtime.includes('posKey(top,"crop_absorbed_nutrients")'));
+ assert.ok(runtime.includes('["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}]'));
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
  assert.ok(!runtime.includes("applyCropNutrientEffects(soil,profile.nutrientEffects"));
 });
