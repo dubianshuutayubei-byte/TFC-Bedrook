@@ -64,7 +64,7 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
 
 test("crop runtime applies multiple accumulated growth stages in one update and caps at maturity",()=>{
  assert.match(runtime,/nextAge=Math\.min\(3,age\+growth\.stagesAdvanced\)/);
- assert.match(runtime,/if\(profile\.twoBlock&&age<2&&nextAge>=2\)/);
+ assert.match(runtime,/createUpper:profile\.twoBlock&&age<2&&nextAge>=2/);
  assert.match(runtime,/if\(profile\.spreading&&nextAge===3\)trySpreadFruit/);
 });
 
