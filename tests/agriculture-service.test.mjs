@@ -111,19 +111,20 @@ test("soil state preserves a bounded regional rainfall multiplier",()=>{
 
 
 
-test("zero-demand crops receive full efficiency from positive nutrient effects",()=>{
+test("zero-demand crops use the TFC baseline nutrient supply efficiency",()=>{
  const result=advanceCropNutrientCycle(
   {nitrogen:0,phosphorus:0,potassium:0},
   {nutrientDemand:{},nutrientEffects:{nitrogen:1}},
   1,1,{},
  );
  assert.equal(result.satisfaction,0);
- assert.equal(result.soil.nitrogen,1);
+ assert.equal(result.soil.nitrogen,0.3);
 });
-test("crops with no nutrient demand are not penalized in harvest quality",()=>{
- assert.equal(calculateCropNutrientSatisfaction(0,0,1,1),1);
+test("zero-demand crop yield satisfaction follows the TFC growth rule",()=>{
+ assert.equal(calculateCropNutrientSatisfaction(0,0,1,1),0);
  assert.equal(calculateCropNutrientSatisfaction(0,0,0,0),1);
- assert.equal(calculateCropYield(3,calculateCropNutrientSatisfaction(0,0,1,1)),3);
+ assert.equal(calculateCropYield(3,calculateCropNutrientSatisfaction(0,0,1,1)),1);
+ assert.equal(calculateCropYield(3,calculateCropNutrientSatisfaction(0,0,0,0)),3);
 });
 test("crop harvest yield reflects the weakest nutrient sufficiency",()=>{
  assert.equal(calculateCropYield(3,1),3);
