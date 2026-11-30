@@ -47,3 +47,19 @@ test("large vessel break keeps unspawned contents in persistent state",()=>{
  assert.match(handler,/if\(!writeWorldState\(key,remaining\)\)/);
  assert.ok(handler.indexOf("spawnItem(stack")<handler.indexOf("writeWorldState(key,remaining)"));
 });
+
+test("container interactions are serialized and block drops use persistent recovery tags",()=>{
+ assert.match(runtime,/const containerInteractionLocks=new Map\(\)/);
+ assert.match(runtime,/runContainerInteraction\(largeVesselKey\(block\),player/);
+ assert.match(runtime,/runContainerInteraction\(barrelKey\(block\),player/);
+ assert.match(runtime,/runContainerInteraction\(key,player,\(\)=>smallVesselUseUnlocked/);
+ assert.match(runtime,/function spawnRecoverableDrop\(block,stack,token\)/);
+ assert.match(runtime,/entity\.addTag\(token\)/);
+ assert.match(runtime,/function dropBatchId\(raw,key\)/);
+ assert.match(runtime,/barrel drop journal could not be saved/);
+});
+test("food-container registry repairs invalid persisted coordinates",()=>{
+ assert.match(runtime,/normalizedLocation=\{x:location\.x,y:location\.y,z:location\.z\}/);
+ assert.match(runtime,/trackedFoodContainersDirty=repaired/);
+ assert.match(runtime,/if\(repaired\)saveTrackedFoodContainers\(\)/);
+});
