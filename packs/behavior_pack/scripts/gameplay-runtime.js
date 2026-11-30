@@ -1196,7 +1196,7 @@ function nearbyBreedingPair(block,entityType){
   for(const entity of nearby){
    let state=animalState(entity);
    if(state.sex==="unknown"){state.sex=profile.fixedSex??(Math.random()<0.5?"male":"female");saveAnimal(entity,state);}
-   const lastFedAt=state.lastFedAt>=0?state.lastFedAt:state.lastFedDay;if(state.lifeStage!=="adult"||state.ageDays<(profile?.adultAgeDays??0)||state.familiarity<30||lastFedAt<0||currentTime-lastFedAt>1)continue;
+   const lastFedAt=state.lastFedAt>=0?state.lastFedAt:state.lastFedDay;if(!state.isAlive||state.health<=0||state.lifeStage!=="adult"||state.ageDays<(profile?.adultAgeDays??0)||state.familiarity<30||(state.oldDay>=0&&currentTime>state.oldDay)||lastFedAt<0||currentTime-lastFedAt>1)continue;
    if(state.sex==="male")male=true;
    if(state.sex==="female")female=true;
   }
