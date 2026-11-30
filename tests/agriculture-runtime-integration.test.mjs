@@ -185,3 +185,14 @@ test("crop harvest revalidates expiry and uses current quality after the async f
  assert.match(section,/const currentQuality=Math\.max\(0,Math\.min\(1,Number\(readWorldState\(posKey\(block,"crop_quality"\),1\)\)\|\|0\)\)/);
  assert.match(section,/calculateCropYield\(cropType==="potato"\?2:3,currentQuality\)/);
 });
+
+
+test("farmland conversion checks soil persistence and rolls the block back on failure",()=>{
+ const start=runtime.indexOf('const originalBlockType=block.typeId;');
+ const end=runtime.indexOf('catch(error){console.warn("[TFC-Bedrook] farmland conversion failed:",error);}',start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(section.indexOf('block.setType("tfc:farmland")')<section.indexOf('if(!writeWorldState(soilKey(block),soil))'));
+ assert.match(section,/if\(!writeWorldState\(soilKey\(block\),soil\)\)\{try\{block\.setType\(originalBlockType\);\}/);
+ assert.match(section,/耕作土への変換を取り消しました/);
+});
