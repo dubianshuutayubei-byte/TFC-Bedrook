@@ -113,3 +113,12 @@ test("existing token-matched offspring has its animal state repaired before pare
  assert.match(section,/if\(!saveAnimal\(baby,createAnimalOffspringState\(state,offspringSpecies,offspringSex,currentDay\)\)\)\{try\{baby\.remove\(\);\}/);
  assert.match(section,/if\(!saveAnimal\(baby,restoredBabyState\)\)throw new Error/);
 });
+
+test("livestock breeding persists pregnancy before partner use and rolls pregnancy back on partner save failure",()=>{
+ const start=runtime.indexOf("if(profile.customBreeding&&state.sex===\"female\"&&state.ageDays>=profile.adultAgeDays");
+ const end=runtime.indexOf("\n saveAnimal(entity,state);",start);
+ const breeding=runtime.slice(start,end);
+ assert.ok(breeding.indexOf("saveAnimal(entity,started.animal)")<breeding.indexOf("saveAnimal(partner,updatedPartner)"));
+ assert.match(breeding,/if\(!saveAnimal\(partner,updatedPartner\)\)\{\s*if\(!saveAnimal\(entity,state\)\)/);
+ assert.match(breeding,/state=started\.animal/);
+});
