@@ -110,3 +110,17 @@ test("crop yield runtime includes TFC nutrient uptake bonus in total growth delt
  assert.match(runtime,/calculateCropTotalGrowthDelta\(growthPoints\/100,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle\.totalAvailable,nutrientCycle\.totalRequired,growthDelta,totalGrowthDelta\)/);
 });
+
+
+test("crop growth commits through a recoverable write-ahead journal and advances its clock last",()=>{
+ const start=runtime.indexOf("function applyCropTickJournal(block,journal){");
+ const end=runtime.indexOf("\\nfunction fireTick(block)",start);
+ const commit=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"crop journal helpers must be present");
+ assert.match(runtime,/const pending=readWorldState\(journalKey,null\);[\\s\\S]*?applyCropTickJournal\(block,pending\)/);
+ assert.ok(runtime.indexOf("writeWorldState(journalKey,update)")<runtime.indexOf("applyCropTickJournal(block,update)"));
+ assert.ok(commit.indexOf('writeWorldState(posKey(block,"crop_last_update"),journal.lastUpdate)')>=0);
+ assert.ok(commit.indexOf('writeWorldState(posKey(block,"crop_last_update"),journal.lastUpdate)')<commit.indexOf("writeWorldState(key,null)"));
+ assert.match(commit,/if\(!writeWorldState\(stateKey,value\)\)return false/);
+ assert.match(commit,/journal\.createUpper/);
+});
