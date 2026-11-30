@@ -1288,6 +1288,25 @@ function tickArmadilloScuteProduction(entity,state){
 }
 function animalState(entity){const profile=ANIMAL_PROFILES[entity.typeId];try{const raw=entity.getDynamicProperty("tfc:animal_state");let base={};if(raw!==undefined&&raw!==null&&raw!==""){if(typeof raw!=="string")return null;base=JSON.parse(raw);if(!base||typeof base!=="object"||Array.isArray(base))return null;}const isBaby=entity.hasComponent("minecraft:is_baby");return initializeAnimalLifeStage({...base,species:profile?.speciesId??base.species??entity.typeId.replace(":","_")},{isBaby,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}catch(error){console.warn("[TFC-Bedrook] animal state read deferred:",entity.typeId,error);return null;}}
 function saveAnimal(entity,state){try{entity.setDynamicProperty("tfc:animal_state",JSON.stringify(state));return true;}catch(error){console.warn("[TFC-Bedrook] animal state save:",error);return false;}}
+function recoverPendingBreedingTransaction(entity){
+ let raw;
+ try{raw=entity.getDynamicProperty("tfc:breeding_transaction");}catch(error){console.warn("[TFC-Bedrook] breeding journal read deferred:",error);return false;}
+ if(raw===undefined||raw===null||raw==="")return true;
+ let journal;
+ try{journal=JSON.parse(String(raw));}catch(error){console.warn("[TFC-Bedrook] invalid breeding journal; preserving entity state:",error);return false;}
+ if(!journal||journal.version!==1||typeof journal.partnerId!=="string"||!journal.femaleState||!journal.partnerState)return false;
+ let partner;
+ try{partner=entity.dimension.getEntities({location:entity.location,maxDistance:16}).find(candidate=>candidate.id===journal.partnerId)??null;}catch(error){console.warn("[TFC-Bedrook] breeding partner recovery scan deferred:",error);return false;}
+ if(!partner)return false;
+ if(!saveAnimal(partner,journal.partnerState)||!saveAnimal(entity,journal.femaleState))return false;
+ try{entity.setDynamicProperty("tfc:breeding_transaction","");return true;}catch(error){console.warn("[TFC-Bedrook] breeding journal cleanup deferred:",error);return false;}
+}
+function commitBreedingTransaction(female,male,femaleState,maleState){
+ const journal={version:1,partnerId:String(male.id),femaleState,partnerState:maleState};
+ try{female.setDynamicProperty("tfc:breeding_transaction",JSON.stringify(journal));}catch(error){console.warn("[TFC-Bedrook] breeding journal save failed:",error);return false;}
+ if(!saveAnimal(male,maleState)||!saveAnimal(female,femaleState))return false;
+ try{female.setDynamicProperty("tfc:breeding_transaction","");return true;}catch(error){console.warn("[TFC-Bedrook] breeding journal cleanup deferred:",error);return false;}
+}
 function consumeDroppedAnimalFood(entity,profile,state){
  const officialDiet=getFaunaDietItems(profile.speciesId);
  const acceptedItems=officialDiet.length?officialDiet:(profile.feedItems??[]);
@@ -1499,13 +1518,9 @@ function animalTick(entity){
     const oldAgeDelay=1+Math.floor(Math.random()*5);
     const partnerProfile=ANIMAL_PROFILES[partner.typeId];
     const updatedPartner=recordBreedingUse({...other,lastBreedAt:breedingTime},breedingTime,{maxUses:partnerProfile?.maxUses??Infinity,useCost:5,oldDayDelay:oldAgeDelay});
-    // Persist the pregnancy first. If the partner cannot be updated, roll the
-    // pregnancy back so only fully committed pairs consume a breeding use.
-    if(!saveAnimal(entity,started.animal))break;
-    if(!saveAnimal(partner,updatedPartner)){
-     if(!saveAnimal(entity,state))console.warn("[TFC-Bedrook] breeding rollback deferred: female state could not be restored");
-     break;
-    }
+    // A durable female-side journal makes the two entity writes recoverable.
+    // If either write is interrupted, the next female tick reapplies both states.
+    if(!commitBreedingTransaction(entity,partner,started.animal,updatedPartner))break;
     state=started.animal;
     break;
    }
