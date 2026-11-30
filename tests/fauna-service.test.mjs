@@ -548,3 +548,14 @@ test("needs stress integration handles already-critical and capped needs",()=>{
  const animal=advanceAnimalNeeds({species:"deer",hunger:100,thirst:100,health:100},2,{hungerPerDay:8,thirstPerDay:12,healthLossPerDay:2});
  assert.equal(animal.health,96);
 });
+
+test("animal lifecycle state survives JSON save/load normalization without losing pregnancy, production, needs or terminal death",()=>{
+ const source=createAnimalState({species:"cow",sex:"female",ageDays:191.5,familiarity:42,pregnancyDays:12.5,pregnancyOffspringSpecies:"cow",pregnancyOffspringEntityType:"tfc:cow",health:63,hunger:71,thirst:54,lastProductAt:18,hasProduced:true,lastEggAt:-1,lastBreedAt:12,lifeStage:"adult",uses:17,fertilized:true,lastFedDay:20,lastFedAt:20.25,lastFamiliarityDecay:19,oldDay:250,birthsRemaining:2,birthsTotal:2,lastAgeUpdateAt:20.5,lifespanDays:900,isAlive:true});
+ const restored=createAnimalState(JSON.parse(JSON.stringify(source)));
+ for(const key of ["species","sex","ageDays","familiarity","pregnancyDays","pregnancyOffspringSpecies","pregnancyOffspringEntityType","health","hunger","thirst","lastProductAt","hasProduced","lastBreedAt","lifeStage","uses","fertilized","lastFedDay","lastFedAt","oldDay","birthsRemaining","birthsTotal","lastAgeUpdateAt","lifespanDays","isAlive"])assert.equal(restored[key],source[key],key+" must survive save/load");
+ const dead=createAnimalState(JSON.parse(JSON.stringify({...source,isAlive:false,health:0,lifeStage:"dead",deathReason:"needs_depletion"})));
+ assert.equal(dead.isAlive,false);
+ assert.equal(dead.health,0);
+ assert.equal(dead.lifeStage,"dead");
+ assert.equal(dead.deathReason,"needs_depletion");
+});
