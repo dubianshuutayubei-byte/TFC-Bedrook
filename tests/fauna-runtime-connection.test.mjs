@@ -299,3 +299,14 @@ test("milk and wool cooldowns depend on prior product history, not total livesto
  assert.equal((runtime.match(/if\(state\.hasProduced&&remaining>0\)/g)??[]).length,2);
  assert.doesNotMatch(runtime,/if\(state\.uses>0&&remaining>0\)/);
 });
+
+test("unreadable animal state is deferred instead of resetting lifecycle data",()=>{
+ assert.match(runtime,/if\(raw!==undefined&&raw!==null&&raw!==""\)\{if\(typeof raw!=="string"\)return null;base=JSON\.parse\(raw\);if\(!base\|\|typeof base!=="object"\|\|Array\.isArray\(base\)\)return null;\}/);
+ assert.match(runtime,/animal state read deferred:[\s\S]*?return null;/);
+ const start=runtime.indexOf("function animalTick(entity)");
+ const end=runtime.indexOf("function animalInteract",start);
+ const tick=runtime.slice(start,end);
+ assert.match(tick,/let state=animalState\(entity\);\s*if\(!state\)return;/);
+ assert.ok(tick.indexOf("if(!state)return;")<tick.indexOf("advanceAnimalNeeds"),"invalid saves must not advance needs or overwrite state");
+ assert.match(runtime,/if\(!state\)\{player\.sendMessage\("§e動物データを読み込めないため、状態を保護しています。"\);return;\}/);
+});
