@@ -72,13 +72,13 @@ export function buildFaunaAiAudit(root = ROOT) {
 function main() {
   const audit = buildFaunaAiAudit();
   if (process.argv.includes("--json")) {
-    process.stdout.write(JSON.stringify(audit, null, 2) + "\\n");
+    process.stdout.write(JSON.stringify(audit, null, 2) + "\n");
     return;
   }
-  process.stdout.write("TFC fauna AI coverage: " + audit.total + " species (" + audit.sourceVersion + ")\\n");
-  for (const [name, value] of Object.entries(audit.summary)) process.stdout.write(name.padEnd(30) + value + "/" + audit.total + "\\n");
-  process.stdout.write("\\nSpecies without any recorded species-level behavior data:\\n");
+  process.stdout.write("TFC fauna AI coverage: " + audit.total + " species (" + audit.sourceVersion + ")\n");
+  for (const [name, value] of Object.entries(audit.summary)) process.stdout.write(name.padEnd(30) + value + "/" + audit.total + "\n");
+  process.stdout.write("\nSpecies without any recorded species-level behavior data:\n");
   const gaps = audit.species.filter((x) => x.dietItemCount === 0 && x.preySpeciesCount === 0 && x.predatorSpeciesCount === 0 && !x.socialCohesion && !x.groundForage);
-  process.stdout.write(gaps.map((x) => x.id).join(", ") + "\\n");
+  process.stdout.write(gaps.map((x) => x.id).join(", ") + "\n");
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
