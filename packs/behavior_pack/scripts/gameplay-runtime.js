@@ -37,6 +37,7 @@ const STATE_KEY="tfc:player_state",PROGRESS_KEY="tfc:knapping_progress";
 const TRACKED_FOOD_CONTAINERS_KEY="tfc:tracked_food_containers";
 const trackedFoodContainers=new Map();
 let trackedFoodContainersDirty=false;
+let trackedFoodContainerCursor=0;
 const containerInteractionLocks=new Map();
 async function runContainerInteraction(key,player,action){
  if(containerInteractionLocks.has(key)){player?.sendMessage?.("§e別のプレイヤーがこの容器を操作中です。少し待ってから再試行してください。");return;}
@@ -227,12 +228,14 @@ function tickFoodContainerFreshness(container,dimension,location,nowTick,{sealed
  if(!container)return;
  const temperatureC=temperatureAt(dimension,location);
  for(let slot=0;slot<container.size;slot++){
-  const stack=container.getItem(slot);if(!stack)continue;
-  const baseDecayPerHour=FOOD_DECAY_PROFILES[stack.typeId];if(baseDecayPerHour===undefined)continue;
-  let lore=[];try{lore=stack.getLore();}catch{}
-  const result=advanceStackFreshness(lore,nowTick,{temperatureC,baseDecayPerHour:baseDecayPerHour*(sealed?0.5:1)});
-  if(result.food.spoiled){container.setItem(slot,new ItemStack("tfc:spoiled_food",stack.amount));continue;}
-  try{stack.setLore(result.lore);container.setItem(slot,stack);}catch(error){console.warn("[TFC-Bedrook] food stack freshness update:",error);}
+  try{
+   const stack=container.getItem(slot);if(!stack)continue;
+   const baseDecayPerHour=FOOD_DECAY_PROFILES[stack.typeId];if(baseDecayPerHour===undefined)continue;
+   let lore=[];try{lore=stack.getLore();}catch{}
+   const result=advanceStackFreshness(lore,nowTick,{temperatureC,baseDecayPerHour:baseDecayPerHour*(sealed?0.5:1)});
+   if(result.food.spoiled){container.setItem(slot,new ItemStack("tfc:spoiled_food",stack.amount));continue;}
+   stack.setLore(result.lore);container.setItem(slot,stack);
+  }catch(error){console.warn("[TFC-Bedrook] food stack freshness update deferred for slot",slot,error);}
  }
 }
 function saveTrackedFoodContainers(){
@@ -297,15 +300,20 @@ function trackFoodContainer(block){
 function tickTrackedFoodContainers(nowTick){
  let changed=false;
  if(trackedFoodContainersDirty)saveTrackedFoodContainers();
- for(const [key,entry] of trackedFoodContainers){
+ const entries=[...trackedFoodContainers.entries()];
+ if(!entries.length){trackedFoodContainerCursor=0;return;}
+ const start=trackedFoodContainerCursor%entries.length,workCount=Math.min(16,entries.length);
+ for(let offset=0;offset<workCount;offset++){
+  const [key,entry]=entries[(start+offset)%entries.length];
   try{
    const dimension=world.getDimension(entry.dimensionId),block=dimension.getBlock(entry.location);
-   if(!block){continue;}
+   if(!block)continue;
    const container=getBlockInventoryContainer(block);
    if(!container){trackedFoodContainers.delete(key);changed=true;continue;}
    tickFoodContainerFreshness(container,dimension,entry.location,nowTick,{sealed:readWorldState(posKey(block,"container_sealed"),false)===true});
-  }catch{}
+  }catch(error){console.warn("[TFC-Bedrook] tracked food container update deferred:",key,error);}
  }
+ trackedFoodContainerCursor=(start+workCount)%Math.max(1,trackedFoodContainers.size);
  if(changed){trackedFoodContainersDirty=true;saveTrackedFoodContainers();}
 }
 function tickFoodFreshness(player,nowTick){
@@ -1661,9 +1669,18 @@ function animalTick(entity){
       const offspringSex=ANIMAL_PROFILES[offspringEntityType]?.fixedSex??(offspringSpecies==="mule"?"male":Math.random()<0.5?"male":"female");
       if(!saveAnimal(baby,createAnimalOffspringState(state,offspringSpecies,offspringSex,currentDay))){try{baby.remove();}catch{}throw new Error("offspring state save failed; delivery deferred");}
      }
-     // Also repair child state on retry: the entity token may have persisted
-     // even if the first animal-state write did not.
-     const restoredBabyState=animalState(baby);if(!restoredBabyState)throw new Error("offspring state unreadable; delivery deferred");if(!saveAnimal(baby,restoredBabyState))throw new Error("offspring state repair failed; delivery deferred");
+     // If an earlier child-state write failed and entity removal also failed,
+     // reconstruct only when the property is genuinely absent; never overwrite corrupt data.
+     let restoredBabyState=animalState(baby);
+     if(!restoredBabyState){
+      let rawBabyState;
+      try{rawBabyState=baby.getDynamicProperty("tfc:animal_state");}
+      catch(error){throw new Error("offspring state read failed; delivery deferred: "+String(error));}
+      if(rawBabyState!==undefined&&rawBabyState!==null&&rawBabyState!=="")throw new Error("offspring state is corrupt; delivery deferred without overwrite");
+      const recoveredSex=ANIMAL_PROFILES[offspringEntityType]?.fixedSex??(offspringSpecies==="mule"?"male":Math.random()<0.5?"male":"female");
+      restoredBabyState=createAnimalOffspringState(state,offspringSpecies,recoveredSex,currentDay);
+     }
+     if(!saveAnimal(baby,restoredBabyState))throw new Error("offspring state repair failed; delivery deferred");
      state.birthsRemaining-=1;
      if(!saveAnimal(entity,state)){state.birthsRemaining+=1;console.warn("[TFC-Bedrook] birth count commit deferred: parent state save failed");break;}
     }catch(error){console.warn("[TFC-Bedrook] animal birth deferred:",error);break;}
@@ -1802,7 +1819,7 @@ async function animalInteract(player,entity){
  if(!take(player,held.typeId,1))return;
  let healPercent=0;try{const hp=entity.getComponent("minecraft:health");if(hp&&hp.effectiveMax>0)healPercent=100/hp.effectiveMax;}catch{}
  const fedState=feedAnimal(state,6,healPercent,{currentDay,currentTime,adultFamiliarityCap:profile.familiarityCap??100});
- if(!saveAnimal(entity,fedState)){give(player,held.typeId,1);player.sendMessage("§e動物データを保存できなかったため、餌を返しました。");return;}
+ if(!saveAnimal(entity,fedState)){const refunded=give(player,held.typeId,1);if(!refunded)console.warn("[TFC-Bedrook] manual animal feed refund failed:",entity.id,held.typeId);player.sendMessage(refunded?"§e動物データを保存できなかったため、餌を返しました。":"§c動物データの保存に失敗し、餌の返却も完了できませんでした。管理者にログを確認してもらってください。");return;}
  state=fedState;
  player.sendMessage("§a餌を与えました。なつき度: "+Math.floor(state.familiarity));
 }
