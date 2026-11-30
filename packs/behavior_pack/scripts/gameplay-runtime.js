@@ -1289,7 +1289,11 @@ async function cropInteract(player,clicked){
 }
 
 function applyCropTickJournal(block,journal){
- if(!journal||journal.version!==1||!journal.soil||typeof journal.soil!=="object")return false;
+ if(!journal||journal.version!==1||!journal.soil||typeof journal.soil!=="object"||!journal.absorbed||typeof journal.absorbed!=="object")return false;
+ const finite=(value)=>typeof value==="number"&&Number.isFinite(value);
+ if(!["hydration","nitrogen","phosphorus","potassium"].every(key=>finite(journal.soil[key])&&journal.soil[key]>=0&&journal.soil[key]<=100))return false;
+ if(!["nitrogen","phosphorus","potassium"].every(key=>finite(journal.absorbed[key])&&journal.absorbed[key]>=0))return false;
+ if(!finite(journal.expiry)||journal.expiry<0||typeof journal.expired!=="boolean"||!finite(journal.quality)||journal.quality<0||journal.quality>1||!finite(journal.weight)||journal.weight<0||!finite(journal.progress)||journal.progress<0||journal.progress>=100||!finite(journal.lastUpdate)||journal.lastUpdate<0||!Number.isInteger(journal.age)||journal.age<0||journal.age>3||typeof journal.cropType!=="string"||!CROP_PROFILES[journal.cropType]||typeof journal.createUpper!=="boolean")return false;
  const key=posKey(block,"crop_update_journal");
  const writes=[
   [soilKey(block.below()),journal.soil],
