@@ -90,6 +90,6 @@ test("nest-box egg fertilization excludes dead, unhealthy, and expired livestock
 });
 
 test("unknown animal sex is not exposed or used until its initialization is persisted",()=>{
- assert.match(runtime,/if\\(state\\.sex==="unknown"\\)[\\s\\S]*?if\\(!saveAnimal\\(entity,state\\)\\)[\\s\\S]*?return;/);
- assert.match(runtime,/state\\.sex==="female"\\?"メス":state\\.sex==="male"\\?"オス":"未確定"/);
+ assert.ok(runtime.includes('if(state.sex==="unknown"){const originalState=state;state={...state,sex:profile.fixedSex??(Math.random()<0.5?"male":"female")};if(!saveAnimal(entity,state))'));
+ assert.ok(runtime.includes('state.sex==="female"?"メス":state.sex==="male"?"オス":"未確定"'));
 });
