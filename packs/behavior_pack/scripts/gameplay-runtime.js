@@ -1447,6 +1447,9 @@ function animalTick(entity){
       const offspringSex=ANIMAL_PROFILES[offspringEntityType]?.fixedSex??(offspringSpecies==="mule"?"male":Math.random()<0.5?"male":"female");
       saveAnimal(baby,createAnimalOffspringState(state,offspringSpecies,offspringSex,currentDay));
      }
+     // Also repair child state on retry: the entity token may have persisted
+     // even if the first animal-state write did not.
+     saveAnimal(baby,animalState(baby));
      state.birthsRemaining-=1;saveAnimal(entity,state);
     }catch(error){console.warn("[TFC-Bedrook] animal birth deferred:",error);break;}
    }
