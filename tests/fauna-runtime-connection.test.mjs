@@ -417,3 +417,40 @@ test("food container tracking never evicts older records at the 128-entry cap",(
 test("egg identifiers encode the full entity ID without lossy sanitization",()=>{
  assert.match(runtime,/const eggId="hen-"\+encodeURIComponent\(String\(entity\.id\)\)\+"-"\+String\(state\.lastEggAt\)/);
 });
+
+
+test("fauna ecology uses one entity deduplication set across all players",()=>{
+ const start=runtime.indexOf("function tickNearbyFaunaEcology()");
+ const end=runtime.indexOf("export function initializeGameplay",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/function tickNearbyFaunaEcology\(\)\{\s*const seen=new Set\(\);\s*for\(const player of world\.getAllPlayers\(\)\)/);
+ assert.doesNotMatch(section,/for\(const player of world\.getAllPlayers\(\)\)\{\s*const seen=new Set\(\)/);
+});
+
+test("tracked food containers are processed in bounded rotating batches",()=>{
+ const start=runtime.indexOf("function tickTrackedFoodContainers(nowTick)");
+ const end=runtime.indexOf("function tickFoodFreshness",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/const entries=\[\.\.\.trackedFoodContainers\.entries\(\)\]/);
+ assert.match(section,/workCount=Math\.min\(16,entries\.length\)/);
+ assert.match(section,/trackedFoodContainerCursor=\(start\+workCount\)%Math\.max\(1,trackedFoodContainers\.size\)/);
+});
+
+test("food freshness isolates per-slot failures so later inventory slots still update",()=>{
+ const start=runtime.indexOf("function tickFoodContainerFreshness");
+ const end=runtime.indexOf("function saveTrackedFoodContainers",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/for\(let slot=0;slot<container\.size;slot\+\+\)\{\s*try\{/);
+ assert.match(section,/food stack freshness update deferred for slot/);
+});
+
+test("manual animal feed refund failures are checked and reported",()=>{
+ assert.match(runtime,/if\(!saveAnimal\(entity,fedState\)\)\{const refunded=give\(player,held\.typeId,1\);if\(!refunded\)console\.warn\("\[TFC-Bedrook\] manual animal feed refund failed:/);
+ assert.match(runtime,/refunded\?"§e動物データを保存できなかったため、餌を返しました。":"§c動物データの保存に失敗し、餌の返却も完了できませんでした。/);
+});
+
+test("birth retry reconstructs only absent offspring state and preserves corrupt state",()=>{
+ assert.match(runtime,/let restoredBabyState=animalState\(baby\)/);
+ assert.match(runtime,/rawBabyState!==undefined&&rawBabyState!==null&&rawBabyState!==""\)throw new Error\("offspring state is corrupt; delivery deferred without overwrite"\)/);
+ assert.match(runtime,/restoredBabyState=createAnimalOffspringState\(state,offspringSpecies,recoveredSex,currentDay\)/);
+});
