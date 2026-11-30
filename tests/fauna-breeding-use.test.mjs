@@ -145,3 +145,11 @@ test("breeding pair persistence uses a durable recoverable journal",()=>{
   assert.match(runtime,/if\(!commitBreedingTransaction\(entity,partner,started\.animal,updatedPartner\)\)break;/);
   assert.doesNotMatch(runtime,/breeding rollback deferred: female state could not be restored/);
 });
+
+test("breeding journal recovery searches the dimension for its exact partner instead of stranding distant partners",()=>{
+ const start=runtime.indexOf("function recoverPendingBreedingTransaction(entity)");
+ const end=runtime.indexOf("function commitBreedingTransaction",start);
+ const code=runtime.slice(start,end);
+ assert.match(code,/entity\.dimension\.getEntities\(\)\.find\(candidate=>candidate\.id===journal\.partnerId\)/);
+ assert.doesNotMatch(code,/maxDistance:16/);
+});
