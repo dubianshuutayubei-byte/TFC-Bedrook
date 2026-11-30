@@ -58,3 +58,9 @@ test("food database exposes a recognized smoked preservation profile", () => {
   assert.equal(validateFoodDatabase(database).foodCount, database.foods.length);
   assert.equal(database.foods.find(food => food.id === "smoked_meat").preservation, "smoked");
 });
+
+test("food profile validation rejects negative or non-finite decay rates", () => {
+  assert.throws(() => validateFoodDatabase({ foods: [{ id: "negative_decay", baseDecayPerHour: -0.1 }] }), /invalid base decay rate/);
+  assert.throws(() => validateFoodDatabase({ foods: [{ id: "infinite_decay", baseDecayPerHour: Infinity }] }), /invalid base decay rate/);
+  assert.deepEqual(validateFoodDatabase({ foods: [{ id: "zero_decay", baseDecayPerHour: 0 }] }), { foodCount: 1 });
+});
