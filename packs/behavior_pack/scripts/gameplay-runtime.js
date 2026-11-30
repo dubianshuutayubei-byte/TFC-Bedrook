@@ -1738,7 +1738,7 @@ function animalTick(entity){
    if(state.birthsRemaining===0){state.birthsRemaining=1;state.birthsTotal=1;if(!saveAnimal(entity,state)){console.warn("[TFC-Bedrook] legacy birth count recovery deferred: parent state save failed");return;}}
    while(state.birthsRemaining>0){
     try{
-     const offset=Math.max(0,state.birthsTotal||getOffspringCount(profile))-state.birthsRemaining;
+     const offset=Math.max(0,state.birthsTotal)-state.birthsRemaining;
      const offspringEntityType=state.pregnancyOffspringEntityType??entity.typeId;
      const offspringSpecies=state.pregnancyOffspringSpecies??profile.speciesId;
      const birthToken=String(entity.id)+":"+String(state.lastBreedAt)+":"+String(offset);
