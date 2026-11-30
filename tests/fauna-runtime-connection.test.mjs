@@ -41,7 +41,7 @@ test("custom pregnancy uses shared TFC birth and juvenile events for vanilla and
 });
 test("animal needs and age update on the periodic loaded-entity tick",()=>{
  assert.match(runtime,/advanceAnimalNeeds\(state,elapsedAgeDays,/);
- assert.match(runtime,/system\.runInterval\(\(\)=>\{for\(const dimensionId of \["overworld","nether","the_end"\]\)/);
+ assert.match(runtime,/system\.runInterval\(\(\)=>\{const seen=new Set\(\);for\(const player of world\.getAllPlayers\(\)\)/);
  assert.match(runtime,/\},1200\)/);
 });
 
