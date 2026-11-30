@@ -69,7 +69,7 @@ test("food profile validation rejects negative or non-finite decay rates", () =>
 test("reference food decay rates stay synchronized with the live inventory decay table",()=>{
   const database=JSON.parse(readFileSync(new URL("../packs/behavior_pack/data/food-profiles.json",import.meta.url),"utf8"));
   const runtime=readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js",import.meta.url),"utf8");
-  const match=runtime.match(/const FOOD_DECAY_PROFILES=(\\{[^;]+\\});/);
+  const match=runtime.match(/const FOOD_DECAY_PROFILES=(\{[^;]+\});/);
   assert.ok(match,"runtime food decay table must exist");
   const live=JSON.parse(match[1]);
   for(const profile of database.foods){
