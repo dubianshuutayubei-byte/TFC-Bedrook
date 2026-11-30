@@ -1554,7 +1554,7 @@ function commitBreedingTransaction(female,male,femaleState,maleState){
 function consumeDroppedAnimalFood(entity,profile,state){
  const hasOfficialDiet=hasFaunaDiet(profile.speciesId);
  const fallbackItems=hasOfficialDiet?null:(profile.feedItems??[]);
- if((hasOfficialDiet?false:fallbackItems.length===0)||state.hunger<25)return state;
+ if((!hasOfficialDiet&&fallbackItems.length===0)||state.hunger<25)return state;
  try{
   const items=entity.dimension.getEntities({type:"minecraft:item",location:entity.location,maxDistance:1.5});
   for(const dropped of items){
