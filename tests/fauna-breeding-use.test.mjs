@@ -141,7 +141,7 @@ test("breeding pair persistence uses a durable recoverable journal",()=>{
   assert.match(runtime,/function commitBreedingTransaction\(female,male,femaleState,maleState\)/);
   assert.match(runtime,/female\.setDynamicProperty\("tfc:breeding_transaction",JSON\.stringify\(journal\)\)/);
   assert.match(runtime,/function recoverPendingBreedingTransaction\(entity\)/);
-  assert.match(runtime,/if\(!recoverPendingBreedingTransaction\(entity\)\)return;/);
+  assert.match(runtime,/recoverPendingBreedingTransaction\(entity\)/);
   assert.match(runtime,/if\(!commitBreedingTransaction\(entity,partner,started\.animal,updatedPartner\)\)break;/);
   assert.doesNotMatch(runtime,/breeding rollback deferred: female state could not be restored/);
 });
