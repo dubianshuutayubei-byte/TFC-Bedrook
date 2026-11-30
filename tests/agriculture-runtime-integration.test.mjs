@@ -32,7 +32,8 @@ test("pumpkin and melon fruit blocks produce their harvest items when broken", (
 });
 
 test("two-block crop halves are removed together when either half is broken", () => {
-  assert.match(runtime, /if\(profile\?\.twoBlock\)\{const part=event\.brokenBlockPermutation\.getState\("tfc:part"\)\?\?"lower"/);
+  assert.match(runtime, /const permutation=event\.brokenBlockPermutation,cropType=permutation\?\.getState\("tfc:crop_type"\),profile=CROP_PROFILES\[cropType\],age=permutation\?\.getState\("tfc:age"\),part=permutation\?\.getState\("tfc:part"\)\?\?"lower"/);
+  assert.match(runtime, /if\(profile\?\.twoBlock\)\{const otherLocation=/);
   assert.match(runtime, /other\.permutation\.getState\("tfc:crop_type"\)===cropType\)other\.setType\("minecraft:air"\)/);
 });
 
