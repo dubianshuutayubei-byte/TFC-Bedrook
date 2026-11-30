@@ -353,7 +353,6 @@ test("bird flocks use tighter cohesion distance and gentler impulses than large 
 });
 
 
-import { getFaunaGroundForageProfile, getFaunaGroundForageSpecies } from "../packs/behavior_pack/scripts/core/fauna-ground-forage-service.mjs";
 
 test("ground-foraging bird profiles cover the registered TFC bird roster without changing terrain",()=>{
  const expected=["chicken","duck","grouse","peafowl","pheasant","quail","turkey"];
