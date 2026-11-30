@@ -97,7 +97,7 @@ test("predator strikes are hunger-gated, close-range, and throttled per animal",
   assert.match(implementation, /now-lastAction<100/, "ecology actions must be throttled for 100 ticks");
   assert.match(implementation, /state\.hunger>=40/, "predators must only strike when sufficiently hungry");
   assert.match(implementation, /getNearestFaunaCandidate\(entity,bySpecies\.get\(prey\)\?\?\[\],1\.8\)/, "predator strikes must remain close-range");
-  assert.match(implementation, /state\.hunger=Math\.max\(0,state\.hunger-18\)/, "successful predation must reduce hunger");
+  assert.match(implementation, /hunger:Math\.max\(0,state\.hunger-18\)/, "predation must persist the hunger cost before the strike");
   assert.match(implementation, /entity\.setDynamicProperty\("tfc:ecology_action_at",now\)/, "successful predation must persist its cooldown marker");
 });
 
