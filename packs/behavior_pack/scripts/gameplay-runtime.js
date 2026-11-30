@@ -1475,7 +1475,32 @@ function animalTick(entity){
  state=layAnimalEgg(entity,state,profile,currentDay);
  const breedingDay=world.getDay(),breedingTime=currentAnimalDay();
  if(profile.customBreeding&&state.sex==="female"&&state.ageDays>=profile.adultAgeDays&&state.familiarity>=profile.requiredFamiliarity&&state.pregnancyDays<=0&&!state.fertilized){
-  try{const nearby=[...entity.dimension.getEntities({type:entity.typeId,location:entity.location,maxDistance:6})];if(entity.typeId==="minecraft:horse")nearby.push(...entity.dimension.getEntities({type:"minecraft:donkey",location:entity.location,maxDistance:6}));else if(entity.typeId==="minecraft:donkey")nearby.push(...entity.dimension.getEntities({type:"minecraft:horse",location:entity.location,maxDistance:6}));for(const partner of nearby){if(partner.id===entity.id)continue;const other=animalState(partner);if(!other)continue;const isMulePair=(state.species==="horse"&&other.species==="donkey")||(state.species==="donkey"&&other.species==="horse"),breedingProfile={...profile,currentDay:breedingDay,currentTime:breedingTime,...(isMulePair?{compatibleSpeciesPairs:[["horse","donkey"]],offspringSpecies:"mule",offspringEntityType:"minecraft:mule"}:{})};if(canBreed(state,other,breedingProfile)){const started=beginPregnancy(state,other,breedingProfile);if(started.started){started.animal.birthsRemaining=getOffspringCount(profile);started.animal.birthsTotal=started.animal.birthsRemaining;const oldAgeDelay=1+Math.floor(Math.random()*5);state=started.animal;other.lastBreedAt=breedingTime;const partnerProfile=ANIMAL_PROFILES[partner.typeId];const updatedPartner=recordBreedingUse(other,breedingTime,{maxUses:partnerProfile?.maxUses??Infinity,useCost:5,oldDayDelay:oldAgeDelay});saveAnimal(partner,updatedPartner);break;}}}}catch{}
+  try{
+   const nearby=[...entity.dimension.getEntities({type:entity.typeId,location:entity.location,maxDistance:6})];
+   if(entity.typeId==="minecraft:horse")nearby.push(...entity.dimension.getEntities({type:"minecraft:donkey",location:entity.location,maxDistance:6}));
+   else if(entity.typeId==="minecraft:donkey")nearby.push(...entity.dimension.getEntities({type:"minecraft:horse",location:entity.location,maxDistance:6}));
+   for(const partner of nearby){
+    if(partner.id===entity.id)continue;
+    const other=animalState(partner);if(!other)continue;
+    const isMulePair=(state.species==="horse"&&other.species==="donkey")||(state.species==="donkey"&&other.species==="horse");
+    const breedingProfile={...profile,currentDay:breedingDay,currentTime:breedingTime,...(isMulePair?{compatibleSpeciesPairs:[["horse","donkey"]],offspringSpecies:"mule",offspringEntityType:"minecraft:mule"}:{})};
+    if(!canBreed(state,other,breedingProfile))continue;
+    const started=beginPregnancy(state,other,breedingProfile);if(!started.started)continue;
+    started.animal.birthsRemaining=getOffspringCount(profile);started.animal.birthsTotal=started.animal.birthsRemaining;
+    const oldAgeDelay=1+Math.floor(Math.random()*5);
+    const partnerProfile=ANIMAL_PROFILES[partner.typeId];
+    const updatedPartner=recordBreedingUse({...other,lastBreedAt:breedingTime},breedingTime,{maxUses:partnerProfile?.maxUses??Infinity,useCost:5,oldDayDelay:oldAgeDelay});
+    // Persist the pregnancy first. If the partner cannot be updated, roll the
+    // pregnancy back so only fully committed pairs consume a breeding use.
+    if(!saveAnimal(entity,started.animal))break;
+    if(!saveAnimal(partner,updatedPartner)){
+     if(!saveAnimal(entity,state))console.warn("[TFC-Bedrook] breeding rollback deferred: female state could not be restored");
+     break;
+    }
+    state=started.animal;
+    break;
+   }
+  }catch(error){console.warn("[TFC-Bedrook] animal breeding transaction deferred:",error);}
  }
  saveAnimal(entity,state);
 }
