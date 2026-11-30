@@ -65,3 +65,8 @@ test("food-container registry repairs invalid persisted coordinates",()=>{
  assert.match(runtime,/trackedFoodContainersDirty=repaired/);
  assert.match(runtime,/if\(repaired\)saveTrackedFoodContainers\(\)/);
 });
+
+test("container forms abort if the backing block is broken while a form is open",()=>{
+ assert.match(runtime,/block\.typeId!=="tfc:large_vessel"\).*大型壺が破壊されたため操作を中止しました/);
+ assert.match(runtime,/block\.typeId!=="tfc:barrel"\).*樽が破壊されたため操作を中止しました/);
+});
