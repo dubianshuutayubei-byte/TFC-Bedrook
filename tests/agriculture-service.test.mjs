@@ -108,6 +108,12 @@ test("soil state preserves a bounded regional rainfall multiplier",()=>{
  assert.equal(createSoilState({rainfallMultiplier:-1}).rainfallMultiplier,0);
 });
 
+
+test("crops with no nutrient demand are not penalized in harvest quality",()=>{
+ assert.equal(calculateCropNutrientSatisfaction(0,0,1,1),1);
+ assert.equal(calculateCropNutrientSatisfaction(0,0,0,0),1);
+ assert.equal(calculateCropYield(3,calculateCropNutrientSatisfaction(0,0,1,1)),3);
+});
 test("crop harvest yield reflects the weakest nutrient sufficiency",()=>{
  assert.equal(calculateCropYield(3,1),3);
  assert.equal(calculateCropYield(3,0.5),1);
