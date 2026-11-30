@@ -34,3 +34,11 @@ test("scute clock rejects backwards time and invalid inputs",()=>{
  assert.equal(isArmadilloScuteDue(Number.NaN,100000),false);
  assert.equal(isArmadilloScuteDue(0,100,Number.NaN),false);
 });
+
+test("armadillo scute cooldown is persisted before item spawning and rolled back if spawning fails",()=>{
+ const start=runtime.indexOf("function tickArmadilloScuteProduction");
+ const end=runtime.indexOf("function animalState",start);
+ const tick=runtime.slice(start,end);
+ assert.ok(tick.indexOf('setDynamicProperty("tfc:armadillo_last_scute_tick",now)')<tick.indexOf('spawnItem(new ItemStack("minecraft:armadillo_scute",1)'));
+ assert.match(tick,/if\(!dropped\)entity\.setDynamicProperty\("tfc:armadillo_last_scute_tick",previous\)/);
+});
