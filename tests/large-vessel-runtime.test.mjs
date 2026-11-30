@@ -29,3 +29,9 @@ test("large vessel storage is connected to the runtime and kiln firing recipe", 
   assert.match(runtime, /onBreak:a=>dropLargeVesselContents\(a.block\)/);
   assert.equal(unfired.description.identifier, "tfc:unfired_large_vessel");
 });
+
+test("large vessel extraction uses rollback-safe item delivery",()=>{
+ assert.match(runtime,/if\(!deliverBarrelStack\(player,stack\)\)\{/);
+ assert.match(runtime,/large vessel extraction rollback failed/);
+ assert.doesNotMatch(runtime,/const rest=container\.addItem\(stack\);\s*if\(rest\)player\.dimension\.spawnItem\(rest,player\.location\);/);
+});
