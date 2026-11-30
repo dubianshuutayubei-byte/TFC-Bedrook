@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 import {
  BARREL_RECIPES,validateBarrelRecipeCatalog,addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,
  createBarrelState,removeBarrelItem,findBarrelRecipe,startBarrelJob,toggleBarrelSeal
@@ -266,4 +270,17 @@ test("barrel item freshness timestamps survive state normalization",()=>{
  assert.equal(state.item.freshnessTick,72000);
  const legacy=createBarrelState({item:{id:"tfc:raw_meat",amount:1,freshness:82}});
  assert.equal(legacy.item.freshnessTick,null);
+});
+
+
+test("every custom barrel recipe output resolves to a registered item definition",()=>{
+ const root=join(dirname(fileURLToPath(import.meta.url)),"..");
+ const outputs=new Set(BARREL_RECIPES.map(recipe=>recipe.outputType).filter(id=>typeof id==="string"&&id!=="same"&&id.startsWith("tfc:")));
+ for(const id of outputs){
+  const file=id.slice("tfc:".length).replaceAll("/","_")+".json";
+  const path=join(root,"packs/behavior_pack/items",file);
+  assert.ok(existsSync(path),id+" must have an item definition");
+  const definition=JSON.parse(readFileSync(path,"utf8"))["minecraft:item"];
+  assert.equal(definition?.description?.identifier,id,id+" item definition must declare the exact output ID");
+ }
 });
