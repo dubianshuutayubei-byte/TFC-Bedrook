@@ -1195,7 +1195,7 @@ function nearbyBreedingPair(block,entityType){
   const nearby=block.dimension.getEntities({type:entityType,location:block.location,maxDistance:6}),profile=ANIMAL_PROFILES[entityType],currentTime=currentAnimalDay();
   for(const entity of nearby){
    let state=animalState(entity);if(!state)continue;
-   if(state.sex==="unknown"){state.sex=profile.fixedSex??(Math.random()<0.5?"male":"female");saveAnimal(entity,state);}
+   if(state.sex==="unknown"){const originalState=state;state={...state,sex:profile.fixedSex??(Math.random()<0.5?"male":"female")};if(!saveAnimal(entity,state)){state=originalState;player.sendMessage("§e性別データを保存できないため、操作を延期しました。");return;}}
    const lastFedAt=state.lastFedAt>=0?state.lastFedAt:state.lastFedDay;if(!state.isAlive||state.health<=0||state.lifeStage!=="adult"||state.ageDays<(profile?.adultAgeDays??0)||state.familiarity<30||(state.oldDay>=0&&currentTime>state.oldDay)||lastFedAt<0||currentTime-lastFedAt>1)continue;
    if(state.sex==="male")male=true;
    if(state.sex==="female")female=true;
@@ -1363,13 +1363,17 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbyS
    const target=getNearestFaunaCandidate(entity,bySpecies.get(prey)??[],1.8);
    if(!target)continue;
    try{
+    const previousState=state;
+    const predationState={...state,hunger:Math.max(0,state.hunger-18)};
+    if(!saveAnimal(entity,predationState)){console.warn("[TFC-Bedrook] predation deferred: hunter state save failed");return state;}
+    state=predationState;
     const damaged=target.applyDamage(3);
     if(damaged){
-     state.hunger=Math.max(0,state.hunger-18);
-     entity.setDynamicProperty("tfc:ecology_action_at",now);
-     saveAnimal(entity,state);
+     try{entity.setDynamicProperty("tfc:ecology_action_at",now);}catch(error){console.warn("[TFC-Bedrook] predation cooldown unavailable:",error);}
      return state;
     }
+    if(!saveAnimal(entity,previousState))console.warn("[TFC-Bedrook] predation rollback deferred: hunter state restore failed");
+    state=previousState;
    }catch(error){console.warn("[TFC-Bedrook] fauna predation skipped:",species,prey,error);}
   }
  }
@@ -1544,7 +1548,7 @@ async function animalInteract(player,entity){
   const names=Object.fromEntries(Object.entries(ANIMAL_PROFILES).map(([id,p])=>[id,p.displayName]));
   const products=profile.dairy?(entity.typeId==="minecraft:goat"?"\n産出: 山羊乳（メスの成体・空き瓶で採取）":entity.typeId==="tfc:yak"?"\n産出: ヤク乳（メスの成体・空き瓶で採取）":"\n産出: 牛乳（メスの成体・空き瓶で採取）"):profile.wooly?"\n産出: 羊毛（TFC式のハサミ操作、"+profile.productCooldownDays+"日間隔）\n再生待ち: "+(state.hasProduced?Math.max(0,profile.productCooldownDays-(currentAnimalDay()-state.lastProductAt)).toFixed(1)+"日":"未採取"):profile.eggSpecies?"\n産出: 卵（巣箱へ自動産卵）\n産卵間隔: "+(profile.eggLayCooldownDays??0)+"日":"";
   const usesInfo=profile.maxUses>0?"\n繁殖・産出使用回数: "+state.uses+"/"+profile.maxUses+(state.lifeStage==="old"?"（老齢）":state.oldDay>=0?"（老齢化予定: "+state.oldDay+"日）":""):"";
-  const status="性別: "+(state.sex==="female"?"メス":"オス")+"\n年齢: "+state.ageDays.toFixed(1)+"日 / 成熟目安: "+(profile.adultAgeDays==null?"未設定":profile.adultAgeDays+"日")+"\n空腹: "+Math.floor(state.hunger)+" / 100\n渇き: "+Math.floor(state.thirst)+" / 100\n健康: "+Math.floor(state.health)+" / 100\nなつき度: "+Math.floor(state.familiarity)+" / 100"+usesInfo+(state.pregnancyDays>0?"\n妊娠: "+Math.floor(state.pregnancyDays)+"日":"")+products;
+  const status="性別: "+(state.sex==="female"?"メス":state.sex==="male"?"オス":"未確定")+"\n年齢: "+state.ageDays.toFixed(1)+"日 / 成熟目安: "+(profile.adultAgeDays==null?"未設定":profile.adultAgeDays+"日")+"\n空腹: "+Math.floor(state.hunger)+" / 100\n渇き: "+Math.floor(state.thirst)+" / 100\n健康: "+Math.floor(state.health)+" / 100\nなつき度: "+Math.floor(state.familiarity)+" / 100"+usesInfo+(state.pregnancyDays>0?"\n妊娠: "+Math.floor(state.pregnancyDays)+"日":"")+products;
   const feedHint=profile.feedItems.length?"給餌可能: "+profile.feedItems.map(id=>ITEM_LABELS[id]??id).join(" / ")+"\n餌を手に持ってもう一度操作してください。":"この種への手動給餌は未対応です。";
   const form=new ActionFormData().title((names[entity.typeId]??entity.typeId)+"の状態").body(status+"\n\n"+feedHint).button("閉じる");
   try{await form.show(player);}catch(error){player.sendMessage("§e状態を表示できませんでした。");}
