@@ -45,6 +45,19 @@ test("unfertilized eggs can be collected without changing other eggs",()=>{
   assert.deepEqual(result.state.eggs.map(egg=>egg.id),["future"]);
 });
 
+test("fertilized eggs cannot be collected as food before or after incubation",()=>{
+  const state=createNestBoxState({eggs:[
+    {id:"incubating",fertilized:true,hatchReady:false},
+    {id:"ready",fertilized:true,hatchReady:true}
+  ]});
+  const incubating=takeNestBoxEgg(state,"incubating");
+  const ready=takeNestBoxEgg(state,"ready");
+  assert.equal(incubating.egg,null);
+  assert.equal(ready.egg,null);
+  assert.deepEqual(incubating.state.eggs.map(egg=>egg.id),["incubating","ready"]);
+  assert.deepEqual(ready.state.eggs.map(egg=>egg.id),["incubating","ready"]);
+});
+
 test("laid egg identifiers remain recorded after an egg is collected",()=>{
   const first=addNestBoxEgg({}, {id:"durable-token",fertilized:false});
   const collected=takeNestBoxEgg(first.state,"durable-token");
