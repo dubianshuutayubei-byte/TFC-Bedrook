@@ -62,8 +62,8 @@ test("compost maturation uses TFC rainfall and adjacent composter modifiers",()=
   assert.equal(calculateComposterReadyTicks({averageRainfallMm:400}),480000);
   assert.equal(calculateComposterReadyTicks({averageRainfallMm:250,adjacentComposters:1}),252000);
   const full=createComposterState({green:16,brown:16,lastUpdateTick:100});
-  assert.equal(advanceComposterState(full,{nowTick:240100,averageRainfallMm:250}).ready,false);
-  assert.equal(advanceComposterState(full,{nowTick:240101,averageRainfallMm:250}).ready,true);
+  assert.equal(advanceComposterState(full,{nowTick:240099,averageRainfallMm:250}).ready,false);
+  assert.equal(advanceComposterState(full,{nowTick:240100,averageRainfallMm:250}).ready,true);
   assert.equal(extractComposterOutput({...full,ready:true}).itemId,"tfc:compost");
 });
 
