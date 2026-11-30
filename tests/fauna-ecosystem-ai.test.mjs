@@ -480,3 +480,12 @@ test("orca breathes air and swims to the surface before its breath supply runs o
  assert.equal(components["minecraft:breathable"]?.breathes_water,false);
  assert.equal(components["minecraft:behavior.swim_up_for_breath"]?.priority,1);
 });
+
+test("predation commits the hunter's hunger cost before applying damage and rolls back failed strikes",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ const start=runtime.indexOf("function runFaunaPredatorPreyInteraction(");
+ const end=runtime.indexOf("\\nfunction ",start+10);
+ const section=runtime.slice(start,end);
+ assert.ok(section.indexOf("if(!saveAnimal(entity,predationState))")<section.indexOf("target.applyDamage(3)"));
+ assert.match(section,/if\\(!damaged\\)[\\s\\S]*?saveAnimal\\(entity,previousState\\)/);
+});
