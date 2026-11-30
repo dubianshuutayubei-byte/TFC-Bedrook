@@ -196,3 +196,24 @@ test("farmland conversion checks soil persistence and rolls the block back on fa
  assert.match(section,/if\(!writeWorldState\(soilKey\(block\),soil\)\)\{try\{block\.setType\(originalBlockType\);\}/);
  assert.match(section,/耕作土への変換を取り消しました/);
 });
+
+
+test("crop harvest output delivery is preflighted and rolled back before crop state can reset",()=>{
+ const helperStart=runtime.indexOf("function giveCropOutputs(player,outputs){");
+ const helperEnd=runtime.indexOf("\\nfunction fillWaterVessel",helperStart);
+ const helper=runtime.slice(helperStart,helperEnd);
+ assert.ok(helperStart>=0&&helperEnd>helperStart,"atomic crop output helper must exist");
+ assert.match(helper,/const slots=Array\.from\(\{length:container\.size\}/);
+ assert.match(helper,/if\(remaining>0\)return false/);
+ assert.match(helper,/applied\.push\(\[index,plan\]\)/);
+ assert.match(helper,/for\(const \[index,plan\] of applied\.reverse\(\)\)/);
+ assert.match(helper,/plan\.stack\.amount=plan\.originalAmount/);
+ const harvestStart=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const harvestEnd=runtime.indexOf("\\nasync function cropInteract(player,clicked){",harvestStart);
+ const harvest=runtime.slice(harvestStart,harvestEnd);
+ assert.ok(harvestStart>=0&&harvestEnd>harvestStart);
+ assert.match(harvest,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\]\]\)\)\{player\.sendMessage/);
+ assert.match(harvest,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)\)\{player\.sendMessage/);
+ assert.ok(harvest.indexOf("giveCropOutputs")<harvest.indexOf('block.setPermutation(block.permutation.withState("tfc:age",0))'));
+ assert.ok(harvest.indexOf("giveCropOutputs")<harvest.indexOf('block.setPermutation(block.permutation.withState("tfc:age",1))'));
+});
