@@ -101,3 +101,23 @@ test("compost poisoning uses meat and bone inputs and cannot be reversed",()=>{
     assert.deepEqual(classifyCompostInput(id),{type:"poison",amount:0});
   }
 });
+
+test("compost input refuses a tier that would overfill the remaining capacity",()=>{
+ const state=createComposterState({green:14,brown:0});
+ const result=addCompostInput(state,"tfc:vegetable",{nowTick:500});
+ assert.equal(result.accepted,false);
+ assert.equal(result.reason,"full");
+ assert.deepEqual(result.state,state);
+ const medium=addCompostInput(state,"tfc:grain",{nowTick:500});
+ assert.equal(medium.accepted,true);
+ assert.equal(medium.state.green,16);
+});
+test("ready state requires both material channels to be full",()=>{
+ assert.equal(createComposterState({green:16,brown:15,ready:true}).ready,false);
+ assert.equal(createComposterState({green:16,brown:16,ready:true}).ready,true);
+});
+test("compost becomes ready exactly at the required maturation tick",()=>{
+ const full=createComposterState({green:16,brown:16,lastUpdateTick:100});
+ assert.equal(advanceComposterState(full,{nowTick:240099,averageRainfallMm:250}).ready,false);
+ assert.equal(advanceComposterState(full,{nowTick:240100,averageRainfallMm:250}).ready,true);
+});
