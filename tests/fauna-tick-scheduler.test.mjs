@@ -10,21 +10,21 @@ const profileBlock=runtime.match(/const ANIMAL_PROFILES\s*=\s*\{([\s\S]*?)\n\};/
 assert.ok(profileBlock,"ANIMAL_PROFILES must exist");
 const profileIds=[...profileBlock[1].matchAll(/^\s*"([^"]+)"\s*:\s*\{/gm)].map(match=>match[1]);
 
-test("animal state scheduler batches custom and native fauna queries",()=>{
- const start=runtime.indexOf('system.runInterval(()=>{for(const dimensionId of ["overworld","nether","the_end"])');
+test("animal state scheduler scans only loaded fauna near players and deduplicates overlaps",()=>{
+ const start=runtime.indexOf('system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers())');
  const end=runtime.indexOf('}},1200);',start);
  assert.ok(start>=0&&end>start,"periodic fauna state scheduler must exist");
  const scheduler=runtime.slice(start,end);
- assert.ok(scheduler.includes('dimension.getEntities({families:["animal"]})'));
- assert.ok(scheduler.includes('for(const type of ["minecraft:cod","minecraft:salmon","minecraft:tropicalfish","minecraft:pufferfish","minecraft:dolphin","minecraft:turtle","minecraft:frog","minecraft:squid"])'),
-  "all four native fish adapters must be queried as a bounded exception group");
- assert.equal((scheduler.match(/dimension\.getEntities\(/g)??[]).length,2,
-  "each dimension should use one animal-family query and one looped native-fish query site");
- assert.ok(scheduler.includes("const seen=new Set()"),"entities returned by overlapping queries must be deduplicated");
+ assert.ok(scheduler.includes('player.dimension.getEntities({location:player.location,maxDistance:96,families:["animal"]})'));
+ assert.ok(scheduler.includes('player.dimension.getEntities({location:player.location,maxDistance:96,families:["fish"]})'));
+ assert.ok(scheduler.includes('for(const type of ["minecraft:dolphin","minecraft:turtle","minecraft:frog","minecraft:squid"])'));
+ assert.equal((scheduler.match(/player\.dimension\.getEntities\(/g)??[]).length,3,
+  "state scheduler must use local family queries plus a bounded four-species exception list");
+ assert.ok(scheduler.includes("const seen=new Set()"),"overlapping player query areas must be deduplicated");
  assert.ok(scheduler.includes("const profile=ANIMAL_PROFILES[entity.typeId]"),"only registered fauna should receive animal state ticks");
- assert.ok(!scheduler.includes("Object.keys(ANIMAL_PROFILES)"),"scheduler must not query every entity type separately");
+ assert.ok(!scheduler.includes("world.getDimension("),"scheduler must not enumerate every loaded entity in every dimension");
+ assert.ok(!scheduler.includes('families:["animal"]})'),"global dimension-wide family scans are forbidden");
 });
-
 test("every custom TFC fauna runtime entity is included in the animal-family batch",()=>{
  const customIds=profileIds.filter(id=>id.startsWith("tfc:"));
  assert.ok(customIds.length>0);
