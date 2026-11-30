@@ -31,7 +31,7 @@ test("crop profiles use TFC Field Guide temperature and hydration ranges",()=>{
 });
 
 test("crop harvest yield is based on accumulated nutrient quality",()=>{
- assert.match(runtime,/calculateCropYield\(cropType==="potato"\?2:3,quality\)/);
+ assert.match(runtime,/calculateCropYield\(cropType==="potato"\?2:3,currentQuality\)/);
  assert.match(runtime,/accumulateCropYieldQuality\(/);
  assert.ok(runtime.includes('["crop_quality",1]'));
 });
