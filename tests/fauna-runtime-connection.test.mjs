@@ -33,7 +33,7 @@ test("TFC livestock diets do not treat spoiled food as an official animal feed",
 test("custom pregnancy uses shared TFC birth and juvenile events for vanilla and custom livestock",()=>{
  assert.match(runtime,/if\(profile\.customBreeding&&state\.pregnancyDays>0\)/);
  assert.match(runtime,/if\(profile\.customBreeding&&state\.sex==="female"/);
- assert.match(runtime,/other\.lastBreedAt=breedingTime/);
+ assert.match(runtime,/recordBreedingUse\(\{\.\.\.other,lastBreedAt:breedingTime\},breedingTime/);
  assert.match(runtime,/entity\.dimension\.spawnEntity\(offspringEntityType,birthLocation\)/);
  assert.match(runtime,/birthEvent=offspringEntityType\.startsWith\("tfc:"\)\?"tfc:spawn_baby":"minecraft:entity_born"/);
  assert.match(runtime,/growthEvent=entity\.typeId\.startsWith\("tfc:"\)\?"tfc:grow_up":"minecraft:ageable_grow_up"/);
@@ -201,7 +201,7 @@ test("custom breeding uses TFC 24-hour feeding and fractional mating cooldown",(
  assert.match(runtime,/const breedingDay=world\.getDay\(\),breedingTime=currentAnimalDay\(\)/);
  assert.match(runtime,/canBreed\(state,other,breedingProfile\)/);
  assert.match(runtime,/beginPregnancy\(state,other,breedingProfile\)/);
- assert.match(runtime,/recordBreedingUse\(other,breedingTime,\{maxUses:partnerProfile\?\.maxUses\?\?Infinity,useCost:5,oldDayDelay:oldAgeDelay\}\)/);
+ assert.match(runtime,/recordBreedingUse\(\{\.\.\.other,lastBreedAt:breedingTime\},breedingTime,\{maxUses:partnerProfile\?\.maxUses\?\?Infinity,useCost:5,oldDayDelay:oldAgeDelay\}\)/);
 });
 
 
@@ -293,7 +293,7 @@ test("TFC livestock breeding use is charged to the male partner only",()=>{
  const end=runtime.indexOf("\n  }",start);
  const section=runtime.slice(start,end);
  assert.doesNotMatch(section,/recordBreedingUse\(started\.animal/);
- assert.match(section,/updatedPartner=recordBreedingUse\(other,breedingTime/);
+ assert.match(section,/updatedPartner=recordBreedingUse\(\{\.\.\.other,lastBreedAt:breedingTime\},breedingTime/);
 });
 
 test("milk and wool cooldowns depend on prior product history, not total livestock uses",()=>{
