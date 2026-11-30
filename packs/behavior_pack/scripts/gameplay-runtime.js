@@ -470,13 +470,12 @@ async function smallVesselUse(player){
    ?writeStackFreshness(removed.item.lore??[],removed.item.freshness??100,system.currentTick)
    :(removed.item.lore??[]);
   if(lore.length)stack.setLore(lore);
-  const rest=container.addItem(stack);
-  if(rest)player.dimension.spawnItem(rest,player.location);
   if(!writeSmallVesselState(player,vesselSlot,removed.state)){
-   player.sendMessage("§c小型壺の保存に失敗しました。取り出し内容を復元します。");
-   const restored=insertSmallVesselItem(removed.state,removed.item,Date.now());
-   if(restored.ok)writeSmallVesselState(player,vesselSlot,restored.state);
-   return;
+   player.sendMessage("§c小型壺の保存に失敗しました。食品は取り出していません。");return;
+  }
+  if(!deliverBarrelStack(player,stack)){
+   if(!writeSmallVesselState(player,vesselSlot,state))console.warn("[TFC-Bedrook] small vessel extraction rollback failed:",vesselSlot);
+   player.sendMessage("§c搬出に失敗しました。食品は小型壺に戻しました。");return;
   }
   player.sendMessage("§a"+(ITEM_LABELS[removed.item.id]??removed.item.id)+"を取り出しました。");return;
  }
@@ -558,10 +557,10 @@ async function largeVesselInteract(player,block){
     ?writeStackFreshness(removed.item.lore??[],removed.item.freshness??100,system.currentTick)
     :(removed.item.lore??[]);
    if(lore.length)stack.setLore(lore);
-   const container=inv(player);
-   if(!container){writeWorldState(key,state);player.sendMessage("§cインベントリを開けませんでした。");return;}
-   const rest=container.addItem(stack);
-   if(rest)player.dimension.spawnItem(rest,player.location);
+   if(!deliverBarrelStack(player,stack)){
+    if(!writeWorldState(key,state))console.warn("[TFC-Bedrook] large vessel extraction rollback failed:",key);
+    player.sendMessage("§c搬出に失敗しました。食品は大型壺に戻しました。");return;
+   }
    player.sendMessage("§a"+(ITEM_LABELS[removed.item.id]??removed.item.id)+"を取り出しました。");
   }catch(error){writeWorldState(key,state);player.sendMessage("§c取り出しに失敗しました。壺の内容を復元しました。");console.warn("[TFC-Bedrook] large vessel extraction:",error);}
   return;
