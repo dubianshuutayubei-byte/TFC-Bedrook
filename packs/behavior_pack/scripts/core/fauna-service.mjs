@@ -12,18 +12,25 @@ export function evaluateHabitat(p,e){
  check("maxTemperatureC","temperatureC",v=>v>p.maxTemperatureC,"temperature_high");
  check("minRainfall","rainfall",v=>v<p.minRainfall,"rainfall_low");
  check("maxRainfall","rainfall",v=>v>p.maxRainfall,"rainfall_high");
- check("minGroundwater","groundwater",v=>v<p.minGroundwater,"groundwater_low");
- check("maxGroundwater","groundwater",v=>v>p.maxGroundwater,"groundwater_high");
+ // TFC ClimatePlacement.ignoreRivers() evaluates the groundwater bounds against average rainfall.
+ const moistureKey=p.ignoreRivers===true?"rainfall":"groundwater";
+ const moistureLabel=p.ignoreRivers===true?"rainfall":"groundwater";
+ check("minGroundwater",moistureKey,v=>v<p.minGroundwater,moistureLabel+"_low");
+ check("maxGroundwater",moistureKey,v=>v>p.maxGroundwater,moistureLabel+"_high");
  check("belowSeaLevel","belowSeaLevel",v=>v<p.belowSeaLevel,"water_too_shallow");
  check("maxBrightness","brightness",v=>v>p.maxBrightness,"brightness_high");
- if(p.minForest!=null||p.maxForest!=null){
+ const minForest=p.minForest??(p.minForestDensity==null?null:p.minForestDensity);
+ const maxForest=p.maxForest??(p.maxForestDensity==null?null:p.maxForestDensity);
+ if(minForest!=null||maxForest!=null){
   if(e.forestType==null)missing.push("forestType");
   else{
    const rank=FOREST_RANK[e.forestType];
-   if(rank===undefined)missing.push("forestType");
+   const minRank=typeof minForest==="number"?minForest:FOREST_RANK[minForest];
+   const maxRank=typeof maxForest==="number"?maxForest:FOREST_RANK[maxForest];
+   if(rank===undefined||minForest!=null&&minRank===undefined||maxForest!=null&&maxRank===undefined)missing.push("forestType");
    else{
-    if(p.minForest!=null&&rank<FOREST_RANK[p.minForest])failures.push("forest_below_minimum");
-    if(p.maxForest!=null&&rank>FOREST_RANK[p.maxForest])failures.push("forest_above_maximum");
+    if(minForest!=null&&rank<minRank)failures.push("forest_below_minimum");
+    if(maxForest!=null&&rank>maxRank)failures.push("forest_above_maximum");
    }
   }
  }
