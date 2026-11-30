@@ -150,6 +150,6 @@ test("breeding journal recovery searches the dimension for its exact partner ins
  const start=runtime.indexOf("function recoverPendingBreedingTransaction(entity)");
  const end=runtime.indexOf("function commitBreedingTransaction",start);
  const code=runtime.slice(start,end);
- assert.match(code,/entity\.dimension\.getEntities\(\)\.find\(candidate=>candidate\.id===journal\.partnerId\)/);
+ assert.match(code,/entity\.dimension\.getEntities\(\{type:journal\.partnerTypeId\}\)\.find\(candidate=>candidate\.id===journal\.partnerId\)/);
  assert.doesNotMatch(code,/maxDistance:16/);
 });
