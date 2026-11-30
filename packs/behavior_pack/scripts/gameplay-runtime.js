@@ -1225,12 +1225,18 @@ function nestBoxTick(block){
    // Fail closed: without a successful duplicate scan, spawning could create a
    // second juvenile after a previous spawn whose nest-state write was interrupted.
    if(!duplicateCheckAvailable)continue;
-   if(!priorHatch){
-    const baby=block.dimension.spawnEntity(entityType,hatchLocation);
-    try{baby.setDynamicProperty("tfc:hatched_egg_id",egg.id);}
-    catch(error){try{baby.remove();}catch{}throw error;}
-    try{baby.triggerEvent("tfc:spawn_baby");}catch(error){console.warn("[TFC-Bedrook] fauna hatch baby event unavailable:",error);}
-    saveAnimal(baby,createAnimalOffspringState({familiarity:0},egg.species,"unknown",day));
+   let hatchling=priorHatch;
+   if(!hatchling){
+    hatchling=block.dimension.spawnEntity(entityType,hatchLocation);
+    try{hatchling.setDynamicProperty("tfc:hatched_egg_id",egg.id);}
+    catch(error){try{hatchling.remove();}catch{}throw error;}
+    try{hatchling.triggerEvent("tfc:spawn_baby");}catch(error){console.warn("[TFC-Bedrook] fauna hatch baby event unavailable:",error);}
+    const newbornState=createAnimalOffspringState({familiarity:0},egg.species,"unknown",day);
+    if(!saveAnimal(hatchling,newbornState)){try{hatchling.remove();}catch{}throw new Error("hatchling state save failed; hatch deferred");}
+   }else{
+    // Repair an existing hatchling before consuming an egg after an interrupted nest save.
+    const restoredState=animalState(hatchling);
+    if(!restoredState||!saveAnimal(hatchling,restoredState))throw new Error("existing hatchling state repair failed; hatch deferred");
    }
    state={...state,eggs:takeNestBoxEgg(state,egg.id).state.eggs};
   }catch(error){console.warn("[TFC-Bedrook] nest box hatch deferred:",error);}
