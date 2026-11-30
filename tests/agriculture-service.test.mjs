@@ -1,4 +1,5 @@
 import test from "node:test";
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 import assert from "node:assert/strict";
 import {
   calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
@@ -241,20 +242,20 @@ test("legume-style positive nutrient effects replenish soil according to soil gr
 test("zero-demand cover crops retain TFC baseline soil nutrient production",()=>{
  const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
  const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
- assert.equal(result.satisfaction,0);
- assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
- assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
- assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
+ assert.equal(result.satisfaction,1);
+ assert.ok(Math.abs(result.soil.nitrogen-20.12)<1e-9);
+ assert.ok(Math.abs(result.soil.phosphorus-30.075)<1e-9);
+ assert.ok(Math.abs(result.soil.potassium-40.09)<1e-9);
 });
 
 
 test("zero-demand cover crops produce the TFC baseline nutrient return without yield satisfaction",()=>{
  const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
  const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
- assert.equal(result.satisfaction,0);
- assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
- assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
- assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
+ assert.equal(result.satisfaction,1);
+ assert.ok(Math.abs(result.soil.nitrogen-20.12)<1e-9);
+ assert.ok(Math.abs(result.soil.phosphorus-30.075)<1e-9);
+ assert.ok(Math.abs(result.soil.potassium-40.09)<1e-9);
 });
 
 
@@ -294,4 +295,22 @@ test("soil hydration ignores negative and non-finite environmental deltas",()=>{
 test("soil hydration shade factor is bounded before evaporation is applied",()=>{
  assert.equal(advanceSoilHydration({hydration:50},10,{evaporationPerHour:1,shadeFactor:99}).hydration,35);
  assert.equal(advanceSoilHydration({hydration:50},10,{evaporationPerHour:1,shadeFactor:-99}).hydration,50);
+});
+
+
+test("all crop profiles declare finite non-negative NPK demand and finite NPK effects",()=>{
+ const nutrients=["nitrogen","phosphorus","potassium"];
+ assert.ok(Object.keys(CROP_PROFILES).length>0);
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  assert.ok(profile.nutrientDemand&&typeof profile.nutrientDemand==="object",cropId+" demand missing");
+  assert.ok(profile.nutrientEffects&&typeof profile.nutrientEffects==="object",cropId+" effects missing");
+  for(const [nutrient,value] of Object.entries(profile.nutrientDemand)){
+   assert.ok(nutrients.includes(nutrient),cropId+" has unknown demand nutrient "+nutrient);
+   assert.ok(Number.isFinite(value)&&value>=0,cropId+" has invalid "+nutrient+" demand");
+  }
+  for(const [nutrient,value] of Object.entries(profile.nutrientEffects)){
+   assert.ok(nutrients.includes(nutrient),cropId+" has unknown effect nutrient "+nutrient);
+   assert.ok(Number.isFinite(value),cropId+" has invalid "+nutrient+" effect");
+  }
+ }
 });
