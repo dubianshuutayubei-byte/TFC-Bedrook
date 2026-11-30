@@ -1295,11 +1295,15 @@ function consumeDroppedAnimalFood(entity,profile,state){
   for(const dropped of items){
    const stack=dropped.getComponent("minecraft:item")?.itemStack;
    if(!stack||stack.amount<1||!acceptedItems.includes(stack.typeId))continue;
+   let remainder=null;
    if(stack.amount>1){
-    try{entity.dimension.spawnItem(new ItemStack(stack.typeId,stack.amount-1),dropped.location);}catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
+    try{remainder=entity.dimension.spawnItem(new ItemStack(stack.typeId,stack.amount-1),dropped.location);if(!remainder)continue;}catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
    }
-   dropped.kill();
-   return grazeAnimal(state,{hungerReduction:35,thirstReduction:3,currentTime:currentAnimalDay()});
+   const fedState=grazeAnimal(state,{hungerReduction:35,thirstReduction:3,currentTime:currentAnimalDay()});
+   // Save the feeding benefit before consuming the dropped stack.
+   if(!saveAnimal(entity,fedState)){try{remainder?.remove();}catch{}return state;}
+   try{dropped.kill();}catch(error){console.warn("[TFC-Bedrook] animal feed removal deferred:",error);}
+   return fedState;
   }
  }catch(error){console.warn("[TFC-Bedrook] animal food pickup failed:",error);}
  return state;
