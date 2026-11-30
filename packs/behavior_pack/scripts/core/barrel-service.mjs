@@ -61,8 +61,8 @@ function cleanItem(item) {
  if(!item||typeof item.id!=="string"||!item.id.includes(":"))return null;
  const amount=Number(item.amount);
  if(!Number.isInteger(amount)||amount<1||amount>64)return null;
- const freshness=Number(item.freshness);
- return {id:item.id,amount,traits:cleanTraits(item.traits),freshness:Number.isFinite(freshness)?Math.max(0,Math.min(100,freshness)):100};
+ const freshness=Number(item.freshness),freshnessTick=Number(item.freshnessTick);
+ return {id:item.id,amount,traits:cleanTraits(item.traits),freshness:Number.isFinite(freshness)?Math.max(0,Math.min(100,freshness)):100,freshnessTick:Number.isFinite(freshnessTick)&&freshnessTick>=0?Math.floor(freshnessTick):null};
 }
 export function createBarrelState(input={}) {
  const fluidId=typeof input.fluidId==="string"&&input.fluidId.includes(":")?input.fluidId:null;
