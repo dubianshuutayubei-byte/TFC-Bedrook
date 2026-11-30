@@ -81,8 +81,10 @@ export function addBarrelItem(input,item) {
  if(state.item){
   if(state.item.id!==normalized.id||JSON.stringify(state.item.traits)!==JSON.stringify(normalized.traits))return {ok:false,reason:"occupied",state};
   if(state.item.amount+normalized.amount>64)return {ok:false,reason:"full",state};
-  state.item.amount+=normalized.amount;
-  state.item.freshness=Math.min(state.item.freshness,normalized.freshness);
+  const combinedAmount=state.item.amount+normalized.amount;
+  state.item.freshness=(state.item.freshness*state.item.amount+normalized.freshness*normalized.amount)/combinedAmount;
+  state.item.freshnessTick=Math.max(state.item.freshnessTick??0,normalized.freshnessTick??0);
+  state.item.amount=combinedAmount;
  }else state.item=normalized;
  return {ok:true,state};
 }
