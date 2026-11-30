@@ -139,5 +139,7 @@ test("token-matched hatchling with missing animal state is reconstructed before 
  assert.match(section,/const restoredState=animalState\(hatchling\)\?\?createAnimalOffspringState\(\{familiarity:0\},egg\.species,"unknown",day\)/);
  assert.match(section,/if\(!saveAnimal\(hatchling,restoredState\)\)throw new Error/);
  assert.ok(section.indexOf("saveAnimal(hatchling,restoredState)")>=0,"reused hatchling state must be saved before egg removal");
- assert.ok(section.indexOf("saveAnimal(hatchling,restoredState)")<section.indexOf("takeNestBoxEgg(state,egg.id)"));
+ const saveIndex=runtime.indexOf("saveAnimal(hatchling,restoredState)",from);
+ const consumeIndex=runtime.indexOf("takeNestBoxEgg(state,egg.id)",from);
+ assert.ok(saveIndex>=0&&consumeIndex>saveIndex,"hatchling state must be saved before egg removal");
 });
