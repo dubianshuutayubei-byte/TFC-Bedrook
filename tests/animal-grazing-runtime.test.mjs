@@ -30,3 +30,9 @@ test("runtime grazing consumes one nearby forage block only when hungry",()=>{
   assert.match(runtime,/forage\.setType\("minecraft:air"\)/);
   assert.match(runtime,/grazeAnimal\(state,\{hungerReduction:15,currentTime:currentDay\}\)/);
 });
+
+test("an animal performs at most one forage action per scan tick",()=>{
+ assert.match(runtime,/let grazedThisTick=false;/);
+ assert.match(runtime,/grazedThisTick=true;/);
+ assert.match(runtime,/if\(!grazedThisTick&&groundForageProfile&&state\.hunger>=25/);
+});
