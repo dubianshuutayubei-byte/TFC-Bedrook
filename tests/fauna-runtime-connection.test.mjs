@@ -187,7 +187,8 @@ test("custom births trigger juvenile state and persist remaining litter count",(
  assert.match(runtime,/createAnimalOffspringState\(state,offspringSpecies,offspringSex,currentDay\)/);
  assert.match(runtime,/createAnimalOffspringState\(\{familiarity:0\},egg\.species,"unknown",day\)/);
  assert.match(runtime,/started\.animal\.birthsTotal=started\.animal\.birthsRemaining/);
- assert.match(runtime,/Math\.max\(0,state\.birthsTotal\)-state\.birthsRemaining/);\n assert.doesNotMatch(runtime,/state\.birthsTotal\|\|getOffspringCount\(profile\)/);
+ assert.match(runtime,/Math\.max\(0,state\.birthsTotal\)-state\.birthsRemaining/);
+ assert.doesNotMatch(runtime,/state\.birthsTotal\|\|getOffspringCount\(profile\)/);
  assert.match(runtime,/state\.birthsRemaining-=1/);
 });
 
