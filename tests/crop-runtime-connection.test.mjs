@@ -65,3 +65,9 @@ test("pumpkin and melon create harvestable fruit blocks beside mature plants",()
  assert.match(runtime,/brokenId==="tfc:melon_fruit"/);
  assert.match(runtime,/if\(existing>=2\|\|candidates\.length===0\|\|Math\.random\(\)>=0\.2\)return/);
 });
+
+test("soil and crop runtime clocks never move backwards and failed soil reads do not consume elapsed crop time",()=>{
+ assert.match(runtime,/const nowGameTick=soil\.lastUpdateGameTick===null\?requestedTick:Math\.max\(soil\.lastUpdateGameTick,requestedTick\)/);
+ assert.match(runtime,/const nowGameTick=lastUpdate===null\?requestedGameTick:Math\.max\(Number\(lastUpdate\)\|\|0,requestedGameTick\)/);
+ assert.ok(runtime.indexOf("let soil;try{soil=readSoil(block.below());}catch{return;}")<runtime.indexOf("if(!writeWorldState(cropClockKey,nowGameTick))return;"));
+});
