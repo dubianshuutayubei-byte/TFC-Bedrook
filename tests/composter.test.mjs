@@ -43,7 +43,7 @@ test("composter uses the stateful runtime instead of station recipes",()=>{
  assert.match(runtime,/const currentBlock=block\.dimension\.getBlock\(block\.location\)/);
  assert.match(runtime,/state=readWorldState\(key,null\)\?\?createComposterState\(\{lastUpdateTick:now\}\)/);
  assert.equal(runtime.includes(";\\n  syncComposterBlockState"),false);
- assert.match(runtime,/catch\(error\)\{if\(!writeWorldState\(key,state\)\)console\.warn\("\[TFC-Bedrook\] composter output rollback failed:"/);\s*syncComposterBlockState\(block,state\);player\.sendMessage\("§c回収に失敗したためコンポスター状態を復元しました。"/);
+ assert.ok(runtime.includes('catch(error){if(!writeWorldState(key,state))console.warn("[TFC-Bedrook] composter output rollback failed:",key);syncComposterBlockState(block,state);player.sendMessage("§c回収に失敗したためコンポスター状態を復元しました。'));
  assert.match(runtime,/withState\("tfc:stage",getComposterStage\(state\)\)/);
  assert.match(runtime,/tfc:composter_tick/);
  assert.match(runtime,/applyFertilizer\(soil,fertilizer\.nutrients\)/);
