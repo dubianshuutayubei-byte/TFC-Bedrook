@@ -19,3 +19,10 @@ test("small vessel contents are stored on the item and exposed through a four-sl
  assert.match(runtime,/!FOOD_DECAY_PROFILES\[item\.typeId\]&&item\.typeId!=="tfc:spoiled_food"/);
  assert.match(runtime,/容量: .* \/ 4/);
 });
+
+test("small vessel extraction saves removal before rollback-safe delivery",()=>{
+ assert.match(runtime,/if\(!writeSmallVesselState\(player,vesselSlot,removed\.state\)\)/);
+ assert.match(runtime,/if\(!deliverBarrelStack\(player,stack\)\)\{/);
+ assert.match(runtime,/small vessel extraction rollback failed/);
+ assert.doesNotMatch(runtime,/const rest=container\.addItem\(stack\);\s*if\(rest\)player\.dimension\.spawnItem\(rest,player\.location\);/);
+});
