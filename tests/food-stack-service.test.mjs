@@ -66,3 +66,15 @@ test("freshness clock never moves backwards",()=>{
  assert.equal(readStackFreshness(result.lore).lastTick,9000);
  assert.equal(result.food.freshness,80);
 });
+
+
+test("freshness metadata rejects numeric overflow and write sanitizes non-finite values",()=>{
+ const overflow="§0TFCFRESH:"+("9".repeat(400))+":1200";
+ assert.deepEqual(readStackFreshness([overflow]),{freshness:100,lastTick:undefined});
+ const written=writeStackFreshness([],Number.NaN,Number.POSITIVE_INFINITY);
+ assert.deepEqual(readStackFreshness(written),{freshness:100,lastTick:0});
+});
+test("freshness merge rejects unsafe integer stack amounts",()=>{
+ const a=writeStackFreshness([],100,100),b=writeStackFreshness([],100,100);
+ assert.equal(mergeStackFreshness(a,Number.MAX_SAFE_INTEGER+1,b,1,100).reason,"invalid_amount");
+});
