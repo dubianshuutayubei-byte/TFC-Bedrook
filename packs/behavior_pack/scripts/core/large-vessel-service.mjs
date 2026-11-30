@@ -55,11 +55,12 @@ export function toggleLargeVesselSeal(input) {
 
 export function advanceLargeVesselState(input, nowMs, decayRates = {}, temperatureC = 20) {
   const state = createLargeVesselState(input);
-  const now = Number.isFinite(Number(nowMs)) ? Math.max(0, Number(nowMs)) : 0;
+  const requestedNow = Number.isFinite(Number(nowMs)) ? Math.max(0, Number(nowMs)) : 0;
   for (const slot of state.slots) {
     if (!slot) continue;
-    const last = slot.lastUpdatedMs > 0 ? slot.lastUpdatedMs : now;
-    const elapsedHours = Math.max(0, now - last) / 3600000;
+    const last = slot.lastUpdatedMs > 0 ? slot.lastUpdatedMs : requestedNow;
+    const now = Math.max(requestedNow, last);
+    const elapsedHours = (now - last) / 3600000;
     const rate = Number(decayRates[slot.id]);
     if (elapsedHours > 0 && Number.isFinite(rate) && rate >= 0) {
       const food = advanceFoodDecay(
