@@ -47,3 +47,13 @@ test("duplicate normalized food-container coordinates are detected during regist
  assert.match(runtime,/const seenKeys=new Set\(\)/);
  assert.match(runtime,/if\(entry\.key!==key\|\|seenKeys\.has\(key\)\)repaired=true/);
 });
+
+
+test("corrupt food-container registry JSON is repaired without confusing read failures with corruption",()=>{
+ const start=runtime.indexOf("function loadTrackedFoodContainers()");
+ const end=runtime.indexOf("function getBlockInventoryContainer",start);
+ const loader=runtime.slice(start,end);
+ assert.match(loader,/let raw;\s*try\{raw=world\.getDynamicProperty\(TRACKED_FOOD_CONTAINERS_KEY\);\}\s*catch\(error\).*return;/s);
+ assert.match(loader,/let entries;\s*try\{entries=JSON\.parse\(raw\);\}\s*catch\(error\)/s);
+ assert.match(loader,/trackedFoodContainers\.clear\(\);trackedFoodContainersDirty=true;saveTrackedFoodContainers\(\)/);
+});
