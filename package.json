@@ -31,7 +31,8 @@
     "check:ore-feature-rules": "node tools/generate-ore-vein-feature-rules.mjs --check",
     "audit:worldgen": "node tools/audit-worldgen.mjs",
     "generate:weighted-ore-features": "node tools/generate-weighted-ore-vein-features.mjs",
-    "check:weighted-ore-features": "node tools/generate-weighted-ore-vein-features.mjs --check"
+    "check:weighted-ore-features": "node tools/generate-weighted-ore-vein-features.mjs --check",
+    "audit:fauna-ai": "node tools/audit-fauna-ai.mjs"
   },
   "devDependencies": {
     "@minecraft/server": "2.11.0",
