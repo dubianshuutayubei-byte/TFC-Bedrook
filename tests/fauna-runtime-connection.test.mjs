@@ -97,8 +97,12 @@ test("players can restore terrestrial animal thirst with a water vessel",()=>{
  assert.match(runtime,/if\(held\.typeId==="tfc:water_vessel"\)/);
  assert.match(runtime,/profile\.kind==="aquatic"/);
  assert.match(runtime,/const wateredState=waterAnimal\(state,40\)/);
-  assert.match(runtime,/if\(!saveAnimal\(entity,wateredState\)\)\{give\(player,"tfc:water_vessel",1\)/);
- assert.match(runtime,/give\(player,"tfc:fired_vessel",1\)/);
+  const start=runtime.indexOf('if(held.typeId==="tfc:water_vessel")');
+ const end=runtime.indexOf("if(!profile.feedItems.includes",start);
+ const code=runtime.slice(start,end);
+ assert.ok(code.indexOf('give(player,"tfc:fired_vessel",1)')<code.indexOf('take(player,"tfc:water_vessel",1)'));
+ assert.match(code,/if\(!saveAnimal\(entity,wateredState\)\)/);
+ assert.match(code,/give\(player,"tfc:water_vessel",1\)/);
 });
 
 test("animal age initialization reads the Bedrock baby component and uses verified maturity only",()=>{
@@ -339,7 +343,9 @@ test("milk collection saves product cooldown before issuing the milk item",()=>{
  const end=runtime.indexOf('if(held.typeId==="tfc:water_vessel")',start);
  const milk=runtime.slice(start,end);
  assert.ok(milk.indexOf("saveAnimal(entity,productState)")<milk.indexOf('give(player,"tfc:milk_bottle",1)'));
- assert.match(milk,/if\(!saveAnimal\(entity,productState\)\)\{give\(player,"minecraft:glass_bottle",1\);/);
+ assert.match(milk,/setDynamicProperty\("tfc:milk_transaction",JSON\.stringify\(\{version:1,productState\}\)\)/);
+ assert.match(milk,/if\(!saveAnimal\(entity,productState\)\)/);
+ assert.ok(milk.indexOf("setDynamicProperty(\"tfc:milk_transaction\"")<milk.indexOf("saveAnimal(entity,productState)"));
 });
 test("wool collection persists its cooldown before issuing wool",()=>{
  const start=runtime.indexOf("function shearAnimal");
@@ -353,8 +359,9 @@ test("manual watering refunds the filled vessel when animal state persistence fa
  const start=runtime.indexOf('if(held.typeId==="tfc:water_vessel")');
  const end=runtime.indexOf("if(!profile.feedItems.includes",start);
  const watering=runtime.slice(start,end);
- assert.ok(watering.indexOf("saveAnimal(entity,wateredState)")<watering.indexOf('give(player,"tfc:fired_vessel",1)'));
- assert.match(watering,/if\(!saveAnimal\(entity,wateredState\)\)\{give\(player,"tfc:water_vessel",1\);/);
+ assert.ok(watering.indexOf('give(player,"tfc:fired_vessel",1)')<watering.indexOf("saveAnimal(entity,wateredState)"));
+ assert.match(watering,/if\(!saveAnimal\(entity,wateredState\)\)/);
+ assert.match(watering,/const waterReturned=give\(player,"tfc:water_vessel",1\),vesselRemoved=take\(player,"tfc:fired_vessel",1\)/);
 });
 
 test("passive animal hydration is persisted before the tick can finish",()=>{
