@@ -36,8 +36,8 @@ test("hatchling lifecycle state must persist before the egg is consumed, includi
  const repair=tick.indexOf("saveAnimal(hatchling,restoredState)");
  assert.ok(save>=0&&repair>=0&&consume>save&&consume>repair,"new and reused hatchlings must be saved before egg removal");
  assert.match(tick,/if\(!saveAnimal\(hatchling,newbornState\)\)\{try\{hatchling\.remove\(\);\}catch\{\}throw new Error\("hatchling state save failed; hatch deferred"\);\}/);
- assert.match(tick,/const restoredState=animalState\(hatchling\);/);
- assert.match(tick,/if\(!restoredState\|\|!saveAnimal\(hatchling,restoredState\)\)throw new Error/);
+ assert.match(tick,/const restoredState=animalState\(hatchling\)\?\?createAnimalOffspringState\(\{familiarity:0\},egg\.species,"unknown",day\)/);
+ assert.match(tick,/if\(!saveAnimal\(hatchling,restoredState\)\)throw new Error/);
 });
 
 test("egg collection reloads authoritative nest state after the asynchronous form closes",()=>{
