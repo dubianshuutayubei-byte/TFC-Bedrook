@@ -52,9 +52,21 @@ export function buildFaunaAiAudit(root = ROOT) {
     };
   });
   const count = (predicate) => species.filter(predicate).length;
+  const archetypeGroups = Object.groupBy(species, (entry) => entry.group);
+  const archetypes = Object.entries(archetypeGroups).sort(([a], [b]) => a.localeCompare(b)).map(([group, entries]) => ({
+    group,
+    speciesCount: entries.length,
+    dietData: entries.filter((entry) => entry.dietItemCount > 0).length,
+    predatorProfiles: entries.filter((entry) => entry.preySpeciesCount > 0).length,
+    preyThreatProfiles: entries.filter((entry) => entry.predatorSpeciesCount > 0).length,
+    socialCohesion: entries.filter((entry) => entry.socialCohesion).length,
+    groundForage: entries.filter((entry) => entry.groundForage).length,
+    anySpeciesBehaviorData: entries.filter((entry) => entry.dietItemCount > 0 || entry.preySpeciesCount > 0 || entry.predatorSpeciesCount > 0 || entry.socialCohesion || entry.groundForage).length
+  }));
   return {
     sourceVersion: coverage.officialSourceVersion,
     total: species.length,
+    archetypes,
     summary: {
       runtimeTracked: count((x) => x.runtimeTracked),
       customEntities: count((x) => x.customEntity),
