@@ -1782,7 +1782,7 @@ function animalTick(entity){
    if(state.birthsRemaining===0){state.pregnancyDays=0;state.fertilized=false;state.pregnancyOffspringSpecies=null;state.pregnancyOffspringEntityType=null;state.birthsTotal=0;}
   }
  }
- if(state.lifeStage==="juvenile"&&profile.adultAgeDays!=null&&state.ageDays>=profile.adultAgeDays){const growthEvent=entity.typeId.startsWith("tfc:")?"tfc:grow_up":"minecraft:ageable_grow_up";try{entity.triggerEvent(growthEvent);state.lifeStage="adult";}catch(error){console.warn("[TFC-Bedrook] fauna growth event failed:",error);}}
+ if(state.lifeStage==="juvenile"&&profile.adultAgeDays!=null&&state.ageDays>=profile.adultAgeDays){const growthEvent=entity.typeId.startsWith("tfc:")?"tfc:grow_up":"minecraft:ageable_grow_up";try{entity.triggerEvent(growthEvent);if(!entity.hasComponent("minecraft:is_baby"))state.lifeStage="adult";else console.warn("[TFC-Bedrook] fauna growth event did not clear baby component; maturity deferred:",entity.typeId);}catch(error){console.warn("[TFC-Bedrook] fauna growth event failed:",error);}}
  if(state.sex==="unknown"){const originalState=state;state={...state,sex:profile.fixedSex??(Math.random()<0.5?"male":"female")};if(!saveAnimal(entity,state)){state=originalState;return;}}
  state=layAnimalEgg(entity,state,profile,currentDay);
  const breedingDay=world.getDay(),breedingTime=currentAnimalDay();
