@@ -59,3 +59,13 @@ test("barrel-stored food freshness advances even when no processing job is activ
  assert.match(runtime,/const freshnessChanged=advanceBarrelFoodFreshness/);
  assert.match(runtime,/if\(freshnessChanged\|\|next\.job!==state\.job\)writeWorldState\(key,next\)/);
 });
+
+test("barrel item merge reconciles freshness by amount and retains the newest clock",async()=>{
+ const {addBarrelItem}=await import("../packs/behavior_pack/scripts/core/barrel-service.mjs");
+ const result=addBarrelItem({item:{id:"tfc:fruit",amount:3,freshness:90,freshnessTick:120}},
+  {id:"tfc:fruit",amount:1,freshness:50,freshnessTick:240});
+ assert.equal(result.ok,true);
+ assert.equal(result.state.item.amount,4);
+ assert.equal(result.state.item.freshness,80);
+ assert.equal(result.state.item.freshnessTick,240);
+});
