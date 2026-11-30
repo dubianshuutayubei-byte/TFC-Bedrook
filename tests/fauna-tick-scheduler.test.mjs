@@ -43,7 +43,7 @@ test("native fish adapters are explicitly covered by the scheduler exception lis
 
 test("native aquatic and amphibian fauna are explicitly included even without animal or fish family membership",()=>{
  const native=["minecraft:dolphin","minecraft:turtle","minecraft:frog","minecraft:squid"];
- const start=runtime.indexOf('system.runInterval(()=>{for(const dimensionId of ["overworld","nether","the_end"])');
+ const start=runtime.indexOf('system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers())');
  const end=runtime.indexOf('}},1200);',start);
  const scheduler=runtime.slice(start,end);
  for(const id of native){
