@@ -294,3 +294,8 @@ test("TFC livestock breeding use is charged to the male partner only",()=>{
  assert.doesNotMatch(section,/recordBreedingUse\(started\.animal/);
  assert.match(section,/updatedPartner=recordBreedingUse\(other,breedingTime/);
 });
+
+test("milk and wool cooldowns depend on prior product history, not total livestock uses",()=>{
+ assert.equal((runtime.match(/if\(state\.hasProduced&&remaining>0\)/g)??[]).length,2);
+ assert.doesNotMatch(runtime,/if\(state\.uses>0&&remaining>0\)/);
+});
