@@ -30,3 +30,12 @@ test("dough crafting checks both outputs before consuming either ingredient",()=
  assert.match(code,/if\(!give\(player,"tfc:fired_vessel",1\)\)\{take\(player,"tfc:dough",1\)/);
  assert.match(code,/if\(!take\(player,"tfc:water_vessel",1\)\)\{give\(player,"tfc:flour",1\)/);
 });
+
+test("animal watering reserves the empty vessel before consuming water",()=>{
+ const start=runtime.indexOf('if(held.typeId==="tfc:water_vessel")');
+ const end=runtime.indexOf('if(!profile.feedItems.includes',start);
+ const code=runtime.slice(start,end);
+ assert.ok(code.indexOf('give(player,"tfc:fired_vessel",1)')<code.indexOf('take(player,"tfc:water_vessel",1)'));
+ assert.match(code,/if\(!give\(player,"tfc:fired_vessel",1\)\)/);
+ assert.match(code,/const waterReturned=give\(player,"tfc:water_vessel",1\),vesselRemoved=take\(player,"tfc:fired_vessel",1\)/);
+});
