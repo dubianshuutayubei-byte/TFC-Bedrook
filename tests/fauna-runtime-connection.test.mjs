@@ -387,3 +387,33 @@ test("ground forage persists nutrition before advancing its cooldown",()=>{
  const cooldown=tick.indexOf('entity.setDynamicProperty("tfc:ground_forage_at",forageNow)');
  assert.ok(save>=0&&cooldown>save);
 });
+
+
+test("breeding recovery queries only the recorded partner entity type",()=>{
+ assert.match(runtime,/partnerTypeId:String\(male\.typeId\)/);
+ assert.match(runtime,/getEntities\(\{type:journal\.partnerTypeId\}\)\.find\(candidate=>candidate\.id===journal\.partnerId\)/);
+ assert.doesNotMatch(runtime,/entity\.dimension\.getEntities\(\)\.find\(candidate=>candidate\.id===journal\.partnerId\)/);
+});
+
+test("failed dropped-item removal rolls back animal feeding and remainder spawn",()=>{
+ const start=runtime.indexOf("function consumeDroppedAnimalFood");
+ const end=runtime.indexOf("function findNearbyNestBox",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/dropped\.kill\(\)/);
+ assert.match(section,/if\(!saveAnimal\(entity,state\)\)/);
+ assert.match(section,/remainder\?\.remove\(\)/);
+ assert.match(section,/feeding benefit rolled back/);
+});
+
+test("food container tracking never evicts older records at the 128-entry cap",()=>{
+ const start=runtime.indexOf("function trackFoodContainer");
+ const end=runtime.indexOf("function tickTrackedFoodContainers",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/trackedFoodContainers\.size>=128/);
+ assert.doesNotMatch(section,/while\(trackedFoodContainers\.size>128\)/);
+ assert.match(section,/existing records preserved/);
+});
+
+test("egg identifiers encode the full entity ID without lossy sanitization",()=>{
+ assert.match(runtime,/const eggId="hen-"\+encodeURIComponent\(String\(entity\.id\)\)\+"-"\+String\(state\.lastEggAt\)/);
+});
