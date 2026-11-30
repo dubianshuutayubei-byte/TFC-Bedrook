@@ -1405,15 +1405,17 @@ function animalTick(entity){
    if(waterNearby&&state.thirst>0)state=waterAnimal(state,1.5);
    // Separate the inexpensive local scan from actual plant consumption.
    const lastGraze=Number(entity.getDynamicProperty("tfc:grazed_at")??-100000);
+   let grazedThisTick=false;
    if(state.hunger>=25&&forageCandidates.length&&forageNow-lastGraze>=1200){
     const forage=forageCandidates[Math.floor(Math.random()*forageCandidates.length)];
     if(forage.typeId==="minecraft:grass_block")forage.setType("minecraft:dirt");
     else if(forage.typeId==="minecraft:short_grass"||forage.typeId==="minecraft:tall_grass")forage.setType("minecraft:air");
     state=grazeAnimal(state,{hungerReduction:15,currentTime:currentDay});
     entity.setDynamicProperty("tfc:grazed_at",forageNow);
+    grazedThisTick=true;
    }
    const lastGroundForage=Number(entity.getDynamicProperty("tfc:ground_forage_at")??-100000);
-   if(groundForageProfile&&state.hunger>=25&&groundForageCandidates.length&&forageNow-lastGroundForage>=groundForageProfile.cooldownTicks){
+   if(!grazedThisTick&&groundForageProfile&&state.hunger>=25&&groundForageCandidates.length&&forageNow-lastGroundForage>=groundForageProfile.cooldownTicks){
     // Ground-pecking is a low-impact food search approximation; it does not destroy grass or alter terrain.
     state=grazeAnimal(state,{hungerReduction:groundForageProfile.hungerReduction,currentTime:currentDay});
     entity.setDynamicProperty("tfc:ground_forage_at",forageNow);
