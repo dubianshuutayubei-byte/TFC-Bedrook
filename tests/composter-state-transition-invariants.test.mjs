@@ -59,3 +59,22 @@ test("incomplete healthy compost cannot be extracted as either compost product",
   assert.equal(output.amount,0);
   assert.deepEqual(output.state,createComposterState());
 });
+
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
+import { classifyCompostInput } from "../packs/behavior_pack/scripts/core/composter-service.mjs";
+
+test("every crop harvest uses its matching TFC compost tier or remains explicitly non-compostable",()=>{
+  const expected={
+    grain:["green",2],maize:["green",2],barley:["green",2],oat:["green",2],rye:["green",2],rice:["green",2],
+    potato:["green",4],beet:["green",4],cabbage:["green",4],carrot:["green",4],garlic:["green",4],onion:["green",4],
+    squash:["green",4],lentils:["green",4],soybean:["green",4],peanuts:["green",4],cassava:["green",4],
+    green_beans:["green",4],pumpkin:["green",4],melon:["green",4],tomato:["green",4],red_bell_pepper:["green",4],
+    yellow_bell_pepper:["green",4],radish:["green",4],alfalfa:["green",1],canola:["brown",1],jute:["brown",2],
+    sugarcane:["none",0],papyrus:["none",0]
+  };
+  assert.deepEqual(Object.keys(CROP_PROFILES).sort(),Object.keys(expected).sort());
+  for(const [crop,profile] of Object.entries(CROP_PROFILES)){
+    const [type,amount]=expected[crop];
+    assert.deepEqual(classifyCompostInput(profile.harvest),{type,amount},crop+" harvest compost tier");
+  }
+});
