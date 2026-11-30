@@ -1523,7 +1523,7 @@ function damageSelectedTool(player){
 function shearAnimal(player,entity){
  if(!player||!entity)return;
  const profile=ANIMAL_PROFILES[entity.typeId];if(!profile?.wooly)return;
- const state=animalState(entity);if(!state)return;const currentDay=currentAnimalDay(),minimumFamiliarity=profile.productFamiliarityMin??16,cooldown=profile.productCooldownDays??7;
+ const state=animalState(entity);if(!state)return;if(!state.isAlive){player.sendMessage("§e死亡した動物からは羊毛を採取できません。");return;}const currentDay=currentAnimalDay(),minimumFamiliarity=profile.productFamiliarityMin??16,cooldown=profile.productCooldownDays??7;
  if(state.lifeStage==="old"||(state.oldDay>=0&&currentDay>state.oldDay)){player.sendMessage("§eこの動物は老齢化し、羊毛を産出できません。");return;}
  if(state.ageDays<(profile.adultAgeDays??0)){player.sendMessage("§eこの動物はまだ成熟していません。");return;}
  if(state.familiarity<=minimumFamiliarity){player.sendMessage("§e羊毛を採取するには、なつき度を"+(minimumFamiliarity+1)+"以上にしてください。");return;}
@@ -1542,6 +1542,7 @@ async function animalInteract(player,entity){
  const profile=ANIMAL_PROFILES[entity.typeId];if(!profile)return;
  let state=animalState(entity);
   if(!state){player.sendMessage("§e動物データを読み込めないため、状態を保護しています。");return;}
+ if(!state.isAlive){player.sendMessage("§e死亡した動物には操作できません。");return;}
  if(state.sex==="unknown"){const originalState=state;state={...state,sex:profile.fixedSex??(Math.random()<0.5?"male":"female")};if(!saveAnimal(entity,state)){state=originalState;player.sendMessage("§e性別データを保存できないため、操作を延期しました。");return;}}
  const held=inv(player)?.getItem(player.selectedSlotIndex);
  if(!held){
