@@ -30,8 +30,24 @@ export function writeStackFreshness(lore=[],freshness=100,lastTick=0){
 
 export function advanceStackFreshness(lore,nowTick,environment={}){
  const previous=readStackFreshness(lore);
- const tick=Math.max(0,Math.floor(Number(nowTick)||0));
- const elapsedTicks=previous.lastTick===undefined?0:Math.max(0,tick-previous.lastTick);
+ const requestedTick=Math.max(0,Math.floor(Number(nowTick)||0));
+ const tick=previous.lastTick===undefined?requestedTick:Math.max(previous.lastTick,requestedTick);
+ const elapsedTicks=previous.lastTick===undefined?0:tick-previous.lastTick;
  const food=advanceFoodDecay({id:"stack_food",freshness:previous.freshness,preservation:readStackPreservation(lore)},ticksToHours(elapsedTicks),environment);
  return{food,lore:writeStackFreshness(lore,food.freshness,tick),elapsedTicks};
+}
+
+/** Copy the same advanced freshness metadata to both halves of a custom split. */
+export function copyStackFreshnessForSplit(lore,nowTick,environment={}){
+ const advanced=advanceStackFreshness(lore,nowTick,environment);
+ return{firstLore:[...advanced.lore],secondLore:[...advanced.lore],freshness:advanced.food.freshness,lastTick:readStackFreshness(advanced.lore).lastTick};
+}
+/** Reconcile compatible stacks without allowing freshness to be reset by merging. */
+export function mergeStackFreshness(loreA,amountA,loreB,amountB,nowTick,environment={}){
+ if(!Number.isInteger(amountA)||amountA<1||!Number.isInteger(amountB)||amountB<1)return{ok:false,reason:"invalid_amount"};
+ if(readStackPreservation(loreA)!==readStackPreservation(loreB))return{ok:false,reason:"different_preservation"};
+ const first=advanceStackFreshness(loreA,nowTick,environment),second=advanceStackFreshness(loreB,nowTick,environment);
+ const freshness=(first.food.freshness*amountA+second.food.freshness*amountB)/(amountA+amountB);
+ const tick=Math.max(readStackFreshness(first.lore).lastTick??0,readStackFreshness(second.lore).lastTick??0);
+ return{ok:true,freshness,lore:writeStackFreshness(first.lore,freshness,tick)};
 }
