@@ -10,7 +10,7 @@ test("fertilizer items are consumed only after a fertilizer profile is matched",
   assert.match(runtime, /"minecraft:bone_meal":\{name:"骨粉",nutrients:\{phosphorus:10\}\}/);
   assert.match(runtime, /"tfc:compost":\{name:"堆肥",nutrients:\{nitrogen:20,potassium:20\}\}/);
   assert.match(runtime, /"tfc:wood_ash":\{name:"木灰",nutrients:\{phosphorus:10,potassium:20\}\}/);
-  assert.match(runtime, /if\(take\(player,held\.typeId,1\)\)\{writeWorldState\(soilKey\(block\),applyFertilizer\(soil,fertilizer\.nutrients\)\)/);
+  assert.match(runtime,/const nextSoil=applyFertilizer\(soil,fertilizer\.nutrients\);if\(!writeWorldState\(soilKey\(block\),nextSoil\)\)/);
 });
 
 test("weather changes feed regional rainfall into soil hydration", () => {
@@ -55,7 +55,7 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
   assert.match(runtime,/const requestedGameTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
   assert.match(runtime,/const nowGameTick=lastUpdate===null\?requestedGameTick:Math\.max\(Number\(lastUpdate\)\|\|0,requestedGameTick\)/);
   assert.match(runtime,/calculateElapsedSoilHours\(lastUpdate,nowGameTick\)/);
-  assert.match(runtime,/advanceCropGrowthProgress\(Number\(readWorldState\(progressKey,0\)\),evaluation\.growthMultiplier,25\*elapsedHours\)/);
+  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,25\*elapsedHours\)/);
   assert.match(runtime,/soil\.hydration-2\*evaluation\.growthMultiplier\*elapsedHours/);
   assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
   assert.match(runtime,/posKey\(top,"crop_last_update"\)/);
@@ -63,7 +63,7 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
 });
 
 test("crop runtime applies multiple accumulated growth stages in one update and caps at maturity",()=>{
- assert.match(runtime,/const nextAge=Math\.min\(3,age\+growth\.stagesAdvanced\)/);
+ assert.match(runtime,/nextAge=Math\.min\(3,age\+growth\.stagesAdvanced\)/);
  assert.match(runtime,/if\(profile\.twoBlock&&age<2&&nextAge>=2\)/);
  assert.match(runtime,/if\(profile\.spreading&&nextAge===3\)trySpreadFruit/);
 });
@@ -78,14 +78,14 @@ test("crop yield quality accumulates over growth instead of taking the single wo
  assert.ok(runtime.includes("accumulateCropYieldQuality("));
  assert.ok(runtime.includes('posKey(block,"crop_yield_weight")'));
  assert.ok(runtime.includes("growthDelta,totalGrowthDelta"));
- assert.ok(runtime.includes("writeWorldState(qualityKey,accumulated.quality)"));
+ assert.ok(runtime.includes("quality,weight,progress,lastUpdate:nowGameTick"));
 });
 
 
 test("crop runtime advances expiry for immature and mature plants and blocks expired crops",()=>{
  assert.ok(runtime.includes("advanceCropLifecycle("));
  assert.ok(runtime.includes("mature:age>=3"));
- assert.ok(runtime.includes('writeWorldState(posKey(block,"crop_expired"),true)'));
+ assert.ok(runtime.includes("expired:lifecycle.expired"));
  assert.ok(runtime.includes('readWorldState(posKey(block,"crop_expired"),false)===true'));
  assert.ok(runtime.includes('writeWorldState(posKey(top,"crop_expiry"),0)'));
 });
@@ -119,8 +119,8 @@ test("crop growth commits through a recoverable write-ahead journal and advances
  assert.ok(start>=0&&end>start,"crop journal helpers must be present");
  assert.match(runtime,/const pending=readWorldState\(journalKey,null\);[\s\S]*?applyCropTickJournal\(block,pending\)/);
  assert.ok(runtime.indexOf("writeWorldState(journalKey,update)")<runtime.indexOf("applyCropTickJournal(block,update)"));
- assert.ok(commit.indexOf('writeWorldState(posKey(block,"crop_last_update"),journal.lastUpdate)')>=0);
- assert.ok(commit.indexOf('writeWorldState(posKey(block,"crop_last_update"),journal.lastUpdate)')<commit.indexOf("writeWorldState(key,null)"));
+ assert.ok(commit.indexOf('[posKey(block,"crop_last_update"),journal.lastUpdate]')>=0);
+ assert.ok(commit.indexOf('[posKey(block,"crop_last_update"),journal.lastUpdate]')<commit.indexOf("writeWorldState(key,null)"));
  assert.match(commit,/if\(!writeWorldState\(stateKey,value\)\)return false/);
  assert.match(commit,/journal\.createUpper/);
 });
