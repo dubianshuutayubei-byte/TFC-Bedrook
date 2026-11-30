@@ -524,3 +524,17 @@ test("camel spawn habitat uses official groundwater and temperature constraints"
  assert.deepEqual(evaluateHabitat(bactrian,{groundwater:80,temperatureC:-6}).failures,[]);
  assert.deepEqual(evaluateHabitat(bactrian,{groundwater:80,temperatureC:0}).failures,["temperature_high"]);
 });
+
+test("breeding uses do not start a product cooldown before the first actual product",()=>{
+ const animal={species:"cow",sex:"female",lifeStage:"adult",ageDays:200,familiarity:50,uses:5,lastProductAt:0};
+ assert.equal(canProduce(animal,{currentDay:0,cooldownDays:1,requiredFamiliarity:15}),true);
+ const first=recordProduct(animal,0);
+ assert.equal(first.hasProduced,true);
+ assert.equal(canProduce(first,{currentDay:0,cooldownDays:1,requiredFamiliarity:15}),false);
+ assert.equal(canProduce(first,{currentDay:1,cooldownDays:1,requiredFamiliarity:15}),true);
+});
+test("legacy animals with a positive last product day retain their cooldown",()=>{
+ const legacy={species:"cow",lifeStage:"adult",ageDays:200,familiarity:50,lastProductAt:10};
+ assert.equal(canProduce(legacy,{currentDay:10,cooldownDays:2}),false);
+ assert.equal(canProduce(legacy,{currentDay:12,cooldownDays:2}),true);
+});
