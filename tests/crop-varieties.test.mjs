@@ -32,6 +32,6 @@ test("special crop mechanics are represented in canonical data and runtime",()=>
  assert.equal(cropData.red_bell_pepper.pickable,true);
  assert.match(runtime,/profile\.requiresWater&&!hasFreshWaterAdjacent/);
  assert.match(runtime,/profile\.supportRequired&&!hasCropSupport/);
- assert.match(runtime,/profile\.spreading\)trySpreadFruit/);
+ assert.match(runtime,/profile\.spreading&&\(age>=3\|\|nextAge===3\)\)trySpreadFruit/);
  assert.match(runtime,/profile\.pickable/);
 });
