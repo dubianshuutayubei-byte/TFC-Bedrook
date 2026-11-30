@@ -819,7 +819,7 @@ function advanceBarrelFoodFreshness(state,block,nowTick){
  const temperatureC=temperatureAt(block.dimension,block.location);
  for(const item of [state.item,state.output]){
   if(!item||FOOD_DECAY_PROFILES[item.id]===undefined)continue;
-  const lastTick=Number(item.freshnessTick);
+  const lastTick=item.freshnessTick===null||item.freshnessTick===undefined?NaN:Number(item.freshnessTick);
   if(!Number.isFinite(lastTick)||lastTick<0){item.freshnessTick=nowTick;changed=true;continue;}
   if(nowTick<=lastTick)continue;
   const lore=writeStackFreshness(writeBarrelTraits([],item.traits),item.freshness,lastTick);
@@ -869,7 +869,7 @@ async function barrelInteract(player,block){
  if(!player||!block)return;
  const key=barrelKey(block),now=world.getAbsoluteTime();
  let state=advanceBarrelState(createBarrelState(readWorldState(key,{})),now);
- if(advanceBarrelFoodFreshness(state,block,now)&&!writeWorldState(key,state)){player.sendMessage("§c樽の鮮度状態を保存できませんでした。");return;}
+ advanceBarrelFoodFreshness(state,block,now);
  if(!writeWorldState(key,state)){player.sendMessage("§c樽の状態を読み込めませんでした。");return;}
  const remaining=state.job?Math.max(0,state.job.endsAtTick-now):0;
  const recipe=state.job?.recipeId??null;
