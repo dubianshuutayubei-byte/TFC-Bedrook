@@ -26,3 +26,11 @@ test("small vessel extraction saves removal before rollback-safe delivery",()=>{
  assert.match(runtime,/small vessel extraction rollback failed/);
  assert.doesNotMatch(runtime,/const rest=container\.addItem\(stack\);\s*if\(rest\)player\.dimension\.spawnItem\(rest,player\.location\);/);
 });
+
+test("small vessel insertion restores stored state if source inventory removal fails",()=>{
+ assert.match(runtime,/container\.setItem\(chosen\.index,undefined\)/);
+ assert.match(runtime,/if\(container\.getItem\(chosen\.index\)\)/);
+ assert.match(runtime,/small vessel insertion rollback failed/);
+ assert.match(runtime,/small vessel source removal failed/);
+ assert.ok(runtime.indexOf("writeSmallVesselState(player,vesselSlot,inserted.state)")<runtime.indexOf("container.setItem(chosen.index,undefined)"));
+});
