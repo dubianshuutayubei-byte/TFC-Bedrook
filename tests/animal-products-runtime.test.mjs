@@ -110,3 +110,22 @@ test("item delivery rolls back partial inventory additions when dropped remainde
  assert.match(runtime,/if\(!dropped\)\{[\s\S]*const added=Math\.max\(0,count\(p,id\)-before\);[\s\S]*take\(p,id,added\)/);
  assert.match(runtime,/item delivery failed:/);
 });
+
+test("milk delivery failure restores the animal cooldown and returns the empty bottle",()=>{
+ const start=runtime.indexOf('if(!give(player,"tfc:milk_bottle",1))');
+ const end=runtime.indexOf('player.sendMessage("§a乳を採取しました。")',start);
+ const block=runtime.slice(start,end);
+ assert.match(block,/saveAnimal\(entity,state\)/);
+ assert.match(block,/give\(player,"minecraft:glass_bottle",1\)/);
+ assert.ok(block.indexOf("saveAnimal(entity,state)")<block.indexOf('give(player,"minecraft:glass_bottle",1)'));
+});
+
+test("wool delivery failure restores the shears and animal production state",()=>{
+ const start=runtime.indexOf('if(!give(player,"tfc:wool",amount))');
+ const end=runtime.indexOf('player.sendMessage("§a羊毛を"',start);
+ const block=runtime.slice(start,end);
+ assert.match(runtime,/toolBefore=container\?\.getItem\(toolSlot\)\?\.clone\(\)/);
+ assert.match(block,/container\.setItem\(toolSlot,toolBefore\)/);
+ assert.match(block,/saveAnimal\(entity,state\)/);
+ assert.match(block,/羊毛の受け渡しに失敗したため、採取状態を戻しました/);
+});
