@@ -267,7 +267,6 @@ function loadTrackedFoodContainers(){
   }
   trackedFoodContainersDirty=repaired;
   if(repaired)saveTrackedFoodContainers();
- }catch(error){console.warn("[TFC-Bedrook] tracked food container load failed:",error);}
 }
 function getBlockInventoryContainer(block){
  try{const component=block.getComponent("minecraft:inventory");if(component?.container)return component.container;}catch{}
