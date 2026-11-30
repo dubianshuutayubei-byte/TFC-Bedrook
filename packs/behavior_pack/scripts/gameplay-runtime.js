@@ -1279,7 +1279,7 @@ function tickArmadilloScuteProduction(entity,state){
  }catch(error){console.warn("[TFC-Bedrook] armadillo scute production deferred:",error);}
 }
 function animalState(entity){const profile=ANIMAL_PROFILES[entity.typeId];try{const raw=entity.getDynamicProperty("tfc:animal_state");let base={};if(raw!==undefined&&raw!==null&&raw!==""){if(typeof raw!=="string")return null;base=JSON.parse(raw);if(!base||typeof base!=="object"||Array.isArray(base))return null;}const isBaby=entity.hasComponent("minecraft:is_baby");return initializeAnimalLifeStage({...base,species:profile?.speciesId??base.species??entity.typeId.replace(":","_")},{isBaby,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}catch(error){console.warn("[TFC-Bedrook] animal state read deferred:",entity.typeId,error);return null;}}
-function saveAnimal(entity,state){try{entity.setDynamicProperty("tfc:animal_state",JSON.stringify(state));}catch(error){console.warn("[TFC-Bedrook] animal state save:",error);}}
+function saveAnimal(entity,state){try{entity.setDynamicProperty("tfc:animal_state",JSON.stringify(state));return true;}catch(error){console.warn("[TFC-Bedrook] animal state save:",error);return false;}}
 function consumeDroppedAnimalFood(entity,profile,state){
  const officialDiet=getFaunaDietItems(profile.speciesId);
  const acceptedItems=officialDiet.length?officialDiet:(profile.feedItems??[]);
@@ -1381,7 +1381,7 @@ function animalTick(entity){
   const currentDay=currentAnimalDay(),lastAgeUpdateAt=state.lastAgeUpdateAt>=0?state.lastAgeUpdateAt:currentDay,elapsedAgeDays=Math.max(0,currentDay-lastAgeUpdateAt);
  state.lastAgeUpdateAt=currentDay;
  state=advanceAnimalNeeds(state,elapsedAgeDays,{hungerPerDay:profile.hungerPerDay??8,thirstPerDay:profile.thirstPerDay??(profile.kind==="aquatic"?0:12),healthLossPerDay:profile.healthLossPerDay??2,ageElapsedDays:elapsedAgeDays});
- if(!state.isAlive){saveAnimal(entity,state);try{entity.remove();}catch{}return;}
+ if(!state.isAlive){if(!saveAnimal(entity,state))return;try{entity.remove();}catch{}return;}
  tickArmadilloScuteProduction(entity,state);
  state=advanceAnimalFamiliarityDecay(state,currentDay,{decayLimit:30,decayPerDay:2});
  if(profile.maxUses>0&&state.uses>profile.maxUses&&state.oldDay<0)state.oldDay=currentDay+1+Math.floor(Math.random()*5);
@@ -1451,7 +1451,7 @@ function animalTick(entity){
      }
      // Also repair child state on retry: the entity token may have persisted
      // even if the first animal-state write did not.
-     saveAnimal(baby,animalState(baby));
+     const restoredBabyState=animalState(baby);if(!restoredBabyState)throw new Error("offspring state unreadable; delivery deferred");saveAnimal(baby,restoredBabyState);
      state.birthsRemaining-=1;saveAnimal(entity,state);
     }catch(error){console.warn("[TFC-Bedrook] animal birth deferred:",error);break;}
    }
