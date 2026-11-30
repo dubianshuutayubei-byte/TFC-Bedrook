@@ -92,7 +92,25 @@ export function feedAnimal(i,g=6,h=0,{currentDay=null,currentTime=null,adultFami
 export function waterAnimal(i,n=30){const a=createAnimalState(i);a.thirst=clamp(a.thirst-Math.max(0,finiteOr(n,0)),0,100);return a;}
 export function createAnimalOffspringState(parent,species,sex="unknown",currentDay=null){const p=createAnimalState(parent);const familiarity=p.familiarity<90?p.familiarity/2:p.familiarity*0.9;const lastFamiliarityDecay=currentDay!==null&&currentDay!==undefined&&Number.isFinite(Number(currentDay))?Number(currentDay):-1;return createAnimalState({species,sex,ageDays:0,familiarity,health:100,hunger:0,thirst:0,lastFamiliarityDecay,lifeStage:"juvenile"});}
 export function advanceAnimalAge(i,d){const a=createAnimalState(i);a.ageDays+=Math.max(0,finiteOr(d,0));return a;}
-export function advanceAnimalNeeds(i,d,{hungerPerDay=8,thirstPerDay=12,healthLossPerDay=2,ageElapsedDays=null}={}){const a=createAnimalState(i),days=Math.max(0,finiteOr(d,0)),ageDays=ageElapsedDays===null?days:Math.max(0,finiteOr(ageElapsedDays,0));a.ageDays+=ageDays;if(!a.isAlive)return a;a.hunger=clamp(a.hunger+days*hungerPerDay,0,100);a.thirst=clamp(a.thirst+days*thirstPerDay,0,100);const stress=Math.max(0,a.hunger-75)+Math.max(0,a.thirst-75);a.health=clamp(a.health-days*healthLossPerDay*(stress/50),0,100);if(a.lifespanDays!==null&&a.ageDays>=a.lifespanDays){a.isAlive=false;a.deathReason="old_age";a.health=0;a.lifeStage="dead";}else if(a.health<=0){a.isAlive=false;a.deathReason="needs_depletion";a.lifeStage="dead";}return a;}
+export function advanceAnimalNeeds(i,d,{hungerPerDay=8,thirstPerDay=12,healthLossPerDay=2,ageElapsedDays=null}={}){
+ const a=createAnimalState(i),days=Math.max(0,finiteOr(d,0)),ageDays=ageElapsedDays===null?days:Math.max(0,finiteOr(ageElapsedDays,0));
+ a.ageDays+=ageDays;if(!a.isAlive)return a;
+ const integrateStress=(start,rate)=>{
+  const r=Math.max(0,finiteOr(rate,0)),s=clamp(start,0,100);
+  if(days<=0)return 0;
+  if(r===0)return Math.max(0,s-75)*days;
+  const begin=Math.max(0,(75-s)/r),finish=Math.min(days,Math.max(0,(100-s)/r));
+  const atBegin=Math.max(0,s+r*begin-75),atFinish=Math.max(0,s+r*finish-75);
+  return Math.max(0,(atFinish*atFinish-atBegin*atBegin)/(2*r))+(finish<days?25*(days-finish):0);
+ };
+ const stressArea=integrateStress(a.hunger,hungerPerDay)+integrateStress(a.thirst,thirstPerDay);
+ a.hunger=clamp(a.hunger+days*finiteOr(hungerPerDay,8),0,100);
+ a.thirst=clamp(a.thirst+days*finiteOr(thirstPerDay,12),0,100);
+ a.health=clamp(a.health-Math.max(0,finiteOr(healthLossPerDay,2))*stressArea/50,0,100);
+ if(a.lifespanDays!==null&&a.ageDays>=a.lifespanDays){a.isAlive=false;a.deathReason="old_age";a.health=0;a.lifeStage="dead";}
+ else if(a.health<=0){a.isAlive=false;a.deathReason="needs_depletion";a.lifeStage="dead";}
+ return a;
+}
 export function canBreed(x,y,p={}){const a=createAnimalState(x),b=createAnimalState(y),adult=finiteOr(p.adultAgeDays,0),f=finiteOr(p.requiredFamiliarity,30),cool=finiteOr(p.breedingCooldownDays,1),currentDay=finiteOr(p.currentDay,0),currentTime=finiteOr(p.currentTime,currentDay),lastFedA=a.lastFedAt>=0?a.lastFedAt:a.lastFedDay,lastFedB=b.lastFedAt>=0?b.lastFedAt:b.lastFedDay,notHungry=lastFedA>=0&&lastFedB>=0&&currentTime-lastFedA<=1&&currentTime-lastFedB<=1,compatible=a.species===b.species||(Array.isArray(p.compatibleSpeciesPairs)&&p.compatibleSpeciesPairs.some(pair=>Array.isArray(pair)&&pair.length===2&&pair.includes(a.species)&&pair.includes(b.species)));return a.isAlive&&b.isAlive&&compatible&&a.lifeStage==="adult"&&b.lifeStage==="adult"&&((a.sex==="male"&&b.sex==="female")||(a.sex==="female"&&b.sex==="male"))&&a.ageDays>=adult&&b.ageDays>=adult&&a.health>0&&b.health>0&&a.familiarity>=f&&b.familiarity>=f&&notHungry&&!a.fertilized&&!b.fertilized&&a.pregnancyDays<=0&&b.pregnancyDays<=0&&a.lastBreedAt>=0&&b.lastBreedAt>=0&&currentTime-a.lastBreedAt>=cool&&currentTime-b.lastBreedAt>=cool;}
 export function beginPregnancy(i,p,profile={}){const currentDay=finiteOr(profile.currentDay,0),currentTime=finiteOr(profile.currentTime,currentDay);if(!canBreed(i,p,{...profile,currentDay,currentTime}))return{started:false,animal:createAnimalState(i),reason:"breeding_requirements_not_met"};const a=createAnimalState(i);a.pregnancyDays=.001;a.fertilized=true;a.pregnancyOffspringSpecies=profile.offspringSpecies??a.species;a.pregnancyOffspringEntityType=profile.offspringEntityType??null;a.lastBreedAt=currentTime;return{started:true,animal:a};}
 export function getOffspringCount(profile={},random=Math.random){
