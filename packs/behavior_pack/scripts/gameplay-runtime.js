@@ -190,6 +190,51 @@ function give(p,id,n=1){
  }
 }
 
+/** Deliver crop harvests atomically into inventory; a full inventory must never consume a mature crop. */
+function giveCropOutputs(player,outputs){
+ const container=inv(player);if(!container)return false;
+ const slots=Array.from({length:container.size},(_,index)=>container.getItem(index));
+ const plans=new Map();
+ for(const [id,requested] of outputs){
+  let remaining=Math.max(0,Math.floor(Number(requested)||0));
+  if(!id||remaining===0)continue;
+  for(let index=0;index<slots.length&&remaining>0;index++){
+   const stack=slots[index];if(!stack||stack.typeId!==id)continue;
+   let lore=[];try{lore=stack.getLore();}catch{lore=["unreadable"];}
+   if(lore.length)continue;
+   const current=plans.get(index)?.amount??stack.amount;
+   const capacity=Math.max(0,stack.maxAmount-current);
+   const amount=Math.min(capacity,remaining);
+   if(amount>0){plans.set(index,{kind:"existing",stack,amount:current+amount,originalAmount:stack.amount});remaining-=amount;}
+  }
+  for(let index=0;index<slots.length&&remaining>0;index++){
+   if(slots[index]!==undefined&&slots[index]!==null)continue;
+   if(plans.has(index))continue;
+   let maxAmount;
+   try{maxAmount=new ItemStack(id,1).maxAmount;}catch{return false;}
+   if(!Number.isInteger(maxAmount)||maxAmount<1)return false;
+   const amount=Math.min(maxAmount,remaining);
+   plans.set(index,{kind:"new",id,amount});remaining-=amount;
+  }
+  if(remaining>0)return false;
+ }
+ const applied=[];
+ try{
+  for(const [index,plan] of plans){
+   if(plan.kind==="existing"){plan.stack.amount=plan.amount;container.setItem(index,plan.stack);}
+   else container.setItem(index,new ItemStack(plan.id,plan.amount));
+   applied.push([index,plan]);
+  }
+  return true;
+ }catch(error){
+  for(const [index,plan] of applied.reverse()){
+   try{if(plan.kind==="existing"){plan.stack.amount=plan.originalAmount;container.setItem(index,plan.stack);}else container.setItem(index,undefined);}catch(rollbackError){console.warn("[TFC-Bedrook] crop harvest inventory rollback failed:",index,rollbackError);}
+  }
+  console.warn("[TFC-Bedrook] crop harvest delivery failed:",error);
+  return false;
+ }
+}
+
 function fillWaterVessel(player,block){
  if(!player||!block)return;
  if(block.typeId!=="minecraft:water"&&block.typeId!=="minecraft:flowing_water"){player.sendMessage("§c水源に向けて土器を使ってください。");return;}
@@ -1303,7 +1348,7 @@ async function cropInteractUnlocked(player,clicked){
  const currentQuality=Math.max(0,Math.min(1,Number(readWorldState(posKey(block,"crop_quality"),1))||0));
  if(profile.pickable){
   const yieldCount=calculateCropYield(1,currentQuality);
-  give(player,profile.harvest,yieldCount);
+  if(!giveCropOutputs(player,[[profile.harvest,yieldCount]])){player.sendMessage("§c所持品に空きがないため収穫できません。");return;}
   block.setPermutation(block.permutation.withState("tfc:age",1));
   writeWorldState(posKey(block,"crop_progress"),0);writeWorldState(posKey(block,"crop_quality"),1);writeWorldState(posKey(block,"crop_yield_weight"),0);writeWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});writeWorldState(posKey(block,"crop_expiry"),0);writeWorldState(posKey(block,"crop_expired"),false);writeWorldState(posKey(block,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());
   player.sendMessage("§a実を収穫しました。株は残り、再び成長します。");
@@ -1311,7 +1356,7 @@ async function cropInteractUnlocked(player,clicked){
  }
  if(profile.spreading)return;
  const yieldCount=calculateCropYield(cropType==="potato"?2:3,currentQuality);
- give(player,profile.harvest,yieldCount);give(player,profile.seed,1);
+ if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){player.sendMessage("§c所持品に空きがないため収穫できません。");return;}
  if(profile.twoBlock){const upper=block.above();if(upper?.typeId==="tfc:crop"&&upper.permutation.getState("tfc:part")==="upper")upper.setType("minecraft:air");}
  block.setPermutation(block.permutation.withState("tfc:age",0));
  writeWorldState(posKey(block,"crop_progress"),0);writeWorldState(posKey(block,"crop_quality"),1);writeWorldState(posKey(block,"crop_yield_weight"),0);writeWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});writeWorldState(posKey(block,"crop_expiry"),0);writeWorldState(posKey(block,"crop_expired"),false);writeWorldState(posKey(block,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());
