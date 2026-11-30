@@ -94,7 +94,8 @@ export function createAnimalOffspringState(parent,species,sex="unknown",currentD
 export function advanceAnimalAge(i,d){const a=createAnimalState(i);a.ageDays+=Math.max(0,finiteOr(d,0));return a;}
 export function advanceAnimalNeeds(i,d,{hungerPerDay=8,thirstPerDay=12,healthLossPerDay=2,ageElapsedDays=null}={}){
  const a=createAnimalState(i),days=Math.max(0,finiteOr(d,0)),ageDays=ageElapsedDays===null?days:Math.max(0,finiteOr(ageElapsedDays,0));
- a.ageDays+=ageDays;if(!a.isAlive)return a;
+ if(!a.isAlive)return a;
+ a.ageDays+=ageDays;
  const integrateStress=(start,rate)=>{
   const r=Math.max(0,finiteOr(rate,0)),s=clamp(start,0,100);
   if(days<=0)return 0;
