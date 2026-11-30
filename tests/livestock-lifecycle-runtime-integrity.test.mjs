@@ -171,3 +171,13 @@ test("manual feeding and watering roll back consumed inputs when animal state ca
  assert.ok(feed.indexOf("if(!take(player,held.typeId,1))return")<feed.indexOf("if(!saveAnimal(entity,fedState))"));
  assert.match(feed,/const refunded=give\(player,held\.typeId,1\)/);
 });
+
+test("every custom-breeding runtime profile has explicit maturity and gestation data",()=>{
+ const profiles=runtime.split("\n").filter(line=>line.includes("customBreeding:true")||line.includes('"customBreeding":true'));
+ assert.ok(profiles.length>=10,"expected broad custom-breeding coverage");
+ for(const line of profiles){
+  const id=line.match(/"([^"]+)":\{/ )?.[1]??"unknown";
+  assert.match(line,/"?adultAgeDays"?:/ ,id+" must define maturity");
+  assert.match(line,/"?gestationDays"?:/ ,id+" must define gestation");
+ }
+});
