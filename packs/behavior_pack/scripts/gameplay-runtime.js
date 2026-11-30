@@ -1754,9 +1754,14 @@ function animalTick(entity){
       try{baby.setDynamicProperty("tfc:birth_token",birthToken);}
       catch(error){try{baby.remove();}catch{}throw error;}
       const birthEvent=offspringEntityType.startsWith("tfc:")?"tfc:spawn_baby":"minecraft:entity_born";
-      try{baby.triggerEvent(birthEvent);}catch(error){console.warn("[TFC-Bedrook] juvenile event unavailable for",offspringSpecies,error);}
+      try{baby.triggerEvent(birthEvent);}catch(error){try{baby.remove();}catch{}throw new Error("offspring juvenile event failed; delivery deferred: "+String(error));}
       const offspringSex=ANIMAL_PROFILES[offspringEntityType]?.fixedSex??(offspringSpecies==="mule"?"male":Math.random()<0.5?"male":"female");
       if(!saveAnimal(baby,createAnimalOffspringState(state,offspringSpecies,offspringSex,currentDay))){try{baby.remove();}catch{}throw new Error("offspring state save failed; delivery deferred");}
+     }else{
+      // A token-matched entity may have survived an interrupted spawn/event/state write.
+      // Reapply the juvenile event before accepting it as a delivered offspring.
+      const birthEvent=offspringEntityType.startsWith("tfc:")?"tfc:spawn_baby":"minecraft:entity_born";
+      try{baby.triggerEvent(birthEvent);}catch(error){throw new Error("existing offspring juvenile repair failed; delivery deferred: "+String(error));}
      }
      // If an earlier child-state write failed and entity removal also failed,
      // reconstruct only when the property is genuinely absent; never overwrite corrupt data.
