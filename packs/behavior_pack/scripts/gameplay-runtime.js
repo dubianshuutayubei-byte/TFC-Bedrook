@@ -1278,7 +1278,7 @@ function tickArmadilloScuteProduction(entity,state){
   if(dropped)entity.setDynamicProperty("tfc:armadillo_last_scute_tick",now);
  }catch(error){console.warn("[TFC-Bedrook] armadillo scute production deferred:",error);}
 }
-function animalState(entity){const profile=ANIMAL_PROFILES[entity.typeId];try{const raw=entity.getDynamicProperty("tfc:animal_state");const base=typeof raw==="string"?JSON.parse(raw):{};const isBaby=entity.hasComponent("minecraft:is_baby");return initializeAnimalLifeStage({...base,species:profile?.speciesId??base.species??entity.typeId.replace(":","_")},{isBaby,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}catch{return initializeAnimalLifeStage({species:profile?.speciesId??entity.typeId.replace(":","_")},{isBaby:false,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}}
+function animalState(entity){const profile=ANIMAL_PROFILES[entity.typeId];try{const raw=entity.getDynamicProperty("tfc:animal_state");let base={};if(raw!==undefined&&raw!==null&&raw!==""){if(typeof raw!=="string")return null;base=JSON.parse(raw);if(!base||typeof base!=="object"||Array.isArray(base))return null;}const isBaby=entity.hasComponent("minecraft:is_baby");return initializeAnimalLifeStage({...base,species:profile?.speciesId??base.species??entity.typeId.replace(":","_")},{isBaby,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}catch(error){console.warn("[TFC-Bedrook] animal state read deferred:",entity.typeId,error);return null;}}
 function saveAnimal(entity,state){try{entity.setDynamicProperty("tfc:animal_state",JSON.stringify(state));}catch(error){console.warn("[TFC-Bedrook] animal state save:",error);}}
 function consumeDroppedAnimalFood(entity,profile,state){
  const officialDiet=getFaunaDietItems(profile.speciesId);
@@ -1463,7 +1463,7 @@ function animalTick(entity){
  state=layAnimalEgg(entity,state,profile,currentDay);
  const breedingDay=world.getDay(),breedingTime=currentAnimalDay();
  if(profile.customBreeding&&state.sex==="female"&&state.ageDays>=profile.adultAgeDays&&state.familiarity>=profile.requiredFamiliarity&&state.pregnancyDays<=0&&!state.fertilized){
-  try{const nearby=[...entity.dimension.getEntities({type:entity.typeId,location:entity.location,maxDistance:6})];if(entity.typeId==="minecraft:horse")nearby.push(...entity.dimension.getEntities({type:"minecraft:donkey",location:entity.location,maxDistance:6}));else if(entity.typeId==="minecraft:donkey")nearby.push(...entity.dimension.getEntities({type:"minecraft:horse",location:entity.location,maxDistance:6}));for(const partner of nearby){if(partner.id===entity.id)continue;const other=animalState(partner),isMulePair=(state.species==="horse"&&other.species==="donkey")||(state.species==="donkey"&&other.species==="horse"),breedingProfile={...profile,currentDay:breedingDay,currentTime:breedingTime,...(isMulePair?{compatibleSpeciesPairs:[["horse","donkey"]],offspringSpecies:"mule",offspringEntityType:"minecraft:mule"}:{})};if(canBreed(state,other,breedingProfile)){const started=beginPregnancy(state,other,breedingProfile);if(started.started){started.animal.birthsRemaining=getOffspringCount(profile);started.animal.birthsTotal=started.animal.birthsRemaining;const oldAgeDelay=1+Math.floor(Math.random()*5);state=started.animal;other.lastBreedAt=breedingTime;const partnerProfile=ANIMAL_PROFILES[partner.typeId];const updatedPartner=recordBreedingUse(other,breedingTime,{maxUses:partnerProfile?.maxUses??Infinity,useCost:5,oldDayDelay:oldAgeDelay});saveAnimal(partner,updatedPartner);break;}}}}catch{}
+  try{const nearby=[...entity.dimension.getEntities({type:entity.typeId,location:entity.location,maxDistance:6})];if(entity.typeId==="minecraft:horse")nearby.push(...entity.dimension.getEntities({type:"minecraft:donkey",location:entity.location,maxDistance:6}));else if(entity.typeId==="minecraft:donkey")nearby.push(...entity.dimension.getEntities({type:"minecraft:horse",location:entity.location,maxDistance:6}));for(const partner of nearby){if(partner.id===entity.id)continue;const other=animalState(partner);if(!other)continue;const isMulePair=(state.species==="horse"&&other.species==="donkey")||(state.species==="donkey"&&other.species==="horse"),breedingProfile={...profile,currentDay:breedingDay,currentTime:breedingTime,...(isMulePair?{compatibleSpeciesPairs:[["horse","donkey"]],offspringSpecies:"mule",offspringEntityType:"minecraft:mule"}:{})};if(canBreed(state,other,breedingProfile)){const started=beginPregnancy(state,other,breedingProfile);if(started.started){started.animal.birthsRemaining=getOffspringCount(profile);started.animal.birthsTotal=started.animal.birthsRemaining;const oldAgeDelay=1+Math.floor(Math.random()*5);state=started.animal;other.lastBreedAt=breedingTime;const partnerProfile=ANIMAL_PROFILES[partner.typeId];const updatedPartner=recordBreedingUse(other,breedingTime,{maxUses:partnerProfile?.maxUses??Infinity,useCost:5,oldDayDelay:oldAgeDelay});saveAnimal(partner,updatedPartner);break;}}}}catch{}
  }
  saveAnimal(entity,state);
 }
@@ -1481,7 +1481,7 @@ function damageSelectedTool(player){
 function shearAnimal(player,entity){
  if(!player||!entity)return;
  const profile=ANIMAL_PROFILES[entity.typeId];if(!profile?.wooly)return;
- const state=animalState(entity),currentDay=currentAnimalDay(),minimumFamiliarity=profile.productFamiliarityMin??16,cooldown=profile.productCooldownDays??7;
+ const state=animalState(entity);if(!state)return;const currentDay=currentAnimalDay(),minimumFamiliarity=profile.productFamiliarityMin??16,cooldown=profile.productCooldownDays??7;
  if(state.lifeStage==="old"||(state.oldDay>=0&&currentDay>state.oldDay)){player.sendMessage("§eこの動物は老齢化し、羊毛を産出できません。");return;}
  if(state.ageDays<(profile.adultAgeDays??0)){player.sendMessage("§eこの動物はまだ成熟していません。");return;}
  if(state.familiarity<=minimumFamiliarity){player.sendMessage("§e羊毛を採取するには、なつき度を"+(minimumFamiliarity+1)+"以上にしてください。");return;}
@@ -1596,7 +1596,7 @@ function tickNearbyFaunaEcology(){
    if(!profile)continue;
    const dx=entity.location.x-player.location.x,dy=entity.location.y-player.location.y,dz=entity.location.z-player.location.z;
    if(dx*dx+dy*dy+dz*dz>24*24)continue;
-   try{runFaunaSocialCohesion(entity,profile,nearby);runFaunaPredatorPreyInteraction(entity,profile,animalState(entity),currentAnimalDay(),nearby);}
+   try{const state=animalState(entity);if(!state)continue;runFaunaSocialCohesion(entity,profile,nearby);runFaunaPredatorPreyInteraction(entity,profile,state,currentAnimalDay(),nearby);}
    catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology tick failed:",entity.typeId,error);}
   }
  }
