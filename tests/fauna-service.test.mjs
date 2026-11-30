@@ -509,6 +509,21 @@ test("TFC 1.21.x camel cat and dog defaults match ServerConfig",()=>{
 });
 
 
+test("official ignoreRivers habitat bounds use rainfall instead of groundwater",()=>{
+ const profile={minGroundwater:250,maxGroundwater:500,ignoreRivers:true};
+ assert.deepEqual(evaluateHabitat(profile,{rainfall:300}).failures,[]);
+ assert.deepEqual(evaluateHabitat(profile,{rainfall:200,groundwater:400}).failures,["rainfall_low"]);
+ assert.deepEqual(evaluateHabitat(profile,{rainfall:550,groundwater:300}).failures,["rainfall_high"]);
+ assert.deepEqual(evaluateHabitat(profile,{groundwater:400}).missing,["rainfall"]);
+});
+
+test("official numeric forest density constraints are evaluated against forest ranks",()=>{
+ assert.equal(evaluateHabitat({minForestDensity:2},{forestType:"edge"}).suitable,true);
+ assert.deepEqual(evaluateHabitat({minForestDensity:2},{forestType:"sparse"}).failures,["forest_below_minimum"]);
+ assert.equal(evaluateHabitat({maxForestDensity:2},{forestType:"edge"}).suitable,true);
+ assert.deepEqual(evaluateHabitat({maxForestDensity:2},{forestType:"normal"}).failures,["forest_above_maximum"]);
+});
+
 test("TFC groundwater habitat bounds are checked independently from rainfall",()=>{
  assert.deepEqual(evaluateHabitat({maxGroundwater:100},{groundwater:125}).failures,["groundwater_high"]);
  assert.deepEqual(evaluateHabitat({minGroundwater:50},{groundwater:25}).failures,["groundwater_low"]);
