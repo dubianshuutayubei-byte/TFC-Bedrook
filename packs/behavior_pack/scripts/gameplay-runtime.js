@@ -1438,7 +1438,7 @@ function animalTick(entity){
  if(profile.customBreeding&&state.pregnancyDays>0){
   const result=advancePregnancy(state,elapsedAgeDays,profile.gestationDays);state=result.animal;
   if(result.birthReady){
-   if(state.birthsRemaining===0){state.birthsRemaining=getOffspringCount(profile);state.birthsTotal=state.birthsRemaining;saveAnimal(entity,state);}
+   if(state.birthsRemaining===0){state.birthsRemaining=getOffspringCount(profile);state.birthsTotal=state.birthsRemaining;if(!saveAnimal(entity,state)){console.warn("[TFC-Bedrook] birth count initialization deferred: parent state save failed");return;}}
    while(state.birthsRemaining>0){
     try{
      const offset=Math.max(0,state.birthsTotal||getOffspringCount(profile))-state.birthsRemaining;
@@ -1464,7 +1464,8 @@ function animalTick(entity){
      // Also repair child state on retry: the entity token may have persisted
      // even if the first animal-state write did not.
      const restoredBabyState=animalState(baby);if(!restoredBabyState)throw new Error("offspring state unreadable; delivery deferred");if(!saveAnimal(baby,restoredBabyState))throw new Error("offspring state repair failed; delivery deferred");
-     state.birthsRemaining-=1;saveAnimal(entity,state);
+     state.birthsRemaining-=1;
+     if(!saveAnimal(entity,state)){state.birthsRemaining+=1;console.warn("[TFC-Bedrook] birth count commit deferred: parent state save failed");break;}
     }catch(error){console.warn("[TFC-Bedrook] animal birth deferred:",error);break;}
    }
    if(state.birthsRemaining===0){state.pregnancyDays=0;state.fertilized=false;state.pregnancyOffspringSpecies=null;state.pregnancyOffspringEntityType=null;state.birthsTotal=0;}
