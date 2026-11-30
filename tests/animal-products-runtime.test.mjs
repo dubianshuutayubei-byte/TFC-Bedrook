@@ -38,7 +38,7 @@ test("milk collection uses the exact official TFC minimum familiarity of 0.15",(
 test("milk and wool cooldowns use fractional world days, not animal age",()=>{
  assert.match(runtime,/function currentAnimalDay\(\)\{return world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000;\}/);
  assert.match(runtime,/const currentDay=currentAnimalDay\(\),minimumFamiliarity=profile\.productFamiliarityMin\?\?0,cooldown=profile\.productCooldownDays\?\?1/);
- assert.match(runtime,/const state=animalState\(entity\),currentDay=currentAnimalDay\(\),minimumFamiliarity=profile\.productFamiliarityMin\?\?16,cooldown=profile\.productCooldownDays\?\?7/);
+ assert.match(runtime,/const state=animalState\(entity\);if\(!state\)return;const currentDay=currentAnimalDay\(\),minimumFamiliarity=profile\.productFamiliarityMin\?\?16,cooldown=profile\.productCooldownDays\?\?7/);
 });
 
 test("sheep shearing uses TFC wool production familiarity, cooldown and per-animal uses",()=>{
