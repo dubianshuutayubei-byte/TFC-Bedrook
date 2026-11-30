@@ -129,7 +129,7 @@ test("breeding records mating time without rewriting the actual feeding history"
 
 test("nest-box breeding pair scan defers safely when sex state cannot be saved",()=>{
  const start=runtime.indexOf("function nearbyBreedingPair(");
- const end=runtime.indexOf("function fireTick",start);
+ const end=runtime.indexOf("function nestBoxTick",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(section,/if\(!saveAnimal\(entity,state\)\)\{state=originalState;console\.warn/);
