@@ -492,3 +492,16 @@ test("predation commits the hunter's hunger cost before applying damage and roll
  assert.match(section,/if\(damageApplied!==true\)[\s\S]*?saveAnimal\(entity,previousState\)[\s\S]*?state=previousState;[\s\S]*?continue;/);
  assert.match(section,/catch\(error\)[\s\S]*?saveAnimal\(entity,previousState\)/);
 });
+
+
+test("salmon has its own dedicated geometry instead of reusing rainbow trout",()=>{
+ const geometry=JSON.parse(readFileSync(join(root,"packs/resource_pack/models/entity/fauna-archetypes.geo.json"),"utf8"))["minecraft:geometry"];
+ const salmon=geometry.find(entry=>entry.description.identifier==="geometry.tfc.fauna.salmon");
+ const trout=geometry.find(entry=>entry.description.identifier==="geometry.tfc.fauna.rainbow_trout");
+ assert.ok(salmon,"salmon geometry must be registered");
+ assert.ok(trout,"rainbow trout geometry must remain registered");
+ assert.notDeepEqual(salmon,trout,"salmon must not reuse the rainbow trout geometry");
+ const client=JSON.parse(readFileSync(join(root,"packs/resource_pack/entity/salmon.entity.json"),"utf8"));
+ assert.equal(client["minecraft:client_entity"].description.geometry.default,"geometry.tfc.fauna.salmon");
+ assert.equal(salmon.bones.find(bone=>bone.name==="body").cubes[0].size[2],9);
+});
