@@ -246,7 +246,7 @@ test("nearby fauna scheduler applies throttled low-strength cohesion only to reg
  const end=gameplayRuntime.indexOf("\nfunction tickNearbyFaunaEcology(){",start);
  assert.ok(start>=0&&end>start,"social cohesion handler must exist");
  const handler=gameplayRuntime.slice(start,end);
- assert.ok(handler.includes("FAUNA_SOCIAL_SPECIES.includes(species)"));
+ assert.ok(handler.includes("isFaunaSocialSpecies(species)"),"social eligibility must use the shared species registry");
  assert.ok(handler.includes('getDynamicProperty("tfc:social_cohesion_at")'));
  assert.ok(handler.includes("now-last<200"));
  assert.ok(handler.indexOf('entity.setDynamicProperty("tfc:social_cohesion_at",now)')<handler.indexOf("entity.dimension.getEntities"),"cooldown must be saved before querying so isolated animals do not rescan every scheduler tick");
