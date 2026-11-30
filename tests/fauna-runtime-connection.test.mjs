@@ -347,3 +347,11 @@ test("wool collection persists its cooldown before issuing wool",()=>{
  assert.ok(wool.indexOf("saveAnimal(entity,productState)")<wool.indexOf('give(player,"tfc:wool",amount)'));
  assert.match(wool,/if\(!saveAnimal\(entity,productState\)\)\{player\.sendMessage/);
 });
+
+test("manual watering refunds the filled vessel when animal state persistence fails",()=>{
+ const start=runtime.indexOf('if(held.typeId==="tfc:water_vessel")');
+ const end=runtime.indexOf("if(!profile.feedItems.includes",start);
+ const watering=runtime.slice(start,end);
+ assert.ok(watering.indexOf("saveAnimal(entity,wateredState)")<watering.indexOf('give(player,"tfc:fired_vessel",1)'));
+ assert.match(watering,/if\(!saveAnimal\(entity,wateredState\)\)\{give\(player,"tfc:water_vessel",1\);/);
+});
