@@ -1280,8 +1280,10 @@ function tickArmadilloScuteProduction(entity,state){
    return;
   }
   if(!isArmadilloScuteDue(last,now))return;
+  const previous=last;
+  entity.setDynamicProperty("tfc:armadillo_last_scute_tick",now);
   const dropped=entity.dimension.spawnItem(new ItemStack("minecraft:armadillo_scute",1),entity.location);
-  if(dropped)entity.setDynamicProperty("tfc:armadillo_last_scute_tick",now);
+  if(!dropped)entity.setDynamicProperty("tfc:armadillo_last_scute_tick",previous);
  }catch(error){console.warn("[TFC-Bedrook] armadillo scute production deferred:",error);}
 }
 function animalState(entity){const profile=ANIMAL_PROFILES[entity.typeId];try{const raw=entity.getDynamicProperty("tfc:animal_state");let base={};if(raw!==undefined&&raw!==null&&raw!==""){if(typeof raw!=="string")return null;base=JSON.parse(raw);if(!base||typeof base!=="object"||Array.isArray(base))return null;}const isBaby=entity.hasComponent("minecraft:is_baby");return initializeAnimalLifeStage({...base,species:profile?.speciesId??base.species??entity.typeId.replace(":","_")},{isBaby,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}catch(error){console.warn("[TFC-Bedrook] animal state read deferred:",entity.typeId,error);return null;}}
