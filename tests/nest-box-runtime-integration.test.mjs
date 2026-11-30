@@ -74,7 +74,7 @@ test("hatching fails closed when duplicate detection is unavailable and requires
  const tick=sectionBetween("function nestBoxTick(block){","async function nestBoxInteract(player,block){");
  assert.match(tick,/duplicateCheckAvailable=false/);
  assert.match(tick,/if\(!duplicateCheckAvailable\)continue/);
- assert.match(tick,/baby\.setDynamicProperty\("tfc:hatched_egg_id",egg\.id\)/);
+ assert.match(tick,/hatchling\.setDynamicProperty\("tfc:hatched_egg_id",egg\.id\)/);
  assert.match(tick,/baby\.remove\(\)/);
  assert.ok(tick.indexOf("duplicateCheckAvailable=true")<tick.indexOf("if(!duplicateCheckAvailable)continue"));
 });
