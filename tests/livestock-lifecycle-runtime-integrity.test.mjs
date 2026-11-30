@@ -131,3 +131,12 @@ test("birth delivery defers when parent birth counters cannot be persisted",()=>
  assert.match(birth,/if\(!saveAnimal\(entity,state\)\)\{console\.warn\(.*birth count initialization deferred/s);
  assert.match(birth,/state\.birthsRemaining-=1;\s*if\(!saveAnimal\(entity,state\)\)\{state\.birthsRemaining\+=1;.*break;/s);
 });
+
+test("token-matched hatchling with missing animal state is reconstructed before egg consumption",()=>{
+ const from=runtime.indexOf("let priorHatch=null,duplicateCheckAvailable=false");
+ const to=runtime.indexOf("state={...state,eggs:takeNestBoxEgg",from);
+ const section=runtime.slice(from,to);
+ assert.match(section,/const restoredState=animalState\(hatchling\)\?\?createAnimalOffspringState\(\{familiarity:0\},egg\.species,"unknown",day\)/);
+ assert.match(section,/if\(!saveAnimal\(hatchling,restoredState\)\)throw new Error/);
+ assert.ok(section.indexOf("saveAnimal(hatchling,restoredState)")<section.indexOf("state={...state"));
+});
