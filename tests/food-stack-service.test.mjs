@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { advanceStackFreshness, readStackFreshness, writeStackFreshness } from "../packs/behavior_pack/scripts/core/food-stack-service.mjs";
+import { advanceStackFreshness, readStackFreshness, readStackPreservation, writeStackFreshness } from "../packs/behavior_pack/scripts/core/food-stack-service.mjs";
 
 test("freshness metadata stays with the stack lore and preserves unrelated lore",()=>{
  const lore=writeStackFreshness(["品質: 上質"],72.4,1200);
@@ -36,4 +36,10 @@ test("brined and pickled traits reduce food freshness decay",()=>{
  const pickledNext=advanceStackFreshness(pickled,144000,env);
  assert.ok(brinedNext.food.freshness>plainNext.food.freshness);
  assert.ok(pickledNext.food.freshness>brinedNext.food.freshness);
+});
+
+test("barrel traits are translated into food preservation methods",()=>{
+ assert.equal(readStackPreservation(["§0TFCBARRELTRAITS:[\"brined\"]"]),"salted");
+ assert.equal(readStackPreservation(["§0TFCBARRELTRAITS:[\"pickled\"]"]),"pickled");
+ assert.equal(readStackPreservation([]),"none");
 });
