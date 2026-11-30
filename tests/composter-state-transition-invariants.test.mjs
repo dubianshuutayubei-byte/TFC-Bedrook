@@ -65,7 +65,7 @@ import { classifyCompostInput } from "../packs/behavior_pack/scripts/core/compos
 
 test("every crop harvest uses its matching TFC compost tier or remains explicitly non-compostable",()=>{
   const expected={
-    grain:["green",2],maize:["green",2],barley:["green",2],oat:["green",2],rye:["green",2],rice:["green",2],
+    wheat:["green",2],maize:["green",2],barley:["green",2],oat:["green",2],rye:["green",2],rice:["green",2],
     potato:["green",4],beet:["green",4],cabbage:["green",4],carrot:["green",4],garlic:["green",4],onion:["green",4],
     squash:["green",4],lentils:["green",4],soybean:["green",4],peanuts:["green",4],cassava:["green",4],
     green_beans:["green",4],pumpkin:["green",4],melon:["green",4],tomato:["green",4],red_bell_pepper:["green",4],
