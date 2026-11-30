@@ -307,6 +307,8 @@ test("unreadable animal state is deferred instead of resetting lifecycle data",(
  const end=runtime.indexOf("function animalInteract",start);
  const tick=runtime.slice(start,end);
  assert.match(tick,/let state=animalState\(entity\);if\(!state\)return;/);
- assert.ok(tick.indexOf("if(!state)return;")<tick.indexOf("advanceAnimalNeeds"),"invalid saves must not advance needs or overwrite state");\n assert.match(runtime,/function saveAnimal\(entity,state\)\{try\{entity\.setDynamicProperty\("tfc:animal_state",JSON\.stringify\(state\)\);return true;\}catch\(error\)\{[\\s\\S]*?return false;\}\}/);\n assert.match(tick,/if\(!state\.isAlive\)\{if\(!saveAnimal\(entity,state\)\)return;try\{entity\.remove\(\)\}/);
+ assert.ok(tick.indexOf("if(!state)return;")<tick.indexOf("advanceAnimalNeeds"),"invalid saves must not advance needs or overwrite state");
+ assert.match(runtime,/function saveAnimal\(entity,state\)\{try\{entity\.setDynamicProperty\("tfc:animal_state",JSON\.stringify\(state\)\);return true;\}catch\(error\)\{[\\s\\S]*?return false;\}\}/);
+ assert.match(tick,/if\(!state\.isAlive\)\{if\(!saveAnimal\(entity,state\)\)return;try\{entity\.remove\(\)\}/);
  assert.match(runtime,/if\(!state\)\{player\.sendMessage\("§e動物データを読み込めないため、状態を保護しています。"\);return;\}/);
 });
