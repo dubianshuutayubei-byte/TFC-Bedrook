@@ -122,3 +122,11 @@ test("livestock breeding persists pregnancy before partner use and rolls pregnan
  assert.match(breeding,/if\(!saveAnimal\(partner,updatedPartner\)\)\{\s*if\(!saveAnimal\(entity,state\)\)/);
  assert.match(breeding,/state=started\.animal/);
 });
+
+test("birth delivery defers when parent birth counters cannot be persisted",()=>{
+ const start=runtime.indexOf("if(profile.customBreeding&&state.pregnancyDays>0)");
+ const end=runtime.indexOf("if(state.lifeStage===\"juvenile\"",start);
+ const birth=runtime.slice(start,end);
+ assert.match(birth,/if\(!saveAnimal\(entity,state\)\)\{console\.warn\(.*birth count initialization deferred/s);
+ assert.match(birth,/state\.birthsRemaining-=1;\s*if\(!saveAnimal\(entity,state\)\)\{state\.birthsRemaining\+=1;.*break;/s);
+});
