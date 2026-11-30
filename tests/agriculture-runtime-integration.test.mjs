@@ -65,7 +65,7 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
 test("crop runtime applies multiple accumulated growth stages in one update and caps at maturity",()=>{
  assert.match(runtime,/nextAge=Math\.min\(3,age\+growth\.stagesAdvanced\)/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<2&&nextAge>=2/);
- assert.match(runtime,/if\(profile\.spreading&&nextAge===3\)trySpreadFruit/);
+ assert.match(runtime,/if\(!lifecycle\.expired&&profile\.spreading&&\(age>=3\|\|nextAge===3\)\)trySpreadFruit/);
 });
 
 test("crop harvest revalidates the same crop and live readiness after the async UI",()=>{
