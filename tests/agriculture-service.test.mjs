@@ -263,3 +263,19 @@ test("yield satisfaction applies the total-growth to actual-growth ratio",()=>{
  assert.equal(calculateCropNutrientSatisfaction(5,20,0.5,1),0.5);
  assert.equal(calculateCropNutrientSatisfaction(10,20,0.5,0.5),0.5);
 });
+
+
+test("soil hydration clamps intense rainfall and long dry periods to physical bounds",()=>{
+ assert.equal(advanceSoilHydration({hydration:95},24,{rainfallMm:1000,evaporationPerHour:0}).hydration,100);
+ assert.equal(advanceSoilHydration({hydration:5},1000,{rainfallMm:0,evaporationPerHour:1}).hydration,0);
+});
+
+test("soil hydration ignores negative and non-finite environmental deltas",()=>{
+ assert.equal(advanceSoilHydration({hydration:50},10,{rainfallMm:-100,evaporationPerHour:-5}).hydration,50);
+ assert.equal(advanceSoilHydration({hydration:50},10,{rainfallMm:Infinity,evaporationPerHour:NaN}).hydration,50);
+});
+
+test("soil hydration shade factor is bounded before evaporation is applied",()=>{
+ assert.equal(advanceSoilHydration({hydration:50},10,{evaporationPerHour:1,shadeFactor:99}).hydration,35);
+ assert.equal(advanceSoilHydration({hydration:50},10,{evaporationPerHour:1,shadeFactor:-99}).hydration,50);
+});
