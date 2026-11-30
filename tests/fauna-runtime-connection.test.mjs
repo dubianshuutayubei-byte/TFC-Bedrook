@@ -96,7 +96,8 @@ test("dropped-food pickup is actually invoked by the periodic animal tick",()=>{
 test("players can restore terrestrial animal thirst with a water vessel",()=>{
  assert.match(runtime,/if\(held\.typeId==="tfc:water_vessel"\)/);
  assert.match(runtime,/profile\.kind==="aquatic"/);
- assert.match(runtime,/state=waterAnimal\(state,40\);saveAnimal\(entity,state\)/);
+ assert.match(runtime,/const wateredState=waterAnimal\(state,40\)/);
+  assert.match(runtime,/if\(!saveAnimal\(entity,wateredState\)\)\{give\(player,"tfc:water_vessel",1\)/);
  assert.match(runtime,/give\(player,"tfc:fired_vessel",1\)/);
 });
 
