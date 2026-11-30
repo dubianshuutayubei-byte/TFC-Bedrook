@@ -485,16 +485,28 @@ function dropLargeVesselContents(block){
  if(!block)return;
  const key=largeVesselKey(block),state=createLargeVesselState(readWorldState(key,{}));
  try{
-  for(const item of state.slots){
+  for(let index=0;index<state.slots.length;index++){
+   const item=state.slots[index];
    if(!item)continue;
    const stack=new ItemStack(item.id,item.amount);
    const lore=FOOD_DECAY_PROFILES[item.id]!==undefined
     ?writeStackFreshness(item.lore??[],item.freshness??100,system.currentTick)
     :(item.lore??[]);
    if(lore.length)stack.setLore(lore);
-   block.dimension.spawnItem(stack,block.location);
+   const dropped=block.dimension.spawnItem(stack,block.location);
+   if(!dropped){
+    console.warn("[TFC-Bedrook] large vessel content drop deferred:",key,index);
+    return;
+   }
+   const remaining=createLargeVesselState(state);
+   remaining.slots[index]=null;
+   if(!writeWorldState(key,remaining)){
+    console.warn("[TFC-Bedrook] large vessel drop state save failed after spawn:",key,index);
+    return;
+   }
+   state.slots[index]=null;
   }
-  writeWorldState(key,null);
+  if(!writeWorldState(key,null))console.warn("[TFC-Bedrook] large vessel cleanup failed:",key);
  }catch(error){console.warn("[TFC-Bedrook] large vessel contents recovery failed:",error);}
 }
 function vesselSlotLabel(slot,index){
