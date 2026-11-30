@@ -10,17 +10,20 @@ export function createNestBoxState(input={}){
     fertilized:Boolean(egg.fertilized),
     hatchReady:Boolean(egg.hatchReady)
   })): [];
-  return {eggs};
+  const laidEggIds=Array.isArray(input.laidEggIds)?input.laidEggIds.map(id=>String(id)).filter(Boolean).slice(-256):[];
+  return {eggs,laidEggIds};
 }
 
 /** Add one egg to a nest box. Fertilization is decided when the egg is laid. */
 export function addNestBoxEgg(input,{id,species="chicken",laidAtDay=0,fertilized=false,hatchDays=8}={}){
   const state=createNestBoxState(input);
   const eggId=String(id??`egg-${Math.floor(Math.max(0,finiteOr(laidAtDay,0))*1000)}-${state.eggs.length+1}`);
-  if(state.eggs.some(egg=>egg.id===eggId))return {state,added:false,reason:"duplicate_egg_id"};
+  if(state.laidEggIds.includes(eggId)||state.eggs.some(egg=>egg.id===eggId))return {state,added:false,reason:"duplicate_egg_id"};
   const duration=finiteOr(hatchDays,8);
   if(duration<=0)return {state,added:false,reason:"invalid_hatch_duration"};
   state.eggs.push({id:eggId,species:String(species),laidAtDay:Math.max(0,finiteOr(laidAtDay,0)),incubationDays:0,hatchDays:duration,fertilized:Boolean(fertilized),hatchReady:false});
+  state.laidEggIds.push(eggId);
+  if(state.laidEggIds.length>256)state.laidEggIds=state.laidEggIds.slice(-256);
   return {state,added:true};
 }
 
