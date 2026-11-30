@@ -54,6 +54,16 @@ A pure evaluator, `evaluateOfficialFaunaHabitat`, now models the branch-source c
 
 The existing 63-species legacy climate profiles and 78-species 1.21.x habitat profiles are separate source snapshots. Do not merge them by silently filling missing values. The 15 species added to the 1.21.x habitat dataset have source-derived builder expressions now, but runtime spawn behavior remains incomplete.
 
+### Live Bedrock spawn adapter audit (2026-11-30)
+
+The current `gameplay-runtime.js` adapter subscribes to `world.afterEvents.entitySpawn` and processes only events whose cause is `Spawned`. It resolves the entity through `ANIMAL_PROFILES`, then joins its `speciesId` to the 1.21.x habitat table. Validation is deferred with `system.run` so the entity can be sampled after the spawn event.
+
+The live sampler currently measures candidate Y, the configured sea-level reference, TFC calendar month, local temperature estimate, brightness, ground support, and a bounded observed water-column sample for aquatic placements. The adapter can therefore reject measured placement, temperature, elevation/depth, brightness, and independent chance failures. It does **not** currently supply source-equivalent annual rainfall, average groundwater, numeric forest density, rain variance, or all fuzzy-roll inputs.
+
+When one of those required measurements is absent, the evaluator returns it in `missing`; the adapter logs the deferred validation and leaves the entity in place. This is deliberately safer than inventing climate or forest values, but it means the current runtime is a **partial spawn filter**, not full TFC natural-spawn parity. The existing runtime test explicitly guards against adding guessed groundwater, rainfall, or forest density to the sampler.
+
+The separate `sampleTfcRegionEnvironment` module is a deterministic data-layer prototype that requires explicit geographic context. Its own documentation states it is not connected to a Bedrock chunk-generation hook. It must not be wired into live fauna spawning by fabricating coast distance, land/sea status, or river influence. A source-equivalent world climate/terrain data path is still required before the remaining habitat constraints can be enforced safely.
+
 ## Verification
 
 - Dataset: 78 unique entries, matched against the current 78-species target roster.
