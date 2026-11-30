@@ -145,3 +145,29 @@ test("token-matched hatchling with missing animal state is reconstructed before 
  const consumeIndex=runtime.indexOf("takeNestBoxEgg(state,egg.id)",from);
  assert.ok(saveIndex>=0&&consumeIndex>saveIndex,"hatchling state must be saved before egg removal");
 });
+
+
+test("breeding recovery preserves unresolved or corrupt journals and commits both parents before clearing",()=>{
+ const start=runtime.indexOf("function recoverPendingBreedingTransaction(entity){");
+ const end=runtime.indexOf("function commitBreedingTransaction",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/JSON\.parse\(String\(raw\)\)/);
+ assert.match(section,/journal\.version!==1/);
+ assert.match(section,/entity\.dimension\.getEntities\(\{type:journal\.partnerTypeId\}\)\.find\(candidate=>candidate\.id===journal\.partnerId\)/);
+ assert.match(section,/if\(!partner\)return false/);
+ assert.ok(section.indexOf("saveAnimal(partner,journal.partnerState)")<section.indexOf('setDynamicProperty("tfc:breeding_transaction","")'));
+ assert.match(section,/if\(!saveAnimal\(partner,journal\.partnerState\)\|\|!saveAnimal\(entity,journal\.femaleState\)\)return false/);
+});
+
+test("manual feeding and watering roll back consumed inputs when animal state cannot be saved",()=>{
+ const start=runtime.indexOf("async function animalInteract(player,entity){");
+ const end=runtime.indexOf("function runFaunaSocialCohesion",start);
+ const section=runtime.slice(start,end);
+ const water=section.slice(section.indexOf('if(held.typeId==="tfc:water_vessel")'),section.indexOf("if(!profile.feedItems.includes"));
+ assert.ok(water.indexOf('give(player,"tfc:fired_vessel",1)')<water.indexOf('take(player,"tfc:water_vessel",1)'));
+ assert.match(water,/if\(!saveAnimal\(entity,wateredState\)\)/);
+ assert.match(water,/waterReturned=give\(player,"tfc:water_vessel",1\)/);
+ const feed=section.slice(section.indexOf("if(!profile.feedItems.includes"));
+ assert.ok(feed.indexOf("if(!take(player,held.typeId,1))return")<feed.indexOf("if(!saveAnimal(entity,fedState))"));
+ assert.match(feed,/const refunded=give\(player,held\.typeId,1\)/);
+});
