@@ -65,7 +65,7 @@ test("composter output restores its state when spawnItem does not return an enti
 test("composter runtime does not report output success before a drop entity exists",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  const start=runtime.indexOf("const dropped=block.dimension.spawnItem(createOutputStack(output.itemId,output.amount)");
- const success=runtime.indexOf("player.sendMessage("§a"+(output.itemId==="tfc:compost"",start);
+ const success=runtime.indexOf('player.sendMessage("§a"+(output.itemId==="tfc:compost"',start);
  assert.ok(start>=0&&success>start);
  assert.ok(runtime.indexOf("if(!dropped)",start)<success);
 });
