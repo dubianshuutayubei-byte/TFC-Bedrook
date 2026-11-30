@@ -23,3 +23,12 @@ test("small vessel converts expired food to spoiled food",()=>{
  const next=advanceSmallVesselState(state,3601000,{"tfc:raw_meat":10},20);
  assert.equal(next.slots[0].id,"tfc:spoiled_food");
 });
+
+test("small vessel retains brined and pickled preservation",()=>{
+ const make=(traits)=>insertSmallVesselItem(createSmallVesselState(),{id:"tfc:raw_meat",amount:1,freshness:100,lore:[`§0TFCBARRELTRAITS:${JSON.stringify(traits)}`]},1000).state;
+ const plain=advanceSmallVesselState(make([]),3601000,{"tfc:raw_meat":10},20);
+ const brined=advanceSmallVesselState(make(["brined"]),3601000,{"tfc:raw_meat":10},20);
+ const pickled=advanceSmallVesselState(make(["brined","pickled"]),3601000,{"tfc:raw_meat":10},20);
+ assert.ok(brined.slots[0].freshness>plain.slots[0].freshness);
+ assert.ok(pickled.slots[0].freshness>brined.slots[0].freshness);
+});
