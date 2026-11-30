@@ -109,6 +109,16 @@ test("soil state preserves a bounded regional rainfall multiplier",()=>{
 });
 
 
+
+test("zero-demand crops receive full efficiency from positive nutrient effects",()=>{
+ const result=advanceCropNutrientCycle(
+  {nitrogen:0,phosphorus:0,potassium:0},
+  {nutrientDemand:{},nutrientEffects:{nitrogen:1}},
+  1,1,{},
+ );
+ assert.equal(result.satisfaction,1);
+ assert.equal(result.soil.nitrogen,1);
+});
 test("crops with no nutrient demand are not penalized in harvest quality",()=>{
  assert.equal(calculateCropNutrientSatisfaction(0,0,1,1),1);
  assert.equal(calculateCropNutrientSatisfaction(0,0,0,0),1);
