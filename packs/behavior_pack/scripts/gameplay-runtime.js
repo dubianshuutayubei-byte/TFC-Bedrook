@@ -1194,7 +1194,33 @@ function hasCropSupport(block){
 }
 async function farmlandInteract(player,block){if(!player||!block)return;const held=inv(player)?.getItem(player.selectedSlotIndex);const soil=readSoil(block);
 const seedProfile=Object.values(CROP_PROFILES).find(profile=>profile.seed===held?.typeId);
-if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const top=block.above();const availableSpace=top?.isAir?(seedProfile.twoBlock?(top.above()?.isAir?2:1):1):0;const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:hasFreshWaterAdjacent(block),hasSupport:hasCropSupport(block)});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):reason==="fresh_water_required"?"§cこの作物には近くの淡水が必要です。":"§cこの作物には隣接する支柱（TFCトレリス）が必要です。");return;}if(take(player,seedProfile.seed,1)){writeWorldState(soilKey(block),soil);top.setType("tfc:crop");top.setPermutation(top.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","lower"));writeWorldState(posKey(top,"crop_progress"),0);writeWorldState(posKey(top,"crop_quality"),1);writeWorldState(posKey(top,"crop_yield_weight"),0);writeWorldState(posKey(top,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});writeWorldState(posKey(top,"crop_expiry"),0);writeWorldState(posKey(top,"crop_expired"),false);writeWorldState(posKey(top,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());writeWorldState(posKey(top,"crop_spread_parent"),null);writeWorldState(posKey(top,"crop_spread_used"),false);player.sendMessage("§a"+(({"tfc:grain":"小麦","tfc:maize":"トウモロコシ","tfc:potato":"ジャガイモ","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:rice":"米","tfc:cassava":"キャッサバ","tfc:green_beans":"インゲン","tfc:pumpkin":"カボチャ","tfc:melon":"メロン","tfc:tomato":"トマト","tfc:red_bell_pepper":"赤パプリカ","tfc:yellow_bell_pepper":"黄パプリカ","tfc:alfalfa":"アルファルファ","tfc:canola":"カノーラ","tfc:radish":"ラディッシュ","tfc:sugarcane":"サトウキビ","tfc:jute":"ジュート","tfc:papyrus":"パピルス"}[cropType]??"作物"))+"を植えました。");}return;}
+if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const top=block.above();const availableSpace=top?.isAir?(seedProfile.twoBlock?(top.above()?.isAir?2:1):1):0;const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:hasFreshWaterAdjacent(block),hasSupport:hasCropSupport(block)});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):reason==="fresh_water_required"?"§cこの作物には近くの淡水が必要です。":"§cこの作物には隣接する支柱（TFCトレリス）が必要です。");return;}if(take(player,seedProfile.seed,1)){
+ let cropPlaced=false;
+ try{
+  top.setType("tfc:crop");cropPlaced=true;
+  top.setPermutation(top.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","lower"));
+  const initialCropState=[
+   ["crop_progress",0],["crop_quality",1],["crop_yield_weight",0],
+   ["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}],
+   ["crop_expiry",0],["crop_expired",false],
+   ["crop_last_update",world.getDay()*24000+world.getTimeOfDay()],
+   ["crop_spread_parent",null],["crop_spread_used",false]
+  ];
+  for(const [key,value] of initialCropState)if(!writeWorldState(posKey(top,key),value))throw new Error("crop state persistence failed: "+key);
+ }catch(error){
+  let blockRolledBack=!cropPlaced;
+  if(cropPlaced){try{top.setType("minecraft:air");blockRolledBack=top.isAir;}catch{blockRolledBack=false;}}
+  if(blockRolledBack){
+   const refunded=give(player,seedProfile.seed,1);
+   player.sendMessage(refunded?"§c作物の初期化に失敗したため、種を返却しました。":"§c作物の初期化と種の返却に失敗しました。管理者に報告してください。");
+  }else{
+   player.sendMessage("§e作物の初期化が途中で停止しました。ブロックは残して種の二重返却を防ぎました。");
+  }
+  console.warn("[TFC-Bedrook] crop planting transaction deferred:",error);
+  return;
+ }
+ player.sendMessage("§a"+(({"tfc:grain":"小麦","tfc:maize":"トウモロコシ","tfc:potato":"ジャガイモ","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:rice":"米","tfc:cassava":"キャッサバ","tfc:green_beans":"インゲン","tfc:pumpkin":"カボチャ","tfc:melon":"メロン","tfc:tomato":"トマト","tfc:red_bell_pepper":"赤パプリカ","tfc:yellow_bell_pepper":"黄パプリカ","tfc:alfalfa":"アルファルファ","tfc:canola":"カノーラ","tfc:radish":"ラディッシュ","tfc:sugarcane":"サトウキビ","tfc:jute":"ジュート","tfc:papyrus":"パピルス"}[cropType]??"作物"))+"を植えました。");
+ }return;}
 const fertilizer=FERTILIZER_PROFILES[held?.typeId];if(fertilizer){if(take(player,held.typeId,1)){const nextSoil=applyFertilizer(soil,fertilizer.nutrients);if(!writeWorldState(soilKey(block),nextSoil)){const refunded=give(player,held.typeId,1);player.sendMessage(refunded?"§c土壌保存に失敗したため肥料を返却しました。":"§c土壌保存と肥料返却に失敗しました。管理者に報告してください。");return;}player.sendMessage("§a"+fertilizer.name+"を混ぜました。"+Object.entries(fertilizer.nutrients).map(([name,value])=>name+" +"+value).join(" / ")+"（土壌肥沃度補正後）");}return;}
 const soilNames={loam:"壌土",silt:"シルト",clay:"粘土質"};const fertilityNames={entisol:"エンティソル",andisol:"アンドソル",fluvisol:"フルビソル",alfisol:"アルフィソル",mollisol:"モリソル",podzol:"ポドゾル",aridisol:"アリディソル",oxisol:"オキシソル"};const form=new ActionFormData().title("土壌状態").body("基質: "+(soilNames[soil.soilType]??soil.soilType)+"\n土壌肥沃度: "+(fertilityNames[soil.fertilityClass]??soil.fertilityClass)+"（肥料効果 ×"+({entisol:1,andisol:1.1,fluvisol:1.1,alfisol:1.1,mollisol:1.2,podzol:0.9,aridisol:0.9,oxisol:0.8}[soil.fertilityClass]??1).toFixed(1)+"）\n推定気温: "+temperatureAt(block.dimension,block.location).toFixed(1)+"°C\n水分: "+Math.floor(soil.hydration)+"%\n窒素: "+Math.floor(soil.nitrogen)+"\nリン: "+Math.floor(soil.phosphorus)+"\nカリウム: "+Math.floor(soil.potassium)+"\n\n骨粉・堆肥・木灰を持って操作すると、土壌肥沃度に応じた肥料効果が得られます。").button("閉じる");try{await form.show(player);}catch{}
 }
