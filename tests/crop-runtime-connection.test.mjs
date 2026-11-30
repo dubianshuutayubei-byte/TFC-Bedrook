@@ -109,9 +109,11 @@ test("edible crop harvest items connect to the TFC nutrition and freshness compo
 
 
 test("every edible crop harvest has valid nutrition metadata and an active freshness decay profile",()=>{
- const decayMatch=runtime.match(/const FOOD_DECAY_PROFILES=(\{[^;]+\});/);
- assert.ok(decayMatch,"runtime food decay profiles must be declared");
- const decayProfiles=JSON.parse(decayMatch[1]);
+ const decayStart=runtime.indexOf("const FOOD_DECAY_PROFILES=");
+ const objectStart=runtime.indexOf("{",decayStart);
+ const objectEnd=runtime.indexOf("};",objectStart);
+ assert.ok(decayStart>=0&&objectStart>decayStart&&objectEnd>objectStart,"runtime food decay profiles must be declared");
+ const decayProfiles=JSON.parse(runtime.slice(objectStart,objectEnd+1));
  const categories=new Set(["grain","fruit","vegetables","protein","dairy"]);
  for(const [cropType,profile] of Object.entries(CROP_PROFILES)){
   const file=join(root,"packs/behavior_pack/items",profile.harvest.slice("tfc:".length).replaceAll("/","_")+".json");
