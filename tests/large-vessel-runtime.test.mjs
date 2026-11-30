@@ -35,3 +35,15 @@ test("large vessel extraction uses rollback-safe item delivery",()=>{
  assert.match(runtime,/large vessel extraction rollback failed/);
  assert.doesNotMatch(runtime,/const rest=container\.addItem\(stack\);\s*if\(rest\)player\.dimension\.spawnItem\(rest,player\.location\);/);
 });
+
+test("large vessel break keeps unspawned contents in persistent state",()=>{
+ const start=runtime.indexOf("function dropLargeVesselContents(block){");
+ const end=runtime.indexOf("\nfunction vesselSlotLabel",start);
+ const handler=runtime.slice(start,end);
+ assert.match(handler,/const dropped=block\.dimension\.spawnItem\(stack,block\.location\)/);
+ assert.match(handler,/if\(!dropped\)\{/);
+ assert.match(handler,/large vessel content drop deferred/);
+ assert.match(handler,/remaining\.slots\[index\]=null/);
+ assert.match(handler,/if\(!writeWorldState\(key,remaining\)\)/);
+ assert.ok(handler.indexOf("spawnItem(stack")<handler.indexOf("writeWorldState(key,remaining)"));
+});
