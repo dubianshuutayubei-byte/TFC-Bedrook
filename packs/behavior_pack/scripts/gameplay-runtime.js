@@ -2042,8 +2042,14 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
   if(brokenId==="tfc:pumpkin_fruit")player.dimension.spawnItem(new ItemStack("tfc:pumpkin",1),event.block.location);
   if(brokenId==="tfc:melon_fruit")player.dimension.spawnItem(new ItemStack("tfc:melon",1),event.block.location);
   if(brokenId==="tfc:crop"){
-   const cropType=event.brokenBlockPermutation?.getState("tfc:crop_type"),profile=CROP_PROFILES[cropType];
-   if(profile?.twoBlock){const part=event.brokenBlockPermutation.getState("tfc:part")??"lower";const otherLocation={x:event.block.location.x,y:event.block.location.y+(part==="upper"?-1:1),z:event.block.location.z};const other=player.dimension.getBlock(otherLocation);if(other?.typeId==="tfc:crop"&&other.permutation.getState("tfc:crop_type")===cropType)other.setType("minecraft:air");}
+   const permutation=event.brokenBlockPermutation,cropType=permutation?.getState("tfc:crop_type"),profile=CROP_PROFILES[cropType],age=permutation?.getState("tfc:age"),part=permutation?.getState("tfc:part")??"lower";
+   if(profile?.twoBlock){const otherLocation={x:event.block.location.x,y:event.block.location.y+(part==="upper"?-1:1),z:event.block.location.z};const other=player.dimension.getBlock(otherLocation);if(other?.typeId==="tfc:crop"&&other.permutation.getState("tfc:crop_type")===cropType)other.setType("minecraft:air");}
+   if(profile&&part!=="upper"&&canHarvestCrop(profile,age)){
+    const quality=Number(readWorldState(posKey(event.block,"crop_quality"),1));
+    const amount=calculateCropYield(cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
+    player.dimension.spawnItem(new ItemStack(profile.harvest,amount),event.block.location);
+    player.dimension.spawnItem(new ItemStack(profile.seed,1),event.block.location);
+   }
   }
   const seeds=WILD_SEED_DROPS[brokenId];
   if(seeds&&Math.random()<0.12){const seed=seeds[Math.floor(Math.random()*seeds.length)];player.dimension.spawnItem(new ItemStack(seed,1),event.block.location);player.sendMessage("§a野生の種を見つけました: "+seed);}
