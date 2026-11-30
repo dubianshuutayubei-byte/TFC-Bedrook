@@ -233,9 +233,13 @@ test("every runtime fertilizer has a matching registered item and valid NPK valu
  assert.ok(start>=0&&objectStart>start&&objectEnd>objectStart,"fertilizer profiles must be declared");
  const fertilizers=JSON.parse(runtime.slice(objectStart,objectEnd+1));
  for(const [itemId,profile] of Object.entries(fertilizers)){
-  const file=itemId.slice("tfc:".length).replaceAll("/","_")+".json";
-  const item=JSON.parse(readFileSync(new URL("../packs/behavior_pack/items/"+file,import.meta.url),"utf8"))["minecraft:item"];
-  assert.equal(item.description.identifier,itemId,itemId+" must resolve to its exact item definition");
+  if(itemId.startsWith("tfc:")){
+   const file=itemId.slice("tfc:".length).replaceAll("/","_")+".json";
+   const item=JSON.parse(readFileSync(new URL("../packs/behavior_pack/items/"+file,import.meta.url),"utf8"))["minecraft:item"];
+   assert.equal(item.description.identifier,itemId,itemId+" must resolve to its exact item definition");
+  }else{
+   assert.ok(itemId.startsWith("minecraft:"),itemId+" must use a supported item namespace");
+  }
   assert.ok(profile.name.length>0,itemId+" must have a display name");
   assert.ok(Object.keys(profile.nutrients).length>0,itemId+" must supply at least one nutrient");
   for(const [nutrient,value] of Object.entries(profile.nutrients)){
