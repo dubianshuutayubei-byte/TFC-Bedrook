@@ -577,3 +577,22 @@ test("terminally dead animals cannot recover health, consume care, or have needs
   assert.equal(result.lastFedAt,10);
  }
 });
+
+test("life-stage initialization never overwrites a terminal death with old age",()=>{
+ const dead=initializeAnimalLifeStage({species:"cow",ageDays:950,lifeStage:"dead",isAlive:false,health:0,deathReason:"needs_depletion",oldDay:200},{adultAgeDays:30,currentDay:1000});
+ assert.equal(dead.isAlive,false);
+ assert.equal(dead.health,0);
+ assert.equal(dead.lifeStage,"dead");
+ assert.equal(dead.deathReason,"needs_depletion");
+});
+test("lifespan death remains terminal and records the old-age cause",()=>{
+ const aged=advanceAnimalNeeds({species:"cow",ageDays:99,lifespanDays:100,isAlive:true,health:80,hunger:0,thirst:0},1,{hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0});
+ assert.equal(aged.isAlive,false);
+ assert.equal(aged.health,0);
+ assert.equal(aged.lifeStage,"dead");
+ assert.equal(aged.deathReason,"old_age");
+ const normalized=initializeAnimalLifeStage(aged,{adultAgeDays:30,currentDay:1000});
+ assert.equal(normalized.isAlive,false);
+ assert.equal(normalized.lifeStage,"dead");
+ assert.equal(normalized.deathReason,"old_age");
+});
