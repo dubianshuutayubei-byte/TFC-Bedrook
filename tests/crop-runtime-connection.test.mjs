@@ -128,3 +128,27 @@ test("every edible crop harvest has valid nutrition metadata and an active fresh
   assert.ok(Number.isFinite(decayProfiles[profile.harvest])&&decayProfiles[profile.harvest]>=0,cropType+" edible harvest must have an active freshness decay profile");
  }
 });
+
+
+test("every wild seed drop resolves to a registered item and every pickable crop seed has a wild recovery route",()=>{
+ const marker="const WILD_SEED_DROPS=Object.freeze(";
+ const start=runtime.indexOf(marker);
+ const objectStart=runtime.indexOf("{",start);
+ const objectEnd=runtime.indexOf("});",objectStart);
+ assert.ok(start>=0&&objectStart>start&&objectEnd>objectStart,"wild seed drop table must exist");
+ const wildDrops=JSON.parse(runtime.slice(objectStart,objectEnd+1));
+ const recoverable=new Set(Object.values(wildDrops).flat());
+ for(const [blockId,seeds] of Object.entries(wildDrops)){
+  assert.ok(blockId.startsWith("minecraft:")||blockId.startsWith("tfc:"),blockId+" must use a supported block namespace");
+  for(const seedId of seeds){
+   assert.ok(seedId.startsWith("tfc:"),seedId+" must be a TFC seed item");
+   const file=join(root,"packs/behavior_pack/items",seedId.slice("tfc:".length).replaceAll("/","_")+".json");
+   assert.ok(existsSync(file),blockId+" seed drop item must exist: "+seedId);
+   const item=JSON.parse(readFileSync(file,"utf8"))["minecraft:item"];
+   assert.equal(item?.description?.identifier,seedId,seedId+" must declare its exact item ID");
+  }
+ }
+ for(const [cropType,profile] of Object.entries(CROP_PROFILES)){
+  if(profile.pickable===true)assert.ok(recoverable.has(profile.seed),cropType+" pickable crop seed must be recoverable from wild vegetation");
+ }
+});
