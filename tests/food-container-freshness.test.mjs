@@ -38,3 +38,12 @@ test("failed container registry saves are marked dirty and retried on later tick
  assert.match(runtime,/if\(trackedFoodContainersDirty\)saveTrackedFoodContainers\(\)/);
  assert.match(runtime,/trackedFoodContainersDirty=true;saveTrackedFoodContainers\(\)/);
 });
+
+test("oversized food-container registries are truncated and persisted as repairs",()=>{
+ assert.match(runtime,/let repaired=entries\.length>128/);
+ assert.match(runtime,/if\(repaired\)saveTrackedFoodContainers\(\)/);
+});
+test("duplicate normalized food-container coordinates are detected during registry load",()=>{
+ assert.match(runtime,/const seenKeys=new Set\(\)/);
+ assert.match(runtime,/if\(entry\.key!==key\|\|seenKeys\.has\(key\)\)repaired=true/);
+});
