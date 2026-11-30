@@ -151,3 +151,17 @@ test("crop journal replay validates persisted values before writing world state"
  assert.match(section,/!CROP_PROFILES\[journal\.cropType\]/);
  assert.match(section,/journal\.age>3/);
 });
+
+
+test("crop planting checks every persisted initialization field and rolls back the seed only after block cleanup",()=>{
+ const start=runtime.indexOf("async function farmlandInteract(player,block){");
+ const end=runtime.indexOf("\nfunction currentTemperatureC",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"farmland interaction section must exist");
+ assert.match(section,/const initialCropState=\[/);
+ assert.match(section,/for\(const \[key,value\] of initialCropState\)if\(!writeWorldState\(posKey\(top,key\),value\)\)throw new Error/);
+ assert.ok(section.indexOf('top.setType("tfc:crop")')<section.indexOf("initialCropState"));
+ assert.match(section,/if\(blockRolledBack\)\{[\s\S]*?give\(player,seedProfile\.seed,1\)/);
+ assert.match(section,/else\{[\s\S]*?種の二重返却を防ぎました/);
+ assert.doesNotMatch(section,/writeWorldState\(soilKey\(block\),soil\)/);
+});
