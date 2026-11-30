@@ -1543,8 +1543,10 @@ async function animalInteract(player,entity){
   if(profile.kind==="aquatic"){player.sendMessage("§e水生動物に土器の水を与える必要はありません。");return;}
   if(state.thirst<=0){player.sendMessage("§eこの動物は今、水を必要としていません。");return;}
   if(!take(player,"tfc:water_vessel",1)){player.sendMessage("§c水入り土器を取り出せませんでした。");return;}
+  const wateredState=waterAnimal(state,40);
+  if(!saveAnimal(entity,wateredState)){give(player,"tfc:water_vessel",1);player.sendMessage("§e動物データを保存できなかったため、水入り土器を返却しました。");return;}
+  state=wateredState;
   give(player,"tfc:fired_vessel",1);
-  state=waterAnimal(state,40);saveAnimal(entity,state);
   player.sendMessage("§b水を与えました。渇き: "+Math.floor(state.thirst)+"/100");
   return;
  }
