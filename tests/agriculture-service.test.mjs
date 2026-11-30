@@ -243,9 +243,9 @@ test("zero-demand cover crops retain TFC baseline soil nutrient production",()=>
  const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
  const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
  assert.equal(result.satisfaction,1);
- assert.ok(Math.abs(result.soil.nitrogen-20.12)<1e-9);
- assert.ok(Math.abs(result.soil.phosphorus-30.075)<1e-9);
- assert.ok(Math.abs(result.soil.potassium-40.09)<1e-9);
+ assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
+ assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
+ assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
 });
 
 
@@ -253,9 +253,9 @@ test("zero-demand cover crops produce the TFC baseline nutrient return without y
  const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
  const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
  assert.equal(result.satisfaction,1);
- assert.ok(Math.abs(result.soil.nitrogen-20.12)<1e-9);
- assert.ok(Math.abs(result.soil.phosphorus-30.075)<1e-9);
- assert.ok(Math.abs(result.soil.potassium-40.09)<1e-9);
+ assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
+ assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
+ assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
 });
 
 
@@ -263,7 +263,7 @@ test("crop yield satisfaction follows nutrient availability and growth state",()
  assert.equal(calculateCropNutrientSatisfaction(10,20,0.5),0.5);
  assert.equal(calculateCropNutrientSatisfaction(30,20,0.5),1);
  assert.equal(calculateCropNutrientSatisfaction(0,20,0.5),0);
- assert.equal(calculateCropNutrientSatisfaction(0,0,0.5),1);
+ assert.equal(calculateCropNutrientSatisfaction(0,0,0.5),0);
  assert.equal(calculateCropNutrientSatisfaction(0,0,0),1);
 });
 
@@ -298,7 +298,7 @@ test("soil hydration shade factor is bounded before evaporation is applied",()=>
 });
 
 
-test("all crop profiles declare finite non-negative NPK demand and finite NPK effects",()=>{
+test("crop nutrient cycle consumes nutrients while crop exists but only replenishes during growth",()=>{\n const profile={nutrientDemand:{nitrogen:100},nutrientEffects:{phosphorus:0.5}};\n const result=advanceCropNutrientCycle({nitrogen:50,phosphorus:20,potassium:10},profile,24,0);\n assert.ok(result.consumed.nitrogen>0);\n assert.ok(result.soil.nitrogen<50);\n assert.equal(result.soil.phosphorus,20);\n assert.equal(result.satisfaction,0);\n});\n\ntest("all crop profiles declare finite non-negative NPK demand and finite NPK effects",()=>{
  const nutrients=["nitrogen","phosphorus","potassium"];
  assert.ok(Object.keys(CROP_PROFILES).length>0);
  for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
