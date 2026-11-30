@@ -129,3 +129,13 @@ test("wool delivery failure restores the shears and animal production state",()=
  assert.match(block,/saveAnimal\(entity,state\)/);
  assert.match(block,/羊毛の受け渡しに失敗したため、採取状態を戻しました/);
 });
+
+test("armadillo scute timer rolls back when item spawning throws or returns no entity",()=>{
+ const start=runtime.indexOf("function tickArmadilloScuteProduction(entity,state){");
+ const end=runtime.indexOf("\nfunction animalState(entity)",start);
+ const block=runtime.slice(start,end);
+ assert.match(block,/let previous=null,clockAdvanced=false/);
+ assert.match(block,/clockAdvanced=true;[\s\S]*spawnItem\(new ItemStack\("minecraft:armadillo_scute",1\)/);
+ assert.match(block,/if\(!dropped\)throw new Error\("scute item spawn returned no entity"\)/);
+ assert.match(block,/if\(clockAdvanced\)\{try\{entity\.setDynamicProperty\("tfc:armadillo_last_scute_tick",previous\)/);
+});
