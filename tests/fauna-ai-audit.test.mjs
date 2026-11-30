@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildFaunaAiAudit } from "../tools/audit-fauna-ai.mjs";
+
+test("fauna AI audit reports the complete official roster without claiming full implementation", () => {
+  const audit = buildFaunaAiAudit();
+  assert.equal(audit.total, 78);
+  assert.equal(audit.summary.runtimeTracked, 78);
+  assert.equal(audit.summary.customEntities, 56);
+  assert.equal(audit.species.length, 78);
+  assert.ok(audit.species.every((entry) => Array.isArray(entry.capabilities)));
+  assert.ok(audit.species.every((entry) => typeof entry.entityBehaviorComponentCount === "number"));
+});
+
+test("fauna AI audit keeps shared archetype capabilities distinct", () => {
+  const audit = buildFaunaAiAudit();
+  const salmon = audit.species.find((entry) => entry.id === "salmon");
+  const chicken = audit.species.find((entry) => entry.id === "chicken");
+  const leopardSeal = audit.species.find((entry) => entry.id === "leopard_seal");
+  assert.ok(salmon.capabilities.includes("aquatic-family"));
+  assert.ok(chicken.capabilities.includes("social-cohesion"));
+  assert.ok(leopardSeal.capabilities.includes("predator-diet"));
+});
