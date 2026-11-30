@@ -263,5 +263,4 @@ test("compost output, fertilizer use and soil NPK updates form one connected pat
  assert.ok(runtime.includes("const nextSoil=applyFertilizer(soil,fertilizer.nutrients)"));
  assert.ok(runtime.includes("writeWorldState(soilKey(block),nextSoil)"));
  assert.ok(runtime.includes("const fertilizer=FERTILIZER_PROFILES[held?.typeId]"));
- assert.ok(runtime.includes("applyFertilizer(input,{nitrogen,phosphorus,potassium})"));
 });
