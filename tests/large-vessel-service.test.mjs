@@ -56,3 +56,12 @@ test("spoiled food changes to the generic spoiled-food item", () => {
   const advanced = advanceLargeVesselState(state, 3601000, { "tfc:raw_meat": 10 }, 20);
   assert.equal(advanced.slots[0].id, "tfc:spoiled_food");
 });
+
+test("large vessel retains brined and pickled preservation",()=>{
+ const make=(traits)=>insertLargeVesselItem(createLargeVesselState(),{id:"tfc:raw_meat",amount:1,freshness:100,lore:[`§0TFCBARRELTRAITS:${JSON.stringify(traits)}`]},1000).state;
+ const plain=advanceLargeVesselState(make([]),3601000,{"tfc:raw_meat":10},20);
+ const brined=advanceLargeVesselState(make(["brined"]),3601000,{"tfc:raw_meat":10},20);
+ const pickled=advanceLargeVesselState(make(["brined","pickled"]),3601000,{"tfc:raw_meat":10},20);
+ assert.ok(brined.slots[0].freshness>plain.slots[0].freshness);
+ assert.ok(pickled.slots[0].freshness>brined.slots[0].freshness);
+});
