@@ -1460,11 +1460,13 @@ function nestBoxTick(block){
     hatchling=block.dimension.spawnEntity(entityType,hatchLocation);
     try{hatchling.setDynamicProperty("tfc:hatched_egg_id",egg.id);}
     catch(error){try{hatchling.remove();}catch{}throw error;}
-    try{hatchling.triggerEvent("tfc:spawn_baby");}catch(error){console.warn("[TFC-Bedrook] fauna hatch baby event unavailable:",error);}
+    try{hatchling.triggerEvent("tfc:spawn_baby");}catch(error){try{hatchling.remove();}catch{}throw new Error("hatchling juvenile event failed; hatch deferred: "+String(error));}
     const newbornState=createAnimalOffspringState({familiarity:0},egg.species,"unknown",day);
     if(!saveAnimal(hatchling,newbornState)){try{hatchling.remove();}catch{}throw new Error("hatchling state save failed; hatch deferred");}
    }else{
-    // Repair an existing hatchling before consuming an egg after an interrupted nest save.
+    // Reapply the juvenile event on recovery: the previous attempt may have spawned
+    // the entity but failed before its juvenile state was fully established.
+    try{hatchling.triggerEvent("tfc:spawn_baby");}catch(error){throw new Error("existing hatchling juvenile repair failed; hatch deferred: "+String(error));}
     const restoredState=animalState(hatchling)??createAnimalOffspringState({familiarity:0},egg.species,"unknown",day);
     if(!saveAnimal(hatchling,restoredState))throw new Error("existing hatchling state repair failed; hatch deferred");
    }
