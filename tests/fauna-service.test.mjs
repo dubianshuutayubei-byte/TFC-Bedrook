@@ -253,6 +253,7 @@ test("dead animals remain dead and cannot breed or produce",()=>{
  const unchanged=advanceAnimalNeeds(dead,10);
  assert.equal(unchanged.isAlive,false);
  assert.equal(unchanged.deathReason,"old_age");
+ assert.equal(unchanged.ageDays,dead.ageDays,"dead animal age must not continue advancing");
 });
 test("animals without a verified lifespan do not receive a fabricated death age",()=>{
  const animal=advanceAnimalNeeds({species:"wolf",ageDays:1000,health:100},10,{hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0});
