@@ -451,7 +451,17 @@ async function smallVesselUse(player){
   const inserted=insertSmallVesselItem(state,{id:held.typeId,amount:held.amount,lore:held.getLore?.()??[],freshness:readStackFreshness(held.getLore?.()??[]).freshness},Date.now());
   if(!inserted.ok){player.sendMessage(inserted.reason==="full"?"§c小型壺が満杯です。":"§cこのアイテムは収納できません。");return;}
   if(!writeSmallVesselState(player,vesselSlot,inserted.state)){player.sendMessage("§c小型壺の保存に失敗しました。アイテムは消費していません。");return;}
-  container.setItem(chosen.index,undefined);
+  try{
+   container.setItem(chosen.index,undefined);
+   if(container.getItem(chosen.index)){
+    if(!writeSmallVesselState(player,vesselSlot,state))console.warn("[TFC-Bedrook] small vessel insertion rollback failed:",vesselSlot,chosen.index);
+    player.sendMessage("§c収納元アイテムを消費できませんでした。収納を取り消しました。");return;
+   }
+  }catch(error){
+   let sourceRemains=true;try{sourceRemains=Boolean(container.getItem(chosen.index));}catch{}
+   if(sourceRemains&&!writeSmallVesselState(player,vesselSlot,state))console.warn("[TFC-Bedrook] small vessel insertion rollback failed:",vesselSlot,chosen.index);
+   if(sourceRemains){player.sendMessage("§c収納元アイテムを消費できませんでした。収納を取り消しました。");console.warn("[TFC-Bedrook] small vessel source removal failed:",error);return;}
+  }
   player.sendMessage("§a小型壺に収納しました。");return;
  }
  if(response.selection===1){
