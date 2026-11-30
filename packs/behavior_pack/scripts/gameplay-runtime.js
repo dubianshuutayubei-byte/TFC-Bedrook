@@ -814,12 +814,28 @@ function writeBarrelTraits(lore=[],traits=[]){
  return traits.length?[...base,BARREL_TRAIT_MARKER+JSON.stringify(traits)]:base;
 }
 function barrelKey(block){return posKey(block,"barrel");}
+function advanceBarrelFoodFreshness(state,block,nowTick){
+ let changed=false;
+ const temperatureC=temperatureAt(block.dimension,block.location);
+ for(const item of [state.item,state.output]){
+  if(!item||FOOD_DECAY_PROFILES[item.id]===undefined)continue;
+  const lastTick=Number(item.freshnessTick);
+  if(!Number.isFinite(lastTick)||lastTick<0){item.freshnessTick=nowTick;changed=true;continue;}
+  if(nowTick<=lastTick)continue;
+  const lore=writeStackFreshness(writeBarrelTraits([],item.traits),item.freshness,lastTick);
+  const result=advanceStackFreshness(lore,nowTick,{temperatureC,baseDecayPerHour:FOOD_DECAY_PROFILES[item.id]*(state.sealed?0.5:1)});
+  item.freshness=result.food.freshness;
+  item.freshnessTick=nowTick;
+  changed=true;
+ }
+ return changed;
+}
 function barrelTick(block){
  try{
-  const key=barrelKey(block),state=createBarrelState(readWorldState(key,{}));
-  if(!state.job)return;
-  const next=advanceBarrelState(state,world.getAbsoluteTime());
-  if(next.job!==state.job)writeWorldState(key,next);
+  const key=barrelKey(block),now=world.getAbsoluteTime(),state=createBarrelState(readWorldState(key,{}));
+  const freshnessChanged=advanceBarrelFoodFreshness(state,block,now);
+  const next=state.job?advanceBarrelState(state,now):state;
+  if(freshnessChanged||next.job!==state.job)writeWorldState(key,next);
  }catch(error){console.warn("[TFC-Bedrook] barrel tick failed:",error);}
 }
 function barrelFluidVesselFor(fluidId){
@@ -853,6 +869,7 @@ async function barrelInteract(player,block){
  if(!player||!block)return;
  const key=barrelKey(block),now=world.getAbsoluteTime();
  let state=advanceBarrelState(createBarrelState(readWorldState(key,{})),now);
+ if(advanceBarrelFoodFreshness(state,block,now)&&!writeWorldState(key,state)){player.sendMessage("§c樽の鮮度状態を保存できませんでした。");return;}
  if(!writeWorldState(key,state)){player.sendMessage("§c樽の状態を読み込めませんでした。");return;}
  const remaining=state.job?Math.max(0,state.job.endsAtTick-now):0;
  const recipe=state.job?.recipeId??null;
@@ -879,7 +896,7 @@ async function barrelInteract(player,block){
   if(!held){player.sendMessage("§e加工材料を手に持ってください。");return;}
   if(BARREL_FLUID_VESSELS[held.typeId]){player.sendMessage("§e液体入り土器は「液体入り土器を投入」から入れてください。");return;}
   const lore=held.getLore?.()??[];
-  const result=addBarrelItem(state,{id:held.typeId,amount:1,traits:readBarrelTraits(lore),freshness:readStackFreshness(lore).freshness});
+  const result=addBarrelItem(state,{id:held.typeId,amount:1,traits:readBarrelTraits(lore),freshness:readStackFreshness(lore).freshness,freshnessTick:now});
   if(!result.ok){player.sendMessage("§c投入できません: "+result.reason);return;}
   if(!writeWorldState(key,result.state)){player.sendMessage("§c樽の保存に失敗しました。");return;}
   if(!take(player,held.typeId,1)){writeWorldState(key,state);player.sendMessage("§c材料を取り出せず投入を取り消しました。");return;}
