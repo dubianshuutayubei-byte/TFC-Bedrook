@@ -1288,8 +1288,42 @@ async function cropInteract(player,clicked){
  player.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(quality*100)+"% / "+yieldCount+"個");
 }
 
+function applyCropTickJournal(block,journal){
+ if(!journal||journal.version!==1||!journal.soil||typeof journal.soil!=="object")return false;
+ const key=posKey(block,"crop_update_journal");
+ const writes=[
+  [soilKey(block.below()),journal.soil],
+  [posKey(block,"crop_absorbed_nutrients"),journal.absorbed],
+  [posKey(block,"crop_expiry"),journal.expiry],
+  [posKey(block,"crop_expired"),journal.expired],
+  [posKey(block,"crop_quality"),journal.quality],
+  [posKey(block,"crop_yield_weight"),journal.weight],
+  [posKey(block,"crop_progress"),journal.progress],
+  [posKey(block,"crop_last_update"),journal.lastUpdate]
+ ];
+ for(const [stateKey,value] of writes)if(!writeWorldState(stateKey,value))return false;
+ try{
+  const currentAge=Number(block.permutation.getState("tfc:age")??0);
+  if(currentAge!==journal.age)block.setPermutation(block.permutation.withState("tfc:age",journal.age));
+  if(journal.createUpper){
+   const upper=block.above();
+   if(upper?.isAir){
+    upper.setType("tfc:crop");
+    upper.setPermutation(upper.permutation.withState("tfc:crop_type",journal.cropType).withState("tfc:part","upper").withState("tfc:age",2));
+   }else if(upper?.typeId!=="tfc:crop"||upper.permutation.getState("tfc:part")!=="upper")return false;
+  }
+ }catch(error){console.warn("[TFC-Bedrook] crop block-state commit deferred:",error);return false;}
+ if(!writeWorldState(key,null))return false;
+ return true;
+}
 function cropTick(block){
  if(block.permutation.getState("tfc:part")==="upper")return;
+ const journalKey=posKey(block,"crop_update_journal");
+ const pending=readWorldState(journalKey,null);
+ if(pending&&typeof pending==="object"){
+  if(!applyCropTickJournal(block,pending))console.warn("[TFC-Bedrook] crop update journal recovery deferred:",journalKey);
+  return;
+ }
  const age=block.permutation.getState("tfc:age");
  if(typeof age!=="number")return;
  if(readWorldState(posKey(block,"crop_expired"),false)===true)return;
@@ -1302,7 +1336,6 @@ function cropTick(block){
  const elapsedHours=calculateElapsedSoilHours(lastUpdate,nowGameTick);
  if(elapsedHours<=0)return;
  let soil;try{soil=readSoil(block.below());}catch{return;}
- if(!writeWorldState(cropClockKey,nowGameTick))return;
  const hasWater=!profile.requiresWater||hasFreshWaterAdjacent(block.below());
  const hasSupport=!profile.supportRequired||hasCropSupport(block.below());
  const hasSpace=!profile.twoBlock||age>=2||block.above()?.isAir===true;
@@ -1311,39 +1344,32 @@ function cropTick(block){
  const healthy=evaluation.healthy;
  const growthPoints=growing?25*elapsedHours*evaluation.growthMultiplier:0;
  const growthDelta=Math.min(Math.max(0,3-age),growthPoints/100);
- const absorbedKey=posKey(block,"crop_absorbed_nutrients");
- const absorbed=readWorldState(absorbedKey,{nitrogen:0,phosphorus:0,potassium:0});
+ const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
  const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed);
  const nutrientsForGrowth=Object.values(profile.nutrientDemand??{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
  const totalGrowthDelta=calculateCropTotalGrowthDelta(growthPoints/100,nutrientCycle.totalConsumed,nutrientsForGrowth);
  soil=nutrientCycle.soil;
- writeWorldState(absorbedKey,nutrientCycle.absorbed);
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=3});
- writeWorldState(posKey(block,"crop_expiry"),lifecycle.expiry);
- if(lifecycle.expired){writeWorldState(posKey(block,"crop_expired"),true);writeWorldState(soilKey(block.below()),soil);return;}
- if(age>=3){writeWorldState(soilKey(block.below()),soil);if(profile.spreading)trySpreadFruit(block,profile);return;}
- if(!growing){writeWorldState(soilKey(block.below()),soil);return;}
- const qualityKey=posKey(block,"crop_quality");
- const weightKey=posKey(block,"crop_yield_weight");
- const accumulated=accumulateCropYieldQuality(
-  Number(readWorldState(qualityKey,1)),Number(readWorldState(weightKey,0)),calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,totalGrowthDelta),growthDelta
- );
- writeWorldState(qualityKey,accumulated.quality);
- writeWorldState(weightKey,accumulated.weight);
- const progressKey=posKey(block,"crop_progress");
- const growth=advanceCropGrowthProgress(Number(readWorldState(progressKey,0)),evaluation.growthMultiplier,25*elapsedHours);
- soil.hydration=Math.max(0,soil.hydration-2*evaluation.growthMultiplier*elapsedHours);
- writeWorldState(soilKey(block.below()),soil);
- writeWorldState(progressKey,growth.progress);
- if(growth.stagesAdvanced>0){
-  const nextAge=Math.min(3,age+growth.stagesAdvanced);
-  block.setPermutation(block.permutation.withState("tfc:age",nextAge));
-  if(profile.twoBlock&&age<2&&nextAge>=2){
-   const upper=block.above();
-   if(upper?.isAir){upper.setType("tfc:crop");upper.setPermutation(upper.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","upper").withState("tfc:age",2));}
-  }
-  if(profile.spreading&&nextAge===3)trySpreadFruit(block,profile);
+ let quality=Number(readWorldState(posKey(block,"crop_quality"),1));
+ let weight=Number(readWorldState(posKey(block,"crop_yield_weight"),0));
+ let progress=Number(readWorldState(posKey(block,"crop_progress"),0));
+ let nextAge=age;
+ if(!lifecycle.expired&&growing&&age<3){
+  const accumulated=accumulateCropYieldQuality(quality,weight,calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,totalGrowthDelta),growthDelta);
+  quality=accumulated.quality;weight=accumulated.weight;
+  const growth=advanceCropGrowthProgress(progress,evaluation.growthMultiplier,25*elapsedHours);
+  progress=growth.progress;
+  soil.hydration=Math.max(0,soil.hydration-2*evaluation.growthMultiplier*elapsedHours);
+  if(growth.stagesAdvanced>0)nextAge=Math.min(3,age+growth.stagesAdvanced);
  }
+ const update={
+  version:1,soil,absorbed:nutrientCycle.absorbed,expiry:lifecycle.expiry,expired:lifecycle.expired,
+  quality,weight,progress,lastUpdate:nowGameTick,age:nextAge,
+  createUpper:profile.twoBlock&&age<2&&nextAge>=2,cropType
+ };
+ if(!writeWorldState(journalKey,update)){console.warn("[TFC-Bedrook] crop update journal save failed:",journalKey);return;}
+ if(!applyCropTickJournal(block,update)){console.warn("[TFC-Bedrook] crop update commit deferred:",journalKey);return;}
+ if(!lifecycle.expired&&profile.spreading&&(age>=3||nextAge===3))trySpreadFruit(block,profile);
 }
 function fireTick(block){const key=posKey(block,"fire");const state=advanceFire(readWorldState(key,{}),20);writeWorldState(key,state);}
 function currentAnimalDay(){return world.getDay()+world.getTimeOfDay()/24000;}
