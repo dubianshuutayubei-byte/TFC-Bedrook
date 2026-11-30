@@ -1447,11 +1447,11 @@ function animalTick(entity){
       const birthEvent=offspringEntityType.startsWith("tfc:")?"tfc:spawn_baby":"minecraft:entity_born";
       try{baby.triggerEvent(birthEvent);}catch(error){console.warn("[TFC-Bedrook] juvenile event unavailable for",offspringSpecies,error);}
       const offspringSex=ANIMAL_PROFILES[offspringEntityType]?.fixedSex??(offspringSpecies==="mule"?"male":Math.random()<0.5?"male":"female");
-      saveAnimal(baby,createAnimalOffspringState(state,offspringSpecies,offspringSex,currentDay));
+      if(!saveAnimal(baby,createAnimalOffspringState(state,offspringSpecies,offspringSex,currentDay))){try{baby.remove();}catch{}throw new Error("offspring state save failed; delivery deferred");}
      }
      // Also repair child state on retry: the entity token may have persisted
      // even if the first animal-state write did not.
-     const restoredBabyState=animalState(baby);if(!restoredBabyState)throw new Error("offspring state unreadable; delivery deferred");saveAnimal(baby,restoredBabyState);
+     const restoredBabyState=animalState(baby);if(!restoredBabyState)throw new Error("offspring state unreadable; delivery deferred");if(!saveAnimal(baby,restoredBabyState))throw new Error("offspring state repair failed; delivery deferred");
      state.birthsRemaining-=1;saveAnimal(entity,state);
     }catch(error){console.warn("[TFC-Bedrook] animal birth deferred:",error);break;}
    }
