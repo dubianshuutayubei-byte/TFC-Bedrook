@@ -126,6 +126,14 @@ test("livestock breeding commits both parent states through a recoverable journa
  assert.match(breeding,/state=started\.animal/);
 });
 
+test("birth delivery requires juvenile events for both new and recovered offspring",()=>{
+ const from=runtime.indexOf("const birthToken=String(entity.id)");
+ const to=runtime.indexOf("state.birthsRemaining-=1",from);
+ const section=runtime.slice(from,to);
+ assert.match(section,/try\{baby\.triggerEvent\(birthEvent\);\}catch\(error\)\{try\{baby\.remove\(\);\}catch\{\}throw new Error\("offspring juvenile event failed; delivery deferred:/);
+ assert.match(section,/\}else\{\s*\/\/ A token-matched entity may have survived an interrupted spawn\/event\/state write\.[\s\S]*?try\{baby\.triggerEvent\(birthEvent\);\}catch\(error\)\{throw new Error\("existing offspring juvenile repair failed; delivery deferred:/);
+});
+ 
 test("birth delivery defers when parent birth counters cannot be persisted",()=>{
  const start=runtime.indexOf("if(profile.customBreeding&&state.pregnancyDays>0)");
  const end=runtime.indexOf("if(state.lifeStage===\"juvenile\"",start);
