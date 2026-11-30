@@ -224,7 +224,7 @@ test("custom TFC livestock alpaca, musk ox and yak use official reproduction and
  assert.match(runtime,/"tfc:musk_ox":\{[^}]*adultAgeDays":OFFICIAL_LIVESTOCK_LIFECYCLE\.musk_ox\.adultAgeDays[^}]*gestationDays":OFFICIAL_LIVESTOCK_LIFECYCLE\.musk_ox\.gestationDays[^}]*childCount":OFFICIAL_LIVESTOCK_LIFECYCLE\.musk_ox\.childCount[^}]*maxUses":OFFICIAL_LIVESTOCK_LIFECYCLE\.musk_ox\.maxUses[^}]*productCooldownDays":OFFICIAL_LIVESTOCK_LIFECYCLE\.musk_ox\.productCooldownDays[^}]*customBreeding":true[^}]*wooly":true/);
  assert.match(runtime,/"tfc:yak":\{[^}]*adultAgeDays":OFFICIAL_LIVESTOCK_LIFECYCLE\.yak\.adultAgeDays[^}]*gestationDays":OFFICIAL_LIVESTOCK_LIFECYCLE\.yak\.gestationDays[^}]*childCount":OFFICIAL_LIVESTOCK_LIFECYCLE\.yak\.childCount[^}]*maxUses":OFFICIAL_LIVESTOCK_LIFECYCLE\.yak\.maxUses[^}]*productCooldownDays":OFFICIAL_LIVESTOCK_LIFECYCLE\.yak\.productCooldownDays[^}]*customBreeding":true[^}]*dairy":true/);
  assert.match(runtime,/const birthEvent=offspringEntityType\.startsWith\("tfc:"\)\?"tfc:spawn_baby":"minecraft:entity_born"/);
- assert.match(runtime,/baby\.triggerEvent\("tfc:spawn_baby"\)/);
+  assert.match(runtime,/baby\.triggerEvent\(birthEvent\)/);
 });
 
 test("horse and donkey crossbreeding persists mule entity and species through birth",()=>{
