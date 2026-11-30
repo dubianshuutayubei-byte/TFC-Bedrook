@@ -1330,8 +1330,12 @@ function layAnimalEgg(entity,state,profile,currentDay){
  const nest=findNearbyNestBox(entity,4);
  if(!nest)return state;
  const key=posKey(nest,"nest_box"),stored=readWorldState(key,{eggs:[],lastUpdateDay:currentDay});
- const added=addNestBoxEgg(stored,{id:"hen-"+String(entity.id).replace(/[^a-zA-Z0-9_-]/g,"").slice(-20)+"-"+Math.floor(currentDay*1000),species:profile.eggSpecies,laidAtDay:currentDay,fertilized:nearbyBreedingPair(nest,entity.typeId),hatchDays:profile.hatchDays??8});
- if(!added.added){if(added.reason==="duplicate_egg_id"&&stored.eggs?.some(egg=>egg.id==="hen-"+String(entity.id).replace(/[^a-zA-Z0-9_-]/g,"").slice(-20)+"-"+Math.floor(currentDay*1000)))return recordEggLaid(state,currentDay,eggUseOptions);return state;}
+ // Stable per-animal cooldown-window token: retries after a saved nest write
+ // must discover the same egg instead of laying another one on the next tick.
+ const eggWindow=Math.floor(currentDay/Math.max(1,profile.eggLayCooldownDays??1));
+ const eggId="hen-"+String(entity.id).replace(/[^a-zA-Z0-9_-]/g,"").slice(-20)+"-"+eggWindow;
+ const added=addNestBoxEgg(stored,{id:eggId,species:profile.eggSpecies,laidAtDay:currentDay,fertilized:nearbyBreedingPair(nest,entity.typeId),hatchDays:profile.hatchDays??8});
+ if(!added.added){if(added.reason==="duplicate_egg_id"&&stored.eggs?.some(egg=>egg.id===eggId))return recordEggLaid(state,currentDay,eggUseOptions);return state;}
  const next={...stored,eggs:added.state.eggs,lastUpdateDay:currentDay};
  if(!writeWorldState(key,next))return state;
  return recordEggLaid(state,currentDay,eggUseOptions);
