@@ -13,7 +13,7 @@ test("hoe interaction converts vanilla soil to TFC farmland",()=>{
  assert.ok(runtime.includes("writeWorldState(soilKey(block),soil)"));
 });
 test("farmland conversion preserves soil type and biome-derived fertility",()=>{
- assert.ok(runtime.includes("inferSoilTypeFromBlockId(block.typeId)"));
+ assert.ok(runtime.includes("inferSoilTypeFromBlockId(originalBlockType)"));
  assert.ok(runtime.includes("soilType:originalSoilType"));
  assert.ok(runtime.includes("inferSoilFertilityClassFromBiomeId(biomeId)"));
  assert.ok(runtime.includes("inferBiomeRainfallMultiplierFromBiomeId(biomeId)"));
@@ -23,4 +23,10 @@ test("fertilizers apply their defined nutrient profile",()=>{
  assert.ok(runtime.includes("const fertilizer=FERTILIZER_PROFILES[held?.typeId]"));
  assert.ok(runtime.includes("applyFertilizer(soil,fertilizer.nutrients)"));
  assert.ok(runtime.includes("take(player,held.typeId,1)"));
+});
+
+test("farmland conversion rolls back the block when soil state cannot be persisted",()=>{
+ assert.ok(runtime.includes("const originalBlockType=block.typeId"));
+ assert.match(runtime,/if\(!writeWorldState\(soilKey\(block\),soil\)\)\{try\{block\.setType\(originalBlockType\);\}/);
+ assert.ok(runtime.includes("土壌データを保存できなかったため、耕作土への変換を取り消しました。"));
 });
