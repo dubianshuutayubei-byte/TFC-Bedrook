@@ -1735,7 +1735,7 @@ function animalTick(entity){
  if(profile.customBreeding&&state.pregnancyDays>0){
   const result=advancePregnancy(state,elapsedAgeDays,profile.gestationDays);state=result.animal;
   if(result.birthReady){
-   if(state.birthsRemaining===0){state.birthsRemaining=getOffspringCount(profile);state.birthsTotal=state.birthsRemaining;if(!saveAnimal(entity,state)){console.warn("[TFC-Bedrook] birth count initialization deferred: parent state save failed");return;}}
+   if(state.birthsRemaining===0){state.birthsRemaining=1;state.birthsTotal=1;if(!saveAnimal(entity,state)){console.warn("[TFC-Bedrook] legacy birth count recovery deferred: parent state save failed");return;}}
    while(state.birthsRemaining>0){
     try{
      const offset=Math.max(0,state.birthsTotal||getOffspringCount(profile))-state.birthsRemaining;
