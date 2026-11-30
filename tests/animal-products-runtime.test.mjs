@@ -26,10 +26,10 @@ test("sheep wool uses TFC product logic and oviparous animals use nest boxes",()
 });
 
 test("egg laying uses a stable per-animal cooldown token so retries cannot duplicate eggs",()=>{
- assert.match(runtime,/const eggWindow=Math\\.floor\\(currentDay\\/Math\\.max\\(1,profile\\.eggLayCooldownDays\\?\\?1\\)\\)/);
- assert.match(runtime,/const eggId="hen-"\\+String\\(entity\\.id\\)/);
- assert.match(runtime,/stored\\.eggs\\?\\.some\\(egg=>egg\\.id===eggId\\)/);
- assert.doesNotMatch(runtime,/Math\\.floor\\(currentDay\\*1000\\)/);
+ assert.ok(runtime.includes("const eggWindow=Math.floor(currentDay/Math.max(1,profile.eggLayCooldownDays??1))"));
+ assert.ok(runtime.includes("const eggId=\"hen-\"+String(entity.id)"));
+ assert.ok(runtime.includes("stored.eggs?.some(egg=>egg.id===eggId)"));
+ assert.ok(!runtime.includes("Math.floor(currentDay*1000)"));
 });
 
 test("livestock status displays age, needs, health and product instructions",()=>{
