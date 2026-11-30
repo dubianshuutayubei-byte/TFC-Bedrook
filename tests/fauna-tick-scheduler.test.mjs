@@ -23,7 +23,7 @@ test("animal state scheduler scans only loaded fauna near players and deduplicat
  assert.ok(scheduler.includes("const seen=new Set()"),"overlapping player query areas must be deduplicated");
  assert.ok(scheduler.includes("const profile=ANIMAL_PROFILES[entity.typeId]"),"only registered fauna should receive animal state ticks");
  assert.ok(!scheduler.includes("world.getDimension("),"scheduler must not enumerate every loaded entity in every dimension");
- assert.ok(!scheduler.includes('families:["animal"]})'),"global dimension-wide family scans are forbidden");
+ assert.ok(!scheduler.includes('getEntities({families:["animal"]})'),"global dimension-wide family scans are forbidden");
 });
 test("every custom TFC fauna runtime entity is included in the animal-family batch",()=>{
  const customIds=profileIds.filter(id=>id.startsWith("tfc:"));
