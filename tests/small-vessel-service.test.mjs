@@ -32,3 +32,12 @@ test("small vessel retains brined and pickled preservation",()=>{
  assert.ok(brined.slots[0].freshness>plain.slots[0].freshness);
  assert.ok(pickled.slots[0].freshness>brined.slots[0].freshness);
 });
+
+
+test("small vessel freshness clock never regresses when world time moves backwards",()=>{
+ const base=insertSmallVesselItem(createSmallVesselState(),{id:"tfc:raw_meat",amount:1,freshness:100,lastUpdatedMs:1000},1000).state;
+ const advanced=advanceSmallVesselState(base,3601000,{"tfc:raw_meat":10},20);
+ const rollback=advanceSmallVesselState(advanced,1801000,{"tfc:raw_meat":10},20);
+ assert.equal(rollback.slots[0].freshness,95);
+ assert.equal(rollback.slots[0].lastUpdatedMs,3601000);
+});
