@@ -66,8 +66,9 @@ test("animal state stores TFC species identifiers rather than Minecraft namespac
  assert.match(runtime,/species:profile\?\.speciesId\?\?base\.species\?\?entity\.typeId/);
 });
 test("all supported animal entity types are included in the periodic state update and interaction handlers",()=>{
- assert.match(runtime,/dimension\.getEntities\(\{families:\["animal"\]\}\).*animalTick/);
- assert.match(runtime,/for\(const type of \["minecraft:cod","minecraft:salmon","minecraft:tropicalfish","minecraft:pufferfish","minecraft:dolphin","minecraft:turtle","minecraft:frog","minecraft:squid"\]\).*dimension\.getEntities\(\{type\}\)/);
+ assert.match(runtime,/player\.dimension\.getEntities\(\{location:player\.location,maxDistance:96,families:\["animal"\]\}\)/);
+ assert.match(runtime,/player\.dimension\.getEntities\(\{location:player\.location,maxDistance:96,families:\["fish"\]\}\)/);
+ assert.match(runtime,/for\(const type of \["minecraft:dolphin","minecraft:turtle","minecraft:frog","minecraft:squid"\]\)/);
  assert.match(runtime,/if\(ANIMAL_PROFILES\[event\.target\?\.typeId\]\)animalInteract/);
 });
 
