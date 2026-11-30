@@ -139,3 +139,15 @@ test("crop journal recovery can finish an upper-half write after a partial block
  assert.match(section,/if\(upper\?\.isAir\)upper\.setType\("tfc:crop"\)/);
  assert.match(section,/if\(upper\?\.typeId!=="tfc:crop"\)return false;[\s\S]*?upper\.setPermutation/);
 });
+
+
+test("crop journal replay validates persisted values before writing world state",()=>{
+ const start=runtime.indexOf("function applyCropTickJournal(block,journal){");
+ const end=runtime.indexOf("\nfunction cropTick(block)",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/journal\.version!==1/);
+ assert.match(section,/journal\.soil\[key\]>=0&&journal\.soil\[key\]<=100/);
+ assert.match(section,/journal\.absorbed\[key\]>=0/);
+ assert.match(section,/!CROP_PROFILES\[journal\.cropType\]/);
+ assert.match(section,/journal\.age>3/);
+});
