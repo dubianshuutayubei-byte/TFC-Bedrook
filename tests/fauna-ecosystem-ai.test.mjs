@@ -487,6 +487,8 @@ test("predation commits the hunter's hunger cost before applying damage and roll
  const end=runtime.indexOf("\nfunction animalTick",start);
  const section=runtime.slice(start,end);
  assert.ok(section.indexOf("if(!saveAnimal(entity,predationState))")<section.indexOf("target.applyDamage(3)"));
- assert.match(section,/target\.applyDamage\(3\);[\s\S]*?return state;/);
+ assert.match(section,/const damageApplied=target\.applyDamage\(3\);[\s\S]*?if\(damageApplied!==true\)/);
+ assert.ok(section.indexOf("if(damageApplied!==true)")<section.indexOf('entity.setDynamicProperty("tfc:ecology_action_at",now)'),"a rejected hit must not consume the ecology cooldown");
+ assert.match(section,/if\(damageApplied!==true\)[\s\S]*?saveAnimal\(entity,previousState\)[\s\S]*?state=previousState;[\s\S]*?continue;/);
  assert.match(section,/catch\(error\)[\s\S]*?saveAnimal\(entity,previousState\)/);
 });
