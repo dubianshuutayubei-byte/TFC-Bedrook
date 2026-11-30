@@ -12,7 +12,7 @@ test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
   assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},soil\)/);
   assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
   assert.match(runtime,/const growing=evaluation\.suitable&&hasWater&&hasSupport&&hasSpace&&age<3/);
-  assert.match(runtime,/advanceCropGrowthProgress\(Number\(readWorldState\(progressKey,0\)\),evaluation\.growthMultiplier,25\*elapsedHours\)/);
+  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,25\*elapsedHours\)/);
 });
 
 test("crop profiles use TFC Field Guide temperature and hydration ranges",()=>{
@@ -41,7 +41,7 @@ test("maize requires two blocks of space, grows an upper segment and harvests fr
  assert.match(runtime,/withState\("tfc:part","lower"\)/);
  assert.match(runtime,/if\(block\.permutation\.getState\("tfc:part"\)==="upper"\)return/);
  assert.match(runtime,/const hasSpace=!profile\.twoBlock\|\|age>=2\|\|block\.above\(\)\?\.isAir===true/);
- assert.match(runtime,/if\(profile\.twoBlock&&age<2&&nextAge>=2\)/);
+ assert.match(runtime,/createUpper:profile\.twoBlock&&age<2&&nextAge>=2/);
  assert.match(runtime,/withState\("tfc:part","upper"\)/);
  assert.match(runtime,/clicked\.permutation\.getState\("tfc:part"\)==="upper"\?clicked\.below\(\):clicked/);
 });
@@ -69,5 +69,5 @@ test("pumpkin and melon create harvestable fruit blocks beside mature plants",()
 test("soil and crop runtime clocks never move backwards and failed soil reads do not consume elapsed crop time",()=>{
  assert.match(runtime,/const nowGameTick=soil\.lastUpdateGameTick===null\?requestedTick:Math\.max\(soil\.lastUpdateGameTick,requestedTick\)/);
  assert.match(runtime,/const nowGameTick=lastUpdate===null\?requestedGameTick:Math\.max\(Number\(lastUpdate\)\|\|0,requestedGameTick\)/);
- assert.ok(runtime.indexOf("let soil;try{soil=readSoil(block.below());}catch{return;}")<runtime.indexOf("if(!writeWorldState(cropClockKey,nowGameTick))return;"));
+ assert.ok(runtime.indexOf("let soil;try{soil=readSoil(block.below());}catch{return;}")<runtime.indexOf("writeWorldState(journalKey,update)"));
 });
