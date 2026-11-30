@@ -55,3 +55,17 @@ test("field guide exposes composting and soil fertility",()=>{
  assert.match(ui,/button\("堆肥・土壌肥沃度"\)/);
  assert.match(ui,/約10日かけて堆肥/);
 });
+
+test("composter output restores its state when spawnItem does not return an entity",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ assert.match(runtime,/const dropped=block\.dimension\.spawnItem\(createOutputStack\(output\.itemId,output\.amount\)/);
+ assert.match(runtime,/if\(!dropped\)\{if\(!writeWorldState\(key,state\)\)/);
+ assert.match(runtime,/完成品を生成できなかったため、堆肥の状態を復元しました/);
+});
+test("composter runtime does not report output success before a drop entity exists",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ const start=runtime.indexOf("const dropped=block.dimension.spawnItem(createOutputStack(output.itemId,output.amount)");
+ const success=runtime.indexOf("player.sendMessage("§a"+(output.itemId==="tfc:compost"",start);
+ assert.ok(start>=0&&success>start);
+ assert.ok(runtime.indexOf("if(!dropped)",start)<success);
+});
