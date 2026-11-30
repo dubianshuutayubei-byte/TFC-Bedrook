@@ -273,7 +273,7 @@ test("animal death is persisted before the Bedrock entity is removed and stops f
  assert.ok(death>=0,"animal tick must handle terminal life state");
  const save=tick.indexOf("saveAnimal(entity,state)",death);
  const remove=tick.indexOf("entity.remove()",death);
- const returnAt=tick.indexOf("return;",death);
+ const returnAt=tick.indexOf("return;",remove);
  assert.ok(save>death&&remove>save&&returnAt>remove,"death state must be saved, entity removed, and tick terminated in order");
  assert.ok(!tick.slice(death,returnAt).includes("tickArmadilloScuteProduction"),"dead animals must not produce after death");
  assert.match(tick,/advanceAnimalNeeds\(state,elapsedAgeDays/);
@@ -308,7 +308,7 @@ test("unreadable animal state is deferred instead of resetting lifecycle data",(
  const tick=runtime.slice(start,end);
  assert.match(tick,/let state=animalState\(entity\);if\(!state\)return;/);
  assert.ok(tick.indexOf("if(!state)return;")<tick.indexOf("advanceAnimalNeeds"),"invalid saves must not advance needs or overwrite state");
- assert.match(runtime,/function saveAnimal\(entity,state\)\{try\{entity\.setDynamicProperty\("tfc:animal_state",JSON\.stringify\(state\)\);return true;\}catch\(error\)\{[\\s\\S]*?return false;\}\}/);
+ assert.match(runtime,/function saveAnimal\(entity,state\)\{try\{entity\.setDynamicProperty\("tfc:animal_state",JSON\.stringify\(state\)\);return true;\}catch\(error\)\{[\s\S]*?return false;\}\}/);
  assert.match(tick,/if\(!state\.isAlive\)\{if\(!saveAnimal\(entity,state\)\)return;try\{entity\.remove\(\)\}/);
  assert.match(runtime,/if\(!state\)\{player\.sendMessage\("§e動物データを読み込めないため、状態を保護しています。"\);return;\}/);
 });
