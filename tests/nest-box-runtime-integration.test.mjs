@@ -36,6 +36,8 @@ test("hatchling lifecycle state must persist before the egg is consumed, includi
  const repair=tick.indexOf("saveAnimal(hatchling,restoredState)");
  assert.ok(save>=0&&repair>=0&&consume>save&&consume>repair,"new and reused hatchlings must be saved before egg removal");
  assert.match(tick,/if\(!saveAnimal\(hatchling,newbornState\)\)\{try\{hatchling\.remove\(\);\}catch\{\}throw new Error\("hatchling state save failed; hatch deferred"\);\}/);
+ assert.match(tick,/try\{hatchling\.triggerEvent\("tfc:spawn_baby"\);\}catch\(error\)\{try\{hatchling\.remove\(\);\}catch\{\}throw new Error\("hatchling juvenile event failed; hatch deferred:/);
+ assert.match(tick,/try\{hatchling\.triggerEvent\("tfc:spawn_baby"\);\}catch\(error\)\{throw new Error\("existing hatchling juvenile repair failed; hatch deferred:/);
  assert.match(tick,/const restoredState=animalState\(hatchling\)\?\?createAnimalOffspringState\(\{familiarity:0\},egg\.species,"unknown",day\)/);
  assert.match(tick,/if\(!saveAnimal\(hatchling,restoredState\)\)throw new Error/);
 });
