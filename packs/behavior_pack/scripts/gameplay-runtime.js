@@ -10,7 +10,7 @@ import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evalu
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscapeImpulse, getNearestFaunaCandidate } from "./core/fauna-ecology-service.mjs";
 import { getFaunaDietItems } from "./core/fauna-diet-service.mjs";
-import { getFaunaCohesionVector, getFaunaSocialRange, FAUNA_SOCIAL_SPECIES } from "./core/fauna-social-service.mjs";
+import { getFaunaCohesionVector, getFaunaSocialRange, isFaunaSocialSpecies } from "./core/fauna-social-service.mjs";
 import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
 import { OFFICIAL_FAUNA_HABITATS_1_21 } from "./core/official-fauna-habitat-profiles.mjs";
@@ -1907,7 +1907,7 @@ async function animalInteract(player,entity){
 
 function runFaunaSocialCohesion(entity,profile,nearbySnapshot=null){
  const species=profile.speciesId??entity.typeId.replace(/^tfc:/,"");
- if(!FAUNA_SOCIAL_SPECIES.includes(species))return;
+ if(!isFaunaSocialSpecies(species))return;
  const now=system.currentTick,last=Number(entity.getDynamicProperty("tfc:social_cohesion_at")??-100000);
  if(now-last<200)return;
  try{entity.setDynamicProperty("tfc:social_cohesion_at",now);}
