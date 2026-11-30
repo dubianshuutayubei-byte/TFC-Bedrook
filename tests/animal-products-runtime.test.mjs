@@ -26,7 +26,7 @@ test("sheep wool uses TFC product logic and oviparous animals use nest boxes",()
 });
 
 test("egg laying uses the last committed lay as a retry-stable idempotency token",()=>{
- assert.ok(runtime.includes("const eggId=\"hen-\"+String(entity.id).replace(/[^a-zA-Z0-9_-]/g,\"\").slice(-20)+\"-\"+String(state.lastEggAt)"));
+ assert.ok(runtime.includes("const eggId=\"hen-\"+encodeURIComponent(String(entity.id))+\"-\"+String(state.lastEggAt)"));
  assert.ok(runtime.includes("stored.eggs?.some(egg=>egg.id===eggId)"));
  assert.ok(!runtime.includes("eggWindow"));
 });
