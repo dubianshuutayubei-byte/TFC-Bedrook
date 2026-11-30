@@ -232,10 +232,10 @@ test("every runtime fertilizer has a matching registered item and valid NPK valu
  const objectEnd=runtime.indexOf("});",objectStart);
  assert.ok(start>=0&&objectStart>start&&objectEnd>objectStart,"fertilizer profiles must be declared");
  const fertilizers={};
- const profilePattern=/"(minecraft|tfc):([^"]+)":\\{name:"([^"]+)",nutrients:\\{([^}]+)\\}\\}/g;
+ const profilePattern=/"(minecraft|tfc):([^"]+)":\{name:"([^"]+)",nutrients:\{([^}]+)\}\}/g;
  for(const match of runtime.slice(objectStart,objectEnd+1).matchAll(profilePattern)){
   const itemId=match[1]+":"+match[2],nutrients={};
-  for(const nutrientMatch of match[4].matchAll(/([a-z]+):(-?\\d+(?:\\.\\d+)?)/g))nutrients[nutrientMatch[1]]=Number(nutrientMatch[2]);
+  for(const nutrientMatch of match[4].matchAll(/([a-z]+):(-?\d+(?:\.\d+)?)/g))nutrients[nutrientMatch[1]]=Number(nutrientMatch[2]);
   fertilizers[itemId]={name:match[3],nutrients};
  }
  assert.ok(Object.keys(fertilizers).length>0,"fertilizer table must contain profiles");
