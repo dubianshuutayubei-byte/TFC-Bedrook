@@ -12,6 +12,7 @@ import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscap
 import { getFaunaDietItems } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, isFaunaSocialSpecies } from "./core/fauna-social-service.mjs";
 import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
+import { getFaunaForageBlocks } from "./core/fauna-forage-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
 import { OFFICIAL_FAUNA_HABITATS_1_21 } from "./core/official-fauna-habitat-profiles.mjs";
 import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "./core/official-livestock-lifecycle.mjs";
@@ -1688,12 +1689,13 @@ function animalTick(entity){
   try{entity.setDynamicProperty("tfc:forage_scan_at",forageNow);}catch{}
   try{
    const base={x:Math.floor(entity.location.x),y:Math.floor(entity.location.y),z:Math.floor(entity.location.z)};
+   const grazeBlocks=getFaunaForageBlocks(profile.grazeBlocks);
    let waterNearby=false;const forageCandidates=[],groundForageProfile=getFaunaGroundForageProfile(profile.speciesId??entity.typeId.replace(/^tfc:/,"")),groundForageCandidates=[];
    for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){
     for(const y of [base.y+1,base.y,base.y-1]){
      const b=entity.dimension.getBlock({x:base.x+x,y,z:base.z+z});if(!b)continue;
      if(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water")waterNearby=true;
-     if(profile.grazeBlocks.includes(b.typeId))forageCandidates.push(b);if(groundForageProfile?.blocks.includes(b.typeId))groundForageCandidates.push(b);
+     if(grazeBlocks.includes(b.typeId))forageCandidates.push(b);if(groundForageProfile?.blocks.includes(b.typeId))groundForageCandidates.push(b);
     }
    }
    if(waterNearby&&state.thirst>0){const wateredState=waterAnimal(state,1.5);if(saveAnimal(entity,wateredState))state=wateredState;else console.warn("[TFC-Bedrook] passive animal hydration deferred: state save failed");}
