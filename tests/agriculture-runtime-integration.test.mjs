@@ -200,7 +200,7 @@ test("farmland conversion checks soil persistence and rolls the block back on fa
 
 test("crop harvest output delivery is preflighted and rolled back before crop state can reset",()=>{
  const helperStart=runtime.indexOf("function giveCropOutputs(player,outputs){");
- const helperEnd=runtime.indexOf("\\nfunction fillWaterVessel",helperStart);
+ const helperEnd=runtime.indexOf("\nfunction fillWaterVessel",helperStart);
  const helper=runtime.slice(helperStart,helperEnd);
  assert.ok(helperStart>=0&&helperEnd>helperStart,"atomic crop output helper must exist");
  assert.match(helper,/const slots=Array\.from\(\{length:container\.size\}/);
