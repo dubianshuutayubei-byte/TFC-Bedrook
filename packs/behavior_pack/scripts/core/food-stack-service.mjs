@@ -3,7 +3,7 @@ import { advanceFoodDecay, ticksToHours } from "./food-service.mjs";
 const MARKER_PREFIX="§0TFCFRESH:";
 const VISIBLE_PREFIX="鮮度: ";
 const BARREL_TRAIT_MARKER="§0TFCBARRELTRAITS:";
-function readPreservationFromLore(lore=[]){
+export function readStackPreservation(lore=[]){
  const marker=(Array.isArray(lore)?lore:[]).find(line=>typeof line==="string"&&line.startsWith(BARREL_TRAIT_MARKER));
  if(!marker)return "none";
  try{
@@ -32,6 +32,6 @@ export function advanceStackFreshness(lore,nowTick,environment={}){
  const previous=readStackFreshness(lore);
  const tick=Math.max(0,Math.floor(Number(nowTick)||0));
  const elapsedTicks=previous.lastTick===undefined?0:Math.max(0,tick-previous.lastTick);
- const food=advanceFoodDecay({id:"stack_food",freshness:previous.freshness,preservation:readPreservationFromLore(lore)},ticksToHours(elapsedTicks),environment);
+ const food=advanceFoodDecay({id:"stack_food",freshness:previous.freshness,preservation:readStackPreservation(lore)},ticksToHours(elapsedTicks),environment);
  return{food,lore:writeStackFreshness(lore,food.freshness,tick),elapsedTicks};
 }
