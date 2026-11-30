@@ -365,6 +365,17 @@ test("manual watering refunds the filled vessel when animal state persistence fa
  assert.match(watering,/const waterReturned=give\(player,"tfc:water_vessel",1\),vesselRemoved=take\(player,"tfc:fired_vessel",1\)/);
 });
 
+test("aquatic fauna without terrestrial needs skip local forage and water block scans",()=>{
+ const start=runtime.indexOf("function animalTick(entity)");
+ const end=runtime.indexOf("\nfunction ",start+20);
+ const tick=runtime.slice(start,end);
+ assert.match(tick,/const needsWater=state\.thirst>0,needsFood=state\.hunger>=25/);
+ assert.match(tick,/const hasLocalFoodSource=grazeBlocks\.length>0\|\|Boolean\(groundForageProfile\)/);
+ assert.match(tick,/if\(\(needsWater\|\|\(needsFood&&hasLocalFoodSource\)\)&&forageNow-lastForageScan>=200\)/);
+ assert.match(tick,/if\(needsWater&&\(b\.typeId==="minecraft:water"\|\|b\.typeId==="minecraft:flowing_water"\)\)waterNearby=true/);
+ assert.match(tick,/if\(needsFood&&grazeBlocks\.includes\(b\.typeId\)\)forageCandidates\.push\(b\)/);
+});
+
 test("passive animal hydration is persisted before the tick can finish",()=>{
  const start=runtime.indexOf("function animalTick(entity)");
  const end=runtime.indexOf("\nfunction ",start+20);
