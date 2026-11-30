@@ -103,3 +103,11 @@ test("livestock birth retries use stable offspring tokens before decrementing th
  assert.ok(birth.indexOf("state.birthsRemaining-=1")>birth.indexOf('setDynamicProperty("tfc:birth_token",birthToken)'));
  assert.match(birth,/birth duplicate check unavailable; delivery deferred/);
 });
+
+test("existing token-matched offspring has its animal state repaired before parent litter decrement",()=>{
+ const from=runtime.indexOf("const birthToken=String(entity.id)");
+ const to=runtime.indexOf("state.birthsRemaining-=1",from);
+ const section=runtime.slice(from,to);
+ assert.match(section,/saveAnimal\(baby,animalState\(baby\)\)/);
+ assert.ok(section.indexOf("saveAnimal(baby,animalState(baby))")>section.indexOf("if(!baby)"));
+});
