@@ -223,3 +223,33 @@ test("breaking a pickable crop returns fruit without incorrectly dropping its se
  assert.ok(runtime.includes("const pickable=profile.pickable===true;"));
  assert.ok(runtime.includes("if(!pickable)player.dimension.spawnItem(new ItemStack(profile.seed,1),event.block.location)"));
 });
+
+
+test("every runtime fertilizer has a matching registered item and valid NPK values",()=>{
+ const marker="const FERTILIZER_PROFILES=Object.freeze(";
+ const start=runtime.indexOf(marker);
+ const objectStart=runtime.indexOf("{",start);
+ const objectEnd=runtime.indexOf("});",objectStart);
+ assert.ok(start>=0&&objectStart>start&&objectEnd>objectStart,"fertilizer profiles must be declared");
+ const fertilizers=JSON.parse(runtime.slice(objectStart,objectEnd+1));
+ for(const [itemId,profile] of Object.entries(fertilizers)){
+  const file=itemId.slice("tfc:".length).replaceAll("/","_")+".json";
+  const item=JSON.parse(readFileSync(new URL("../packs/behavior_pack/items/"+file,import.meta.url),"utf8"))["minecraft:item"];
+  assert.equal(item.description.identifier,itemId,itemId+" must resolve to its exact item definition");
+  assert.ok(profile.name.length>0,itemId+" must have a display name");
+  assert.ok(Object.keys(profile.nutrients).length>0,itemId+" must supply at least one nutrient");
+  for(const [nutrient,value] of Object.entries(profile.nutrients)){
+   assert.ok(["nitrogen","phosphorus","potassium"].includes(nutrient),itemId+" has an unsupported nutrient");
+   assert.ok(Number.isFinite(value)&&value>0,itemId+" nutrient values must be positive and finite");
+  }
+ }
+});
+
+test("compost output, fertilizer use and soil NPK updates form one connected path",()=>{
+ assert.ok(runtime.includes('itemId: current.ready ? "tfc:compost"'));
+ assert.ok(runtime.includes('"tfc:compost":{name:"堆肥",nutrients:{nitrogen:20,potassium:20}}'));
+ assert.ok(runtime.includes("const nextSoil=applyFertilizer(soil,fertilizer.nutrients)"));
+ assert.ok(runtime.includes("writeWorldState(soilKey(block),nextSoil)"));
+ assert.ok(runtime.includes("const fertilizer=FERTILIZER_PROFILES[held?.typeId]"));
+ assert.ok(runtime.includes("applyFertilizer(input,{nitrogen,phosphorus,potassium})"));
+});
