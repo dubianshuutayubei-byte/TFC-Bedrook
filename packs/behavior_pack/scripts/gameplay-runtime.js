@@ -37,6 +37,13 @@ const STATE_KEY="tfc:player_state",PROGRESS_KEY="tfc:knapping_progress";
 const TRACKED_FOOD_CONTAINERS_KEY="tfc:tracked_food_containers";
 const trackedFoodContainers=new Map();
 let trackedFoodContainersDirty=false;
+const containerInteractionLocks=new Map();
+async function runContainerInteraction(key,player,action){
+ if(containerInteractionLocks.has(key)){player?.sendMessage?.("§e別のプレイヤーがこの容器を操作中です。少し待ってから再試行してください。");return;}
+ const token={playerId:player?.id??"unknown"};containerInteractionLocks.set(key,token);
+ try{return await action();}
+ finally{if(containerInteractionLocks.get(key)===token)containerInteractionLocks.delete(key);}
+}
 const FOOD_DECAY_PROFILES={"tfc:raw_meat":0.16,"tfc:cooked_meat":0.12,"tfc:salted_meat":0.025,"tfc:smoked_meat":0.03,"tfc:grain":0.025,"tfc:maize":0.025,"tfc:potato":0.1,"tfc:vegetable":0.1,"tfc:fruit":0.11,"tfc:milk_bottle":0.18,"tfc:cheese":0.06,"tfc:dried_meat":0.04,"tfc:dried_fruit":0.03,"tfc:dried_vegetables":0.03,"tfc:bread":0.05,"tfc:barley":0.025,"tfc:oat":0.025,"tfc:rye":0.025,"tfc:beet":0.1,"tfc:cabbage":0.1,"tfc:carrot":0.1,"tfc:garlic":0.1,"tfc:onion":0.1,"tfc:squash":0.1,"tfc:lentils":0.08,"tfc:soybean":0.08,"tfc:peanuts":0.08,"tfc:rice":0.025,"tfc:cassava":0.1,"tfc:green_beans":0.1,"tfc:pumpkin":0.1,"tfc:melon":0.11,"tfc:tomato":0.1,"tfc:green_bell_pepper":0.1,"tfc:radish":0.1};
 const ITEM_TEMPERATURE_KEY="tfc:temperature_c",ITEM_HEAT_TICK_KEY="tfc:heat_updated_tick";
 function createOutputStack(id,amount=1){
@@ -238,12 +245,17 @@ function loadTrackedFoodContainers(){
   const raw=world.getDynamicProperty(TRACKED_FOOD_CONTAINERS_KEY);
   if(typeof raw!=="string")return;
   const entries=JSON.parse(raw);
-  if(!Array.isArray(entries))return;
+  if(!Array.isArray(entries)){trackedFoodContainersDirty=true;saveTrackedFoodContainers();return;}
+  let repaired=false;
   for(const entry of entries.slice(-128)){
-   if(!entry?.key||!entry?.dimensionId||!entry?.location)continue;
-   trackedFoodContainers.set(entry.key,{dimensionId:entry.dimensionId,location:entry.location});
-  trackedFoodContainersDirty=false;
+   const location=entry?.location,dimensionId=typeof entry?.dimensionId==="string"?normalizeDimensionId(entry.dimensionId):null;
+   if(!dimensionId||!location||![location.x,location.y,location.z].every(value=>Number.isFinite(value)&&Number.isInteger(value))){repaired=true;continue;}
+   const normalizedLocation={x:location.x,y:location.y,z:location.z},key=dimensionId+":"+location.x+","+location.y+","+location.z;
+   if(entry.key!==key)repaired=true;
+   trackedFoodContainers.set(key,{dimensionId,location:normalizedLocation});
   }
+  trackedFoodContainersDirty=repaired;
+  if(repaired)saveTrackedFoodContainers();
  }catch(error){console.warn("[TFC-Bedrook] tracked food container load failed:",error);}
 }
 function getBlockInventoryContainer(block){
@@ -415,7 +427,7 @@ function smallVesselSlotLabel(slot,index){
  const name=ITEM_LABELS[slot.id]??slot.id.replace(/^tfc:/,"").replaceAll("_"," ");
  return (index+1)+". "+name+" ×"+slot.amount+(FOOD_DECAY_PROFILES[slot.id]!==undefined?"（鮮度 "+Math.round(slot.freshness??100)+"%）":"");
 }
-async function smallVesselUse(player){
+async function smallVesselUseUnlocked(player){
  if(!player)return;
  const container=inv(player),vesselSlot=player.selectedSlotIndex;
  if(!container){player.sendMessage("§cインベントリを読み取れません。");return;}
@@ -490,29 +502,46 @@ async function smallVesselUse(player){
   player.sendMessage("§a"+(ITEM_LABELS[removed.item.id]??removed.item.id)+"を取り出しました。");return;
  }
 }
+async function smallVesselUse(player){
+ if(!player)return;
+ const key="small_vessel:"+player.id+":"+player.selectedSlotIndex;
+ return runContainerInteraction(key,player,()=>smallVesselUseUnlocked(player));
+}
 function largeVesselKey(block){return posKey(block,"large_vessel");}
+function hasRecoverableDrop(dimension,location,token){
+ try{return dimension.getEntities({type:"minecraft:item",location,maxDistance:6}).some(entity=>entity.getTags().includes(token));}
+ catch(error){console.warn("[TFC-Bedrook] drop reconciliation query failed:",error);return false;}
+}
+function spawnRecoverableDrop(block,stack,token){
+ if(hasRecoverableDrop(block.dimension,block.location,token))return true;
+ const entity=block.dimension.spawnItem(stack,block.location);
+ if(!entity)return false;
+ try{entity.addTag(token);return true;}
+ catch(error){console.warn("[TFC-Bedrook] spawned drop could not be tagged:",token,error);return false;}
+}
+function dropBatchId(raw,key){
+ if(typeof raw?._dropBatchId==="string"&&raw._dropBatchId.length>0)return raw._dropBatchId;
+ const id="tfc_drop_"+Date.now().toString(36)+"_"+Math.floor(Math.random()*0xFFFFFF).toString(36);
+ if(!writeWorldState(key,{...raw,_dropBatchId:id}))return null;
+ return id;
+}
 function dropLargeVesselContents(block){
  if(!block)return;
- const key=largeVesselKey(block),state=createLargeVesselState(readWorldState(key,{}));
+ const key=largeVesselKey(block),raw=readWorldState(key,{}),state=createLargeVesselState(raw);
  try{
+  const batch=dropBatchId(raw,key);if(!batch){console.warn("[TFC-Bedrook] large vessel drop journal could not be saved:",key);return;}
   for(let index=0;index<state.slots.length;index++){
-   const item=state.slots[index];
-   if(!item)continue;
+   const item=state.slots[index];if(!item)continue;
    const stack=new ItemStack(item.id,item.amount);
    const lore=FOOD_DECAY_PROFILES[item.id]!==undefined
-    ?writeStackFreshness(item.lore??[],item.freshness??100,system.currentTick)
-    :(item.lore??[]);
+    ?writeStackFreshness(item.lore??[],item.freshness??100,system.currentTick):(item.lore??[]);
    if(lore.length)stack.setLore(lore);
-   const dropped=block.dimension.spawnItem(stack,block.location);
-   if(!dropped){
-    console.warn("[TFC-Bedrook] large vessel content drop deferred:",key,index);
-    return;
+   if(!spawnRecoverableDrop(block,stack,batch+"_slot_"+index)){
+    console.warn("[TFC-Bedrook] large vessel content drop deferred:",key,index);return;
    }
-   const remaining=createLargeVesselState(state);
-   remaining.slots[index]=null;
-   if(!writeWorldState(key,remaining)){
-    console.warn("[TFC-Bedrook] large vessel drop state save failed after spawn:",key,index);
-    return;
+   const remaining=createLargeVesselState(state);remaining.slots[index]=null;
+   if(!writeWorldState(key,{...remaining,_dropBatchId:batch})){
+    console.warn("[TFC-Bedrook] large vessel drop state save failed after spawn:",key,index);return;
    }
    state.slots[index]=null;
   }
@@ -525,6 +554,7 @@ function vesselSlotLabel(slot,index){
 }
 function sealLargeVesselWithClaySeal(player,block){
  if(!player||!block)return;
+ if(containerInteractionLocks.has(largeVesselKey(block))){player.sendMessage("§e大型壺は別のプレイヤーが操作中です。");return;}
  const held=inv(player)?.getItem(player.selectedSlotIndex);
  if(held?.typeId!=="tfc:clay_seal"){player.sendMessage("§c粘土の封印具を手に持ってください。");return;}
  const key=largeVesselKey(block),now=Date.now();
@@ -533,7 +563,7 @@ function sealLargeVesselWithClaySeal(player,block){
  if(!writeWorldState(key,next)){player.sendMessage("§c封印状態を保存できませんでした。");return;}
  player.sendMessage(next.sealed?"§b大型壺を封印しました。食品の腐敗速度が半分になります。":"§e大型壺を開封しました。");
 }
-async function largeVesselInteract(player,block){
+async function largeVesselInteractUnlocked(player,block){
  if(!player||!block)return;
  const key=largeVesselKey(block);
  const now=Date.now();
@@ -834,6 +864,10 @@ function writeBarrelTraits(lore=[],traits=[]){
  const base=(Array.isArray(lore)?lore:[]).filter(line=>typeof line==="string"&&!line.startsWith(BARREL_TRAIT_MARKER));
  return traits.length?[...base,BARREL_TRAIT_MARKER+JSON.stringify(traits)]:base;
 }
+async function largeVesselInteract(player,block){
+ if(!player||!block)return;
+ return runContainerInteraction(largeVesselKey(block),player,()=>largeVesselInteractUnlocked(player,block));
+}
 function barrelKey(block){return posKey(block,"barrel");}
 function advanceBarrelFoodFreshness(state,block,nowTick){
  let changed=false;
@@ -886,7 +920,7 @@ function deliverBarrelStack(player,stack){
   return false;
  }
 }
-async function barrelInteract(player,block){
+async function barrelInteractUnlocked(player,block){
  if(!player||!block)return;
  const key=barrelKey(block),now=world.getAbsoluteTime();
  let state=advanceBarrelState(createBarrelState(readWorldState(key,{})),now);
@@ -1002,19 +1036,32 @@ async function barrelInteract(player,block){
   }catch(error){writeWorldState(key,state);player.sendMessage("§c液体回収に失敗しました。状態を復元しました。");}
  }
 }
+async function barrelInteract(player,block){
+ if(!player||!block)return;
+ return runContainerInteraction(barrelKey(block),player,()=>barrelInteractUnlocked(player,block));
+}
 function dropBarrelContents(block){
  if(!block)return;
- const key=barrelKey(block),state=createBarrelState(readWorldState(key,{}));
+ const key=barrelKey(block),raw=readWorldState(key,{}),state=createBarrelState(raw);
  try{
-  for(const item of [state.item,state.output])if(item){
+  const batch=dropBatchId(raw,key);if(!batch){console.warn("[TFC-Bedrook] barrel drop journal could not be saved:",key);return;}
+  for(const [slot,item] of [["item",state.item],["output",state.output]]){
+   if(!item)continue;
    const stack=createOutputStack(item.id,item.amount);
    const lore=writeBarrelTraits(item.id in FOOD_DECAY_PROFILES?writeStackFreshness([],item.freshness,system.currentTick):[],item.traits);
    if(lore.length)stack.setLore(lore);
-   block.dimension.spawnItem(stack,block.location);
+   if(!spawnRecoverableDrop(block,stack,batch+"_"+slot)){console.warn("[TFC-Bedrook] barrel item drop deferred:",key,slot);return;}
+   if(!writeWorldState(key,{...state,[slot]:null,_dropBatchId:batch})){console.warn("[TFC-Bedrook] barrel item drop state save failed:",key,slot);return;}
+   state[slot]=null;
   }
   const vesselId=barrelFluidVesselFor(state.fluidId);
-  if(vesselId&&state.fluidAmount>0){const vessel=createOutputStack(vesselId,1);vessel.setDynamicProperty("tfc:fluid_amount",state.fluidAmount);block.dimension.spawnItem(vessel,block.location);}
-  writeWorldState(key,null);
+  if(vesselId&&state.fluidAmount>0){
+   const vessel=createOutputStack(vesselId,1);vessel.setDynamicProperty("tfc:fluid_amount",state.fluidAmount);
+   if(!spawnRecoverableDrop(block,vessel,batch+"_fluid")){console.warn("[TFC-Bedrook] barrel fluid drop deferred:",key);return;}
+   if(!writeWorldState(key,{...state,fluidId:null,fluidAmount:0,_dropBatchId:batch})){console.warn("[TFC-Bedrook] barrel fluid state save failed:",key);return;}
+   state.fluidId=null;state.fluidAmount=0;
+  }
+  if(!writeWorldState(key,null))console.warn("[TFC-Bedrook] barrel cleanup failed:",key);
  }catch(error){console.warn("[TFC-Bedrook] barrel contents recovery failed:",error);}
 }
 async function station(player,id,block){
