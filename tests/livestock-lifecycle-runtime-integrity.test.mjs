@@ -126,6 +126,10 @@ test("livestock breeding commits both parent states through a recoverable journa
  assert.match(breeding,/state=started\.animal/);
 });
 
+test("maturity only commits adult life stage after Bedrock clears the baby component",()=>{
+ assert.match(runtime,/entity\.triggerEvent\(growthEvent\);if\(!entity\.hasComponent\("minecraft:is_baby"\)\)state\.lifeStage="adult";else console\.warn/);
+});
+ 
 test("birth delivery requires juvenile events for both new and recovered offspring",()=>{
  const from=runtime.indexOf("const birthToken=String(entity.id)");
  const to=runtime.indexOf("state.birthsRemaining-=1",from);
