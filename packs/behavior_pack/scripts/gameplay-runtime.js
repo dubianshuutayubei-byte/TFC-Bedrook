@@ -246,12 +246,14 @@ function loadTrackedFoodContainers(){
   if(typeof raw!=="string")return;
   const entries=JSON.parse(raw);
   if(!Array.isArray(entries)){trackedFoodContainersDirty=true;saveTrackedFoodContainers();return;}
-  let repaired=false;
+  let repaired=entries.length>128;
+  const seenKeys=new Set();
   for(const entry of entries.slice(-128)){
    const location=entry?.location,dimensionId=typeof entry?.dimensionId==="string"?normalizeDimensionId(entry.dimensionId):null;
    if(!dimensionId||!location||![location.x,location.y,location.z].every(value=>Number.isFinite(value)&&Number.isInteger(value))){repaired=true;continue;}
    const normalizedLocation={x:location.x,y:location.y,z:location.z},key=dimensionId+":"+location.x+","+location.y+","+location.z;
-   if(entry.key!==key)repaired=true;
+   if(entry.key!==key||seenKeys.has(key))repaired=true;
+   seenKeys.add(key);
    trackedFoodContainers.set(key,{dimensionId,location:normalizedLocation});
   }
   trackedFoodContainersDirty=repaired;
@@ -1588,23 +1590,30 @@ function animalTick(entity){
      if(profile.grazeBlocks.includes(b.typeId))forageCandidates.push(b);if(groundForageProfile?.blocks.includes(b.typeId))groundForageCandidates.push(b);
     }
    }
-   if(waterNearby&&state.thirst>0)state=waterAnimal(state,1.5);
+   if(waterNearby&&state.thirst>0){const wateredState=waterAnimal(state,1.5);if(saveAnimal(entity,wateredState))state=wateredState;else console.warn("[TFC-Bedrook] passive animal hydration deferred: state save failed");}
    // Separate the inexpensive local scan from actual plant consumption.
    const lastGraze=Number(entity.getDynamicProperty("tfc:grazed_at")??-100000);
    let grazedThisTick=false;
    if(state.hunger>=25&&forageCandidates.length&&forageNow-lastGraze>=1200){
     const forage=forageCandidates[Math.floor(Math.random()*forageCandidates.length)];
-    if(forage.typeId==="minecraft:grass_block")forage.setType("minecraft:dirt");
-    else if(forage.typeId==="minecraft:short_grass"||forage.typeId==="minecraft:tall_grass")forage.setType("minecraft:air");
-    state=grazeAnimal(state,{hungerReduction:15,currentTime:currentDay});
-    entity.setDynamicProperty("tfc:grazed_at",forageNow);
-    grazedThisTick=true;
+    const previousState=state,fedState=grazeAnimal(state,{hungerReduction:15,currentTime:currentDay});
+    if(saveAnimal(entity,fedState)){
+     try{
+      if(forage.typeId==="minecraft:grass_block")forage.setType("minecraft:dirt");
+      else if(forage.typeId==="minecraft:short_grass"||forage.typeId==="minecraft:tall_grass")forage.setType("minecraft:air");
+      state=fedState;entity.setDynamicProperty("tfc:grazed_at",forageNow);grazedThisTick=true;
+     }catch(error){
+      if(!saveAnimal(entity,previousState))console.warn("[TFC-Bedrook] forage rollback failed: animal state restore failed",error);
+      else console.warn("[TFC-Bedrook] forage block update failed; animal state restored",error);
+     }
+    }else console.warn("[TFC-Bedrook] forage deferred: animal state save failed");
    }
    const lastGroundForage=Number(entity.getDynamicProperty("tfc:ground_forage_at")??-100000);
    if(!grazedThisTick&&groundForageProfile&&state.hunger>=25&&groundForageCandidates.length&&forageNow-lastGroundForage>=groundForageProfile.cooldownTicks){
     // Ground-pecking is a low-impact food search approximation; it does not destroy grass or alter terrain.
-    state=grazeAnimal(state,{hungerReduction:groundForageProfile.hungerReduction,currentTime:currentDay});
-    entity.setDynamicProperty("tfc:ground_forage_at",forageNow);
+    const groundFedState=grazeAnimal(state,{hungerReduction:groundForageProfile.hungerReduction,currentTime:currentDay});
+    if(saveAnimal(entity,groundFedState)){state=groundFedState;entity.setDynamicProperty("tfc:ground_forage_at",forageNow);}
+    else console.warn("[TFC-Bedrook] ground forage deferred: animal state save failed");
    }
   }catch(error){console.warn("[TFC-Bedrook] animal forage scan failed:",error);}
  }
