@@ -335,7 +335,7 @@ test("manual animal feeding refunds the item when lifecycle state persistence fa
  const save=interaction.indexOf("saveAnimal(entity,fedState)");
  const refund=interaction.indexOf("give(player,held.typeId,1)",save);
  assert.ok(save>=0&&refund>save,"failed state persistence must refund the consumed feed item");
- assert.match(interaction,/if\(!saveAnimal\(entity,fedState\)\)\{give\(player,held\.typeId,1\);/);
+ assert.match(interaction,/if\(!saveAnimal\(entity,fedState\)\)\{const refunded=give\(player,held\.typeId,1\);if\(!refunded\)console\.warn\("\[TFC-Bedrook\] manual animal feed refund failed:/);
 });
 
 test("milk collection saves product cooldown before issuing the milk item",()=>{
