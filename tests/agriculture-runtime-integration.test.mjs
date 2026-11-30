@@ -42,7 +42,8 @@ test("crop harvest UI rechecks maturity after the form closes", () => {
 });
 
 test("soil runtime scales rain, evaporation and irrigation by elapsed in-game time",()=>{
-  assert.match(runtime,/const nowGameTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
+  assert.match(runtime,/const requestedTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
+  assert.match(runtime,/const nowGameTick=soil\.lastUpdateGameTick===null\?requestedTick:Math\.max\(soil\.lastUpdateGameTick,requestedTick\)/);
   assert.match(runtime,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
   assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours,soil\.rainfallMultiplier\)/);
   assert.match(runtime,/advanceSoilHydration\(soil,elapsedHours,/);
@@ -51,7 +52,8 @@ test("soil runtime scales rain, evaporation and irrigation by elapsed in-game ti
 });
 
 test("crop growth, soil water use and nutrient effects are scaled by elapsed in-game hours",()=>{
-  assert.match(runtime,/const nowGameTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
+  assert.match(runtime,/const requestedGameTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
+  assert.match(runtime,/const nowGameTick=lastUpdate===null\?requestedGameTick:Math\.max\(Number\(lastUpdate\)\|\|0,requestedGameTick\)/);
   assert.match(runtime,/calculateElapsedSoilHours\(lastUpdate,nowGameTick\)/);
   assert.match(runtime,/advanceCropGrowthProgress\(Number\(readWorldState\(progressKey,0\)\),evaluation\.growthMultiplier,25\*elapsedHours\)/);
   assert.match(runtime,/soil\.hydration-2\*evaluation\.growthMultiplier\*elapsedHours/);
