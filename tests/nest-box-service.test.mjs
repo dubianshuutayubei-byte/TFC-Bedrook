@@ -44,3 +44,14 @@ test("unfertilized eggs can be collected without changing other eggs",()=>{
   assert.equal(result.egg.id,"food");
   assert.deepEqual(result.state.eggs.map(egg=>egg.id),["future"]);
 });
+
+test("laid egg identifiers remain recorded after an egg is collected",()=>{
+  const first=addNestBoxEgg({}, {id:"durable-token",fertilized:false});
+  const collected=takeNestBoxEgg(first.state,"durable-token");
+  assert.equal(collected.egg.id,"durable-token");
+  const retry=addNestBoxEgg(collected.state,{id:"durable-token",fertilized:false});
+  assert.equal(retry.added,false);
+  assert.equal(retry.reason,"duplicate_egg_id");
+  assert.deepEqual(retry.state.eggs,[]);
+  assert.deepEqual(retry.state.laidEggIds,["durable-token"]);
+});
