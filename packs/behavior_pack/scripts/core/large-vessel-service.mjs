@@ -1,4 +1,5 @@
 import { advanceFoodDecay } from "./food-service.mjs";
+import { readStackPreservation } from "./food-stack-service.mjs";
 
 export const LARGE_VESSEL_CAPACITY = 9;
 
@@ -62,7 +63,7 @@ export function advanceLargeVesselState(input, nowMs, decayRates = {}, temperatu
     const rate = Number(decayRates[slot.id]);
     if (elapsedHours > 0 && Number.isFinite(rate) && rate >= 0) {
       const food = advanceFoodDecay(
-        { id: slot.id, freshness: slot.freshness, spoiled: slot.id === "tfc:spoiled_food" },
+        { id: slot.id, freshness: slot.freshness, preservation: readStackPreservation(slot.lore), spoiled: slot.id === "tfc:spoiled_food" },
         elapsedHours,
         { temperatureC, baseDecayPerHour: rate * (state.sealed ? 0.5 : 1) }
       );
