@@ -281,7 +281,7 @@ export function getFaunaDietItems(species) {
 }
 
 export function hasFaunaDiet(species) {
- return getDiet(species).length > 0;
+ return Object.prototype.hasOwnProperty.call(DIETS, String(species));
 }
 
 export function hasFaunaDietItem(species, itemId) {
