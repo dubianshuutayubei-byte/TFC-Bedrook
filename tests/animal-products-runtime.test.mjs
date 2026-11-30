@@ -111,13 +111,13 @@ test("item delivery rolls back partial inventory additions when dropped remainde
  assert.match(runtime,/item delivery failed:/);
 });
 
-test("milk delivery failure restores the animal cooldown and returns the empty bottle",()=>{
+test("milk delivery failure retains the production cooldown to prevent duplicate output",()=>{
  const start=runtime.indexOf('if(!give(player,"tfc:milk_bottle",1))');
  const end=runtime.indexOf('player.sendMessage("§a乳を採取しました。")',start);
  const block=runtime.slice(start,end);
- assert.match(block,/saveAnimal\(entity,state\)/);
+ assert.match(block,/production cooldown retained to prevent duplicate output/);
  assert.match(block,/give\(player,"minecraft:glass_bottle",1\)/);
- assert.ok(block.indexOf("saveAnimal(entity,state)")<block.indexOf('give(player,"minecraft:glass_bottle",1)'));
+ assert.doesNotMatch(block,/saveAnimal\(entity,state\)/);
 });
 
 test("wool delivery failure restores the shears and animal production state",()=>{
