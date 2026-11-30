@@ -1290,20 +1290,24 @@ async function nestBoxInteract(player,block){
 }
 function tickArmadilloScuteProduction(entity,state){
  if(entity.typeId!=="tfc:armadillo"||state.lifeStage!=="adult")return;
+ let previous=null,clockAdvanced=false;
  try{
   const now=world.getAbsoluteTime();
-  let last=entity.getDynamicProperty("tfc:armadillo_last_scute_tick");
-  if(!Number.isFinite(Number(last))){
-   last=initializeArmadilloScuteClock(now,Math.random());
-   entity.setDynamicProperty("tfc:armadillo_last_scute_tick",last);
+  previous=entity.getDynamicProperty("tfc:armadillo_last_scute_tick");
+  if(!Number.isFinite(Number(previous))){
+   const initial=initializeArmadilloScuteClock(now,Math.random());
+   entity.setDynamicProperty("tfc:armadillo_last_scute_tick",initial);
    return;
   }
-  if(!isArmadilloScuteDue(last,now))return;
-  const previous=last;
+  if(!isArmadilloScuteDue(previous,now))return;
   entity.setDynamicProperty("tfc:armadillo_last_scute_tick",now);
+  clockAdvanced=true;
   const dropped=entity.dimension.spawnItem(new ItemStack("minecraft:armadillo_scute",1),entity.location);
-  if(!dropped)entity.setDynamicProperty("tfc:armadillo_last_scute_tick",previous);
- }catch(error){console.warn("[TFC-Bedrook] armadillo scute production deferred:",error);}
+  if(!dropped)throw new Error("scute item spawn returned no entity");
+ }catch(error){
+  if(clockAdvanced){try{entity.setDynamicProperty("tfc:armadillo_last_scute_tick",previous);}catch(rollbackError){console.warn("[TFC-Bedrook] armadillo scute clock rollback failed:",rollbackError);}}
+  console.warn("[TFC-Bedrook] armadillo scute production deferred:",error);
+ }
 }
 function animalState(entity){const profile=ANIMAL_PROFILES[entity.typeId];try{const raw=entity.getDynamicProperty("tfc:animal_state");let base={};if(raw!==undefined&&raw!==null&&raw!==""){if(typeof raw!=="string")return null;base=JSON.parse(raw);if(!base||typeof base!=="object"||Array.isArray(base))return null;}const isBaby=entity.hasComponent("minecraft:is_baby");return initializeAnimalLifeStage({...base,species:profile?.speciesId??base.species??entity.typeId.replace(":","_")},{isBaby,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}catch(error){console.warn("[TFC-Bedrook] animal state read deferred:",entity.typeId,error);return null;}}
 function saveAnimal(entity,state){try{entity.setDynamicProperty("tfc:animal_state",JSON.stringify(state));return true;}catch(error){console.warn("[TFC-Bedrook] animal state save:",error);return false;}}
