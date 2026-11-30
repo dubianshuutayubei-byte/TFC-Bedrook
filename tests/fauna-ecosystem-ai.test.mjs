@@ -297,9 +297,10 @@ test("animal dropped-food consumption prefers official species diet and retains 
  const end=gameplayRuntime.indexOf("\nfunction findNearbyNestBox",start);
  assert.ok(start>=0&&end>start,"animal food consumer must exist");
  const handler=gameplayRuntime.slice(start,end);
- assert.ok(handler.includes("getFaunaDietItems(profile.speciesId)"));
- assert.ok(handler.includes("officialDiet.length?officialDiet:(profile.feedItems??[])"));
- assert.ok(handler.includes("acceptedItems.includes(stack.typeId)"));
+ assert.ok(handler.includes("hasFaunaDiet(profile.speciesId)"));
+ assert.ok(handler.includes("hasFaunaDietItem(profile.speciesId,stack.typeId)"));
+ assert.ok(handler.includes("hasOfficialDiet?hasFaunaDietItem"));
+ assert.ok(!handler.includes("getFaunaDietItems("));
 });
 
 
