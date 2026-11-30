@@ -97,3 +97,12 @@ test("runtime crop profiles and packaged crop data remain identical",()=>{
  const packaged=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/crops.json"),"utf8"));
  assert.deepEqual(packaged,CROP_PROFILES);
 });
+
+test("edible crop harvest items connect to the TFC nutrition and freshness component",()=>{
+ for(const [cropType,profile] of Object.entries(CROP_PROFILES)){
+  const file=join(root,"packs/behavior_pack/items",profile.harvest.slice("tfc:".length).replaceAll("/","_")+".json");
+  const components=JSON.parse(readFileSync(file,"utf8"))["minecraft:item"]?.components??{};
+  if(components["minecraft:food"])assert.ok(components["tfc:consume_food"],cropType+" edible harvest must use TFC nutrition");
+ }
+ assert.ok(runtime.includes('registerCustomComponent("tfc:consume_food"'));
+});
