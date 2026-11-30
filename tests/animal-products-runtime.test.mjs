@@ -104,3 +104,9 @@ test("dead animals cannot be sheared or interacted with for care",()=>{
  assert.match(runtime,/const state=animalState\(entity\);if\(!state\)return;if\(!state\.isAlive\)\{player\.sendMessage\("§e死亡した動物からは羊毛を採取できません。"/);
  assert.match(runtime,/if\(!state\.isAlive\)\{player\.sendMessage\("§e死亡した動物には操作できません。"/);
 });
+
+test("item delivery rolls back partial inventory additions when dropped remainder cannot spawn",()=>{
+ assert.match(runtime,/function give\(p,id,n=1\)\{[\s\S]*const before=count\(p,id\)/);
+ assert.match(runtime,/if\(!dropped\)\{[\s\S]*const added=Math\.max\(0,count\(p,id\)-before\);[\s\S]*take\(p,id,added\)/);
+ assert.match(runtime,/item delivery failed:/);
+});
