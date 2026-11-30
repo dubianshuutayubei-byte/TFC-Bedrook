@@ -1194,7 +1194,7 @@ function nearbyBreedingPair(block,entityType){
  try{
   const nearby=block.dimension.getEntities({type:entityType,location:block.location,maxDistance:6}),profile=ANIMAL_PROFILES[entityType],currentTime=currentAnimalDay();
   for(const entity of nearby){
-   let state=animalState(entity);
+   let state=animalState(entity);if(!state)continue;
    if(state.sex==="unknown"){state.sex=profile.fixedSex??(Math.random()<0.5?"male":"female");saveAnimal(entity,state);}
    const lastFedAt=state.lastFedAt>=0?state.lastFedAt:state.lastFedDay;if(!state.isAlive||state.health<=0||state.lifeStage!=="adult"||state.ageDays<(profile?.adultAgeDays??0)||state.familiarity<30||(state.oldDay>=0&&currentTime>state.oldDay)||lastFedAt<0||currentTime-lastFedAt>1)continue;
    if(state.sex==="male")male=true;
@@ -1376,7 +1376,7 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbyS
 }
 function animalTick(entity){
  const profile=ANIMAL_PROFILES[entity.typeId];if(!profile)return;
- let state=animalState(entity);
+ let state=animalState(entity);if(!state)return;
   try{const health=entity.getComponent("minecraft:health");if(health)state=syncAnimalHealth(state,health.currentValue,health.effectiveMax);}catch{}
   const currentDay=currentAnimalDay(),lastAgeUpdateAt=state.lastAgeUpdateAt>=0?state.lastAgeUpdateAt:currentDay,elapsedAgeDays=Math.max(0,currentDay-lastAgeUpdateAt);
  state.lastAgeUpdateAt=currentDay;
@@ -1498,6 +1498,7 @@ async function animalInteract(player,entity){
  if(!player||!entity)return;
  const profile=ANIMAL_PROFILES[entity.typeId];if(!profile)return;
  let state=animalState(entity);
+  if(!state){player.sendMessage("§e動物データを読み込めないため、状態を保護しています。");return;}
  if(state.sex==="unknown"){state.sex=profile.fixedSex??(Math.random()<0.5?"male":"female");saveAnimal(entity,state);}
  const held=inv(player)?.getItem(player.selectedSlotIndex);
  if(!held){
