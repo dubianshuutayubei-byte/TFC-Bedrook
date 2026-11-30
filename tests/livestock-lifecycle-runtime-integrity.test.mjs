@@ -138,6 +138,15 @@ test("birth delivery requires juvenile events for both new and recovered offspri
  assert.match(section,/\}else\{\s*\/\/ A token-matched entity may have survived an interrupted spawn\/event\/state write\.[\s\S]*?try\{baby\.triggerEvent\(birthEvent\);\}catch\(error\)\{throw new Error\("existing offspring juvenile repair failed; delivery deferred:/);
 });
  
+test("legacy pregnancy recovery uses a deterministic single offspring instead of rerolling litter size",()=>{
+ const from=runtime.indexOf("if(profile.customBreeding&&state.pregnancyDays>0){");
+ const to=runtime.indexOf('if(state.lifeStage==="juvenile"',from);
+ const birth=runtime.slice(from,to);
+ assert.match(birth,/if\(state\.birthsRemaining===0\)\{state\.birthsRemaining=1;state\.birthsTotal=1;/);
+ assert.doesNotMatch(birth,/birthsRemaining=getOffspringCount\(profile\)/);
+ assert.doesNotMatch(birth,/birthsTotal\|\|getOffspringCount\(profile\)/);
+});
+
 test("birth delivery defers when parent birth counters cannot be persisted",()=>{
  const start=runtime.indexOf("if(profile.customBreeding&&state.pregnancyDays>0)");
  const end=runtime.indexOf("if(state.lifeStage===\"juvenile\"",start);
