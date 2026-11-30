@@ -88,3 +88,8 @@ test("all four official TFC wool-producing mammals are connected, including Bact
 test("nest-box egg fertilization excludes dead, unhealthy, and expired livestock",()=>{
  assert.match(runtime,/if\(!state\.isAlive\|\|state\.health<=0\|\|state\.lifeStage!=="adult"\|\|state\.ageDays<\(profile\?\.adultAgeDays\?\?0\)\|\|state\.familiarity<30\|\|\(state\.oldDay>=0&&currentTime>state\.oldDay\)\|\|lastFedAt<0\|\|currentTime-lastFedAt>1\)continue;/);
 });
+
+test("unknown animal sex is not exposed or used until its initialization is persisted",()=>{
+ assert.match(runtime,/if\\(state\\.sex==="unknown"\\)[\\s\\S]*?if\\(!saveAnimal\\(entity,state\\)\\)[\\s\\S]*?return;/);
+ assert.match(runtime,/state\\.sex==="female"\\?"メス":state\\.sex==="male"\\?"オス":"未確定"/);
+});
