@@ -1367,14 +1367,14 @@ function runFaunaPredatorPreyInteraction(entity,profile,state,currentDay,nearbyS
     const predationState={...state,hunger:Math.max(0,state.hunger-18)};
     if(!saveAnimal(entity,predationState)){console.warn("[TFC-Bedrook] predation deferred: hunter state save failed");return state;}
     state=predationState;
-    const damaged=target.applyDamage(3);
-    if(damaged){
-     try{entity.setDynamicProperty("tfc:ecology_action_at",now);}catch(error){console.warn("[TFC-Bedrook] predation cooldown unavailable:",error);}
-     return state;
-    }
-    if(!saveAnimal(entity,previousState))console.warn("[TFC-Bedrook] predation rollback deferred: hunter state restore failed");
+    target.applyDamage(3);
+    try{entity.setDynamicProperty("tfc:ecology_action_at",now);}catch(error){console.warn("[TFC-Bedrook] predation cooldown unavailable:",error);}
+    return state;
+   }catch(error){
+    if(state!==previousState&&!saveAnimal(entity,previousState))console.warn("[TFC-Bedrook] predation rollback deferred: hunter state restore failed");
     state=previousState;
-   }catch(error){console.warn("[TFC-Bedrook] fauna predation skipped:",species,prey,error);}
+    console.warn("[TFC-Bedrook] fauna predation skipped:",species,prey,error);
+   }
   }
  }
  // Prey use a brief knockback when a listed predator is close; throttled per entity.
@@ -1476,7 +1476,7 @@ function animalTick(entity){
   }
  }
  if(state.lifeStage==="juvenile"&&profile.adultAgeDays!=null&&state.ageDays>=profile.adultAgeDays){const growthEvent=entity.typeId.startsWith("tfc:")?"tfc:grow_up":"minecraft:ageable_grow_up";try{entity.triggerEvent(growthEvent);state.lifeStage="adult";}catch(error){console.warn("[TFC-Bedrook] fauna growth event failed:",error);}}
- if(state.sex==="unknown")state.sex=profile.fixedSex??(Math.random()<0.5?"male":"female");
+ if(state.sex==="unknown"){const originalState=state;state={...state,sex:profile.fixedSex??(Math.random()<0.5?"male":"female")};if(!saveAnimal(entity,state)){state=originalState;return;}}
  state=layAnimalEgg(entity,state,profile,currentDay);
  const breedingDay=world.getDay(),breedingTime=currentAnimalDay();
  if(profile.customBreeding&&state.sex==="female"&&state.ageDays>=profile.adultAgeDays&&state.familiarity>=profile.requiredFamiliarity&&state.pregnancyDays<=0&&!state.fertilized){
@@ -1542,7 +1542,7 @@ async function animalInteract(player,entity){
  const profile=ANIMAL_PROFILES[entity.typeId];if(!profile)return;
  let state=animalState(entity);
   if(!state){player.sendMessage("§e動物データを読み込めないため、状態を保護しています。");return;}
- if(state.sex==="unknown"){state.sex=profile.fixedSex??(Math.random()<0.5?"male":"female");saveAnimal(entity,state);}
+ if(state.sex==="unknown"){const originalState=state;state={...state,sex:profile.fixedSex??(Math.random()<0.5?"male":"female")};if(!saveAnimal(entity,state)){state=originalState;player.sendMessage("§e性別データを保存できないため、操作を延期しました。");return;}}
  const held=inv(player)?.getItem(player.selectedSlotIndex);
  if(!held){
   const names=Object.fromEntries(Object.entries(ANIMAL_PROFILES).map(([id,p])=>[id,p.displayName]));
