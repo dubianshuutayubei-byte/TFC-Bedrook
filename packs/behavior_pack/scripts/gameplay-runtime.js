@@ -2046,9 +2046,10 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    if(profile?.twoBlock){const otherLocation={x:event.block.location.x,y:event.block.location.y+(part==="upper"?-1:1),z:event.block.location.z};const other=player.dimension.getBlock(otherLocation);if(other?.typeId==="tfc:crop"&&other.permutation.getState("tfc:crop_type")===cropType)other.setType("minecraft:air");}
    if(profile&&part!=="upper"&&canHarvestCrop(profile,age)){
     const quality=Number(readWorldState(posKey(event.block,"crop_quality"),1));
-    const amount=calculateCropYield(cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
+    const pickable=profile.pickable===true;
+    const amount=calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
     player.dimension.spawnItem(new ItemStack(profile.harvest,amount),event.block.location);
-    player.dimension.spawnItem(new ItemStack(profile.seed,1),event.block.location);
+    if(!pickable)player.dimension.spawnItem(new ItemStack(profile.seed,1),event.block.location);
    }
   }
   const seeds=WILD_SEED_DROPS[brokenId];
