@@ -312,3 +312,13 @@ test("unreadable animal state is deferred instead of resetting lifecycle data",(
  assert.match(tick,/if\(!state\.isAlive\)\{if\(!saveAnimal\(entity,state\)\)return;try\{entity\.remove\(\);\}/);
  assert.match(runtime,/if\(!state\)\{player\.sendMessage\("§e動物データを読み込めないため、状態を保護しています。"\);return;\}/);
 });
+
+test("dropped animal food is persisted before the item entity is consumed",()=>{
+ const start=runtime.indexOf("function consumeDroppedAnimalFood");
+ const end=runtime.indexOf("function findNearbyNestBox",start);
+ const pickup=runtime.slice(start,end);
+ const save=pickup.indexOf("saveAnimal(entity,fedState)");
+ const kill=pickup.indexOf("dropped.kill()");
+ assert.ok(save>=0&&kill>save,"animal feeding state must be saved before dropped food is removed");
+ assert.match(pickup,/if\(!saveAnimal\(entity,fedState\)\)\{try\{remainder\?\.remove\(\);\}catch\{\}return state;\}/);
+});
