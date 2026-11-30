@@ -10,7 +10,9 @@ export function createNestBoxState(input={}){
     fertilized:Boolean(egg.fertilized),
     hatchReady:Boolean(egg.hatchReady)
   })): [];
-  const laidEggIds=Array.isArray(input.laidEggIds)?input.laidEggIds.map(id=>String(id)).filter(Boolean).slice(-256):[];
+  const priorIds=Array.isArray(input.laidEggIds)?input.laidEggIds.map(id=>String(id)).filter(Boolean):[];
+  // Active egg IDs must remain in the dedupe window even when legacy data contains duplicates.
+  const laidEggIds=[...new Set([...priorIds,...eggs.map(egg=>egg.id)])].slice(-256);
   return {eggs,laidEggIds};
 }
 
