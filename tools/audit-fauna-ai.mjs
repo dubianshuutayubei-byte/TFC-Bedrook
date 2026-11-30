@@ -89,6 +89,11 @@ function main() {
   }
   process.stdout.write("TFC fauna AI coverage: " + audit.total + " species (" + audit.sourceVersion + ")\n");
   for (const [name, value] of Object.entries(audit.summary)) process.stdout.write(name.padEnd(30) + value + "/" + audit.total + "\n");
+  process.stdout.write("\nCoverage by archetype:\n");
+  process.stdout.write("group".padEnd(16) + "species".padStart(8) + "diet".padStart(7) + "predator".padStart(11) + "social".padStart(9) + "forage".padStart(9) + "\n");
+  for (const row of audit.archetypes) {
+    process.stdout.write(row.group.padEnd(16) + String(row.speciesCount).padStart(8) + String(row.dietData).padStart(7) + String(row.predatorProfiles).padStart(11) + String(row.socialCohesion).padStart(9) + String(row.groundForage).padStart(9) + "\n");
+  }
   process.stdout.write("\nSpecies without any recorded species-level behavior data:\n");
   const gaps = audit.species.filter((x) => x.dietItemCount === 0 && x.preySpeciesCount === 0 && x.predatorSpeciesCount === 0 && !x.socialCohesion && !x.groundForage);
   process.stdout.write(gaps.map((x) => x.id).join(", ") + "\n");
