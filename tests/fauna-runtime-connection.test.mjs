@@ -287,11 +287,10 @@ test("native dolphin turtle frog and squid are included in both lifecycle and sh
  assert.ok(runtime.includes('families:["fish"]'),"native fish family snapshot must remain");
 });
 
-test("both breeding partners consume one breeding use when pregnancy begins",()=>{
+test("TFC livestock breeding use is charged to the male partner only",()=>{
  const start=runtime.indexOf("if(profile.customBreeding&&state.sex===\"female\"");
  const end=runtime.indexOf("\n  }",start);
  const section=runtime.slice(start,end);
- assert.match(section,/femaleUse=recordBreedingUse\(started\.animal,breedingTime/);
+ assert.doesNotMatch(section,/recordBreedingUse\(started\.animal/);
  assert.match(section,/updatedPartner=recordBreedingUse\(other,breedingTime/);
- assert.match(section,/state=femaleUse/);
 });
