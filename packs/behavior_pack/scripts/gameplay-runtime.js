@@ -847,7 +847,7 @@ async function composterStation(player,block){
   const result=addCompostInput(state,held.typeId,{itemRotten,nowTick:now});
   if(!result.accepted){player.sendMessage(result.reason==="full"?"§eその素材は既に最大量です。":"§c腐敗したコンポスターには追加投入できません。");return;}
   if(!take(player,held.typeId,1)){player.sendMessage("§c素材を取り出せませんでした。");return;}
-  if(!writeWorldState(key,result.state)){give(player,held.typeId,1);player.sendMessage("§c状態保存に失敗したため素材を返却しました。");return;}
+  if(!writeWorldState(key,result.state)){const refunded=give(player,held.typeId,1);player.sendMessage(refunded?"§c状態保存に失敗したため素材を返却しました。":"§c状態保存と素材返却に失敗しました。管理者に報告してください。");return;}
   syncComposterBlockState(block,result.state);
   player.sendMessage(input.type==="poison"?"§c有害素材が混入し、堆肥が腐敗しました。":"§a素材を投入しました。緑 "+result.state.green+"/16・茶 "+result.state.brown+"/16");
   return;
