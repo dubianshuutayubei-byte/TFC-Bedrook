@@ -47,9 +47,9 @@ export function takeHatchReadyEggs(input){
   return {state,hatched};
 }
 
-/** Remove one non-hatching egg for food collection. */
+/** Remove one unfertilized egg for food collection; fertilized eggs are reserved for incubation. */
 export function takeNestBoxEgg(input,eggId){
-  const state=createNestBoxState(input),index=state.eggs.findIndex(egg=>egg.id===eggId);
+  const state=createNestBoxState(input),index=state.eggs.findIndex(egg=>egg.id===eggId&&!egg.fertilized);
   if(index<0)return {state,egg:null};
   const [egg]=state.eggs.splice(index,1);
   return {state,egg};
