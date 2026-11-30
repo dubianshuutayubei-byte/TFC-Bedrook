@@ -106,3 +106,23 @@ test("edible crop harvest items connect to the TFC nutrition and freshness compo
  }
  assert.ok(runtime.includes('registerCustomComponent("tfc:consume_food"'));
 });
+
+
+test("every edible crop harvest has valid nutrition metadata and an active freshness decay profile",()=>{
+ const decayMatch=runtime.match(/const FOOD_DECAY_PROFILES=(\\{[^;]+\\});/);
+ assert.ok(decayMatch,"runtime food decay profiles must be declared");
+ const decayProfiles=JSON.parse(decayMatch[1]);
+ const categories=new Set(["grain","fruit","vegetables","protein","dairy"]);
+ for(const [cropType,profile] of Object.entries(CROP_PROFILES)){
+  const file=join(root,"packs/behavior_pack/items",profile.harvest.slice("tfc:".length).replaceAll("/","_")+".json");
+  const components=JSON.parse(readFileSync(file,"utf8"))["minecraft:item"]?.components??{};
+  if(!components["minecraft:food"])continue;
+  const food=components["tfc:consume_food"];
+  assert.ok(food,cropType+" edible harvest must have TFC nutrition metadata");
+  assert.equal(food.itemId,profile.harvest,cropType+" nutrition itemId must match harvest output");
+  assert.ok(categories.has(food.category),cropType+" must use a supported nutrition category");
+  assert.ok(Number.isFinite(food.nutrition)&&food.nutrition>0,cropType+" must have positive nutrition");
+  assert.ok(Number.isFinite(food.hydration)&&food.hydration>=0,cropType+" must have valid hydration");
+  assert.ok(Number.isFinite(decayProfiles[profile.harvest])&&decayProfiles[profile.harvest]>=0,cropType+" edible harvest must have an active freshness decay profile");
+ }
+});
