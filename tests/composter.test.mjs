@@ -69,3 +69,11 @@ test("composter runtime does not report output success before a drop entity exis
  assert.ok(start>=0&&success>start);
  assert.ok(runtime.indexOf("if(!dropped)",start)<success);
 });
+
+
+test("composter input refund failure is reported instead of claiming success",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ assert.match(runtime,/if\(!writeWorldState\(key,result\.state\)\)\{const refunded=give\(player,held\.typeId,1\)/);
+ assert.match(runtime,/状態保存に失敗したため素材を返却しました/);
+ assert.match(runtime,/状態保存と素材返却に失敗しました/);
+});
