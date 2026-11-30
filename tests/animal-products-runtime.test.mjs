@@ -93,3 +93,8 @@ test("unknown animal sex is not exposed or used until its initialization is pers
  assert.ok(runtime.includes('if(state.sex==="unknown"){const originalState=state;state={...state,sex:profile.fixedSex??(Math.random()<0.5?"male":"female")};if(!saveAnimal(entity,state))'));
  assert.ok(runtime.includes('state.sex==="female"?"メス":state.sex==="male"?"オス":"未確定"'));
 });
+
+test("dead animals cannot be sheared or interacted with for care",()=>{
+ assert.match(runtime,/const state=animalState\(entity\);if\(!state\)return;if\(!state\.isAlive\)\{player\.sendMessage\("§e死亡した動物からは羊毛を採取できません。"/);
+ assert.match(runtime,/if\(!state\.isAlive\)\{player\.sendMessage\("§e死亡した動物には操作できません。"/);
+});
