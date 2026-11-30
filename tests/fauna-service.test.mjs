@@ -538,3 +538,13 @@ test("legacy animals with a positive last product day retain their cooldown",()=
  assert.equal(canProduce(legacy,{currentDay:10,cooldownDays:2}),false);
  assert.equal(canProduce(legacy,{currentDay:12,cooldownDays:2}),true);
 });
+
+test("health loss integrates only the time spent above the needs stress threshold",()=>{
+ const animal=advanceAnimalNeeds({species:"deer",hunger:0,thirst:0,health:100},10,{hungerPerDay:8,thirstPerDay:0,healthLossPerDay:2});
+ assert.equal(animal.hunger,80);
+ assert.equal(animal.health,99.9375);
+});
+test("needs stress integration handles already-critical and capped needs",()=>{
+ const animal=advanceAnimalNeeds({species:"deer",hunger:100,thirst:100,health:100},2,{hungerPerDay:8,thirstPerDay:12,healthLossPerDay:2});
+ assert.equal(animal.health,96);
+});
