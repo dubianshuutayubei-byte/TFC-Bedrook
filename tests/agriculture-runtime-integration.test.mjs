@@ -231,7 +231,14 @@ test("every runtime fertilizer has a matching registered item and valid NPK valu
  const objectStart=runtime.indexOf("{",start);
  const objectEnd=runtime.indexOf("});",objectStart);
  assert.ok(start>=0&&objectStart>start&&objectEnd>objectStart,"fertilizer profiles must be declared");
- const fertilizers=JSON.parse(runtime.slice(objectStart,objectEnd+1));
+ const fertilizers={};
+ const profilePattern=/"(minecraft|tfc):([^"]+)":\\{name:"([^"]+)",nutrients:\\{([^}]+)\\}\\}/g;
+ for(const match of runtime.slice(objectStart,objectEnd+1).matchAll(profilePattern)){
+  const itemId=match[1]+":"+match[2],nutrients={};
+  for(const nutrientMatch of match[4].matchAll(/([a-z]+):(-?\\d+(?:\\.\\d+)?)/g))nutrients[nutrientMatch[1]]=Number(nutrientMatch[2]);
+  fertilizers[itemId]={name:match[3],nutrients};
+ }
+ assert.ok(Object.keys(fertilizers).length>0,"fertilizer table must contain profiles");
  for(const [itemId,profile] of Object.entries(fertilizers)){
   if(itemId.startsWith("tfc:")){
    const file=itemId.slice("tfc:".length).replaceAll("/","_")+".json";
@@ -250,7 +257,8 @@ test("every runtime fertilizer has a matching registered item and valid NPK valu
 });
 
 test("compost output, fertilizer use and soil NPK updates form one connected path",()=>{
- assert.ok(runtime.includes('itemId: current.ready ? "tfc:compost"'));
+ assert.ok(runtime.includes("extractComposterOutput(state)"));
+ assert.ok(runtime.includes('output.itemId==="tfc:compost"'));
  assert.ok(runtime.includes('"tfc:compost":{name:"堆肥",nutrients:{nitrogen:20,potassium:20}}'));
  assert.ok(runtime.includes("const nextSoil=applyFertilizer(soil,fertilizer.nutrients)"));
  assert.ok(runtime.includes("writeWorldState(soilKey(block),nextSoil)"));
