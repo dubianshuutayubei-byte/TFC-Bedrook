@@ -560,3 +560,20 @@ test("animal lifecycle state survives JSON save/load normalization without losin
  assert.equal(dead.lifeStage,"dead");
  assert.equal(dead.deathReason,"needs_depletion");
 });
+
+test("terminally dead animals cannot recover health, consume care, or have needs rewritten",()=>{
+ const dead={species:"cow",sex:"female",ageDays:200,lifeStage:"dead",isAlive:false,deathReason:"needs_depletion",health:0,hunger:100,thirst:100,familiarity:20,lastFedDay:10,lastFedAt:10};
+ for(const result of [
+  feedAnimal(dead,20,50,{currentDay:20,currentTime:20}),
+  waterAnimal(dead,50),
+  grazeAnimal(dead,{hungerReduction:50,thirstReduction:50,currentTime:20}),
+  syncAnimalHealth(dead,10,10)
+ ]){
+  assert.equal(result.isAlive,false);
+  assert.equal(result.deathReason,"needs_depletion");
+  assert.equal(result.health,0);
+  assert.equal(result.hunger,100);
+  assert.equal(result.thirst,100);
+  assert.equal(result.lastFedAt,10);
+ }
+});
