@@ -78,3 +78,22 @@ test("mature lower crop blocks drop quality-scaled harvests and return their mat
  assert.ok(runtime.includes("new ItemStack(profile.harvest,amount)"));
  assert.ok(runtime.includes("new ItemStack(profile.seed,1)"));
 });
+
+test("every crop seed and harvest output resolves to an exact registered item definition",()=>{
+ const itemRoot=join(root,"packs/behavior_pack/items");
+ for(const [cropType,profile] of Object.entries(CROP_PROFILES)){
+  for(const field of ["seed","harvest"]){
+   const id=profile[field];
+   assert.equal(typeof id,"string",cropType+"."+field+" must be an item ID");
+   const file=join(itemRoot,id.slice("tfc:".length).replaceAll("/","_")+".json");
+   assert.ok(existsSync(file),cropType+"."+field+" item file must exist: "+id);
+   const item=JSON.parse(readFileSync(file,"utf8"))["minecraft:item"];
+   assert.equal(item?.description?.identifier,id,cropType+"."+field+" must declare exact ID");
+  }
+ }
+});
+
+test("runtime crop profiles and packaged crop data remain identical",()=>{
+ const packaged=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/crops.json"),"utf8"));
+ assert.deepEqual(packaged,CROP_PROFILES);
+});
