@@ -288,9 +288,9 @@ function trackFoodContainer(block){
   const location={x:Math.floor(block.location.x),y:Math.floor(block.location.y),z:Math.floor(block.location.z)};
   const dimensionId=normalizeDimensionId(block.dimension.id),key=dimensionId+":"+location.x+","+location.y+","+location.z;
   if(trackedFoodContainers.has(key))return;
+  if(trackedFoodContainers.size>=128){console.warn("[TFC-Bedrook] tracked food container limit reached; existing records preserved");return;}
   trackedFoodContainers.set(key,{dimensionId,location});
   trackedFoodContainersDirty=true;
-  while(trackedFoodContainers.size>128)trackedFoodContainers.delete(trackedFoodContainers.keys().next().value);
   saveTrackedFoodContainers();
  }catch{}
 }
@@ -1453,15 +1453,15 @@ function recoverPendingBreedingTransaction(entity){
  if(raw===undefined||raw===null||raw==="")return true;
  let journal;
  try{journal=JSON.parse(String(raw));}catch(error){console.warn("[TFC-Bedrook] invalid breeding journal; preserving entity state:",error);return false;}
- if(!journal||journal.version!==1||typeof journal.partnerId!=="string"||!journal.femaleState||!journal.partnerState)return false;
+ if(!journal||journal.version!==1||typeof journal.partnerId!=="string"||typeof journal.partnerTypeId!=="string"||!journal.femaleState||!journal.partnerState)return false;
  let partner;
- try{partner=entity.dimension.getEntities().find(candidate=>candidate.id===journal.partnerId)??null;}catch(error){console.warn("[TFC-Bedrook] breeding partner recovery scan deferred:",error);return false;}
+ try{partner=entity.dimension.getEntities({type:journal.partnerTypeId}).find(candidate=>candidate.id===journal.partnerId)??null;}catch(error){console.warn("[TFC-Bedrook] breeding partner recovery query deferred:",error);return false;}
  if(!partner)return false;
  if(!saveAnimal(partner,journal.partnerState)||!saveAnimal(entity,journal.femaleState))return false;
  try{entity.setDynamicProperty("tfc:breeding_transaction","");return true;}catch(error){console.warn("[TFC-Bedrook] breeding journal cleanup deferred:",error);return false;}
 }
 function commitBreedingTransaction(female,male,femaleState,maleState){
- const journal={version:1,partnerId:String(male.id),femaleState,partnerState:maleState};
+ const journal={version:1,partnerId:String(male.id),partnerTypeId:String(male.typeId),femaleState,partnerState:maleState};
  try{female.setDynamicProperty("tfc:breeding_transaction",JSON.stringify(journal));}catch(error){console.warn("[TFC-Bedrook] breeding journal save failed:",error);return false;}
  if(!saveAnimal(male,maleState)||!saveAnimal(female,femaleState))return false;
  try{female.setDynamicProperty("tfc:breeding_transaction","");return true;}catch(error){console.warn("[TFC-Bedrook] breeding journal cleanup deferred:",error);return false;}
@@ -1482,7 +1482,12 @@ function consumeDroppedAnimalFood(entity,profile,state){
    const fedState=grazeAnimal(state,{hungerReduction:35,thirstReduction:3,currentTime:currentAnimalDay()});
    // Save the feeding benefit before consuming the dropped stack.
    if(!saveAnimal(entity,fedState)){try{remainder?.remove();}catch{}return state;}
-   try{dropped.kill();}catch(error){console.warn("[TFC-Bedrook] animal feed removal deferred:",error);}
+   try{dropped.kill();}catch(error){
+    try{remainder?.remove();}catch(rollbackError){console.warn("[TFC-Bedrook] animal feed remainder rollback failed:",rollbackError);}
+    if(!saveAnimal(entity,state))console.warn("[TFC-Bedrook] animal feed rollback failed: dropped item removal was uncertain");
+    console.warn("[TFC-Bedrook] animal feed removal failed; feeding benefit rolled back:",error);
+    return state;
+   }
    return fedState;
   }
  }catch(error){console.warn("[TFC-Bedrook] animal food pickup failed:",error);}
@@ -1511,7 +1516,7 @@ function layAnimalEgg(entity,state,profile,currentDay){
  // Tie the egg token to the last committed lay. If the nest write succeeds
  // but the animal-state save is interrupted, retries keep the same token even
  // after a world-day boundary; committing lastEggAt naturally advances it.
- const eggId="hen-"+String(entity.id).replace(/[^a-zA-Z0-9_-]/g,"").slice(-20)+"-"+String(state.lastEggAt);
+ const eggId="hen-"+encodeURIComponent(String(entity.id))+"-"+String(state.lastEggAt);
  const added=addNestBoxEgg(stored,{id:eggId,species:profile.eggSpecies,laidAtDay:currentDay,fertilized:nearbyBreedingPair(nest,entity.typeId),hatchDays:profile.hatchDays??8});
  if(!added.added){if(added.reason==="duplicate_egg_id"&&(stored.laidEggIds?.includes(eggId)||stored.eggs?.some(egg=>egg.id===eggId)))return recordEggLaid(state,currentDay,eggUseOptions);return state;}
  const next={...stored,eggs:added.state.eggs,lastUpdateDay:currentDay};
