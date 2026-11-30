@@ -42,7 +42,9 @@ test("flour can be mixed with a filled vessel to make dough and return the vesse
  assert.match(runtime,/registerCustomComponent\("tfc:mix_dough"/);
  assert.match(runtime,/function mixDough\(player\)/);
  assert.match(runtime,/take\(player,"tfc:water_vessel",1\)/);
- assert.match(runtime,/give\(player,"tfc:dough",1\);give\(player,"tfc:fired_vessel",1\)/);
+ const mixStart=runtime.indexOf("function mixDough(player)");
+ assert.ok(runtime.indexOf('give(player,"tfc:dough",1)',mixStart)<runtime.indexOf('take(player,"tfc:flour",1)',mixStart),"dough must be deliverable before ingredients are consumed");
+ assert.match(runtime,/give\(player,"tfc:fired_vessel",1\)/);
 });
 
 test("dough is baked into bread and bread is a tracked food",()=>{
