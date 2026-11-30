@@ -110,4 +110,6 @@ test("existing token-matched offspring has its animal state repaired before pare
  const section=runtime.slice(from,to);
  assert.match(section,/const restoredBabyState=animalState\(baby\);if\(!restoredBabyState\)throw new Error\("offspring state unreadable; delivery deferred"\);saveAnimal\(baby,restoredBabyState\)/);
  assert.ok(section.indexOf("saveAnimal(baby,restoredBabyState)")>section.indexOf("if(!baby)"));
+ assert.match(section,/if\(!saveAnimal\(baby,createAnimalOffspringState\(state,offspringSpecies,offspringSex,currentDay\)\)\)\{try\{baby\.remove\(\)\}/);
+ assert.match(section,/if\(!saveAnimal\(baby,restoredBabyState\)\)throw new Error/);
 });
