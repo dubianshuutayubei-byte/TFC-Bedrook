@@ -33,7 +33,7 @@ test("crop profiles use TFC Field Guide temperature and hydration ranges",()=>{
 test("crop harvest yield is based on accumulated nutrient quality",()=>{
  assert.match(runtime,/calculateCropYield\(cropType==="potato"\?2:3,quality\)/);
  assert.match(runtime,/accumulateCropYieldQuality\(/);
- assert.match(runtime,/writeWorldState\(posKey\(top,"crop_quality"\),1\)/);
+ assert.ok(runtime.includes('["crop_quality",1]'));
 });
 
 test("maize requires two blocks of space, grows an upper segment and harvests from either segment",()=>{
