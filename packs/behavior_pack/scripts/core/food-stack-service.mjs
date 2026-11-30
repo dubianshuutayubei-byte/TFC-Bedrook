@@ -20,12 +20,17 @@ export function readStackFreshness(lore=[]){
  if(!marker)return{freshness:100,lastTick:undefined};
  const match=marker.slice(MARKER_PREFIX.length).match(/^(\d+(?:\.\d+)?):(\d+)$/);
  if(!match)return{freshness:100,lastTick:undefined};
- return{freshness:Math.min(100,Math.max(0,Number(match[1]))),lastTick:Math.max(0,Number(match[2]))};
+ const freshness=Number(match[1]),lastTick=Number(match[2]);
+ if(!Number.isFinite(freshness)||!Number.isFinite(lastTick))return{freshness:100,lastTick:undefined};
+ return{freshness:Math.min(100,Math.max(0,freshness)),lastTick:Math.max(0,lastTick)};
 }
 
 export function writeStackFreshness(lore=[],freshness=100,lastTick=0){
  const base=(Array.isArray(lore)?lore:[]).filter(line=>typeof line==="string"&&!line.startsWith(MARKER_PREFIX)&&!line.startsWith(VISIBLE_PREFIX));
- return [...base, VISIBLE_PREFIX+Math.round(Math.min(100,Math.max(0,Number(freshness)||0)))+"%", MARKER_PREFIX+Math.min(100,Math.max(0,Number(freshness)||0))+":"+Math.max(0,Math.floor(Number(lastTick)||0))];
+ const rawFreshness=Number(freshness),rawTick=Number(lastTick);
+ const safeFreshness=Number.isFinite(rawFreshness)?Math.min(100,Math.max(0,rawFreshness)):100;
+ const safeTick=Number.isFinite(rawTick)?Math.max(0,Math.floor(rawTick)):0;
+ return [...base, VISIBLE_PREFIX+Math.round(safeFreshness)+"%", MARKER_PREFIX+safeFreshness+":"+safeTick];
 }
 
 export function advanceStackFreshness(lore,nowTick,environment={}){
@@ -44,7 +49,7 @@ export function copyStackFreshnessForSplit(lore,nowTick,environment={}){
 }
 /** Reconcile compatible stacks without allowing freshness to be reset by merging. */
 export function mergeStackFreshness(loreA,amountA,loreB,amountB,nowTick,environment={}){
- if(!Number.isInteger(amountA)||amountA<1||!Number.isInteger(amountB)||amountB<1)return{ok:false,reason:"invalid_amount"};
+ if(!Number.isSafeInteger(amountA)||amountA<1||!Number.isSafeInteger(amountB)||amountB<1)return{ok:false,reason:"invalid_amount"};
  if(readStackPreservation(loreA)!==readStackPreservation(loreB))return{ok:false,reason:"different_preservation"};
  const first=advanceStackFreshness(loreA,nowTick,environment),second=advanceStackFreshness(loreB,nowTick,environment);
  const freshness=(first.food.freshness*amountA+second.food.freshness*amountB)/(amountA+amountB);
