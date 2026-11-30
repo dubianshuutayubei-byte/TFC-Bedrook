@@ -8,6 +8,9 @@ test("fauna AI audit reports the complete official roster without claiming full 
   assert.equal(audit.summary.runtimeTracked, 78);
   assert.equal(audit.summary.customEntities, 56);
   assert.equal(audit.species.length, 78);
+  assert.equal(audit.archetypes.reduce((sum, entry) => sum + entry.speciesCount, 0), 78);
+  assert.ok(audit.archetypes.every((entry) => entry.anySpeciesBehaviorData <= entry.speciesCount));
+  assert.ok(audit.archetypes.some((entry) => entry.group === "aquatic"));
   assert.ok(audit.species.every((entry) => Array.isArray(entry.capabilities)));
   assert.ok(audit.species.every((entry) => typeof entry.entityBehaviorComponentCount === "number"));
 });
