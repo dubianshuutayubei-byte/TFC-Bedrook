@@ -1498,10 +1498,11 @@ function shearAnimal(player,entity){
  const remaining=cooldown-(currentDay-state.lastProductAt);
  if(state.hasProduced&&remaining>0){player.sendMessage("§e羊毛が再生するまであと"+remaining.toFixed(1)+"日です。");return;}
  if(!canProduce(state,{requiredFamiliarity:minimumFamiliarity,cooldownDays:cooldown,currentDay,minimumAgeDays:profile.adultAgeDays??0,minimumHealth:0,maximumHunger:100,maximumThirst:100,maxUses:profile.maxUses??Infinity})){player.sendMessage("§e今は羊毛を採取できません。");return;}
- if(!damageSelectedTool(player)){player.sendMessage("§cハサミを使用できません。");return;}
  const amount=state.familiarity>99?2:1;
+ const productState=recordProduct(state,currentDay,{maxUses:profile.maxUses??Infinity,oldDayDelay:1+Math.floor(Math.random()*5)});
+ if(!saveAnimal(entity,productState)){player.sendMessage("§e動物データを保存できないため、羊毛の採取を延期しました。");return;}
+ if(!damageSelectedTool(player)){saveAnimal(entity,state);player.sendMessage("§cハサミを使用できません。採取状態を元に戻しました。");return;}
  give(player,"tfc:wool",amount);
- saveAnimal(entity,recordProduct(state,currentDay,{maxUses:profile.maxUses??Infinity,oldDayDelay:1+Math.floor(Math.random()*5)}));
  player.sendMessage("§a羊毛を"+amount+"個採取しました。");
 }
 async function animalInteract(player,entity){
@@ -1532,8 +1533,9 @@ async function animalInteract(player,entity){
   if(state.health<40||state.hunger>60||state.thirst>60){player.sendMessage("§e乳畜の健康・空腹・渇きを回復させてください。");return;}
   if(!canProduce(state,{requiredFamiliarity:minimumFamiliarity,cooldownDays:cooldown,currentDay,requiredSex:"female",minimumAgeDays:profile.adultAgeDays,minimumHealth:40,maximumHunger:60,maximumThirst:60,maxUses:profile.maxUses??Infinity})){player.sendMessage("§e今は乳を採取できません。");return;}
   if(!take(player,"minecraft:glass_bottle",1)){player.sendMessage("§c空き瓶を取り出せません。");return;}
+  const productState=recordProduct(state,currentDay,{maxUses:profile.maxUses??Infinity,oldDayDelay:1+Math.floor(Math.random()*5)});
+  if(!saveAnimal(entity,productState)){give(player,"minecraft:glass_bottle",1);player.sendMessage("§e動物データを保存できないため、乳の採取を延期しました。空き瓶を返却しました。");return;}
   give(player,"tfc:milk_bottle",1);
-  saveAnimal(entity,recordProduct(state,currentDay,{maxUses:profile.maxUses??Infinity,oldDayDelay:1+Math.floor(Math.random()*5)}));
   player.sendMessage("§a乳を採取しました。");
   return;
  }
