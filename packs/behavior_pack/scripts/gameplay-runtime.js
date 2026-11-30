@@ -1335,7 +1335,7 @@ function layAnimalEgg(entity,state,profile,currentDay){
  // after a world-day boundary; committing lastEggAt naturally advances it.
  const eggId="hen-"+String(entity.id).replace(/[^a-zA-Z0-9_-]/g,"").slice(-20)+"-"+String(state.lastEggAt);
  const added=addNestBoxEgg(stored,{id:eggId,species:profile.eggSpecies,laidAtDay:currentDay,fertilized:nearbyBreedingPair(nest,entity.typeId),hatchDays:profile.hatchDays??8});
- if(!added.added){if(added.reason==="duplicate_egg_id"&&stored.eggs?.some(egg=>egg.id===eggId))return recordEggLaid(state,currentDay,eggUseOptions);return state;}
+ if(!added.added){if(added.reason==="duplicate_egg_id"&&(stored.laidEggIds?.includes(eggId)||stored.eggs?.some(egg=>egg.id===eggId)))return recordEggLaid(state,currentDay,eggUseOptions);return state;}
  const next={...stored,eggs:added.state.eggs,lastUpdateDay:currentDay};
  if(!writeWorldState(key,next))return state;
  return recordEggLaid(state,currentDay,eggUseOptions);
