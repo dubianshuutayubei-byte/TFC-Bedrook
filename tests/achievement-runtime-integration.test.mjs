@@ -276,3 +276,12 @@ test("eating spoiled food unlocks the official rotten-food achievement after foo
   assert.ok(runtime.includes('if(itemId==="tfc:spoiled_food")recordAchievement(p,"world.eat_rotten_food")'));
   assert.ok(runtime.indexOf('p.setDynamicProperty(STATE_KEY,serializePlayerState(result.playerState))') < runtime.indexOf('if(itemId==="tfc:spoiled_food")recordAchievement(p,"world.eat_rotten_food")'));
 });
+
+test("all-crops achievement remembers each official seed acquired over time", () => {
+  assert.ok(runtime.includes('const CROP_SEEDS_SEEN_KEY="tfc:crop_seeds_seen"'));
+  assert.ok(runtime.includes("function recordCropSeedCriteria(player,acquiredItemId=null)"));
+  assert.ok(runtime.includes('player.setDynamicProperty(CROP_SEEDS_SEEN_KEY,serialized)'));
+  assert.ok(runtime.includes('TFC_ALL_CROP_SEED_ITEMS.every(id=>seen.has(id))'));
+  assert.ok(runtime.includes('world.afterEvents.entityPickupItem.subscribe(event=>{const player=event.entity;if(player?.typeId==="minecraft:player")recordCropSeedCriteria(player,event.itemStack?.typeId??null);})'));
+  assert.ok(runtime.includes("recordCropSeedCriteria(player);"));
+});
