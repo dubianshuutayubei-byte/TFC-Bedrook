@@ -384,3 +384,10 @@ test("soil elapsed-time conversion uses 1000 game ticks per simulation hour",()=
 test("soil elapsed-time conversion never moves backwards",()=>{
   assert.equal(calculateElapsedSoilHours(5000,4000),0);
 });
+
+test("crop nutrient updates preserve the soil weather clock",()=>{
+ const source={hydration:64,nitrogen:70,phosphorus:55,potassium:45,lastUpdateGameTick:987654,soilType:"loam",fertilityClass:"mollisol",rainfallMultiplier:1.1};
+ const result=advanceCropNutrientCycle(source,{nutrientDemand:{nitrogen:80,phosphorus:40,potassium:30}},12,0.2,{nitrogen:0,phosphorus:0,potassium:0});
+ assert.equal(result.soil.lastUpdateGameTick,987654);
+ assert.equal(source.lastUpdateGameTick,987654);
+});
