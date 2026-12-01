@@ -28,6 +28,16 @@ test("pottery progress is recorded only after successful unfired-pottery deliver
   assert.ok(section.includes('give(player,"minecraft:clay_ball",choice.amount)'));
 });
 
+test("clay knapping path uses the official pottery advancement after successful delivery", () => {
+  const start = runtime.indexOf("async function knap(player)");
+  const end = runtime.indexOf("\nfunction soilKey(", start);
+  const section = runtime.slice(start, end);
+  const delivery = section.indexOf('if(!give(player,"tfc:clay_vessel",1))');
+  const unlock = section.indexOf('recordAchievement(player,"story.knap_clay")');
+  assert.ok(start >= 0 && end > start);
+  assert.ok(delivery >= 0 && unlock > delivery);
+});
+
 test("feeding progress is recorded only after animal state is saved", () => {
   const start = runtime.indexOf("async function animalInteract(player,entity)");
   const end = runtime.indexOf("\nfunction runFaunaSocialCohesion(", start);
