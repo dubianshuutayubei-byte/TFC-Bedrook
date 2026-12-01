@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 import {
   addCompostInput, advanceComposterState, calculateComposterReadyTicks,
   classifyCompostInput, createComposterState, extractComposterOutput, getComposterStage
@@ -76,6 +77,14 @@ test("compost tiers only expose items present in the Bedrock registry",()=>{
   assert.deepEqual(classifyCompostInput("tfc:jute_fiber"),{type:"brown",amount:4});
   assert.deepEqual(classifyCompostInput("tfc:red_bell_pepper"),{type:"none",amount:0});
   assert.deepEqual(classifyCompostInput("tfc:flower_cutting"),{type:"none",amount:0});
+});
+
+test("every crop harvest product matches its compost category, with papyrus excluded",()=>{
+  for(const [crop,profile] of Object.entries(CROP_PROFILES)){
+    const result=classifyCompostInput(profile.harvest);
+    if(crop==="papyrus")assert.deepEqual(result,{type:"none",amount:0},crop);
+    else assert.notEqual(result.type,"none",crop+" harvest must be compostable");
+  }
 });
 
 test("sugarcane harvest follows the official TFC vegetable compost tier",()=>{
