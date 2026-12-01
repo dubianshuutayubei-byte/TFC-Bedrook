@@ -72,6 +72,13 @@ test("crop journal replay restores all persistent crop simulation fields",()=>{
   ]) assert.ok(journal.includes(token),"missing journal replay field: "+token);
 });
 
+test("mature two-block crop journal restores a missing upper half without overwriting another block",()=>{
+ const journal=extract("applyCropTickJournal","cropTick");
+ assert.match(journal,/journal\\.createUpper\\|\\|\\(CROP_PROFILES\\[journal\\.cropType\\]\\.twoBlock&&journal\\.age>=2\\)/);
+ assert.match(journal,/if\\(!upperBlock\\.isAir\\)[\\s\\S]*?upperBlock\\.typeId!=="tfc:crop"/);
+ assert.match(journal,/if\\(upperBlock\\.isAir\\)upperBlock\\.setType\\("tfc:crop"\\)/);
+ assert.match(journal,/withState\\("tfc:part","upper"\\)/);
+});
 test("two-block crop upper half is created with the lower crop's current growth stage",()=>{
   const journal=extract("applyCropTickJournal","cropTick");
   assert.match(journal,/if\(journal\.createUpper\)/);
