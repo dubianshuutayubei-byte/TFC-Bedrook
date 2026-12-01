@@ -1,5 +1,6 @@
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-const finiteOr = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+const asRecord = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
+const finiteOr = (value, fallback) => { try { const number = Number(value); return Number.isFinite(number) ? number : fallback; } catch { return fallback; } };
 
 export const SOIL_FERTILITY_MULTIPLIERS = Object.freeze({
   entisol: 1.0, andisol: 1.1, fluvisol: 1.1, alfisol: 1.1,
@@ -7,10 +8,12 @@ export const SOIL_FERTILITY_MULTIPLIERS = Object.freeze({
 });
 
 export function getSoilFertilityMultiplier(soilInput = {}) {
-  return SOIL_FERTILITY_MULTIPLIERS[soilInput.fertilityClass] ?? 1.0;
+  const soil = asRecord(soilInput);
+  return SOIL_FERTILITY_MULTIPLIERS[soil.fertilityClass] ?? 1.0;
 }
 
 export function createSoilState(input = {}) {
+  input = asRecord(input);
   return {
     hydration: clamp(finiteOr(input.hydration, 50), 0, 100),
     nitrogen: clamp(finiteOr(input.nitrogen, 50), 0, 100),
@@ -25,6 +28,8 @@ export function createSoilState(input = {}) {
 }
 
 export function evaluateCropGrowth(profile, environment, soilInput) {
+  profile = asRecord(profile);
+  environment = asRecord(environment);
   const soil = createSoilState(soilInput);
   const temperature = finiteOr(environment.temperatureC, 15);
   const minT = finiteOr(profile.minTemperatureC, -Infinity);
@@ -35,8 +40,9 @@ export function evaluateCropGrowth(profile, environment, soilInput) {
   if (temperature < minT || temperature > maxT) failures.push("temperature");
   if (soil.hydration < minH || soil.hydration > maxH) failures.push("hydration");
 
-  const nutrientDemand = profile.nutrientDemand ??
-    (profile.preferredNutrient ? { [profile.preferredNutrient]: finiteOr(profile.optimalNutrient, 50) } : {});
+  const nutrientDemand = profile.nutrientDemand && typeof profile.nutrientDemand === "object" && !Array.isArray(profile.nutrientDemand)
+    ? profile.nutrientDemand
+    : (profile.preferredNutrient ? { [profile.preferredNutrient]: finiteOr(profile.optimalNutrient, 50) } : {});
   const nutrientFactors = Object.entries(nutrientDemand).map(([nutrient, demand]) =>
     clamp((soil[nutrient] ?? 0) / Math.max(1, finiteOr(demand, 1)), 0, 1)
   );
@@ -59,9 +65,8 @@ export function evaluateCropGrowth(profile, environment, soilInput) {
   return { suitable, growing: suitable, healthy, failures, growthMultiplier, nutrientFactor, soil };
 }
 
-export function advanceSoilHydration(soilInput, elapsedHours, {
-  rainfallMm = 0, evaporationPerHour = 0.15, shadeFactor = 1
-} = {}) {
+export function advanceSoilHydration(soilInput, elapsedHours, options = {}) {
+  const { rainfallMm = 0, evaporationPerHour = 0.15, shadeFactor = 1 } = asRecord(options);
   const soil = createSoilState(soilInput);
   const hours = Math.max(0, finiteOr(elapsedHours, 0));
   const rain = Math.max(0, finiteOr(rainfallMm, 0));
@@ -104,7 +109,7 @@ export function calculateCropGrowthPoints(profile, environment, soilInput, elaps
   return { ...evaluation, growthPoints: hours * rate * evaluation.growthMultiplier };
 }
 
-export function advanceSoilDay(input,{rainfallMm=0,evaporation=2,nutrientLeaching=0.2}={}){const soil=createSoilState(input);soil.hydration=clamp(soil.hydration+Math.max(0,finiteOr(rainfallMm,0))-Math.max(0,finiteOr(evaporation,0)),0,100);for(const key of ["nitrogen","phosphorus","potassium"])soil[key]=clamp(soil[key]-Math.max(0,finiteOr(nutrientLeaching,0)),0,100);return soil;}
+export function advanceSoilDay(input,options={}){const {rainfallMm=0,evaporation=2,nutrientLeaching=0.2}=asRecord(options);const soil=createSoilState(input);soil.hydration=clamp(soil.hydration+Math.max(0,finiteOr(rainfallMm,0))-Math.max(0,finiteOr(evaporation,0)),0,100);for(const key of ["nitrogen","phosphorus","potassium"])soil[key]=clamp(soil[key]-Math.max(0,finiteOr(nutrientLeaching,0)),0,100);return soil;}
 export function applySoilCompost(input, options = {}) {
   const compost = options && typeof options === "object" ? options : {};
   return applyFertilizer(input, {
@@ -206,6 +211,7 @@ export function advanceCropNutrientCycle(soilInput, profileInput = {}, elapsedHo
 }
 
 export function applyCropNutrientEffects(soilInput, effects = {}, intensity = 1) {
+  effects = asRecord(effects);
   const soil = createSoilState(soilInput);
   const scale = Math.max(0, finiteOr(intensity, 1));
   const fertilityMultiplier = getSoilFertilityMultiplier(soil);
@@ -255,6 +261,8 @@ export function calculateCropYield(baseYield, nutrientFactor) {
 
 /** Validate crop-specific requirements before consuming a seed. */
 export function evaluateCropPlantingConditions(profile = {}, environment = {}) {
+  profile = asRecord(profile);
+  environment = asRecord(environment);
   const failures = [];
   const availableSpace = Math.max(0, Math.floor(finiteOr(environment.availableSpace, 0)));
   const requiredSpace = profile.twoBlock === true ? 2 : 1;
@@ -273,6 +281,7 @@ export function calculateElapsedSoilHours(previousGameTick, currentGameTick) {
 
 /** A crop can only be harvested while its current growth stage is ready. */
 export function canHarvestCrop(profile = {}, ageInput = 0) {
+  profile = asRecord(profile);
   const age = Math.max(0, Math.floor(finiteOr(ageInput, 0)));
   if (profile.spreading === true) return false;
   if (profile.pickable === true) return age >= 2;
@@ -281,10 +290,11 @@ export function canHarvestCrop(profile = {}, ageInput = 0) {
 
 
 /** Advance the crop's TFC-inspired expiry meter. One expiry unit is approximately 24 game days. */
-export function advanceCropLifecycle(expiryInput, elapsedHours, { growing = false, healthy = true, mature = false, expiryLimit = 2 } = {}) {
-  const expiry = clamp(finiteOr(expiryInput, 0), 0, expiryLimit);
+export function advanceCropLifecycle(expiryInput, elapsedHours, options = {}) {
+  const { growing = false, healthy = true, mature = false, expiryLimit: rawExpiryLimit = 2 } = asRecord(options);
+  const limit = Math.max(0.01, finiteOr(rawExpiryLimit, 2));
+  const expiry = clamp(finiteOr(expiryInput, 0), 0, limit);
   const hours = Math.max(0, finiteOr(elapsedHours, 0));
-  const limit = Math.max(0.01, finiteOr(expiryLimit, 2));
   if (!healthy) return { expiry: limit, expired: true, expiryDelta: limit - expiry };
   // TFC allocates elapsed growth to expiry whenever conditions prevent growth or the crop is mature.
   const expiryDelta = (!growing || mature) ? hours / 576 : 0;
