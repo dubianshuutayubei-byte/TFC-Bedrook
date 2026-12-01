@@ -295,3 +295,21 @@ test("crop harvest and removal clear pending growth journals and stale spread me
  const cleanup=runtime.slice(breakStart,breakEnd);
  assert.match(cleanup,/const cropStateKinds=\[[^\]]*"crop_update_journal","crop_spread_parent","crop_spread_used"\]/);
 });
+
+
+test("crop tick caches the soil block for soil, water and support checks",()=>{
+ const start=runtime.indexOf("function cropTick(block){");
+ const end=runtime.indexOf("\\nfunction fireTick(block)",start);
+ const tick=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"crop tick function must exist");
+ assert.equal((tick.match(/block\\.below\\(\\)/g)||[]).length,1,"crop tick should resolve the soil block once");
+ assert.match(tick,/hasFreshWaterAdjacent\\(soilBlock\\)/);
+ assert.match(tick,/hasCropSupport\\(soilBlock\\)/);
+});
+
+test("crop block ticking remains randomized and avoids per-tick crop simulation",()=>{
+ const cropBlock=JSON.parse(readFileSync(new URL("../packs/behavior_pack/blocks/crop.json",import.meta.url),"utf8"));
+ const tick=cropBlock["minecraft:block"].components["minecraft:tick"];
+ assert.equal(tick.looping,true);
+ assert.deepEqual(tick.interval_range,[12000,24000]);
+});
