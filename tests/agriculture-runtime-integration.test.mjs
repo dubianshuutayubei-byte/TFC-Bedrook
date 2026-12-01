@@ -519,3 +519,11 @@ test("crop journal validates soil and paired upper block before writing persiste
  assert.match(section,/if\(!soilBlock\)return false/);
  assert.match(section,/upperBlock\.typeId!=="tfc:crop"\|\|upperBlock\.permutation\.getState\("tfc:part"\)!=="upper"/);
 });
+
+
+test("crop nutrient demand totals are precomputed once instead of reduced on every crop tick",()=>{
+ assert.match(runtime,/const CROP_NUTRIENT_DEMAND_TOTALS=Object\.freeze\(Object\.fromEntries\(/);
+ assert.match(runtime,/Object\.entries\(CROP_PROFILES\)\.map\(\(\[cropType,profile\]\)=>\[/);
+ assert.match(runtime,/const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS\[cropType\]\?\?0/);
+ assert.doesNotMatch(runtime,/const nutrientsForGrowth=Object\.values\(profile\.nutrientDemand/);
+});
