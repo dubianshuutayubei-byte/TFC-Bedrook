@@ -2232,6 +2232,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
     try{world.setDynamicProperty(key,undefined);}catch(error){console.warn("[TFC-Bedrook] crop metadata cleanup deferred:",key,error);}
    }
    if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge)){
+    recordAchievement(player,"first_crop");
     const quality=cropQuality;
     const pickable=profile.pickable===true;
     const amount=calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
