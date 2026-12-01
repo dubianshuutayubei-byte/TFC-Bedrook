@@ -2064,6 +2064,7 @@ function shearAnimal(player,entity){
   player.sendMessage("§e羊毛の受け渡しに失敗したため、採取状態を戻しました。");
   return;
  }
+ recordAchievement(player,"first_animal");
  player.sendMessage("§a羊毛を"+amount+"個採取しました。");
 }
 async function animalInteract(player,entity){
@@ -2072,6 +2073,7 @@ async function animalInteract(player,entity){
  let state=animalState(entity);
   if(!state){player.sendMessage("§e動物データを読み込めないため、状態を保護しています。");return;}
  if(!state.isAlive){player.sendMessage("§e死亡した動物には操作できません。");return;}
+ recordAchievement(player,"first_animal");
  if(state.sex==="unknown"){const originalState=state;state={...state,sex:profile.fixedSex??(Math.random()<0.5?"male":"female")};if(!saveAnimal(entity,state)){state=originalState;player.sendMessage("§e性別データを保存できないため、操作を延期しました。");return;}}
  const held=inv(player)?.getItem(player.selectedSlotIndex);
  if(!held){
@@ -2216,7 +2218,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    try{world.setDynamicProperty(soilStateKey,undefined);}catch(error){console.warn("[TFC-Bedrook] broken farmland soil metadata cleanup deferred:",soilStateKey,error);}
   }
   const oreDrop=TFC_ORE_BLOCK_DROPS[brokenId];
-  if(oreDrop){const amount=oreDrop.minCount+Math.floor(Math.random()*(oreDrop.maxCount-oreDrop.minCount+1));player.dimension.spawnItem(new ItemStack(oreDrop.itemId,amount),event.block.location);recordAchievement(player,"first_ore");}
+  if(oreDrop){const amount=oreDrop.minCount+Math.floor(Math.random()*(oreDrop.maxCount-oreDrop.minCount+1));const dropped=player.dimension.spawnItem(new ItemStack(oreDrop.itemId,amount),event.block.location);if(dropped)recordAchievement(player,"first_ore");}
   if(brokenId==="tfc:firepit")player.dimension.spawnItem(new ItemStack("tfc:wood_ash",1),event.block.location);
   if(brokenId==="tfc:pumpkin_fruit")player.dimension.spawnItem(new ItemStack("tfc:pumpkin",1),event.block.location);
   if(brokenId==="tfc:melon_fruit")player.dimension.spawnItem(new ItemStack("tfc:melon",1),event.block.location);
@@ -2341,7 +2343,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(event=>{
   system.run(()=>{if(player.selectedSlotIndex===slot)void animalInteract(player,target);});
  }
 });
-world.afterEvents.playerInteractWithEntity.subscribe(event=>{if(ANIMAL_PROFILES[event.target?.typeId]){recordAchievement(event.player,"first_animal");animalInteract(event.player,event.target);}});
+world.afterEvents.playerInteractWithEntity.subscribe(event=>{if(ANIMAL_PROFILES[event.target?.typeId])animalInteract(event.player,event.target);});
 
 
 
