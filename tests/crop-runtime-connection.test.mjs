@@ -152,3 +152,17 @@ test("every wild seed drop resolves to a registered item and every pickable crop
   if(profile.pickable===true)assert.ok(recoverable.has(profile.seed),cropType+" pickable crop seed must be recoverable from wild vegetation");
  }
 });
+
+
+test("crop harvest persists the crop reset before delivering outputs and restores state on delivery failure",()=>{
+ const helper=runtime.indexOf("function prepareCropHarvestReset(block,nextAge)");
+ const interaction=runtime.indexOf("function cropInteractUnlocked(player,clicked)");
+ const body=runtime.slice(interaction,runtime.indexOf("async function cropInteract(",interaction));
+ assert.ok(helper>=0&&interaction>helper);
+ assert.match(runtime.slice(helper,interaction),/const restore=\(\)=>/);
+ assert.match(runtime.slice(helper,interaction),/if\(!writeWorldState\(posKey\(block,kind\),value\)\)ok=false/);
+ assert.match(body,/const rollback=prepareCropHarvestReset\(block,1\)/);
+ assert.match(body,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\]\]\)\)\{rollback\(\)/);
+ assert.match(body,/const rollback=prepareCropHarvestReset\(block,0\)/);
+ assert.match(body,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)\)\{rollback\(\)/);
+});
