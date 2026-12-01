@@ -527,3 +527,15 @@ test("crop nutrient demand totals are precomputed once instead of reduced on eve
  assert.match(runtime,/const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS\[cropType\]\?\?0/);
  assert.doesNotMatch(runtime,/const nutrientsForGrowth=Object\.values\(profile\.nutrientDemand/);
 });
+
+
+test("agriculture neighborhood scans reuse fixed offset tables without changing scan ranges",()=>{
+ assert.match(runtime,/const SOIL_WATER_SCAN_OFFSETS=Object\.freeze\(Array\.from\(\{length:25\}/);
+ assert.match(runtime,/const CROP_WATER_SCAN_OFFSETS=Object\.freeze\(/);
+ assert.match(runtime,/const CROP_SUPPORT_SCAN_OFFSETS=Object\.freeze\(/);
+ assert.match(runtime,/for\(const offset of SOIL_WATER_SCAN_OFFSETS\)/);
+ assert.match(runtime,/for\(const offset of CROP_WATER_SCAN_OFFSETS\)/);
+ assert.match(runtime,/for\(const offset of CROP_SUPPORT_SCAN_OFFSETS\)/);
+ assert.doesNotMatch(runtime,/for\(const dy of \[0,-1,1\]\)/);
+ assert.doesNotMatch(runtime,/for\(const \[dx,dz\] of \[\[1,0\],\[-1,0\],\[0,1\],\[0,-1\]\]\)/);
+});
