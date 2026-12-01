@@ -765,3 +765,10 @@ test("malformed crop numeric state cannot create an invalid crop journal payload
  assert.match(helper,/typeof value==="number"&&Number\.isFinite\(value\)/);
  assert.match(helper,/Math\.min\(max,Math\.max\(min,value\)\)/);
 });
+
+test("crop tick accounts for time spent mature during a long elapsed update",()=>{
+ assert.match(runtime,/const remainingGrowthPoints=Math\.max\(0,\(3-age\)\*100-progress\)/);
+ assert.match(runtime,/const hoursToMaturity=growing&&evaluation\.growthMultiplier>0\?remainingGrowthPoints\/\(25\*evaluation\.growthMultiplier\):elapsedHours/);
+ assert.match(runtime,/const matureElapsedHours=growing\?Math\.max\(0,elapsedHours-hoursToMaturity\):0/);
+ assert.match(runtime,/matureElapsedHours\}\)/);
+});
