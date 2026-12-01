@@ -17,3 +17,14 @@ test("breaking a firepit produces wood ash",()=>{
  assert.match(runtime,/brokenId==="tfc:firepit"/);
  assert.match(runtime,/player\.dimension\.spawnItem\(new ItemStack\("tfc:wood_ash",1\)/);
 });
+
+test("sylvite powder is a registered potassium fertilizer",()=>{
+ assert.ok(runtime.includes('"tfc:powder/sylvite"'));
+ assert.match(runtime,/"tfc:powder\/sylvite":\{name:"シルバイト粉末",nutrients:\{potassium:50\}\}/);
+ const profile=data.fertilizers.find(x=>x.id==="tfc:powder/sylvite");
+ assert.deepEqual(profile.nutrients,{nitrogen:0,phosphorus:0,potassium:50});
+ const catalog=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/item-catalog.json"),"utf8"));
+ assert.ok(Object.values(catalog.categories).flat().includes("tfc:powder/sylvite"));
+ const item=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items/powder_sylvite.json"),"utf8"));
+ assert.equal(item["minecraft:item"].description.identifier,"tfc:powder/sylvite");
+});
