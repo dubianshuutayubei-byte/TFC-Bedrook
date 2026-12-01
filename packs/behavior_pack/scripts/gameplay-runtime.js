@@ -96,6 +96,20 @@ const TFC_ALL_CROP_SEED_ITEMS=Object.freeze([
  "tfc:yellow_bell_pepper_seed","tfc:pumpkin_seed","tfc:melon_seed","tfc:canola_seed","tfc:radish_seed",
  "tfc:alfalfa_seed","tfc:jute_seed","tfc:papyrus_seed","tfc:sugarcane_seed"
 ]);
+const CROP_SEEDS_SEEN_KEY="tfc:crop_seeds_seen";
+function recordCropSeedCriteria(player,acquiredItemId=null){
+ if(!player||player.typeId!=="minecraft:player")return false;
+ const official=new Set(TFC_ALL_CROP_SEED_ITEMS);let seen=new Set();
+ try{const raw=player.getDynamicProperty(CROP_SEEDS_SEEN_KEY);if(typeof raw==="string"){const parsed=JSON.parse(raw);if(Array.isArray(parsed))seen=new Set(parsed.filter(id=>official.has(id)));}}catch(error){console.warn("[TFC-Bedrook] crop seed achievement state read failed:",player.id,error);}
+ if(official.has(acquiredItemId))seen.add(acquiredItemId);
+ const container=inv(player);
+ if(container)for(let slot=0;slot<container.size;slot++){const stack=container.getItem(slot);if(stack&&stack.amount>0&&official.has(stack.typeId))seen.add(stack.typeId);}
+ let saved=true;
+ try{const serialized=JSON.stringify([...seen].sort());if(player.getDynamicProperty(CROP_SEEDS_SEEN_KEY)!==serialized)player.setDynamicProperty(CROP_SEEDS_SEEN_KEY,serialized);}
+ catch(error){saved=false;console.warn("[TFC-Bedrook] crop seed achievement state save failed:",player.id,error);}
+ if(saved&&TFC_ALL_CROP_SEED_ITEMS.every(id=>seen.has(id)))recordAchievement(player,"world.all_crops");
+ return saved;
+}
 // Official TFC 1.21.x GEMS and ALL_MINERALS, mapped to Bedrock ore item IDs.
 const TFC_GEM_ORE_ITEMS=Object.freeze([
  "tfc:ore/amethyst","tfc:ore/diamond","tfc:ore/emerald","tfc:ore/lapis_lazuli","tfc:ore/opal",
@@ -174,6 +188,7 @@ function recordBiomeAdvancements(player){
 
 function recordInventoryAdvancements(player){
  if(!player||player.typeId!=="minecraft:player")return;
+ recordCropSeedCriteria(player);
  const container=inv(player);if(!container)return;
  for(const entry of INVENTORY_ADVANCEMENT_RULES){
   if(entry.criteria.every(criterion=>inventoryHasCriterion(container,criterion)))recordAchievement(player,entry.id);
@@ -2330,7 +2345,8 @@ function tickNearbyFaunaEcology(){
 
 export function initializeGameplay(){
  loadTrackedFoodContainers();world.afterEvents.weatherChange.subscribe(event=>{const key=normalizeDimensionId(event.dimension?.id);if(key)WEATHER_BY_DIMENSION.set(key,normalizeWeather(event.newWeather));});
- world.afterEvents.entityDie.subscribe(event=>{
+ world.afterEvents.entityPickupItem.subscribe(event=>{const player=event.entity;if(player?.typeId==="minecraft:player")recordCropSeedCriteria(player,event.itemStack?.typeId??null);});
+world.afterEvents.entityDie.subscribe(event=>{
  const entity=event.deadEntity;
  if(!entity)return;
  const killer=event.damageSource?.damagingEntity;
