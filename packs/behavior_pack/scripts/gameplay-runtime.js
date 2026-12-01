@@ -387,6 +387,7 @@ function tickFoodFreshness(player,nowTick){
 function posKey(block,kind){const l=block.location;return "tfc:"+kind+":"+block.dimension.id+":"+Math.floor(l.x)+","+Math.floor(l.y)+","+Math.floor(l.z);}
 function readWorldState(key,fallback){try{const raw=world.getDynamicProperty(key);return typeof raw==="string"?JSON.parse(raw):fallback;}catch{return fallback;}}
 function writeWorldState(key,value){try{world.setDynamicProperty(key,value===null?undefined:JSON.stringify(value));return true;}catch(error){console.warn("[TFC-Bedrook] world state save:",error);return false;}}
+function writeWorldStateIfChanged(key,value){try{const serialized=value===null?undefined:JSON.stringify(value);if(world.getDynamicProperty(key)===serialized)return true;world.setDynamicProperty(key,serialized);return true;}catch(error){console.warn("[TFC-Bedrook] world state save:",error);return false;}}
 
 const PROSPECTING_ORES=Object.freeze({
  "minecraft:coal_ore":"石炭","minecraft:deepslate_coal_ore":"石炭",
@@ -1484,7 +1485,7 @@ function applyCropTickJournal(block,journal){
   [posKey(block,"crop_progress"),journal.progress],
   [posKey(block,"crop_last_update"),journal.lastUpdate]
  ];
- for(const [stateKey,value] of writes)if(!writeWorldState(stateKey,value))return false;
+ for(const [stateKey,value] of writes)if(!writeWorldStateIfChanged(stateKey,value))return false;
  try{
   const currentAge=Number(block.permutation.getState("tfc:age")??0);
   if(currentAge!==journal.age)block.setPermutation(block.permutation.withState("tfc:age",journal.age));
