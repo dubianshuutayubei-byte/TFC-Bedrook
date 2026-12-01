@@ -261,13 +261,13 @@ test("zero-demand cover crops retain full TFC nutrient return and yield satisfac
 });
 
 
-test("zero-demand cover crops produce the TFC baseline nutrient return without yield satisfaction",()=>{
+test("zero-demand cover crops receive full nutrient return and yield satisfaction",()=>{
  const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
  const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
- assert.equal(result.satisfaction,0);
- assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
- assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
- assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
+ assert.equal(result.satisfaction,1);
+ assert.ok(Math.abs(result.soil.nitrogen-20.12)<1e-9);
+ assert.ok(Math.abs(result.soil.phosphorus-30.075)<1e-9);
+ assert.ok(Math.abs(result.soil.potassium-40.09)<1e-9);
 });
 
 
