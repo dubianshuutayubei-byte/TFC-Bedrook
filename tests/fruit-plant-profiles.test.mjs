@@ -7,7 +7,7 @@ const source = JSON.parse(readFileSync(new URL("../packs/behavior_pack/data/frui
 
 test("fruit plant runtime profiles mirror the canonical data catalog", () => {
   assert.deepEqual(FRUIT_PLANT_PROFILES, source);
-  assert.equal(Object.keys(source).length, 19);
+  assert.equal(Object.keys(source).length, 20);
   assert.deepEqual(validateFruitPlantProfiles(source), []);
 });
 
