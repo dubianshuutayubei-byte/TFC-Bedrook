@@ -2,7 +2,7 @@
   "format_version": "1.26.60",
   "minecraft:item": {
     "description": {
-      "identifier": "tfc:snowberry",
+      "identifier": "tfc:food/snowberry",
       "menu_category": {
         "category": "items"
       }
@@ -14,8 +14,8 @@
       },
       "minecraft:max_stack_size": 64,
       "minecraft:food": {
-        "nutrition": 1,
-        "saturation_modifier": 0.4
+        "nutrition": 4,
+        "saturation_modifier": 0.3
       },
       "minecraft:use_animation": "eat",
       "minecraft:use_modifiers": {
@@ -23,8 +23,8 @@
         "movement_modifier": 0.35
       },
       "tfc:consume_food": {
-        "itemId": "tfc:snowberry",
-        "hydration": 4,
+        "itemId": "tfc:food/snowberry",
+        "hydration": 5,
         "category": "fruit",
         "nutrition": 12
       }
