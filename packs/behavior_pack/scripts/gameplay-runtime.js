@@ -87,10 +87,22 @@ function inventoryHasCriterion(container,criterion){
  return false;
 }
 
-const INVENTORY_ADVANCEMENT_RULES=Object.freeze(ACHIEVEMENTS
- .filter(entry=>entry.visible!==false&&["inventory_changed","multiple_all"].includes(entry.trigger))
- .map(entry=>({id:entry.id,criteria:getInventoryCriterionItems(entry)}))
- .filter(entry=>entry.criteria.length>0));
+// Official TFC 1.21.x CROPS list mapped to this Bedrock pack's seed item IDs.
+const TFC_ALL_CROP_SEED_ITEMS=Object.freeze([
+ "tfc:cassava_seed","tfc:green_beans_seed","tfc:lentils_seed","tfc:peanuts_seed","tfc:soybean_seed",
+ "tfc:barley_seed","tfc:oat_seed","tfc:rye_seed","tfc:maize_seed","tfc:crop_seed",
+ "tfc:rice_seed","tfc:beet_seed","tfc:cabbage_seed","tfc:carrot_seed","tfc:garlic_seed",
+ "tfc:onion_seed","tfc:potato_seed","tfc:squash_seed","tfc:tomato_seed","tfc:red_bell_pepper_seed",
+ "tfc:yellow_bell_pepper_seed","tfc:pumpkin_seed","tfc:melon_seed","tfc:canola_seed","tfc:radish_seed",
+ "tfc:alfalfa_seed","tfc:jute_seed","tfc:papyrus_seed","tfc:sugarcane_seed"
+]);
+const INVENTORY_ADVANCEMENT_RULES=Object.freeze([
+ ...ACHIEVEMENTS
+  .filter(entry=>entry.visible!==false&&["inventory_changed","multiple_all"].includes(entry.trigger))
+  .map(entry=>({id:entry.id,criteria:getInventoryCriterionItems(entry)}))
+  .filter(entry=>entry.criteria.length>0),
+ {id:"world.all_crops",criteria:TFC_ALL_CROP_SEED_ITEMS}
+]);
 
 function recordInventoryAdvancements(player){
  if(!player||player.typeId!=="minecraft:player")return;
