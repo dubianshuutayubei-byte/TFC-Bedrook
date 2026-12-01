@@ -35,6 +35,24 @@ test("gameplay uses official TFC advancement IDs rather than invented milestone 
   }
 });
 
+test("firepit, pot and grill placement use official TFC progress IDs", () => {
+  assert.ok(runtime.includes("world.afterEvents.playerPlaceBlock.subscribe(event=>"));
+  assert.ok(runtime.includes('if(placedId==="tfc:firepit")recordAchievement(player,"story.firepit")'));
+  assert.ok(runtime.includes('else if(placedId==="tfc:pot")recordAchievement(player,"story.pot")'));
+  assert.ok(runtime.includes('else if(placedId==="tfc:grill")recordAchievement(player,"story.grill")'));
+});
+
+test("charcoal forge progress is granted only after fuel state is persisted", () => {
+  const start = runtime.indexOf("async function station(player,id,block)");
+  const end = runtime.indexOf("\nfunction ", start + 20);
+  const section = runtime.slice(start, end);
+  const saved = section.indexOf("if(!fuelStateSaved)");
+  const unlock = section.indexOf('recordAchievement(player,"story.forge")');
+  assert.ok(start >= 0 && end > start);
+  assert.ok(saved >= 0 && unlock > saved);
+  assert.ok(section.includes('if(id==="charcoal_forge")'));
+});
+
 test("pottery progress is recorded only after successful unfired-pottery delivery", () => {
   const start = runtime.indexOf("async function shapePottery(player)");
   const end = runtime.indexOf("\nasync function crucibleStation(", start);
