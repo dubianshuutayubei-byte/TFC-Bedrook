@@ -1221,7 +1221,23 @@ async function knap(player){
 }
 function soilKey(block){return posKey(block,"soil");}
 function readSoil(block){const saved=readWorldState(soilKey(block),{});const needsSubstrate=saved.soilType==null;const needsBiome=saved.fertilityClass==null||saved.rainfallMultiplier==null;let substrate,biomeId="minecraft:plains";if(needsSubstrate||needsBiome){try{if(needsSubstrate)substrate=block.below()?.typeId;if(needsBiome)biomeId=block.dimension.getBiome({x:Math.floor(block.location.x),y:Math.floor(block.location.y),z:Math.floor(block.location.z)}).id;}catch{}}return createSoilState({...saved,soilType:saved.soilType??inferSoilTypeFromBlockId(substrate),fertilityClass:saved.fertilityClass??inferSoilFertilityClassFromBiomeId(biomeId),rainfallMultiplier:saved.rainfallMultiplier??inferBiomeRainfallMultiplierFromBiomeId(biomeId)});}
+function recoverPendingCropJournalAboveSoil(soilBlock){
+ try{
+  const crop=soilBlock.above();
+  if(crop?.typeId!=="tfc:crop"||crop.permutation.getState("tfc:part")==="upper")return true;
+  const key=posKey(crop,"crop_update_journal");
+  const pending=readWorldState(key,null);
+  if(!pending||typeof pending!=="object")return true;
+  if(applyCropTickJournal(crop,pending))return true;
+  console.warn("[TFC-Bedrook] soil update deferred until crop journal recovery:",key);
+  return false;
+ }catch(error){
+  console.warn("[TFC-Bedrook] pending crop journal check deferred:",error);
+  return false;
+ }
+}
 function soilTick(block){
+ if(!recoverPendingCropJournalAboveSoil(block))return;
  const soil=readSoil(block);
  const requestedTick=world.getDay()*24000+world.getTimeOfDay();
  const nowGameTick=soil.lastUpdateGameTick===null?requestedTick:Math.max(soil.lastUpdateGameTick,requestedTick);
@@ -1262,7 +1278,7 @@ function hasCropSupport(block){
  }
  return false;
 }
-async function farmlandInteract(player,block){if(!player||!block)return;const held=inv(player)?.getItem(player.selectedSlotIndex);const soil=readSoil(block);
+async function farmlandInteract(player,block){if(!player||!block)return;if(!recoverPendingCropJournalAboveSoil(block)){player.sendMessage("§e作物データの復旧中です。少し待ってからもう一度操作してください。");return;}const held=inv(player)?.getItem(player.selectedSlotIndex);const soil=readSoil(block);
 const seedProfile=Object.values(CROP_PROFILES).find(profile=>profile.seed===held?.typeId);
 if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const top=block.above();const availableSpace=top?.isAir?(seedProfile.twoBlock?(top.above()?.isAir?2:1):1):0;const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:hasFreshWaterAdjacent(block),hasSupport:hasCropSupport(block)});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):reason==="fresh_water_required"?"§cこの作物には近くの淡水が必要です。":"§cこの作物には隣接する支柱（TFCトレリス）が必要です。");return;}if(take(player,seedProfile.seed,1)){
  let cropPlaced=false;
