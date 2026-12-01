@@ -15,8 +15,8 @@ test("all official TFC 1.21.x fruit and berry foods have Bedrock item definition
     const path = new URL("packs/behavior_pack/items/" + id + ".json", root);
     assert.equal(existsSync(path), true, id + " item file missing");
     const item = JSON.parse(readFileSync(path, "utf8"))["minecraft:item"];
-    assert.equal(item.description.identifier, "tfc:" + id);
-    assert.equal(item.components["tfc:consume_food"].itemId, "tfc:" + id);
+    assert.equal(item.description.identifier, "tfc:food/" + id);
+    assert.equal(item.components["tfc:consume_food"].itemId, "tfc:food/" + id);
     assert.equal(item.components["tfc:consume_food"].category, "fruit");
     assert.equal(item.components["minecraft:food"].nutrition > 0, true);
     assert.equal(Object.hasOwn(atlas.texture_data, "tfc_" + id), true, id + " texture atlas alias missing");
