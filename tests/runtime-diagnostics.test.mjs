@@ -57,3 +57,23 @@ test("agriculture storage diagnostics rejects unavailable or invalid API values"
  assert.throws(()=>getAgricultureStorageDiagnostics({getDynamicPropertyIds:()=>["valid",null],getDynamicPropertyTotalByteCount:()=>0}),/array of strings/);
  assert.throws(()=>getAgricultureStorageDiagnostics({getDynamicPropertyIds:()=>[],getDynamicPropertyTotalByteCount:()=>-1}),/non-negative/);
 });
+
+test("agriculture diagnostics measures pending journal validity and character sizes on demand",()=>{
+ const entries={
+  "tfc:crop_update_journal:valid":JSON.stringify({version:1,age:2}),
+  "tfc:crop_update_journal:invalid":"{broken",
+  "tfc:crop_progress:minecraft:overworld:0,65,0":"0"
+ };
+ const fake={getDynamicPropertyIds:()=>Object.keys(entries),getDynamicPropertyTotalByteCount:()=>64,getDynamicProperty:key=>entries[key]};
+ const result=getAgricultureStorageDiagnostics(fake);
+ assert.deepEqual(result.journalStats,{valid:1,invalid:1,totalChars:entries["tfc:crop_update_journal:valid"].length+entries["tfc:crop_update_journal:invalid"].length,maxChars:entries["tfc:crop_update_journal:valid"].length});
+ const report=formatAgricultureStorageDiagnostics(fake);
+ assert.match(report,/ジャーナル有効=1件/);
+ assert.match(report,/不正=1件/);
+ assert.match(report,/最大=\d+文字/);
+});
+test("agriculture diagnostics remains compatible when dynamic-property values cannot be read",()=>{
+ const fake={getDynamicPropertyIds:()=>[],getDynamicPropertyTotalByteCount:()=>0};
+ assert.equal(getAgricultureStorageDiagnostics(fake).journalStats,null);
+ assert.match(formatAgricultureStorageDiagnostics(fake),/ジャーナル内容の取得APIなし/);
+});
