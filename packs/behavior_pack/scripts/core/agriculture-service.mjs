@@ -105,7 +105,14 @@ export function calculateCropGrowthPoints(profile, environment, soilInput, elaps
 }
 
 export function advanceSoilDay(input,{rainfallMm=0,evaporation=2,nutrientLeaching=0.2}={}){const soil=createSoilState(input);soil.hydration=clamp(soil.hydration+Math.max(0,finiteOr(rainfallMm,0))-Math.max(0,finiteOr(evaporation,0)),0,100);for(const key of ["nitrogen","phosphorus","potassium"])soil[key]=clamp(soil[key]-Math.max(0,finiteOr(nutrientLeaching,0)),0,100);return soil;}
-export function applySoilCompost(input,{nitrogen=20,phosphorus=0,potassium=20}={}){return applyFertilizer(input,{nitrogen,phosphorus,potassium});}
+export function applySoilCompost(input, options = {}) {
+  const compost = options && typeof options === "object" ? options : {};
+  return applyFertilizer(input, {
+    nitrogen: compost.nitrogen ?? 20,
+    phosphorus: compost.phosphorus ?? 0,
+    potassium: compost.potassium ?? 20
+  });
+}
 
 const SOIL_TYPE_BY_BLOCK = Object.freeze({
   "minecraft:clay": "clay",
