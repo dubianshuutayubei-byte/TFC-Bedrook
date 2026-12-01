@@ -736,3 +736,17 @@ test("sampled agriculture profiling records failures and rethrows original tick 
  assert.match(section,/try\{callback\(\);\}catch\(error\)\{failed=true;throw error;\}finally\{recordRuntimeTask/);
  assert.match(section,/agricultureTickSampleCounter%64!==0/);
 });
+
+test("readSoil treats null and primitive saved JSON as empty soil state",()=>{
+ const start=runtime.indexOf("function readSoil(block,savedInput)");
+ const end=runtime.indexOf("\nfunction ",start+10);
+ const reader=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(reader,/const saved=raw&&typeof raw==="object"&&!Array\.isArray\(raw\)\?raw:\{\}/);
+ assert.match(reader,/createSoilState\(\{\.\.\.saved/);
+});
+test("soil tick snapshot remains safe when persisted soil JSON is not an object",()=>{
+ assert.match(runtime,/const rawSoilState=readWorldState\(soilKey\(block\),\{\}\);/);
+ assert.match(runtime,/readSoil\(block,rawSoilState\)/);
+ assert.match(runtime,/const saved=raw&&typeof raw==="object"&&!Array\.isArray\(raw\)\?raw:\{\}/);
+});
