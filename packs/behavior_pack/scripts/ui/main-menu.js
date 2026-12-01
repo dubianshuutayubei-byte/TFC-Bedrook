@@ -82,8 +82,8 @@ async function showAchievements(player) {
     const mark = entry.unlocked ? "§a[達成]" : "§7[未達成]";
     return mark + " §f" + entry.title + " §8— §7" + entry.description;
   });
-  const body = "達成数: " + summary.unlocked + " / " + summary.total + "\\n\\n" + lines.join("\\n") +
-    "\\n\\n実績はプレイヤーごとに保存されます。今後のシステム追加に合わせて項目も増やします。";
+  const body = "達成数: " + summary.unlocked + " / " + summary.total + "（" + Math.floor(summary.unlocked / Math.max(1, summary.total) * 100) + "%）\n\n" + lines.join("\n") +
+    "\n\n実績はプレイヤーごとに保存されます。今後のシステム追加に合わせて項目も増やします。";
   await showInfo(player, "TFC実績", body);
 }
 
