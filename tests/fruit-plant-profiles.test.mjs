@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { FRUIT_PLANT_PROFILES, getFruitPlantLifecycle, isFruitPlantHarvestable, validateFruitPlantProfiles } from "../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs";
+
+const source = JSON.parse(readFileSync(new URL("../packs/behavior_pack/data/fruit-plants.json", import.meta.url), "utf8"));
+
+test("fruit plant runtime profiles mirror the canonical data catalog", () => {
+  assert.deepEqual(FRUIT_PLANT_PROFILES, source);
+  assert.equal(Object.keys(source).length, 19);
+  assert.deepEqual(validateFruitPlantProfiles(source), []);
+});
+
+test("TFC 1.21.x berry and fruit-tree families are represented", () => {
+  const counts = Object.groupBy(Object.values(source), profile => profile.kind);
+  assert.equal(counts.waterlogged_berry_bush.length, 1);
+  assert.equal(counts.banana_plant.length, 1);
+  assert.equal(counts.spreading_berry_bush.length, 4);
+  assert.equal(counts.stationary_berry_bush.length, 6);
+  assert.equal(counts.fruit_tree.length, 8);
+});
+
+test("fruiting is calendar-driven and invalid months never produce harvests", () => {
+  assert.equal(getFruitPlantLifecycle("cherry", 5), "fruiting");
+  assert.equal(isFruitPlantHarvestable("cherry", 5), true);
+  assert.equal(isFruitPlantHarvestable("cherry", 6), false);
+  assert.equal(getFruitPlantLifecycle("cherry", 12), null);
+  assert.equal(isFruitPlantHarvestable("unknown", 5), false);
+});
+
+test("spreading bushes retain official height limits", () => {
+  assert.deepEqual(
+    Object.fromEntries(["blackberry","raspberry","blueberry","elderberry"].map(id => [id, source[id].maxHeight])),
+    { blackberry: 4, raspberry: 3, blueberry: 2, elderberry: 3 }
+  );
+});
