@@ -52,7 +52,7 @@ test("rice, climbing crops and peppers enforce their special growth rules",()=>{
  assert.match(runtime,/const hasWater=!profile\.requiresWater\|\|hasFreshWaterAdjacent\(block\.below\(\)\)/);
  assert.match(runtime,/const hasSupport=!profile\.supportRequired\|\|hasCropSupport\(block\.below\(\)\)/);
  assert.match(runtime,/if\(profile\.pickable\)/);
- assert.match(runtime,/block\.setPermutation\(block\.permutation\.withState\("tfc:age",1\)\)/);
+ assert.match(runtime,/block\.setPermutation\(block\.permutation\.withState\("tfc:age",nextAge\)\)/);
 });
 
 test("pumpkin and melon create harvestable fruit blocks beside mature plants",()=>{
