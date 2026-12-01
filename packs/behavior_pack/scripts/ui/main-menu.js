@@ -78,13 +78,60 @@ async function showFieldGuide(player) {
 async function showAchievements(player) {
   const raw = player.getDynamicProperty("tfc:achievements");
   const summary = getAchievementSummary(deserializeAchievementState(typeof raw === "string" ? raw : ""));
-  const lines = summary.entries.map((entry) => {
-    const mark = entry.unlocked ? "§a[達成]" : "§7[未達成]";
-    return mark + " §f" + entry.title + " §8— §7" + entry.description;
+  const categories = ["story", "world"];
+  const labels = { story: "ストーリー", world: "ワールド" };
+  const buttons = categories.map((category) => {
+    const entries = summary.entries.filter((entry) => entry.category === category);
+    const unlocked = entries.filter((entry) => entry.unlocked).length;
+    return labels[category] + "進捗（" + unlocked + " / " + entries.length + "）";
   });
-  const body = "達成数: " + summary.unlocked + " / " + summary.total + "（" + Math.floor(summary.unlocked / Math.max(1, summary.total) * 100) + "%）\n\n" + lines.join("\n") +
-    "\n\n実績はプレイヤーごとに保存されます。今後のシステム追加に合わせて項目も増やします。";
-  await showInfo(player, "TFC実績", body);
+  const body = "TFC 1.21.x本家の進捗を再現しています。\n全体達成数: " + summary.unlocked + " / " + summary.total +
+    "（" + Math.floor(summary.unlocked / Math.max(1, summary.total) * 100) + "%）\n\n確認する進捗ツリーを選んでください。";
+  const form = new ActionFormData().title("TFC進捗").body(body);
+  for (const button of buttons) form.button(button);
+  form.button("メインメニューへ戻る");
+  const response = await showForm(player, form);
+  if (!response || response.canceled) return;
+  if (response.selection === 0) return void await showAchievementCategory(player, "story", 0);
+  if (response.selection === 1) return void await showAchievementCategory(player, "world", 0);
+  await showMainMenu(player);
+}
+
+async function showAchievementCategory(player, category, page = 0) {
+  const raw = player.getDynamicProperty("tfc:achievements");
+  const summary = getAchievementSummary(deserializeAchievementState(typeof raw === "string" ? raw : ""));
+  const labels = { story: "ストーリー", world: "ワールド" };
+  const allEntries = summary.entries.filter((entry) => entry.category === category);
+  const entries = allEntries.filter((entry) => !entry.hidden || entry.unlocked);
+  const unlocked = allEntries.filter((entry) => entry.unlocked).length;
+  const pageSize = 10;
+  const pageCount = Math.max(1, Math.ceil(entries.length / pageSize));
+  const currentPage = Math.max(0, Math.min(pageCount - 1, Math.floor(page)));
+  const pageEntries = entries.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+  const lines = pageEntries.map((entry) => {
+    const mark = entry.unlocked ? "§a[達成]" : "§7[未達成]";
+    return mark + " §f" + entry.title + "\n§8" + entry.description;
+  });
+  const body = "達成数: " + unlocked + " / " + allEntries.length + "（隠し進捗を含む）\n" +
+    "ページ: " + (currentPage + 1) + " / " + pageCount + "\n\n" +
+    (lines.length ? lines.join("\n\n") : "未発見の隠し進捗のみです。") +
+    "\n\n§8本家で非表示の進捗は、解除されるまで一覧に表示しません。";
+  const form = new ActionFormData().title("TFC進捗｜" + labels[category]).body(body);
+  let buttonIndex = 0;
+  const previousIndex = currentPage > 0 ? buttonIndex++ : -1;
+  if (previousIndex >= 0) form.button("前のページ");
+  const nextIndex = currentPage + 1 < pageCount ? buttonIndex++ : -1;
+  if (nextIndex >= 0) form.button("次のページ");
+  const categoryIndex = buttonIndex++;
+  form.button("進捗ツリー選択へ戻る");
+  const menuIndex = buttonIndex;
+  form.button("メインメニューへ戻る");
+  const response = await showForm(player, form);
+  if (!response || response.canceled) return;
+  if (response.selection === previousIndex) return void await showAchievementCategory(player, category, currentPage - 1);
+  if (response.selection === nextIndex) return void await showAchievementCategory(player, category, currentPage + 1);
+  if (response.selection === categoryIndex) return void await showAchievements(player);
+  if (response.selection === menuIndex) await showMainMenu(player);
 }
 
 async function showFoodInventory(player) {
