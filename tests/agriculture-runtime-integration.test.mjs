@@ -31,6 +31,23 @@ test("pumpkin and melon fruit blocks produce their harvest items when broken", (
   assert.match(runtime, /if\(brokenId==="tfc:melon_fruit"\)player\.dimension\.spawnItem\(new ItemStack\("tfc:melon",1\)/);
 });
 
+test("breaking the upper half of a mature two-block crop uses the lower half maturity for drops",()=>{
+ const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const end=runtime.indexOf('\n  }\n  const seeds=',start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/let harvestAge=age/);
+ assert.match(section,/if\(part==="upper"\)harvestAge=other\.permutation\.getState\("tfc:age"\)/);
+ assert.match(section,/if\(profile&&!cropExpired&&canHarvestCrop\(profile,harvestAge\)\)/);
+ assert.doesNotMatch(section,/part!=="upper"&&!cropExpired/);
+});
+test("breaking either half of a two-block crop resolves the same lower-anchor metadata",()=>{
+ const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const end=runtime.indexOf('\n  }\n  const seeds=',start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/const cropAnchorY=event\.block\.location\.y-\(part==="upper"\?1:0\)/);
+ assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
+ assert.match(section,/const cropQuality=Number\(readWorldState\(cropStateKey\("crop_quality",1\)\)/);
+});
 test("two-block crop halves are removed together when either half is broken", () => {
   assert.match(runtime, /const permutation=event\.brokenBlockPermutation,cropType=permutation\?\.getState\("tfc:crop_type"\),profile=CROP_PROFILES\[cropType\],age=permutation\?\.getState\("tfc:age"\),part=permutation\?\.getState\("tfc:part"\)\?\?"lower"/);
   assert.match(runtime, /if\(profile\?\.twoBlock\)\{const otherLocation=/);
