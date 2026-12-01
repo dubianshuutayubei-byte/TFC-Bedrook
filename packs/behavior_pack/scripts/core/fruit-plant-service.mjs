@@ -9,7 +9,7 @@ export function createFruitPlantState(plantId, { day = 0, fruitCount = 0, lastPr
     version: 1,
     plantId: String(plantId),
     lifecycle: getFruitPlantLifecycle(plantId, Math.floor((safeDay % 96) / 8)),
-    fruitCount: safeCount,
+    fruitCount: getFruitPlantLifecycle(plantId, Math.floor((safeDay % 96) / 8)) === "fruiting" ? Math.max(1, safeCount) : safeCount,
     lastProcessedDay: Number.isFinite(Number(lastProcessedDay)) ? Math.max(0, Math.floor(Number(lastProcessedDay))) : safeDay,
     lastHarvestDay: -1
   };
