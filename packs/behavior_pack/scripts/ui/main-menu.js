@@ -3,6 +3,7 @@ import { world } from "@minecraft/server";
 import { calculateAmbientTemperatureC, getSeasonName, getBiomeClimateProfile } from "../core/climate-service.mjs";
 import { deserializePlayerState } from "../core/player-state-service.mjs";
 import { readStackFreshness } from "../core/food-stack-service.mjs";
+import { getAchievementSummary, deserializeAchievementState } from "../core/achievement-service.mjs";
 
 const UI_TITLE = "TerraFirmaCraft: Bedrook";
 const PLAYER_STATE_KEY = "tfc:player_state";
@@ -71,6 +72,19 @@ async function showFieldGuide(player) {
   if (response.selection === 16) return void await showMainMenu(player);
   const page = pages[response.selection];
   if (page) await showInfo(player, page[0], page[1]);
+}
+
+
+async function showAchievements(player) {
+  const raw = player.getDynamicProperty("tfc:achievements");
+  const summary = getAchievementSummary(deserializeAchievementState(typeof raw === "string" ? raw : ""));
+  const lines = summary.entries.map((entry) => {
+    const mark = entry.unlocked ? "§a[達成]" : "§7[未達成]";
+    return mark + " §f" + entry.title + " §8— §7" + entry.description;
+  });
+  const body = "達成数: " + summary.unlocked + " / " + summary.total + "\\n\\n" + lines.join("\\n") +
+    "\\n\\n実績はプレイヤーごとに保存されます。今後のシステム追加に合わせて項目も増やします。";
+  await showInfo(player, "TFC実績", body);
 }
 
 async function showFoodInventory(player) {
@@ -159,6 +173,7 @@ export async function showMainMenu(player) {
     .button("プレイヤー情報")
     .button("システム一覧")
     .button("食品鮮度一覧")
+    .button("TFC実績")
     .button("閉じる");
   const response = await showForm(player, form);
   if (!response || response.canceled) return;
@@ -167,6 +182,7 @@ export async function showMainMenu(player) {
     case 1: await showPlayerStatus(player); break;
     case 2: await showSystemOverview(player); break;
     case 3: await showFoodInventory(player); break;
+    case 4: await showAchievements(player); break;
     default: break;
   }
 }
