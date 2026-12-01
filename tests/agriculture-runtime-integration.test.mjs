@@ -325,3 +325,25 @@ test("soil reads avoid repeated substrate and biome sampling after metadata is p
  assert.ok(section.includes("if(needsSubstrate)substrate=block.below()?.typeId"));
  assert.ok(section.includes("if(needsBiome)biomeId=block.dimension.getBiome("));
 });
+
+
+test("soil tick initializes its clock without scanning irrigation water",()=>{
+ const start=runtime.indexOf("function soilTick(block){");
+ const end=runtime.indexOf("function hasFreshWaterAdjacent(block)",start);
+ const section=runtime.slice(start,end);
+ const init=section.indexOf("if(soil.lastUpdateGameTick===null)");
+ const scan=section.indexOf("let nearbyWater=false");
+ assert.ok(start>=0&&end>start,"soil tick function must exist");
+ assert.ok(init>=0&&scan>init,"initial clock handling must precede water sampling");
+ assert.ok(section.slice(init,scan).includes("writeWorldState(soilKey(block),soil)"));
+});
+
+test("soil tick skips duplicate callbacks with no elapsed game time",()=>{
+ const start=runtime.indexOf("function soilTick(block){");
+ const end=runtime.indexOf("function hasFreshWaterAdjacent(block)",start);
+ const section=runtime.slice(start,end);
+ const guard=section.indexOf("if(elapsedHours<=0)return");
+ const scan=section.indexOf("let nearbyWater=false");
+ const write=section.indexOf("writeWorldState(soilKey(block),next)");
+ assert.ok(guard>=0&&scan>guard&&write>scan);
+});
