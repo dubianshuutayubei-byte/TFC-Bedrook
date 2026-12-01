@@ -1288,7 +1288,7 @@ function trySpreadFruit(block,profile){
  if(existing>=2||candidates.length===0||Math.random()>=0.2)return;
  candidates[Math.floor(Math.random()*candidates.length)].setType(fruitBlock);
 }
-async function prepareCropHarvestReset(block,nextAge){
+function prepareCropHarvestReset(block,nextAge){
  const keys=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update"];
  const before=new Map(keys.map(kind=>[kind,readWorldState(posKey(block,kind),kind==="crop_quality"?1:kind==="crop_absorbed_nutrients"?{nitrogen:0,phosphorus:0,potassium:0}:kind==="crop_expired"?false:0)]));
  const previousAge=Number(block.permutation.getState("tfc:age")??0);
@@ -1310,7 +1310,7 @@ async function prepareCropHarvestReset(block,nextAge){
  return restore;
 }
 
-function cropInteractUnlocked(player,clicked){
+async function cropInteractUnlocked(player,clicked){
  if(!player||!clicked||clicked.typeId!=="tfc:crop")return;
  const block=clicked.permutation.getState("tfc:part")==="upper"?clicked.below():clicked;
  if(!block||block.typeId!=="tfc:crop"||block.permutation.getState("tfc:part")==="upper")return;
