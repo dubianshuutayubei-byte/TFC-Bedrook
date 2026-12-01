@@ -387,6 +387,7 @@ function tickFoodFreshness(player,nowTick){
 function posKey(block,kind){const l=block.location;return "tfc:"+kind+":"+block.dimension.id+":"+Math.floor(l.x)+","+Math.floor(l.y)+","+Math.floor(l.z);}
 function readWorldState(key,fallback){try{const raw=world.getDynamicProperty(key);return typeof raw==="string"?JSON.parse(raw):fallback;}catch{return fallback;}}
 function writeWorldState(key,value){try{world.setDynamicProperty(key,value===null?undefined:JSON.stringify(value));return true;}catch(error){console.warn("[TFC-Bedrook] world state save:",error);return false;}}
+function readCropTickJournal(key){try{const raw=world.getDynamicProperty(key);if(raw===undefined)return {present:false,valid:true,journal:null};if(typeof raw!=="string")return {present:true,valid:false,journal:null};const journal=JSON.parse(raw);return journal&&typeof journal==="object"&&!Array.isArray(journal)?{present:true,valid:true,journal}:{present:true,valid:false,journal:null};}catch{return {present:true,valid:false,journal:null};}}
 function writeWorldStateIfChanged(key,value){const serialized=value===null?undefined:JSON.stringify(value);try{if(world.getDynamicProperty(key)===serialized)return true;}catch{}try{world.setDynamicProperty(key,serialized);return true;}catch(error){console.warn("[TFC-Bedrook] world state save:",error);return false;}}
 
 const PROSPECTING_ORES=Object.freeze({
@@ -1239,9 +1240,10 @@ function recoverPendingCropJournalAboveSoil(soilBlock){
   const crop=soilBlock.above();
   if(crop?.typeId!=="tfc:crop"||crop.permutation.getState("tfc:part")==="upper")return true;
   const key=posKey(crop,"crop_update_journal");
-  const pending=readWorldState(key,null);
-  if(!pending||typeof pending!=="object")return true;
-  if(applyCropTickJournal(crop,pending))return true;
+  const pendingResult=readCropTickJournal(key);
+  if(!pendingResult.present)return true;
+  if(!pendingResult.valid){console.warn("[TFC-Bedrook] invalid crop update journal preserved; soil update paused:",key);return false;}
+  if(applyCropTickJournal(crop,pendingResult.journal))return true;
   console.warn("[TFC-Bedrook] soil update deferred until crop journal recovery:",key);
   return false;
  }catch(error){
@@ -1504,9 +1506,10 @@ function applyCropTickJournal(block,journal){
 function cropTick(block){
  if(block.permutation.getState("tfc:part")==="upper")return;
  const journalKey=posKey(block,"crop_update_journal");
- const pending=readWorldState(journalKey,null);
- if(pending&&typeof pending==="object"){
-  if(!applyCropTickJournal(block,pending))console.warn("[TFC-Bedrook] crop update journal recovery deferred:",journalKey);
+ const pendingResult=readCropTickJournal(journalKey);
+ if(pendingResult.present){
+  if(!pendingResult.valid){console.warn("[TFC-Bedrook] invalid crop update journal preserved; simulation paused:",journalKey);return;}
+  if(!applyCropTickJournal(block,pendingResult.journal))console.warn("[TFC-Bedrook] crop update journal recovery deferred:",journalKey);
   return;
  }
  const age=block.permutation.getState("tfc:age");
