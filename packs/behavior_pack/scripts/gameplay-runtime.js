@@ -1544,6 +1544,17 @@ async function cropInteractUnlocked(player,clicked){
  const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
  const soil=readSoil(soilBlock);
  const held=inv(player)?.getItem(player.selectedSlotIndex);
+ if(held?.typeId==="tfc:rotten_compost"){
+  if(!take(player,"tfc:rotten_compost",1))return;
+  if(!writeWorldState(posKey(block,"crop_expired"),true)){
+   const refunded=give(player,"tfc:rotten_compost",1);
+   player.sendMessage(refunded?"§c作物状態の保存に失敗したため腐敗堆肥を返却しました。":"§c作物状態の保存と腐敗堆肥の返却に失敗しました。管理者に報告してください。");
+   return;
+  }
+  recordAchievement(player,"world.rotten_compost");
+  player.sendMessage("§c腐敗堆肥の影響で作物が枯死しました。");
+  return;
+ }
  const fertilizer=FERTILIZER_PROFILES[held?.typeId];
  if(fertilizer){
   if(!take(player,held.typeId,1))return;
