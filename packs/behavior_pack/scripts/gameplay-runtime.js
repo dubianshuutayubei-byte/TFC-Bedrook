@@ -1497,10 +1497,10 @@ function applyCropTickJournal(block,journal){
  try{
   soilBlock=block.below();
   if(!soilBlock)return false;
-  if(journal.createUpper){
+  if(journal.createUpper||(CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=2)){
    upperBlock=block.above();
    if(!upperBlock)return false;
-   if(!upperBlock.isAir){
+   if(journal.createUpper&&!upperBlock.isAir){
     if(upperBlock.typeId!=="tfc:crop"||upperBlock.permutation.getState("tfc:part")!=="upper"||upperBlock.permutation.getState("tfc:crop_type")!==journal.cropType)return false;
    }
   }
@@ -1523,7 +1523,7 @@ function applyCropTickJournal(block,journal){
   if(journal.createUpper){
    if(upperBlock.isAir)upperBlock.setType("tfc:crop");
    upperBlock.setPermutation(upperBlock.permutation.withState("tfc:crop_type",journal.cropType).withState("tfc:part","upper").withState("tfc:age",journal.age));
-  }else if(CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=2&&!upperBlock.isAir&&upperBlock.typeId==="tfc:crop"&&upperBlock.permutation.getState("tfc:part")==="upper"&&upperBlock.permutation.getState("tfc:crop_type")===journal.cropType){
+  }else if(upperBlock&&CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=2&&!upperBlock.isAir&&upperBlock.typeId==="tfc:crop"&&upperBlock.permutation.getState("tfc:part")==="upper"&&upperBlock.permutation.getState("tfc:crop_type")===journal.cropType){
    const upperAge=Number(upperBlock.permutation.getState("tfc:age")??0);
    if(upperAge!==journal.age)upperBlock.setPermutation(upperBlock.permutation.withState("tfc:age",journal.age));
   }
