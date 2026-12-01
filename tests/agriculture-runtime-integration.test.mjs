@@ -53,6 +53,14 @@ test("soil runtime scales rain, evaporation and irrigation by elapsed in-game ti
   assert.match(runtime,/next\.lastUpdateGameTick=nowGameTick/);
 });
 
+test("soil runtime resets malformed persisted clocks without simulating from world creation",()=>{
+ assert.match(runtime,/const rawSoilState=readWorldState\(soilKey\(block\),\{\}\)/);
+ assert.match(runtime,/const validSoilClock=rawSoilClock==null\|\|\(typeof rawSoilClock==="number"&&Number\.isFinite\(rawSoilClock\)&&rawSoilClock>=0\)/);
+ assert.match(runtime,/if\(!validSoilClock\)soil\.lastUpdateGameTick=null/);
+ const start=runtime.indexOf("function soilTick(block)");
+ assert.ok(runtime.indexOf("if(soil.lastUpdateGameTick===null)",start)<runtime.indexOf("for(const offset of SOIL_WATER_SCAN_OFFSETS)",start));
+});
+
 test("crop growth, soil water use and nutrient effects are scaled by elapsed in-game hours",()=>{
   assert.match(runtime,/const requestedGameTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
   assert.match(runtime,/const nowGameTick=lastUpdate===null\?requestedGameTick:Math\.max\(Number\(lastUpdate\)\|\|0,requestedGameTick\)/);
