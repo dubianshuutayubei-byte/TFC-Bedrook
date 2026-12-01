@@ -266,3 +266,8 @@ test("compost achievement unlocks only after successful compost output spawn", (
   assert.ok(runtime.includes('if(output.itemId==="tfc:compost")recordAchievement(player,"world.compost")'));
   assert.ok(runtime.includes('if(!dropped){if(!writeWorldState(key,state))'));
 });
+
+test("bread consumption and clay-ball use unlock their official inventory achievements", () => {
+  assert.ok(runtime.includes('if(itemId==="tfc:bread")recordAchievement(p,"world.bread")'));
+  assert.ok(runtime.includes('if(player?.typeId==="minecraft:player"&&stack?.typeId==="minecraft:clay_ball")recordAchievement(player,"story.find_clay")'));
+});
