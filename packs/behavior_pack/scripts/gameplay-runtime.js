@@ -1348,6 +1348,28 @@ function trySpreadFruit(block,profile){
  if(existing>=2||candidates.length===0||Math.random()>=0.2)return;
  candidates[Math.floor(Math.random()*candidates.length)].setType(fruitBlock);
 }
+function removeTwoBlockCropUpperForHarvest(block,cropType){
+ let upper,upperAge;
+ try{
+  upper=block.above();
+  if(!upper||upper.typeId!=="tfc:crop"||upper.permutation.getState("tfc:part")!=="upper"||upper.permutation.getState("tfc:crop_type")!==cropType)return null;
+  upperAge=Number(upper.permutation.getState("tfc:age")??2);
+  upper.setType("minecraft:air");
+  if(!upper.isAir)throw new Error("upper crop half remained after removal");
+ }catch(error){
+  if(upper)try{upper.setType("tfc:crop");upper.setPermutation(upper.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","upper").withState("tfc:age",upperAge??2));}catch(restoreError){console.warn("[TFC-Bedrook] crop upper-half removal rollback failed:",restoreError);}
+  console.warn("[TFC-Bedrook] crop upper-half removal failed:",error);
+  return null;
+ }
+ return ()=>{
+  try{
+   upper.setType("tfc:crop");
+   upper.setPermutation(upper.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","upper").withState("tfc:age",upperAge));
+   return true;
+  }catch(error){console.warn("[TFC-Bedrook] crop upper-half restoration failed:",error);return false;}
+ };
+}
+
 function prepareCropHarvestReset(block,nextAge){
  const keys=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"];
  const before=new Map(keys.map(kind=>{const key=posKey(block,kind);try{return [kind,world.getDynamicProperty(key)];}catch{return [kind,undefined];}}));
@@ -1443,8 +1465,9 @@ async function cropInteractUnlocked(player,clicked){
  const yieldCount=calculateCropYield(cropType==="potato"?2:3,currentQuality);
  const rollback=prepareCropHarvestReset(block,0);
  if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
- if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){const restored=rollback();player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫物を渡せず、作物データの復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));return;}
- if(profile.twoBlock){const upper=block.above();if(upper?.typeId==="tfc:crop"&&upper.permutation.getState("tfc:part")==="upper")upper.setType("minecraft:air");}
+ const restoreUpper=profile.twoBlock?removeTwoBlockCropUpperForHarvest(block,cropType):()=>true;
+ if(!restoreUpper){const restored=rollback();player.sendMessage(restored?"§c上半分を確認できなかったため収穫を中止しました。":"§c作物の復旧に失敗しました。作物には触れず管理者に報告してください。");return;}
+ if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){const upperRestored=restoreUpper();const cropRestored=rollback();const restored=upperRestored&&cropRestored;player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫に失敗し、作物の復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));return;}
  player.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(currentQuality*100)+"% / "+yieldCount+"個");
 }
 
