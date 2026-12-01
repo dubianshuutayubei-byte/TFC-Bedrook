@@ -1289,14 +1289,16 @@ function trySpreadFruit(block,profile){
  candidates[Math.floor(Math.random()*candidates.length)].setType(fruitBlock);
 }
 function prepareCropHarvestReset(block,nextAge){
- const keys=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update"];
- const before=new Map(keys.map(kind=>[kind,readWorldState(posKey(block,kind),kind==="crop_quality"?1:kind==="crop_absorbed_nutrients"?{nitrogen:0,phosphorus:0,potassium:0}:kind==="crop_expired"?false:0)]));
+ const keys=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"];
+ const defaults={crop_quality:1,crop_absorbed_nutrients:{nitrogen:0,phosphorus:0,potassium:0},crop_expired:false,crop_update_journal:null,crop_spread_parent:null,crop_spread_used:false};
+ const before=new Map(keys.map(kind=>[kind,readWorldState(posKey(block,kind),Object.hasOwn(defaults,kind)?defaults[kind]:0)]));
  const previousAge=Number(block.permutation.getState("tfc:age")??0);
  const reset=[
   ["crop_progress",0],["crop_quality",1],["crop_yield_weight",0],
   ["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}],
   ["crop_expiry",0],["crop_expired",false],
-  ["crop_last_update",world.getDay()*24000+world.getTimeOfDay()]
+  ["crop_last_update",world.getDay()*24000+world.getTimeOfDay()],
+  ["crop_update_journal",null],["crop_spread_parent",null],["crop_spread_used",false]
  ];
  const restore=()=>{
   let ok=true;
@@ -2071,7 +2073,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    const cropStateKey=(kind)=>"tfc:"+kind+":"+player.dimension.id+":"+Math.floor(cropAnchor.x)+","+Math.floor(cropAnchor.y)+","+Math.floor(cropAnchor.z);
    const cropExpired=readWorldState(cropStateKey("crop_expired"),false)===true;
    const cropQuality=Number(readWorldState(cropStateKey("crop_quality"),1));
-   const cropStateKinds=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal"];
+   const cropStateKinds=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"];
    for(const kind of cropStateKinds){
     const key=cropStateKey(kind);
     try{world.setDynamicProperty(key,undefined);}catch(error){console.warn("[TFC-Bedrook] crop metadata cleanup deferred:",key,error);}
