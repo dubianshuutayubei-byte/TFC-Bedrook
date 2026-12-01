@@ -178,3 +178,18 @@ test("normal crop interaction unlocks first harvest only after outputs are succe
  assert.ok(unlocks[0]>pickable);
  assert.ok(unlocks[1]>nonPickable);
 });
+
+test("firepit achievement is granted only after fuel state is persisted",()=>{
+ const stationStart=runtime.indexOf("async function station(player,id,block){");
+ const stationEnd=runtime.indexOf("\nasync function knap(",stationStart);
+ const section=runtime.slice(stationStart,stationEnd);
+ const save=section.indexOf("const fuelStateSaved=writeWorldState(posKey(block,\"fire\"),addFuel(state,fuel))");
+ const unlock=section.indexOf('if(id==="firepit")recordAchievement(player,"first_fire")');
+ const failure=section.indexOf("if(!fuelStateSaved)");
+ assert.ok(save>=0&&failure>save&&unlock>failure);
+ assert.ok(section.indexOf("return;",failure)<unlock);
+});
+
+test("achievement notification catalog includes all newly added milestones",()=>{
+ for(const title of ["石器の第一歩","銅の時代","青銅の技"])assert.ok(runtime.includes(title));
+});
