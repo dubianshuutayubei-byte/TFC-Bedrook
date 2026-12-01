@@ -1253,6 +1253,10 @@ function soilTick(block){
  if(!recoverPendingCropJournalAboveSoil(block))return;
  const soil=readSoil(block);
  const requestedTick=world.getDay()*24000+world.getTimeOfDay();
+ const rawSoilState=readWorldState(soilKey(block),{});
+ const rawSoilClock=rawSoilState?.lastUpdateGameTick;
+ const validSoilClock=rawSoilClock==null||(typeof rawSoilClock==="number"&&Number.isFinite(rawSoilClock)&&rawSoilClock>=0);
+ if(!validSoilClock)soil.lastUpdateGameTick=null;
  const nowGameTick=soil.lastUpdateGameTick===null?requestedTick:Math.max(soil.lastUpdateGameTick,requestedTick);
  const elapsedHours=calculateElapsedSoilHours(soil.lastUpdateGameTick,nowGameTick);
  // The first tick establishes the clock only; it must not scan water or simulate elapsed weather.
