@@ -2308,6 +2308,12 @@ export function initializeGameplay(){
  world.afterEvents.entityDie.subscribe(event=>{
  const entity=event.deadEntity;
  if(!entity)return;
+ const killer=event.damageSource?.damagingEntity;
+ if(killer?.typeId==="minecraft:player"&&ANIMAL_PROFILES[entity.typeId]){
+  recordAchievement(killer,"world.hunter");
+  if(entity.typeId==="tfc:octopoteuthis")recordAchievement(killer,"world.glow_hunter");
+  if(["tfc:black_bear","tfc:grizzly_bear","minecraft:polar_bear"].includes(entity.typeId))recordAchievement(killer,"world.bear_hunter");
+ }
  try{
   const drop=getAnimalHideDrop(entity.typeId);
   if(!drop)return;
