@@ -87,15 +87,17 @@ function inventoryHasCriterion(container,criterion){
  return false;
 }
 
+const INVENTORY_ADVANCEMENT_RULES=Object.freeze(ACHIEVEMENTS
+ .filter(entry=>entry.visible!==false&&["inventory_changed","multiple_all"].includes(entry.trigger))
+ .map(entry=>({id:entry.id,criteria:getInventoryCriterionItems(entry)}))
+ .filter(entry=>entry.criteria.length>0));
+
 function recordInventoryAdvancements(player){
  if(!player||player.typeId!=="minecraft:player")return;
  const container=inv(player);if(!container)return;
- for(const entry of ACHIEVEMENTS){
-  if(entry.visible===false||!["inventory_changed","multiple_all"].includes(entry.trigger))continue;
-  const criteria=getInventoryCriterionItems(entry);
-  if(!criteria.length)continue;
-  if(criteria.every(criterion=>inventoryHasCriterion(container,criterion)))recordAchievement(player,entry.id);
-}
+ for(const entry of INVENTORY_ADVANCEMENT_RULES){
+  if(entry.criteria.every(criterion=>inventoryHasCriterion(container,criterion)))recordAchievement(player,entry.id);
+ }
 }
 const TRACKED_FOOD_CONTAINERS_KEY="tfc:tracked_food_containers";
 const trackedFoodContainers=new Map();
