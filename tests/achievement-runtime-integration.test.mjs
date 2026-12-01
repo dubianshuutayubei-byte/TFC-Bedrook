@@ -285,3 +285,16 @@ test("all-crops achievement remembers each official seed acquired over time", ()
   assert.ok(runtime.includes('world.afterEvents.entityPickupItem.subscribe(event=>{const player=event.entity;if(player?.typeId==="minecraft:player")recordCropSeedCriteria(player,event.itemStack?.typeId??null);})'));
   assert.ok(runtime.includes("recordCropSeedCriteria(player);"));
 });
+
+test("official fruit achievement requires eating all twenty TFC fruit foods", () => {
+  const ids = ["blackberry","blueberry","bunchberry","cloudberry","cranberry","elderberry","gooseberry","raspberry","snowberry","strawberry","wintergreen_berry","banana","cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id => "tfc:food/" + id);
+  const start = runtime.indexOf("const TFC_OFFICIAL_FRUIT_FOOD_IDS=Object.freeze([");
+  const end = runtime.indexOf("]);", start);
+  const section = runtime.slice(start, end);
+  assert.deepEqual([...section.matchAll(/"tfc:food\/[a-z_]+"/g)].map(match => match[0].slice(1, -1)), ids);
+  assert.ok(runtime.includes('const EATEN_FRUIT_KEY="tfc:eaten_fruit_foods"'));
+  assert.ok(runtime.includes("function recordEatenFruit(player,itemId)"));
+  assert.ok(runtime.includes('TFC_OFFICIAL_FRUIT_FOOD_IDS.every(id=>next.includes(id))'));
+  assert.ok(runtime.includes('recordAchievement(player,"world.fruit")'));
+  assert.ok(runtime.includes("recordEatenFruit(p,itemId)"));
+});
