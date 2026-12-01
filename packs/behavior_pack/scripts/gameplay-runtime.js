@@ -1500,7 +1500,7 @@ function applyCropTickJournal(block,journal){
   if(journal.createUpper||(CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=2)){
    upperBlock=block.above();
    if(!upperBlock)return false;
-   if(journal.createUpper&&!upperBlock.isAir){
+   if(!upperBlock.isAir){
     if(upperBlock.typeId!=="tfc:crop"||upperBlock.permutation.getState("tfc:part")!=="upper"||upperBlock.permutation.getState("tfc:crop_type")!==journal.cropType)return false;
    }
   }
@@ -1520,12 +1520,9 @@ function applyCropTickJournal(block,journal){
  try{
   const currentAge=Number(block.permutation.getState("tfc:age")??0);
   if(currentAge!==journal.age)block.setPermutation(block.permutation.withState("tfc:age",journal.age));
-  if(journal.createUpper){
+  if(upperBlock&&CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=2){
    if(upperBlock.isAir)upperBlock.setType("tfc:crop");
    upperBlock.setPermutation(upperBlock.permutation.withState("tfc:crop_type",journal.cropType).withState("tfc:part","upper").withState("tfc:age",journal.age));
-  }else if(upperBlock&&CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=2&&!upperBlock.isAir&&upperBlock.typeId==="tfc:crop"&&upperBlock.permutation.getState("tfc:part")==="upper"&&upperBlock.permutation.getState("tfc:crop_type")===journal.cropType){
-   const upperAge=Number(upperBlock.permutation.getState("tfc:age")??0);
-   if(upperAge!==journal.age)upperBlock.setPermutation(upperBlock.permutation.withState("tfc:age",journal.age));
   }
  }catch(error){console.warn("[TFC-Bedrook] crop block-state commit deferred:",error);return false;}
  if(!writeWorldState(key,null))return false;
