@@ -37,6 +37,7 @@ test("feeding progress is recorded only after animal state is saved", () => {
   assert.ok(start >= 0 && end > start);
   assert.ok(saved >= 0 && unlock > saved);
   assert.ok(section.indexOf('recordAchievement(player,"world.familiarity")') > section.indexOf("state=fedState"));
+  assert.ok(section.includes('if(entity.typeId.startsWith("tfc:"))recordAchievement(player,"world.familiarity")'));
 });
 
 test("wild seed progress follows successful seed item spawn", () => {
