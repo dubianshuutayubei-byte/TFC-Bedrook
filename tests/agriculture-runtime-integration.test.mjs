@@ -373,3 +373,15 @@ test("farmland fertilizer and planting interactions recover pending crop journal
  assert.ok(section.indexOf("recoverPendingCropJournalAboveSoil(block)")<section.indexOf("readSoil(block)"));
  assert.ok(section.includes("作物データの復旧中です"));
 });
+
+
+test("hoe conversion recovers pending crop journals before replacing farmland state",()=>{
+ const start=runtime.indexOf('world.afterEvents.playerInteractWithBlock.subscribe(event=>{');
+ const end=runtime.indexOf('world.afterEvents.playerSpawn.subscribe',start);
+ const section=runtime.slice(start,end);
+ const guard=section.indexOf("recoverPendingCropJournalAboveSoil(block)");
+ const soilRead=section.indexOf("readSoil(block)");
+ const replace=section.indexOf('block.setType("tfc:farmland")');
+ assert.ok(start>=0&&end>start);
+ assert.ok(guard>=0&&soilRead>guard&&replace>guard);
+});
