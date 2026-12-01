@@ -1450,10 +1450,11 @@ function cropTick(block){
  const nowGameTick=lastUpdate===null?requestedGameTick:Math.max(Number(lastUpdate)||0,requestedGameTick);
  const elapsedHours=calculateElapsedSoilHours(lastUpdate,nowGameTick);
  if(elapsedHours<=0)return;
- let soil;try{soil=readSoil(block.below());}catch{return;}
- const hasWater=!profile.requiresWater||hasFreshWaterAdjacent(block.below());
- const hasSupport=!profile.supportRequired||hasCropSupport(block.below());
- const hasSpace=!profile.twoBlock||age>=2||block.above()?.isAir===true;
+ let soil,soilBlock;try{soilBlock=block.below();if(!soilBlock)return;soil=readSoil(soilBlock);}catch{return;}
+ const hasWater=!profile.requiresWater||hasFreshWaterAdjacent(soilBlock);
+ const hasSupport=!profile.supportRequired||hasCropSupport(soilBlock);
+ const upperBlock=profile.twoBlock&&age<2?block.above():null;
+ const hasSpace=!profile.twoBlock||age>=2||upperBlock?.isAir===true;
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},soil);
  const growing=evaluation.suitable&&hasWater&&hasSupport&&hasSpace&&age<3;
  const healthy=evaluation.healthy;
