@@ -1290,7 +1290,7 @@ if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILE
    ["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}],
    ["crop_expiry",0],["crop_expired",false],
    ["crop_last_update",world.getDay()*24000+world.getTimeOfDay()],
-   ["crop_spread_parent",null],["crop_spread_used",false]
+   ["crop_update_journal",null],["crop_spread_parent",null],["crop_spread_used",false]
   ];
   for(const [key,value] of initialCropState)if(!writeWorldState(posKey(top,key),value))throw new Error("crop state persistence failed: "+key);
  }catch(error){
@@ -1345,9 +1345,9 @@ function prepareCropHarvestReset(block,nextAge){
   try{block.setPermutation(block.permutation.withState("tfc:age",previousAge));}catch{ok=false;}
   return ok;
  };
- for(const [kind,value] of reset)if(!writeWorldState(posKey(block,kind),value)){restore();return null;}
+ for(const [kind,value] of reset)if(!writeWorldState(posKey(block,kind),value)){if(!restore())console.warn("[TFC-Bedrook] crop harvest reset rollback incomplete:",posKey(block,"crop_update_journal"));return null;}
  try{block.setPermutation(block.permutation.withState("tfc:age",nextAge));}
- catch(error){restore();console.warn("[TFC-Bedrook] crop harvest reset failed:",error);return null;}
+ catch(error){if(!restore())console.warn("[TFC-Bedrook] crop harvest reset rollback incomplete:",posKey(block,"crop_update_journal"));console.warn("[TFC-Bedrook] crop harvest reset failed:",error);return null;}
  return restore;
 }
 
@@ -1413,7 +1413,7 @@ async function cropInteractUnlocked(player,clicked){
   const yieldCount=calculateCropYield(1,currentQuality);
   const rollback=prepareCropHarvestReset(block,1);
   if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
-  if(!giveCropOutputs(player,[[profile.harvest,yieldCount]])){rollback();player.sendMessage("§c所持品に空きがないため収穫できません。");return;}
+  if(!giveCropOutputs(player,[[profile.harvest,yieldCount]])){const restored=rollback();player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫物を渡せず、作物データの復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));return;}
   player.sendMessage("§a実を収穫しました。株は残り、再び成長します。");
   return;
  }
@@ -1421,7 +1421,7 @@ async function cropInteractUnlocked(player,clicked){
  const yieldCount=calculateCropYield(cropType==="potato"?2:3,currentQuality);
  const rollback=prepareCropHarvestReset(block,0);
  if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
- if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){rollback();player.sendMessage("§c所持品に空きがないため収穫できません。");return;}
+ if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){const restored=rollback();player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫物を渡せず、作物データの復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));return;}
  if(profile.twoBlock){const upper=block.above();if(upper?.typeId==="tfc:crop"&&upper.permutation.getState("tfc:part")==="upper")upper.setType("minecraft:air");}
  player.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(currentQuality*100)+"% / "+yieldCount+"個");
 }
