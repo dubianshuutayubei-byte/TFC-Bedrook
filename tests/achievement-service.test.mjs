@@ -12,7 +12,8 @@ import {
 test("achievement catalog has unique stable IDs", () => {
   const ids = ACHIEVEMENTS.map(({ id }) => id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(ids.length >= 5);
+  assert.equal(ids.length, 9);
+  assert.ok(ACHIEVEMENTS.every(({ id, title, description, category }) => id && title && description && category));
 });
 
 test("unlock records a known achievement once", () => {
@@ -59,4 +60,26 @@ test("duplicate and malformed saved entries are removed", () => {
     { id: "first_ore", tick: 2 },
     { id: "first_crop", tick: 0 }
   ]);
+});
+
+test("progress remains compatible when new achievement IDs are added", () => {
+  const oldSave = { version: 1, unlocked: [{ id: "first_ore", tick: 12 }] };
+  const next = unlockAchievement(oldSave, "first_stone_shard", 18);
+  assert.equal(next.unlocked, true);
+  assert.deepEqual(next.state.unlocked, [
+    { id: "first_ore", tick: 12 },
+    { id: "first_stone_shard", tick: 18 }
+  ]);
+});
+
+test("summary progress is complete and ordered by the catalog", () => {
+  const state = ["first_ore", "first_copper", "first_bronze"].reduce(
+    (current, id, index) => unlockAchievement(current, id, index + 1).state,
+    createAchievementState()
+  );
+  const summary = getAchievementSummary(state);
+  assert.equal(summary.total, 9);
+  assert.equal(summary.unlocked, 3);
+  assert.equal(summary.locked, 6);
+  assert.deepEqual(summary.entries.map(({ id }) => id), ACHIEVEMENTS.map(({ id }) => id));
 });
