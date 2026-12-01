@@ -166,12 +166,14 @@ export function calculateCropNutrientSatisfaction(totalAvailable, totalRequired,
   return clamp(growthRatio * available / required, 0, 1);
 }
 
-export function advanceCropNutrientCycle(soilInput, profile = {}, elapsedHours = 0, growthDelta = 0, absorbedInput = {}) {
+export function advanceCropNutrientCycle(soilInput, profileInput = {}, elapsedHours = 0, growthDelta = 0, absorbedInput = {}) {
   const soil = createSoilState(soilInput);
+  const profile = profileInput && typeof profileInput === "object" ? profileInput : {};
+  const absorbedState = absorbedInput && typeof absorbedInput === "object" ? absorbedInput : {};
+  const demand = profile.nutrientDemand && typeof profile.nutrientDemand === "object" ? profile.nutrientDemand : {};
+  const effects = profile.nutrientEffects && typeof profile.nutrientEffects === "object" ? profile.nutrientEffects : {};
   const hours = Math.max(0, finiteOr(elapsedHours, 0));
   const growth = Math.max(0, finiteOr(growthDelta, 0));
-  const demand = profile.nutrientDemand ?? {};
-  const effects = profile.nutrientEffects ?? {};
   const absorbed = { nitrogen: 0, phosphorus: 0, potassium: 0 };
   const consumed = { nitrogen: 0, phosphorus: 0, potassium: 0 };
   const required = { nitrogen: 0, phosphorus: 0, potassium: 0 };
@@ -180,7 +182,7 @@ export function advanceCropNutrientCycle(soilInput, profile = {}, elapsedHours =
   let totalConsumed = 0, totalRequired = 0, totalAvailable = 0;
   for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
     const capacity = Math.max(0, finiteOr(demand[nutrient], 0));
-    const already = Math.min(capacity, Math.max(0, finiteOr(absorbedInput[nutrient], 0)));
+    const already = Math.min(capacity, Math.max(0, finiteOr(absorbedState[nutrient], 0)));
     const need = Math.min(Math.max(0, capacity - already), capacity * hours / 288);
     const stock = soil[nutrient];
     const taken = Math.min(stock, need);
