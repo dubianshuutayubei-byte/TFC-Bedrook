@@ -117,13 +117,13 @@ test("zero-demand crops use the TFC baseline nutrient supply efficiency",()=>{
   {nutrientDemand:{},nutrientEffects:{nitrogen:1}},
   1,1,{},
  );
- assert.equal(result.satisfaction,0);
- assert.equal(result.soil.nitrogen,0.3);
+ assert.equal(result.satisfaction,1);
+ assert.equal(result.soil.nitrogen,1);
 });
 test("zero-demand crop yield satisfaction follows the TFC growth rule",()=>{
- assert.equal(calculateCropNutrientSatisfaction(0,0,1,1),0);
+ assert.equal(calculateCropNutrientSatisfaction(0,0,1,1),1);
  assert.equal(calculateCropNutrientSatisfaction(0,0,0,0),1);
- assert.equal(calculateCropYield(3,calculateCropNutrientSatisfaction(0,0,1,1)),1);
+ assert.equal(calculateCropYield(3,calculateCropNutrientSatisfaction(0,0,1,1)),3);
  assert.equal(calculateCropYield(3,calculateCropNutrientSatisfaction(0,0,0,0)),3);
 });
 test("crop harvest yield reflects the weakest nutrient sufficiency",()=>{
@@ -240,13 +240,24 @@ test("legume-style positive nutrient effects replenish soil according to soil gr
 
 
 
+test("official cover crops receive full yield satisfaction without consuming NPK",()=>{
+ for(const cropId of ["alfalfa","canola","radish"]){
+  const profile=CROP_PROFILES[cropId];
+  const result=advanceCropNutrientCycle({nitrogen:0,phosphorus:0,potassium:0},profile,24,0.5);
+  assert.equal(result.totalRequired,0,cropId+" has no nutrient demand");
+  assert.equal(result.satisfaction,1,cropId+" is not penalized for having no demand");
+  assert.equal(calculateCropNutrientSatisfaction(result.totalAvailable,result.totalRequired,0.5,0.5),1,cropId+" yield satisfaction");
+  assert.equal(calculateCropYield(3,result.satisfaction),3,cropId+" baseline harvest");
+ }
+});
+
 test("zero-demand cover crops retain TFC baseline soil nutrient production",()=>{
  const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
  const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
- assert.equal(result.satisfaction,0);
- assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
- assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
- assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
+ assert.equal(result.satisfaction,1);
+ assert.ok(Math.abs(result.soil.nitrogen-20.12)<1e-9);
+ assert.ok(Math.abs(result.soil.phosphorus-30.075)<1e-9);
+ assert.ok(Math.abs(result.soil.potassium-40.09)<1e-9);
 });
 
 
