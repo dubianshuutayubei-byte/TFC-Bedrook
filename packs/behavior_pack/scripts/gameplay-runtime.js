@@ -1245,7 +1245,7 @@ async function knap(player){
  if(recipe==="clay_vessel"){
   if(count(player,"minecraft:clay_ball")<4){player.sendMessage("§c粘土玉が不足しています。必要数: 4");return;}
   if(!take(player,"minecraft:clay_ball",4)){player.sendMessage("§c粘土玉を取り出せませんでした。");return;}
-  if(!give(player,"tfc:clay_vessel",1)){give(player,"minecraft:clay_ball",4);player.sendMessage("§c成形品を渡せませんでした。粘土玉を返却しました。");return;}player.sendMessage("§a未焼成の粘土容器を成形しました。Pit Kilnで焼成してください。");
+  if(!give(player,"tfc:clay_vessel",1)){give(player,"minecraft:clay_ball",4);player.sendMessage("§c成形品を渡せませんでした。粘土玉を返却しました。");return;}recordAchievement(player,"first_pottery");player.sendMessage("§a未焼成の粘土容器を成形しました。Pit Kilnで焼成してください。");
  }else{
   if(take(player,"tfc:flint",1)){if(!give(player,"tfc:stone_shard",2)){give(player,"tfc:flint",1);player.sendMessage("§c石片を渡せませんでした。火打石を返却しました。");return;}recordAchievement(player,"first_stone_shard");player.sendMessage("§a石片を2個作成しました。");}
   else player.sendMessage("§c火打石がありません。");
