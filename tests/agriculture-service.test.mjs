@@ -416,3 +416,19 @@ test("numeric normalization safely falls back for values that cannot be converte
  assert.equal(calculateElapsedSoilHours(hostile,1000),0);
  assert.equal(advanceCropLifecycle(0,hostile).expiry,0);
 });
+
+test("null and blank numeric values use field defaults instead of becoming zero",()=>{
+ assert.equal(createSoilState({hydration:null,nitrogen:"",phosphorus:"   "}).hydration,50);
+ assert.equal(createSoilState({hydration:null,nitrogen:"",phosphorus:"   "}).nitrogen,50);
+ assert.equal(createSoilState({hydration:null,nitrogen:"",phosphorus:"   "}).phosphorus,50);
+ assert.equal(advanceCropLifecycle(null,24).expiry,0);
+});
+test("elapsed soil clock rejects values that throw during numeric conversion",()=>{
+ const hostile=Symbol("invalid-clock");
+ assert.equal(calculateElapsedSoilHours(hostile,1000),0);
+ assert.equal(calculateElapsedSoilHours(1000,hostile),0);
+});
+test("crop stage progression normalizes invalid maximum stage values",()=>{
+ assert.deepEqual(advanceCropStage(2,NaN,250),{stage:0,remainder:50,mature:true});
+ assert.deepEqual(advanceCropStage(2,-5,250),{stage:0,remainder:50,mature:true});
+});
