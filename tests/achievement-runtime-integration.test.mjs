@@ -164,6 +164,18 @@ test("official artist advancement requires all 16 vanilla dye colors", () => {
   assert.ok(runtime.includes('{id:"world.artist",criteria:TFC_ALL_DYES}'));
 });
 
+
+test("official coral reef and deep ocean trench achievements are connected to player biome checks", () => {
+  const start = runtime.indexOf("function recordBiomeAdvancements(player){");
+  const end = runtime.indexOf("\n}\n", start) + 3;
+  const section = runtime.slice(start, end);
+  assert.ok(section.includes('biomeName==="ocean_reef"'));
+  assert.ok(section.includes('recordAchievement(player,"world.coral_reef")'));
+  assert.ok(section.includes('biomeName==="deep_ocean_trench"'));
+  assert.ok(section.includes('recordAchievement(player,"world.trench")'));
+  assert.ok(runtime.includes("recordInventoryAdvancements(player);recordBiomeAdvancements(player);"));
+});
+
 test("official catalog includes the complete 115-entry TFC advancement definition set", () => {
   const ids = [...catalog.matchAll(/"id":"(story|world)\.[^"]+"/g)].map((match) => match[0]);
   assert.equal(ids.length, 115);
