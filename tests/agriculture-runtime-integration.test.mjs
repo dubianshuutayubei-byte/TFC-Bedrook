@@ -542,3 +542,14 @@ test("agriculture neighborhood scans reuse fixed offset tables without changing 
  const supportSection=runtime.slice(supportStart,supportEnd);
  assert.doesNotMatch(supportSection,/for\(const \[dx,dz\] of/);
 });
+
+test("crop tick carries the soil weather clock through its nutrient journal",()=>{
+ const start=runtime.indexOf("function cropTick(block){");
+ const end=runtime.indexOf("function fireTick",start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes("soil=readSoil(soilBlock)"));
+ assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed)"));
+ assert.ok(section.includes("soil=nutrientCycle.soil"));
+ assert.ok(section.includes("version:1,soil,absorbed:nutrientCycle.absorbed"));
+ assert.ok(section.includes("if(!applyCropTickJournal(block,update))"));
+});
