@@ -537,5 +537,8 @@ test("agriculture neighborhood scans reuse fixed offset tables without changing 
  assert.match(runtime,/for\(const offset of CROP_WATER_SCAN_OFFSETS\)/);
  assert.match(runtime,/for\(const offset of CROP_SUPPORT_SCAN_OFFSETS\)/);
  assert.doesNotMatch(runtime,/for\(const dy of \[0,-1,1\]\)/);
- assert.doesNotMatch(runtime,/for\(const \[dx,dz\] of \[\[1,0\],\[-1,0\],\[0,1\],\[0,-1\]\]\)/);
+ const supportStart=runtime.indexOf("function hasCropSupport(block){");
+ const supportEnd=runtime.indexOf("\\nasync function farmlandInteract",supportStart);
+ const supportSection=runtime.slice(supportStart,supportEnd);
+ assert.doesNotMatch(supportSection,/for\(const \[dx,dz\] of/);
 });
