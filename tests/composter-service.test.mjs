@@ -78,6 +78,10 @@ test("compost tiers only expose items present in the Bedrock registry",()=>{
   assert.deepEqual(classifyCompostInput("tfc:flower_cutting"),{type:"none",amount:0});
 });
 
+test("sugarcane harvest follows the official TFC vegetable compost tier",()=>{
+  assert.deepEqual(classifyCompostInput("tfc:sugarcane"),{type:"green",amount:4});
+});
+
 test("all registered grain crops use the medium green tier",()=>{
   for(const id of ["tfc:grain","tfc:maize","tfc:barley","tfc:oat","tfc:rye","tfc:rice"]){
     assert.deepEqual(classifyCompostInput(id),{type:"green",amount:2},id);
