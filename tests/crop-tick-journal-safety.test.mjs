@@ -17,6 +17,23 @@ test("crop tick persists its journal before applying world-state and block-state
   assert.match(tick,/if\(!writeWorldState\(journalKey,update\)\)/);
 });
 
+test("crop journal reader distinguishes absent, valid, and malformed persisted data",()=>{
+ const helper=runtime.slice(runtime.indexOf("function readCropTickJournal(key){"),runtime.indexOf("function writeWorldStateIfChanged",runtime.indexOf("function readCropTickJournal(key){")));
+ assert.ok(helper.includes("raw===undefined"));
+ assert.ok(helper.includes("JSON.parse(raw)"));
+ assert.ok(helper.includes("Array.isArray(journal)"));
+ assert.ok(helper.includes("valid:false"));
+});
+test("malformed crop journals are preserved and pause both crop and soil simulation",()=>{
+ const crop=runtime.slice(runtime.indexOf("function cropTick(block){"),runtime.indexOf("function fireTick",runtime.indexOf("function cropTick(block){")));
+ const recovery=runtime.slice(runtime.indexOf("function recoverPendingCropJournalAboveSoil"),runtime.indexOf("function soilTick",runtime.indexOf("function recoverPendingCropJournalAboveSoil")));
+ assert.ok(crop.includes("if(!pendingResult.valid)"));
+ assert.ok(crop.includes("simulation paused"));
+ assert.ok(recovery.includes("if(!pendingResult.valid)"));
+ assert.ok(recovery.includes("soil update paused"));
+ assert.ok(!crop.includes("writeWorldState(journalKey,update)"));
+});
+
 test("crop tick recovers a pending journal before simulating another growth interval",()=>{
   const tick=extract("cropTick","fireTick");
   const recovery=tick.indexOf("if(pending&&typeof pending===\"object\")");
