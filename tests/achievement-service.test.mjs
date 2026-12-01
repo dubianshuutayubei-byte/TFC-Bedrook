@@ -9,77 +9,71 @@ import {
   getAchievementSummary
 } from "../packs/behavior_pack/scripts/core/achievement-service.mjs";
 
-test("achievement catalog has unique stable IDs", () => {
+test("catalog matches the official TFC 1.21.x advancement set", () => {
   const ids = ACHIEVEMENTS.map(({ id }) => id);
+  assert.equal(ids.length, 115);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(ids.length, 9);
-  assert.ok(ACHIEVEMENTS.every(({ id, title, description, category }) => id && title && description && category));
+  assert.equal(ids.filter((id) => id.endsWith(".root")).length, 2);
+  assert.equal(ACHIEVEMENTS.filter(({ visible }) => visible !== false).length, 113);
+  assert.ok(ACHIEVEMENTS.every(({ id, title, description, category, trigger }) => id && title && description && category && trigger));
 });
 
-test("unlock records a known achievement once", () => {
-  const first = unlockAchievement(createAchievementState(), "first_ore", 123);
+test("every advancement parent points to an existing advancement in its tree", () => {
+  const ids = new Set(ACHIEVEMENTS.map(({ id }) => id));
+  assert.ok(ACHIEVEMENTS.every(({ parent }) => parent === null || ids.has(parent)));
+});
+
+test("official advancement unlocks once and rejects custom non-TFC IDs", () => {
+  const first = unlockAchievement(createAchievementState(), "story.knap_clay", 123);
   assert.equal(first.unlocked, true);
-  assert.deepEqual(first.state.unlocked, [{ id: "first_ore", tick: 123 }]);
-  const duplicate = unlockAchievement(first.state, "first_ore", 456);
+  assert.deepEqual(first.state.unlocked, [{ id: "story.knap_clay", tick: 123 }]);
+  const duplicate = unlockAchievement(first.state, "story.knap_clay", 456);
   assert.equal(duplicate.unlocked, false);
   assert.deepEqual(duplicate.state.unlocked, first.state.unlocked);
+  assert.equal(unlockAchievement(first.state, "first_pottery", 500).unlocked, false);
 });
 
 test("unknown IDs and invalid timestamps are safely normalized", () => {
   const result = unlockAchievement({ unlocked: [{ id: "not_real", tick: 4 }] }, "not_real", -1);
   assert.equal(result.unlocked, false);
-  const valid = unlockAchievement({}, "first_crop", -1);
-  assert.deepEqual(valid.state.unlocked, [{ id: "first_crop", tick: 0 }]);
+  const valid = unlockAchievement({}, "world.seeds", -1);
+  assert.deepEqual(valid.state.unlocked, [{ id: "world.seeds", tick: 0 }]);
 });
 
 test("state serialization round-trips and malformed data resets safely", () => {
-  const state = unlockAchievement({}, "first_farmland", 900).state;
+  const state = unlockAchievement({}, "world.familiarity", 900).state;
   assert.deepEqual(deserializeAchievementState(serializeAchievementState(state)), state);
-  assert.deepEqual(deserializeAchievementState("{broken"), { version: 1, unlocked: [] });
+  assert.deepEqual(deserializeAchievementState("{broken"), { version: 2, unlocked: [] });
 });
 
-test("summary lists locked and unlocked achievements in catalog order", () => {
-  const state = unlockAchievement({}, "first_crop", 50).state;
+test("summary exposes the 113 player-facing advancements in official tree order", () => {
+  const state = unlockAchievement({}, "story.knap_clay", 50).state;
   const summary = getAchievementSummary(state);
-  assert.equal(summary.total, ACHIEVEMENTS.length);
+  assert.equal(summary.total, 113);
+  assert.equal(summary.entries.length, 113);
   assert.equal(summary.unlocked, 1);
-  assert.equal(summary.locked, ACHIEVEMENTS.length - 1);
-  assert.equal(summary.entries.find(({ id }) => id === "first_crop").unlocked, true);
-  assert.equal(summary.entries.find(({ id }) => id === "first_ore").unlocked, false);
+  assert.equal(summary.locked, 112);
+  assert.equal(summary.entries.find(({ id }) => id === "story.knap_clay").unlocked, true);
+  assert.equal(summary.entries.some(({ id }) => id === "story.root" || id === "world.root"), false);
 });
 
 test("duplicate and malformed saved entries are removed", () => {
   const state = createAchievementState({ unlocked: [
-    { id: "first_ore", tick: 2 },
-    { id: "first_ore", tick: 3 },
+    { id: "story.knap_clay", tick: 2 },
+    { id: "story.knap_clay", tick: 3 },
     null,
     { id: "unknown", tick: 4 },
-    { id: "first_crop", tick: "bad" }
+    { id: "world.seeds", tick: "bad" }
   ] });
   assert.deepEqual(state.unlocked, [
-    { id: "first_ore", tick: 2 },
-    { id: "first_crop", tick: 0 }
+    { id: "story.knap_clay", tick: 2 },
+    { id: "world.seeds", tick: 0 }
   ]);
 });
 
-test("progress remains compatible when new achievement IDs are added", () => {
-  const oldSave = { version: 1, unlocked: [{ id: "first_ore", tick: 12 }] };
-  const next = unlockAchievement(oldSave, "first_stone_shard", 18);
+test("legacy invented achievements are not misrepresented as official TFC progress", () => {
+  const oldSave = { version: 1, unlocked: [{ id: "first_ore", tick: 12 }, { id: "first_pottery", tick: 15 }] };
+  const next = unlockAchievement(oldSave, "story.knap_clay", 18);
   assert.equal(next.unlocked, true);
-  assert.deepEqual(next.state.unlocked, [
-    { id: "first_ore", tick: 12 },
-    { id: "first_stone_shard", tick: 18 }
-  ]);
-});
-
-test("summary progress is complete and ordered by the catalog", () => {
-  const state = ["first_ore", "first_copper", "first_bronze"].reduce(
-    (current, id, index) => unlockAchievement(current, id, index + 1).state,
-    createAchievementState()
-  );
-  const summary = getAchievementSummary(state);
-  assert.equal(summary.total, 9);
-  assert.equal(summary.unlocked, 3);
-  assert.equal(summary.locked, 6);
-  assert.deepEqual(summary.entries.map(({ id }) => id), ACHIEVEMENTS.map(({ id }) => id));
+  assert.deepEqual(next.state.unlocked, [{ id: "story.knap_clay", tick: 18 }]);
 });
