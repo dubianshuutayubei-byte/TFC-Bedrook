@@ -1,6 +1,6 @@
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 const asRecord = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
-const finiteOr = (value, fallback) => { try { const number = Number(value); return Number.isFinite(number) ? number : fallback; } catch { return fallback; } };
+const finiteOr = (value, fallback) => { if (value == null || (typeof value === "string" && value.trim() === "")) return fallback; try { const number = Number(value); return Number.isFinite(number) ? number : fallback; } catch { return fallback; } };
 
 export const SOIL_FERTILITY_MULTIPLIERS = Object.freeze({
   entisol: 1.0, andisol: 1.1, fluvisol: 1.1, alfisol: 1.1,
@@ -96,10 +96,11 @@ export function applyFertilizer(soilInput, fertilizerInput = {}) {
 
 export function advanceCropStage(stage, maxStage, growthPoints, threshold = 100) {
   if (!Number.isFinite(threshold) || threshold <= 0) throw new RangeError("threshold must be positive");
-  const current = clamp(Math.floor(finiteOr(stage, 0)), 0, Math.max(0, Math.floor(maxStage)));
+  const maximum = Math.max(0, Math.floor(finiteOr(maxStage, 0)));
+  const current = clamp(Math.floor(finiteOr(stage, 0)), 0, maximum);
   const points = Math.max(0, finiteOr(growthPoints, 0));
   const gained = Math.floor(points / threshold);
-  return { stage: Math.min(maxStage, current + gained), remainder: points % threshold, mature: current + gained >= maxStage };
+  return { stage: Math.min(maximum, current + gained), remainder: points % threshold, mature: current + gained >= maximum };
 }
 
 export function calculateCropGrowthPoints(profile, environment, soilInput, elapsedHours, basePointsPerHour = 1) {
@@ -275,8 +276,10 @@ export function evaluateCropPlantingConditions(profile = {}, environment = {}) {
 /** Convert elapsed in-game ticks to hours (a 24,000-tick Minecraft day has 24 game hours). */
 export function calculateElapsedSoilHours(previousGameTick, currentGameTick) {
   const current = Math.max(0, finiteOr(currentGameTick, 0));
-  if (previousGameTick == null || !Number.isFinite(Number(previousGameTick))) return 0;
-  return Math.max(0, current - Math.max(0, Number(previousGameTick))) / 1000;
+  if (previousGameTick == null) return 0;
+  const previous = finiteOr(previousGameTick, NaN);
+  if (!Number.isFinite(previous)) return 0;
+  return Math.max(0, current - Math.max(0, previous)) / 1000;
 }
 
 /** A crop can only be harvested while its current growth stage is ready. */
