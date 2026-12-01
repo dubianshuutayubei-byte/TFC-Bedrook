@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const runtime = readFileSync(join(root, "packs/behavior_pack/scripts/gameplay-runtime.js"), "utf8");
 
 test("pottery achievement requires successful delivery and failed delivery refunds clay", () => {
-  const start = runtime.indexOf("async function clayShapingStation(player)");
+  const start = runtime.indexOf("async function shapePottery(player)");
   const end = runtime.indexOf("\nasync function crucibleStation(", start);
   const section = runtime.slice(start, end);
   assert.ok(start >= 0 && end > start);
@@ -19,7 +19,7 @@ test("pottery achievement requires successful delivery and failed delivery refun
 });
 
 test("stone shard achievement requires successful shard delivery and refunds flint on failure", () => {
-  const start = runtime.indexOf("function knap(player,recipe)");
+  const start = runtime.indexOf("async function knap(player)");
   const end = runtime.indexOf("\nfunction soilKey(", start);
   const section = runtime.slice(start, end);
   assert.ok(start >= 0 && end > start);
