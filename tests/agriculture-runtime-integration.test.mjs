@@ -385,3 +385,40 @@ test("hoe conversion recovers pending crop journals before replacing farmland st
  assert.ok(start>=0&&end>start);
  assert.ok(guard>=0&&soilRead>guard&&replace>guard);
 });
+
+
+test("crop harvest reset clears all per-crop lifecycle and spread metadata before outputs",()=>{
+ const start=runtime.indexOf("function prepareCropHarvestReset(block,nextAge)");
+ const end=runtime.indexOf("async function cropInteractUnlocked",start);
+ const helper=runtime.slice(start,end);
+ const required=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"];
+ for(const key of required)assert.ok(helper.includes('"'+key+'"'),"harvest reset must clear "+key);
+ assert.ok(helper.indexOf("for(const [kind,value] of reset)")<helper.indexOf("block.setPermutation(block.permutation.withState"));
+});
+
+test("failed crop output delivery rolls back harvest state and does not consume the crop",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes("if(!giveCropOutputs(player,[[profile.harvest,yieldCount]])){rollback();"));
+ assert.ok(section.includes("if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){rollback();"));
+});
+
+test("two-block crop removal always anchors metadata cleanup at the lower half",()=>{
+ const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const end=runtime.indexOf("const seeds=WILD_SEED_DROPS[brokenId]",start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes('const cropAnchorY=event.block.location.y-(part==="upper"?1:0)'));
+ assert.ok(section.includes('y:event.block.location.y+(part==="upper"?-1:1)'));
+ assert.ok(section.includes('if(profile?.twoBlock){'));
+ assert.ok(section.includes('if(profile&&part!=="upper"&&!cropExpired&&canHarvestCrop(profile,age))'));
+});
+
+test("upper half of a two-block crop cannot duplicate harvest drops",()=>{
+ const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const end=runtime.indexOf("const seeds=WILD_SEED_DROPS[brokenId]",start);
+ const section=runtime.slice(start,end);
+ const drop=section.indexOf("player.dimension.spawnItem(new ItemStack(profile.harvest,amount)");
+ const guard=section.indexOf('part!=="upper"');
+ assert.ok(guard>=0&&drop>guard);
+});
