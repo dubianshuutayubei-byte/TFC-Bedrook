@@ -391,3 +391,28 @@ test("crop nutrient updates preserve the soil weather clock",()=>{
  assert.equal(result.soil.lastUpdateGameTick,987654);
  assert.equal(source.lastUpdateGameTick,987654);
 });
+
+test("agriculture services safely normalize null, arrays, and primitive records",()=>{
+ const baseline=createSoilState({});
+ assert.deepEqual(createSoilState(null),baseline);
+ assert.deepEqual(createSoilState([]),baseline);
+ assert.equal(getSoilFertilityMultiplier(null),1);
+ assert.equal(evaluateCropGrowth(null,null,null).suitable,true);
+ assert.equal(evaluateCropGrowth({nutrientDemand:["nitrogen"]},{temperatureC:15},{}).nutrientFactor,1);
+ assert.deepEqual(evaluateCropPlantingConditions(null,null),{suitable:true,failures:[],requiredSpace:1});
+ assert.equal(canHarvestCrop(null,3),true);
+ assert.deepEqual(applyCropNutrientEffects({},null),createSoilState({}));
+});
+test("soil and crop lifecycle options tolerate malformed option containers",()=>{
+ const soil={hydration:50,nitrogen:50,phosphorus:50,potassium:50};
+ assert.deepEqual(advanceSoilHydration(soil,1,null),advanceSoilHydration(soil,1,{}));
+ assert.deepEqual(advanceSoilDay(soil,null),advanceSoilDay(soil,{}));
+ assert.deepEqual(advanceCropLifecycle(0,24,null),advanceCropLifecycle(0,24,{}));
+ assert.deepEqual(advanceCropLifecycle(1,24,{expiryLimit:NaN}),advanceCropLifecycle(1,24,{}));
+});
+test("numeric normalization safely falls back for values that cannot be converted",()=>{
+ const hostile={valueOf(){throw new Error("invalid numeric conversion");}};
+ assert.equal(createSoilState({hydration:hostile}).hydration,50);
+ assert.equal(calculateElapsedSoilHours(hostile,1000),0);
+ assert.equal(advanceCropLifecycle(0,hostile).expiry,0);
+});
