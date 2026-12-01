@@ -4,7 +4,7 @@ export const ACHIEVEMENTS = Object.freeze([
   Object.freeze({ id: "first_crop", title: "最初の収穫", description: "作物を初めて収穫する", category: "農業" }),
   Object.freeze({ id: "first_pottery", title: "土から器へ", description: "初めて陶器を成形する", category: "陶芸" }),
   Object.freeze({ id: "first_fire", title: "火の扱いを覚える", description: "初めてTFCの加熱設備を操作する", category: "加工" }),
-  Object.freeze({ id: "first_animal", title: "野生との出会い", description: "TFCの動物を初めて世話する", category: "畜産" })
+  Object.freeze({ id: "first_animal", title: "野生との出会い", description: "TFCの動物と初めて関わる", category: "畜産" })
 ]);
 
 const ACHIEVEMENT_IDS = new Set(ACHIEVEMENTS.map(({ id }) => id));
