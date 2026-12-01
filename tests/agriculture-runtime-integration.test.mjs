@@ -68,7 +68,8 @@ test("crop runtime repairs malformed persisted clocks instead of freezing crop u
  assert.match(runtime,/const rawLastUpdate=readWorldState\(cropClockKey,null\)/);
  assert.match(runtime,/typeof rawLastUpdate==="number"&&Number\.isFinite\(rawLastUpdate\)&&rawLastUpdate>=0\?rawLastUpdate:null/);
  assert.match(runtime,/if\(rawLastUpdate!==null&&lastUpdate===null&&!writeWorldState\(cropClockKey,requestedGameTick\)\)/);
- assert.ok(runtime.indexOf("writeWorldState(cropClockKey,requestedGameTick)")<runtime.indexOf("const soilBlock=block.below()",runtime.indexOf("function cropTick(block)")));
+ const tickStart=runtime.indexOf("function cropTick(block)");
+ assert.ok(runtime.indexOf("writeWorldState(cropClockKey,requestedGameTick)",tickStart)<runtime.indexOf("let soil,soilBlock;try{soilBlock=block.below()",tickStart));
 });
 
 test("crop runtime applies multiple accumulated growth stages in one update and caps at maturity",()=>{
