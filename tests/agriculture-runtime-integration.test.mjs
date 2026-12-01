@@ -475,3 +475,14 @@ test("world state null writes delete the dynamic property instead of persisting 
  assert.ok(start>=0&&end>start);
  assert.ok(section.includes("value===null?undefined:JSON.stringify(value)"));
 });
+
+
+test("crop harvest rollback restores exact raw metadata including previously absent properties",()=>{
+ const start=runtime.indexOf("function prepareCropHarvestReset(block,nextAge){");
+ const end=runtime.indexOf("async function cropInteractUnlocked",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/world\.getDynamicProperty\(key\)/);
+ assert.match(section,/world\.setDynamicProperty\(posKey\(block,kind\),raw\)/);
+ assert.doesNotMatch(section,/readWorldState\(posKey\(block,kind\)/);
+});
