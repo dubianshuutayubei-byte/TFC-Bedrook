@@ -9,10 +9,13 @@ export function createAchievementState(value = {}) {
   const normalized = [];
   const seen = new Set();
   for (const entry of unlocked) {
-    if (!entry || typeof entry.id !== "string" || !ACHIEVEMENT_IDS.has(entry.id) || seen.has(entry.id)) continue;
+    if (!entry || typeof entry.id !== "string") continue;
+    // The former pottery milestone used the same successful unfired-pottery event as TFC's knap_clay advancement.
+    const id = entry.id === "first_pottery" ? "story.knap_clay" : entry.id;
+    if (!ACHIEVEMENT_IDS.has(id) || seen.has(id)) continue;
     const tick = Number(entry.tick);
-    normalized.push({ id: entry.id, tick: Number.isFinite(tick) && tick >= 0 ? Math.floor(tick) : 0 });
-    seen.add(entry.id);
+    normalized.push({ id, tick: Number.isFinite(tick) && tick >= 0 ? Math.floor(tick) : 0 });
+    seen.add(id);
   }
   return { version: 2, unlocked: normalized.slice(0, MAX_RECORDS) };
 }
