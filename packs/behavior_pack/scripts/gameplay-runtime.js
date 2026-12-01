@@ -430,7 +430,20 @@ function mixDough(player){
  if(!take(player,"tfc:water_vessel",1)){give(player,"tfc:flour",1);take(player,"tfc:dough",1);take(player,"tfc:fired_vessel",1);player.sendMessage("§c水入り土器を取り出せませんでした。小麦粉を返却しました。");return;}
  player.sendMessage("§a小麦粉と水を混ぜて生地を作りました。空の土器が戻りました。");
 }
-function food(event,params){const p=event?.source;if(!p||p.typeId!=="minecraft:player")return;const s=deserializePlayerState(String(p.getDynamicProperty(STATE_KEY)??""));const itemId=String(params.itemId??"");const freshness=readStackFreshness(event.itemStack?.getLore?.()??[])?.freshness??100;const nutrition=params.category?{[params.category]:Number(params.nutrition??0)}:{};const result=consumeFood(s,{freshness,hydration:Number(params.hydration??0),nutrition});if(!result.consumed){p.sendMessage("§cこの食品は腐敗していて食べられません。");return;}p.setDynamicProperty(STATE_KEY,serializePlayerState(result.playerState));if(itemId==="tfc:bread")recordAchievement(p,"world.bread");if(itemId==="tfc:spoiled_food")recordAchievement(p,"world.eat_rotten_food");const nutrition=result.playerState.nutrition??{};if(["grain","fruit","vegetables","protein","dairy"].every(category=>Number(nutrition[category]??0)>=100))recordAchievement(p,"world.full_nutrition");p.sendMessage("§a"+(itemId||"食品")+"の栄養・水分を反映しました。");}
+const TFC_OFFICIAL_FRUIT_FOOD_IDS=Object.freeze(["blackberry","blueberry","bunchberry","cloudberry","cranberry","elderberry","gooseberry","raspberry","snowberry","strawberry","wintergreen_berry","banana","cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:food/"+id));
+const EATEN_FRUIT_KEY="tfc:eaten_fruit_foods";
+function recordEatenFruit(player,itemId){
+ if(!player||player.typeId!=="minecraft:player"||!TFC_OFFICIAL_FRUIT_FOOD_IDS.includes(itemId))return false;
+ let eaten=[];
+ try{const raw=player.getDynamicProperty(EATEN_FRUIT_KEY);if(typeof raw==="string"){const parsed=JSON.parse(raw);if(Array.isArray(parsed))eaten=parsed.filter(id=>TFC_OFFICIAL_FRUIT_FOOD_IDS.includes(id));}}
+ catch(error){console.warn("[TFC-Bedrook] eaten fruit state read failed:",player.id,error);return false;}
+ const next=[...new Set([...eaten,itemId])].sort();
+ try{player.setDynamicProperty(EATEN_FRUIT_KEY,JSON.stringify(next));}
+ catch(error){console.warn("[TFC-Bedrook] eaten fruit state save failed:",player.id,error);return false;}
+ if(TFC_OFFICIAL_FRUIT_FOOD_IDS.every(id=>next.includes(id)))recordAchievement(player,"world.fruit");
+ return true;
+}
+function food(event,params){const p=event?.source;if(!p||p.typeId!=="minecraft:player")return;const s=deserializePlayerState(String(p.getDynamicProperty(STATE_KEY)??""));const itemId=String(params.itemId??"");const freshness=readStackFreshness(event.itemStack?.getLore?.()??[])?.freshness??100;const nutrition=params.category?{[params.category]:Number(params.nutrition??0)}:{};const result=consumeFood(s,{freshness,hydration:Number(params.hydration??0),nutrition});if(!result.consumed){p.sendMessage("§cこの食品は腐敗していて食べられません。");return;}p.setDynamicProperty(STATE_KEY,serializePlayerState(result.playerState));if(itemId==="tfc:bread")recordAchievement(p,"world.bread");if(itemId==="tfc:spoiled_food")recordAchievement(p,"world.eat_rotten_food");recordEatenFruit(p,itemId);const nutrition=result.playerState.nutrition??{};if(["grain","fruit","vegetables","protein","dairy"].every(category=>Number(nutrition[category]??0)>=100))recordAchievement(p,"world.full_nutrition");p.sendMessage("§a"+(itemId||"食品")+"の栄養・水分を反映しました。");}
 function tickFoodContainerFreshness(container,dimension,location,nowTick,{sealed=false}={}){
  if(!container)return;
  const temperatureC=temperatureAt(dimension,location);
