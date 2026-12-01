@@ -192,3 +192,16 @@ test("official full-nutrition achievement unlocks only after all five nutrition 
   assert.ok(section.indexOf("p.setDynamicProperty(STATE_KEY") < section.indexOf('recordAchievement(p,"world.full_nutrition")'));
   assert.ok(catalog.includes('"id":"world.full_nutrition"'));
 });
+
+test("official adventuring time tracks every unique TFC 1.21 biome persistently", () => {
+  const start = runtime.indexOf("const TFC_OFFICIAL_BIOMES_1_21=Object.freeze([");
+  const end = runtime.indexOf("]);", start);
+  const section = runtime.slice(start, end);
+  const ids = [...section.matchAll(/"([a-z0-9_]+)"/g)].map((match) => match[1]);
+  assert.ok(ids.length >= 100);
+  assert.equal(ids.length, new Set(ids).size);
+  assert.ok(runtime.includes('const VISITED_BIOMES_KEY="tfc:visited_biomes"'));
+  assert.ok(runtime.includes('player.setDynamicProperty(VISITED_BIOMES_KEY,JSON.stringify(visited))'));
+  assert.ok(runtime.includes('recordAchievement(player,"world.adventuring_time")'));
+  assert.ok(runtime.includes('if(!TFC_OFFICIAL_BIOMES_1_21.includes(biomeName))return'));
+});
