@@ -506,3 +506,16 @@ test("paired crop cleanup requires the expected upper or lower part, not only a 
  assert.match(section,/const expectedPart=part==="upper"\?"lower":"upper"/);
  assert.match(section,/other\.permutation\.getState\("tfc:part"\)===expectedPart/);
 });
+
+
+test("crop journal validates soil and paired upper block before writing persistent state",()=>{
+ const start=runtime.indexOf("function applyCropTickJournal(block,journal){");
+ const end=runtime.indexOf("\\nfunction cropTick(block)",start);
+ const section=runtime.slice(start,end);
+ const preflight=section.indexOf("let soilBlock,upperBlock=null");
+ const writes=section.indexOf("const writes=[");
+ const firstWrite=section.indexOf("for(const [stateKey,value] of writes)");
+ assert.ok(preflight>=0&&writes>preflight&&firstWrite>writes);
+ assert.match(section,/if\(!soilBlock\)return false/);
+ assert.match(section,/upperBlock\.typeId!=="tfc:crop"\|\|upperBlock\.permutation\.getState\("tfc:part"\)!=="upper"/);
+});
