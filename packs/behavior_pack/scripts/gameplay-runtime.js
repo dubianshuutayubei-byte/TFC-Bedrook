@@ -1594,13 +1594,13 @@ function cropTick(block){
  const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0;
  const totalGrowthDelta=calculateCropTotalGrowthDelta(growthPoints/100,nutrientCycle.totalConsumed,nutrientsForGrowth);
  soil=nutrientCycle.soil;
+ let quality=readCropNumber(block,"crop_quality",1,0,1);
+ let weight=readCropNumber(block,"crop_yield_weight",0,0,1000000);
+ let progress=readCropNumber(block,"crop_progress",0,0,99.999999);
  const remainingGrowthPoints=Math.max(0,(3-age)*100-progress);
  const hoursToMaturity=growing&&evaluation.growthMultiplier>0?remainingGrowthPoints/(25*evaluation.growthMultiplier):elapsedHours;
  const matureElapsedHours=growing?Math.max(0,elapsedHours-hoursToMaturity):0;
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=3,matureElapsedHours});
- let quality=readCropNumber(block,"crop_quality",1,0,1);
- let weight=readCropNumber(block,"crop_yield_weight",0,0,1000000);
- let progress=readCropNumber(block,"crop_progress",0,0,99.999999);
  let nextAge=age;
  if(!lifecycle.expired&&growing&&age<3){
   const accumulated=accumulateCropYieldQuality(quality,weight,calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,totalGrowthDelta),growthDelta);
