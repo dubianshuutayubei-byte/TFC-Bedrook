@@ -250,3 +250,11 @@ test("full-fertilizer advancement requires persisted farmland with all three nut
   assert.ok(runtime.includes('const nextSoil=applyFertilizer(soil,fertilizer.nutrients);if(!writeWorldState(soilKey(block),nextSoil))'));
   assert.ok(runtime.includes('recordAchievement(player,"world.full_fertilizer")'));
 });
+
+test("rotten compost kills a crop and unlocks its official achievement only after state persistence", () => {
+  assert.ok(runtime.includes('if(held?.typeId==="tfc:rotten_compost")'));
+  assert.ok(runtime.includes('writeWorldState(posKey(block,"crop_expired"),true)'));
+  assert.ok(runtime.includes('recordAchievement(player,"world.rotten_compost")'));
+  assert.ok(runtime.indexOf('writeWorldState(posKey(block,"crop_expired"),true)') < runtime.indexOf('recordAchievement(player,"world.rotten_compost")'));
+  assert.ok(runtime.includes('give(player,"tfc:rotten_compost",1)'));
+});
