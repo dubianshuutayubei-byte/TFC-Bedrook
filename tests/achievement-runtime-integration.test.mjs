@@ -235,3 +235,11 @@ test("animal kill advancements require a player as the direct damage source", ()
   assert.ok(section.includes('recordAchievement(killer,"world.glow_hunter")'));
   assert.ok(section.includes('recordAchievement(killer,"world.bear_hunter")'));
 });
+
+test("globe-trotter advancement persists both official z-coordinate extremes", () => {
+  assert.ok(runtime.includes('const GLOBE_TROTTER_KEY="tfc:globe_trotter_extremes"'));
+  assert.ok(runtime.includes("z>=9999?[\"positive\"]:[]"));
+  assert.ok(runtime.includes("z<=-9999?[\"negative\"]:[]"));
+  assert.ok(runtime.includes('next.includes("positive")&&next.includes("negative")'));
+  assert.ok(runtime.includes('recordAchievement(player,"world.globe_trotter")'));
+});
