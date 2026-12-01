@@ -73,7 +73,7 @@ test("soil and crop runtime clocks never move backwards and failed soil reads do
 });
 
 test("mature lower crop blocks drop quality-scaled harvests and return their matching seed",()=>{
- assert.ok(runtime.includes('if(profile&&part!=="upper"&&canHarvestCrop(profile,age)){'));
+ assert.ok(runtime.includes('if(profile&&part!=="upper"&&!cropExpired&&canHarvestCrop(profile,age)){'));
  assert.ok(runtime.includes('calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1)'));
  assert.ok(runtime.includes("new ItemStack(profile.harvest,amount)"));
  assert.ok(runtime.includes("if(!pickable)player.dimension.spawnItem(new ItemStack(profile.seed,1),event.block.location)"));
