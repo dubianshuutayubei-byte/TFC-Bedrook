@@ -182,3 +182,13 @@ test("official catalog includes the complete 115-entry TFC advancement definitio
   assert.ok(catalog.includes('"id":"story.root"'));
   assert.ok(catalog.includes('"id":"world.root"'));
 });
+
+test("official full-nutrition achievement unlocks only after all five nutrition categories reach 100", () => {
+  const start = runtime.indexOf("function food(event,params)");
+  const end = runtime.indexOf("\\nfunction tickFoodContainerFreshness", start);
+  const section = runtime.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(section.includes('["grain","fruit","vegetables","protein","dairy"].every(category=>Number(nutrition[category]??0)>=100)'));
+  assert.ok(section.indexOf("p.setDynamicProperty(STATE_KEY") < section.indexOf('recordAchievement(p,"world.full_nutrition")'));
+  assert.ok(catalog.includes('"id":"world.full_nutrition"'));
+});
