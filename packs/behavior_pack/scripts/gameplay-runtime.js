@@ -1521,7 +1521,7 @@ function cropTick(block){
  const nowGameTick=lastUpdate===null?requestedGameTick:Math.max(lastUpdate,requestedGameTick);
  const elapsedHours=calculateElapsedSoilHours(lastUpdate,nowGameTick);
  if(elapsedHours<=0){
-  if(rawLastUpdate!==null&&lastUpdate===null&&!writeWorldState(cropClockKey,requestedGameTick))console.warn("[TFC-Bedrook] invalid crop clock repair deferred:",cropClockKey);
+  if(lastUpdate===null&&!writeWorldState(cropClockKey,requestedGameTick))console.warn("[TFC-Bedrook] crop clock initialization deferred:",cropClockKey);
   return;
  }
  let soil,soilBlock;try{soilBlock=block.below();if(!soilBlock)return;soil=readSoil(soilBlock);}catch{return;}
