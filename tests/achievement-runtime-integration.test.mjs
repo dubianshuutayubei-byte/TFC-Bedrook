@@ -224,3 +224,14 @@ test("official volcano achievement requires every official volcanic biome", () =
   assert.ok(runtime.includes('TFC_VOLCANIC_BIOMES_1_21.every(id=>visited.includes(id))'));
   assert.ok(runtime.includes('recordAchievement(player,"world.volcano")'));
 });
+
+test("animal kill advancements require a player as the direct damage source", () => {
+  const start = runtime.indexOf("world.afterEvents.entityDie.subscribe(event=>{");
+  const end = runtime.indexOf("world.afterEvents.playerPlaceBlock.subscribe", start);
+  const section = runtime.slice(start, end);
+  assert.ok(section.includes("event.damageSource?.damagingEntity"));
+  assert.ok(section.includes('killer?.typeId==="minecraft:player"&&ANIMAL_PROFILES[entity.typeId]'));
+  assert.ok(section.includes('recordAchievement(killer,"world.hunter")'));
+  assert.ok(section.includes('recordAchievement(killer,"world.glow_hunter")'));
+  assert.ok(section.includes('recordAchievement(killer,"world.bear_hunter")'));
+});
