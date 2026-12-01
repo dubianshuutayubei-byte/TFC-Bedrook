@@ -778,6 +778,7 @@ async function crucibleStation(player,block,state){
   if(!result.ok){player.sendMessage("§c取り出せません: "+result.reason);return;}
   container.setItem(slot,stack);
   const rest=container.addItem(result.outputStack);if(rest)player.dimension.spawnItem(rest,player.location);
+  if(result.itemId==="tfc:bronze_ingot")recordAchievement(player,"first_bronze");
   player.sendMessage("§a鋳造品を取り出しました: "+result.itemId);return;
  }
 }
@@ -1196,7 +1197,7 @@ async function station(player,id,block){
   for(let x=-2;x<=2&&!water;x++)for(let z=-2;z<=2&&!water;z++)for(const y of [0,1]){try{const b=block.dimension.getBlock({x:block.location.x+x,y:block.location.y+y,z:block.location.z+z});if(b&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water")){water=true;break;}}catch{}}
   if(!water){player.sendMessage("§c近くに水が必要です。");return;}
   const coolingMap={"tfc:heated_copper_ingot":"tfc:copper_ingot","tfc:heated_tin_ingot":"tfc:tin_ingot","tfc:heated_bronze_ingot":"tfc:bronze_ingot"};const output=coolingMap[heldNow?.typeId];if(!output||!take(player,heldNow.typeId,1)){player.sendMessage("§c加熱済みの銅・錫・青銅インゴットを手に持ってください。");return;}
-  give(player,output,1);player.sendMessage("§b金属インゴットを水で冷却しました。");return;
+  give(player,output,1);if(output==="tfc:copper_ingot")recordAchievement(player,"first_copper");player.sendMessage("§b金属インゴットを水で冷却しました。");return;
  }
  if(response.selection>=recipes.length)return;
  const recipe=recipes[response.selection];
@@ -1246,7 +1247,7 @@ async function knap(player){
   if(!take(player,"minecraft:clay_ball",4)){player.sendMessage("§c粘土玉を取り出せませんでした。");return;}
   give(player,"tfc:clay_vessel",1);player.sendMessage("§a未焼成の粘土容器を成形しました。Pit Kilnで焼成してください。");
  }else{
-  if(take(player,"tfc:flint",1)){give(player,"tfc:stone_shard",2);player.sendMessage("§a石片を2個作成しました。");}
+  if(take(player,"tfc:flint",1)){give(player,"tfc:stone_shard",2);recordAchievement(player,"first_stone_shard");player.sendMessage("§a石片を2個作成しました。");}
   else player.sendMessage("§c火打石がありません。");
  }
 }
