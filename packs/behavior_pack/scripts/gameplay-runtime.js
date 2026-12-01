@@ -1375,6 +1375,7 @@ async function cropInteractUnlocked(player,clicked){
  if(!player||!clicked||clicked.typeId!=="tfc:crop")return;
  const block=clicked.permutation.getState("tfc:part")==="upper"?clicked.below():clicked;
  if(!block||block.typeId!=="tfc:crop"||block.permutation.getState("tfc:part")==="upper")return;
+ let soilBlock;try{soilBlock=block.below();if(!soilBlock||!recoverPendingCropJournalAboveSoil(soilBlock)){player.sendMessage("§e作物データの復旧中です。少し待ってから再試行してください。");return;}}catch{player.sendMessage("§e作物データを確認できません。少し待ってから再試行してください。");return;}
  const cropType=block.permutation.getState("tfc:crop_type")??"wheat";
  const profile=CROP_PROFILES[cropType]??CROP_PROFILES.wheat;
  const age=Number(block.permutation.getState("tfc:age")??0);
@@ -1425,6 +1426,7 @@ async function cropInteractUnlocked(player,clicked){
  let response;try{response=await form.show(player);}catch{return;}
  if(response.canceled||response.selection===undefined||!canHarvest||response.selection!==0)return;
  if(block.typeId!=="tfc:crop"||block.permutation.getState("tfc:part")==="upper"||(block.permutation.getState("tfc:crop_type")??"wheat")!==cropType){player.sendMessage("§e収穫前に作物が置き換わりました。");return;}
+ try{soilBlock=block.below();if(!soilBlock||!recoverPendingCropJournalAboveSoil(soilBlock)){player.sendMessage("§e作物データの復旧中です。収穫を中止しました。");return;}}catch{player.sendMessage("§e作物データを確認できないため、収穫を中止しました。");return;}
  if(readWorldState(posKey(block,"crop_expired"),false)===true){player.sendMessage("§e収穫前に作物が枯死しました。");return;}
  const currentAge=Number(block.permutation.getState("tfc:age")??0);
  if(!canHarvestCrop(profile,currentAge)){player.sendMessage("§e収穫前に作物の状態が変化しました。");return;}
