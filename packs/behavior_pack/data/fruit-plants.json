@@ -1,0 +1,374 @@
+{
+  "cranberry": {
+    "kind": "waterlogged_berry_bush",
+    "product": "tfc:cranberry",
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "banana": {
+    "kind": "banana_plant",
+    "product": "tfc:banana",
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "blackberry": {
+    "kind": "spreading_berry_bush",
+    "product": "tfc:blackberry",
+    "maxHeight": 4,
+    "lifecycle": [
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "raspberry": {
+    "kind": "spreading_berry_bush",
+    "product": "tfc:raspberry",
+    "maxHeight": 3,
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "blueberry": {
+    "kind": "spreading_berry_bush",
+    "product": "tfc:blueberry",
+    "maxHeight": 2,
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "elderberry": {
+    "kind": "spreading_berry_bush",
+    "product": "tfc:elderberry",
+    "maxHeight": 3,
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "snowberry": {
+    "kind": "stationary_berry_bush",
+    "product": "tfc:snowberry",
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "bunchberry": {
+    "kind": "stationary_berry_bush",
+    "product": "tfc:bunchberry",
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "gooseberry": {
+    "kind": "stationary_berry_bush",
+    "product": "tfc:gooseberry",
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "cloudberry": {
+    "kind": "stationary_berry_bush",
+    "product": "tfc:cloudberry",
+    "lifecycle": [
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "strawberry": {
+    "kind": "stationary_berry_bush",
+    "product": "tfc:strawberry",
+    "lifecycle": [
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy"
+    ]
+  },
+  "wintergreen_berry": {
+    "kind": "stationary_berry_bush",
+    "product": "tfc:wintergreen_berry",
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting"
+    ]
+  },
+  "cherry": {
+    "kind": "fruit_tree",
+    "product": "tfc:cherry",
+    "growthDays": 8,
+    "lifecycle": [
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant",
+      "healthy"
+    ]
+  },
+  "green_apple": {
+    "kind": "fruit_tree",
+    "product": "tfc:green_apple",
+    "growthDays": 10,
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "lemon": {
+    "kind": "fruit_tree",
+    "product": "tfc:lemon",
+    "growthDays": 8,
+    "lifecycle": [
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "olive": {
+    "kind": "fruit_tree",
+    "product": "tfc:olive",
+    "growthDays": 12,
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "orange": {
+    "kind": "fruit_tree",
+    "product": "tfc:orange",
+    "growthDays": 7,
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "peach": {
+    "kind": "fruit_tree",
+    "product": "tfc:peach",
+    "growthDays": 11,
+    "lifecycle": [
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant",
+      "healthy"
+    ]
+  },
+  "plum": {
+    "kind": "fruit_tree",
+    "product": "tfc:plum",
+    "growthDays": 8,
+    "lifecycle": [
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant",
+      "dormant"
+    ]
+  },
+  "red_apple": {
+    "kind": "fruit_tree",
+    "product": "tfc:red_apple",
+    "growthDays": 10,
+    "lifecycle": [
+      "dormant",
+      "dormant",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "flowering",
+      "flowering",
+      "fruiting",
+      "dormant",
+      "dormant"
+    ]
+  }
+}
