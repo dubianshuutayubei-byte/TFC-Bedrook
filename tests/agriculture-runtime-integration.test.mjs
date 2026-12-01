@@ -217,8 +217,10 @@ test("crop harvest output delivery is preflighted and rolled back before crop st
  assert.match(harvest,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\]\]\)\)\{rollback\(\)/);
  assert.match(harvest,/const rollback=prepareCropHarvestReset\(block,0\)/);
  assert.match(harvest,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)\)\{rollback\(\)/);
- assert.ok(harvest.indexOf("prepareCropHarvestReset(block,0)")<harvest.indexOf("giveCropOutputs"));
- assert.ok(harvest.indexOf("prepareCropHarvestReset(block,1)")<harvest.indexOf("giveCropOutputs"));
+ const pickableBranch=harvest.slice(harvest.indexOf("if(profile.pickable){"));
+ const normalBranch=harvest.slice(harvest.indexOf("if(profile.spreading)return;"));
+ assert.ok(pickableBranch.indexOf("prepareCropHarvestReset(block,1)")<pickableBranch.indexOf("giveCropOutputs"));
+ assert.ok(normalBranch.indexOf("prepareCropHarvestReset(block,0)")<normalBranch.indexOf("giveCropOutputs"));
 });
 
 test("breaking a pickable crop returns fruit without incorrectly dropping its seed",()=>{
