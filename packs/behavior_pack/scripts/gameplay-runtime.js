@@ -64,6 +64,39 @@ function recordAchievement(player,id){
   return true;
  }catch(error){console.warn("[TFC-Bedrook] achievement save failed:",id,error);return false;}
 }
+
+function getInventoryCriterionItems(entry){
+ const rule=entry.sourceRule;
+ if(typeof rule!=="string"||rule.includes("%")||rule.includes(" for ")||rule.includes("[本家条件"))return [];
+ const matches=[...rule.matchAll(/inventory_changed\('([^']+)'/g)].map(match=>match[1]);
+ const expected=(rule.match(/inventory_changed\(/g)||[]).length;
+ if(!matches.length||matches.length!==expected)return [];
+ return matches;
+}
+
+function inventoryHasCriterion(container,criterion){
+ const isTag=criterion.startsWith("#"),target=isTag?criterion.slice(1):criterion;
+ for(let slot=0;slot<container.size;slot++){
+  const stack=container.getItem(slot);
+  if(!stack||stack.amount<=0)continue;
+  if(!isTag&&stack.typeId===target)return true;
+  if(isTag){
+   try{if(stack.hasTag(target))return true;}catch{}
+  }
+ }
+ return false;
+}
+
+function recordInventoryAdvancements(player){
+ if(!player||player.typeId!=="minecraft:player")return;
+ const container=inv(player);if(!container)return;
+ for(const entry of ACHIEVEMENTS){
+  if(entry.visible===false||!["inventory_changed","multiple_all"].includes(entry.trigger))continue;
+  const criteria=getInventoryCriterionItems(entry);
+  if(!criteria.length)continue;
+  if(criteria.every(criterion=>inventoryHasCriterion(container,criterion)))recordAchievement(player,entry.id);
+}
+}
 const TRACKED_FOOD_CONTAINERS_KEY="tfc:tracked_food_containers";
 const trackedFoodContainers=new Map();
 let trackedFoodContainersDirty=false;
@@ -2286,6 +2319,7 @@ system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPla
 system.runInterval(()=>{for(const player of world.getAllPlayers()){try{tickFoodFreshness(player,system.currentTick);}catch(error){console.warn("[TFC-Bedrook] food freshness tick failed:",error);}}},1200);
 system.runInterval(()=>{try{tickTrackedFoodContainers(system.currentTick);}catch(error){console.warn("[TFC-Bedrook] tracked food container tick failed:",error);}},1200);
 system.runInterval(()=>{for(const player of world.getAllPlayers()){try{tickMetalHeat(player,system.currentTick);}catch(error){console.warn("[TFC-Bedrook] metal heat tick failed:",error);}}},20);
+system.runInterval(()=>{for(const player of world.getAllPlayers()){try{recordInventoryAdvancements(player);}catch(error){console.warn("[TFC-Bedrook] inventory advancement scan failed:",player.id,error);}}},100);
 });
 world.afterEvents.itemUse.subscribe(event=>{
  const player=event.source,stack=event.itemStack;
