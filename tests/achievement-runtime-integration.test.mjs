@@ -7,6 +7,36 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const runtime = readFileSync(join(root, "packs/behavior_pack/scripts/gameplay-runtime.js"), "utf8");
 
+test("ore achievement is granted only after the ore drop entity is created", () => {
+  const start = runtime.indexOf("const oreDrop=TFC_ORE_BLOCK_DROPS[brokenId]");
+  const end = runtime.indexOf("\n  if(brokenId===\"tfc:firepit\")", start);
+  const section = runtime.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(section.includes("const dropped=player.dimension.spawnItem"));
+  assert.ok(section.indexOf('if(dropped)recordAchievement(player,"first_ore")') > section.indexOf("spawnItem"));
+});
+
+test("animal achievement requires a valid living TFC animal state", () => {
+  const start = runtime.indexOf("async function animalInteract(player,entity)");
+  const end = runtime.indexOf("\nasync function", start + 10);
+  const section = runtime.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(section.indexOf("if(!state)return") >= 0);
+  assert.ok(section.indexOf("if(!state.isAlive)") >= 0);
+  assert.ok(section.indexOf('recordAchievement(player,"first_animal")') > section.indexOf("if(!state.isAlive)"));
+  assert.ok(!runtime.includes('subscribe(event=>{if(ANIMAL_PROFILES[event.target?.typeId]){recordAchievement(event.player,"first_animal")'));
+});
+
+test("shearing unlocks animal achievement only after wool delivery succeeds", () => {
+  const start = runtime.indexOf("function shearAnimal(player,entity)");
+  const end = runtime.indexOf("\nasync function animalInteract(", start);
+  const section = runtime.slice(start, end);
+  const delivery = section.indexOf('if(!give(player,"tfc:wool",amount))');
+  const unlock = section.indexOf('recordAchievement(player,"first_animal")');
+  assert.ok(start >= 0 && end > start);
+  assert.ok(delivery >= 0 && unlock > delivery);
+});
+
 test("pottery achievement requires successful delivery and failed delivery refunds clay", () => {
   const start = runtime.indexOf("async function shapePottery(player)");
   const end = runtime.indexOf("\nasync function crucibleStation(", start);
