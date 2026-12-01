@@ -2174,7 +2174,8 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
   if(brokenId==="tfc:melon_fruit")player.dimension.spawnItem(new ItemStack("tfc:melon",1),event.block.location);
   if(brokenId==="tfc:crop"){
    const permutation=event.brokenBlockPermutation,cropType=permutation?.getState("tfc:crop_type"),profile=CROP_PROFILES[cropType],age=permutation?.getState("tfc:age"),part=permutation?.getState("tfc:part")??"lower";
-   if(profile?.twoBlock){const otherLocation={x:event.block.location.x,y:event.block.location.y+(part==="upper"?-1:1),z:event.block.location.z};const other=player.dimension.getBlock(otherLocation);const expectedPart=part==="upper"?"lower":"upper";if(other?.typeId==="tfc:crop"&&other.permutation.getState("tfc:crop_type")===cropType&&other.permutation.getState("tfc:part")===expectedPart)other.setType("minecraft:air");}
+   let harvestAge=age;
+   if(profile?.twoBlock){const otherLocation={x:event.block.location.x,y:event.block.location.y+(part==="upper"?-1:1),z:event.block.location.z};const other=player.dimension.getBlock(otherLocation);const expectedPart=part==="upper"?"lower":"upper";if(other?.typeId==="tfc:crop"&&other.permutation.getState("tfc:crop_type")===cropType&&other.permutation.getState("tfc:part")===expectedPart){if(part==="upper")harvestAge=other.permutation.getState("tfc:age");other.setType("minecraft:air");}}
    const cropAnchorY=event.block.location.y-(part==="upper"?1:0);
    const cropAnchor={x:event.block.location.x,y:cropAnchorY,z:event.block.location.z};
    const cropStateKey=(kind)=>"tfc:"+kind+":"+player.dimension.id+":"+Math.floor(cropAnchor.x)+","+Math.floor(cropAnchor.y)+","+Math.floor(cropAnchor.z);
@@ -2185,7 +2186,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
     const key=cropStateKey(kind);
     try{world.setDynamicProperty(key,undefined);}catch(error){console.warn("[TFC-Bedrook] crop metadata cleanup deferred:",key,error);}
    }
-   if(profile&&part!=="upper"&&!cropExpired&&canHarvestCrop(profile,age)){
+   if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge)){
     const quality=cropQuality;
     const pickable=profile.pickable===true;
     const amount=calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
