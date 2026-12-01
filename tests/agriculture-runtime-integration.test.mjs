@@ -703,3 +703,20 @@ test("legacy crop spread metadata remains included in diagnostics and break clea
  assert.match(runtime,/crop_spread_parent/);
  assert.match(runtime,/crop_spread_used/);
 });
+
+test("crop water and trellis requirements share one bounded neighborhood scan",()=>{
+ const start=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport){");
+ const end=runtime.indexOf("\nasync function farmlandInteract",start);
+ const helper=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(helper.includes("for(const offset of CROP_WATER_SCAN_OFFSETS)"));
+ assert.ok(helper.includes("isSupportOffset&&nearby.typeId===\"tfc:trellis\""));
+ assert.ok(helper.includes("if(hasWater&&hasSupport)break"));
+ assert.ok(helper.includes("minecraft:flowing_water"));
+ assert.doesNotMatch(runtime,/hasFreshWaterAdjacent\(|hasCropSupport\(/);
+});
+test("planting, crop inspection, and crop ticks use the shared nearby-requirement scan",()=>{
+ assert.ok(runtime.includes("evaluateCropNearbyRequirements(block,seedProfile.requiresWater,seedProfile.supportRequired)"));
+ assert.ok(runtime.includes("evaluateCropNearbyRequirements(block.below(),profile.requiresWater,profile.supportRequired)"));
+ assert.ok(runtime.includes("evaluateCropNearbyRequirements(soilBlock,profile.requiresWater,profile.supportRequired)"));
+});
