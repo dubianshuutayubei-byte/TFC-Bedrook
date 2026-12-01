@@ -466,3 +466,12 @@ test("farmland soil metadata cleanup is independent from crop metadata cleanup",
  const cropCleanup=section.indexOf("for(const kind of cropStateKinds)");
  assert.ok(soilCleanup>=0&&cropCleanup>soilCleanup);
 });
+
+
+test("world state null writes delete the dynamic property instead of persisting the string null",()=>{
+ const start=runtime.indexOf("function writeWorldState(key,value){");
+ const end=runtime.indexOf("\n",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(section.includes("value===null?undefined:JSON.stringify(value)"));
+});
