@@ -2238,6 +2238,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(event=>{
  if(!held?.typeId?.endsWith("_hoe"))return;
  const block=event.block;
  if(!["minecraft:dirt","minecraft:grass_block","minecraft:coarse_dirt","minecraft:rooted_dirt","minecraft:farmland"].includes(block.typeId))return;
+ if(!recoverPendingCropJournalAboveSoil(block)){event.player.sendMessage("§e作物データの復旧中です。少し待ってからもう一度操作してください。");return;}
  try{const originalBlockType=block.typeId;const originalSoilType=inferSoilTypeFromBlockId(originalBlockType);const biomeId=block.dimension.getBiome(block.location).id;const fertilityClass=inferSoilFertilityClassFromBiomeId(biomeId);const rainfallMultiplier=inferBiomeRainfallMultiplierFromBiomeId(biomeId);const soil=createSoilState({...readSoil(block),soilType:originalSoilType,fertilityClass,rainfallMultiplier});block.setType("tfc:farmland");if(!writeWorldState(soilKey(block),soil)){try{block.setType(originalBlockType);}catch(rollbackError){console.warn("[TFC-Bedrook] farmland block rollback failed:",rollbackError);}event.player.sendMessage("§c土壌データを保存できなかったため、耕作土への変換を取り消しました。");return;}event.player.sendMessage("§a耕作土を作りました。土質: "+({loam:"壌土",silt:"シルト",clay:"粘土質"}[soil.soilType]??soil.soilType)+"。種を持って操作すると植えられます。");}catch(error){console.warn("[TFC-Bedrook] farmland conversion failed:",error);}
 });world.afterEvents.playerSpawn.subscribe(event=>{if(event.player)recoverPlayerStationJobs(event.player);});
 }
