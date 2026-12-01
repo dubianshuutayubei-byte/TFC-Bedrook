@@ -720,3 +720,19 @@ test("planting, crop inspection, and crop ticks use the shared nearby-requiremen
  assert.ok(runtime.includes("evaluateCropNearbyRequirements(block.below(),profile.requiresWater,profile.supportRequired)"));
  assert.ok(runtime.includes("evaluateCropNearbyRequirements(soilBlock,profile.requiresWater,profile.supportRequired)"));
 });
+
+test("agriculture tick profiling samples one in 64 callbacks without changing tick handlers",()=>{
+ assert.match(runtime,/let agricultureTickSampleCounter=0;/);
+ assert.match(runtime,/agricultureTickSampleCounter%64!==0/);
+ assert.match(runtime,/recordRuntimeTask\(name+"-sample-1-of-64",startedAt,failed\)/);
+ assert.match(runtime,/onTick:a=>runSampledAgricultureTick\("soil-hydration-tick",\(\)=>soilTick\(a\.block\)\)/);
+ assert.match(runtime,/onTick:a=>runSampledAgricultureTick\("crop-growth-tick",\(\)=>cropTick\(a\.block\)\)/);
+});
+test("sampled agriculture profiling records failures and rethrows original tick errors",()=>{
+ const start=runtime.indexOf("function runSampledAgricultureTick(name,callback){");
+ const end=runtime.indexOf("\nfunction cropTick(block)",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/try\{callback\(\);\}catch\(error\)\{failed=true;throw error;\}finally\{recordRuntimeTask/);
+ assert.match(section,/agricultureTickSampleCounter%64!==0/);
+});
