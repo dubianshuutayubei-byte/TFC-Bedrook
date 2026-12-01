@@ -1330,7 +1330,7 @@ function trySpreadFruit(block,profile){
 function prepareCropHarvestReset(block,nextAge){
  const keys=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"];
  const defaults={crop_quality:1,crop_absorbed_nutrients:{nitrogen:0,phosphorus:0,potassium:0},crop_expired:false,crop_update_journal:null,crop_spread_parent:null,crop_spread_used:false};
- const before=new Map(keys.map(kind=>[kind,readWorldState(posKey(block,kind),Object.hasOwn(defaults,kind)?defaults[kind]:0)]));
+ const before=new Map(keys.map(kind=>{const key=posKey(block,kind);try{return [kind,world.getDynamicProperty(key)];}catch{return [kind,undefined];}}));
  const previousAge=Number(block.permutation.getState("tfc:age")??0);
  const reset=[
   ["crop_progress",0],["crop_quality",1],["crop_yield_weight",0],
@@ -1341,7 +1341,7 @@ function prepareCropHarvestReset(block,nextAge){
  ];
  const restore=()=>{
   let ok=true;
-  for(const [kind,value] of before)if(!writeWorldState(posKey(block,kind),value))ok=false;
+  for(const [kind,raw] of before){try{world.setDynamicProperty(posKey(block,kind),raw);}catch{ok=false;}}
   try{block.setPermutation(block.permutation.withState("tfc:age",previousAge));}catch{ok=false;}
   return ok;
  };
