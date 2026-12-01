@@ -45,9 +45,24 @@ import { HEATED_METAL_PROFILES } from "./core/metal-vessel-item-bridge.mjs";
 import { addHeldHeatedIngotToCrucible, pourHeldMold, coolHeldMold, extractHeldMold, inspectCrucible } from "./core/metal-vessel-gameplay-service.mjs";
 import { summarizeOreSamples, getProspectingOreBlockMap } from "./core/geology-service.mjs";
 import { getOreBlockDropMap } from "./core/ore-drop-service.mjs";
+import { unlockAchievement, serializeAchievementState, deserializeAchievementState } from "./core/achievement-service.mjs";
 
 const TFC_ORE_BLOCK_DROPS=getOreBlockDropMap();
 const STATE_KEY="tfc:player_state",PROGRESS_KEY="tfc:knapping_progress";
+const ACHIEVEMENT_STATE_KEY="tfc:achievements";
+function recordAchievement(player,id){
+ if(!player||player.typeId!=="minecraft:player")return false;
+ try{
+  const raw=player.getDynamicProperty(ACHIEVEMENT_STATE_KEY);
+  const current=deserializeAchievementState(typeof raw==="string"?raw:"");
+  const result=unlockAchievement(current,id,system.currentTick);
+  if(!result.unlocked)return false;
+  player.setDynamicProperty(ACHIEVEMENT_STATE_KEY,serializeAchievementState(result.state));
+  const catalog={first_ore:"地中の恵み",first_farmland:"土を耕す者",first_crop:"最初の収穫",first_pottery:"土から器へ",first_fire:"火の扱いを覚える",first_animal:"野生との出会い"};
+  player.sendMessage("§6[TFC実績解除] §e"+(catalog[id]??id));
+  return true;
+ }catch(error){console.warn("[TFC-Bedrook] achievement save failed:",id,error);return false;}
+}
 const TRACKED_FOOD_CONTAINERS_KEY="tfc:tracked_food_containers";
 const trackedFoodContainers=new Map();
 let trackedFoodContainersDirty=false;
@@ -2198,7 +2213,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    try{world.setDynamicProperty(soilStateKey,undefined);}catch(error){console.warn("[TFC-Bedrook] broken farmland soil metadata cleanup deferred:",soilStateKey,error);}
   }
   const oreDrop=TFC_ORE_BLOCK_DROPS[brokenId];
-  if(oreDrop){const amount=oreDrop.minCount+Math.floor(Math.random()*(oreDrop.maxCount-oreDrop.minCount+1));player.dimension.spawnItem(new ItemStack(oreDrop.itemId,amount),event.block.location);}
+  if(oreDrop){const amount=oreDrop.minCount+Math.floor(Math.random()*(oreDrop.maxCount-oreDrop.minCount+1));player.dimension.spawnItem(new ItemStack(oreDrop.itemId,amount),event.block.location);recordAchievement(player,"first_ore");}
   if(brokenId==="tfc:firepit")player.dimension.spawnItem(new ItemStack("tfc:wood_ash",1),event.block.location);
   if(brokenId==="tfc:pumpkin_fruit")player.dimension.spawnItem(new ItemStack("tfc:pumpkin",1),event.block.location);
   if(brokenId==="tfc:melon_fruit")player.dimension.spawnItem(new ItemStack("tfc:melon",1),event.block.location);
@@ -2235,7 +2250,7 @@ event.itemComponentRegistry.registerCustomComponent("tfc:consume_food",{onConsum
 event.itemComponentRegistry.registerCustomComponent("tfc:fill_water_vessel",{onUseOn:a=>{if(a.source?.typeId==="minecraft:player")fillWaterVessel(a.source,a.block);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:drink_water",{onUse:a=>{if(a.source?.typeId==="minecraft:player")drinkWaterVessel(a.source);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:mix_dough",{onUse:a=>{if(a.source?.typeId==="minecraft:player")mixDough(a.source);}});
-event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player)void station(a.player,a.block.typeId.split(":")[1],a.block);}});
+event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){if(a.block.typeId==="tfc:firepit")recordAchievement(a.player,"first_fire");void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
 event.blockComponentRegistry.registerCustomComponent("tfc:composter_tick",{onTick:a=>composterTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:barrel_interaction",{onPlayerInteract:a=>{if(a.player)void barrelInteract(a.player,a.block);},onBreak:a=>dropBarrelContents(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:barrel_tick",{onTick:a=>barrelTick(a.block)});
@@ -2322,7 +2337,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(event=>{
   system.run(()=>{if(player.selectedSlotIndex===slot)void animalInteract(player,target);});
  }
 });
-world.afterEvents.playerInteractWithEntity.subscribe(event=>{if(ANIMAL_PROFILES[event.target?.typeId])animalInteract(event.player,event.target);});
+world.afterEvents.playerInteractWithEntity.subscribe(event=>{if(ANIMAL_PROFILES[event.target?.typeId]){recordAchievement(event.player,"first_animal");animalInteract(event.player,event.target);}});
 
 
 
@@ -2337,6 +2352,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(event=>{
  const block=event.block;
  if(!["minecraft:dirt","minecraft:grass_block","minecraft:coarse_dirt","minecraft:rooted_dirt","minecraft:farmland"].includes(block.typeId))return;
  if(!recoverPendingCropJournalAboveSoil(block)){event.player.sendMessage("§e作物データの復旧中です。少し待ってからもう一度操作してください。");return;}
- try{const originalBlockType=block.typeId;const originalSoilType=inferSoilTypeFromBlockId(originalBlockType);const biomeId=block.dimension.getBiome(block.location).id;const fertilityClass=inferSoilFertilityClassFromBiomeId(biomeId);const rainfallMultiplier=inferBiomeRainfallMultiplierFromBiomeId(biomeId);const soil=createSoilState({...readSoil(block),soilType:originalSoilType,fertilityClass,rainfallMultiplier});block.setType("tfc:farmland");if(!writeWorldState(soilKey(block),soil)){try{block.setType(originalBlockType);}catch(rollbackError){console.warn("[TFC-Bedrook] farmland block rollback failed:",rollbackError);}event.player.sendMessage("§c土壌データを保存できなかったため、耕作土への変換を取り消しました。");return;}event.player.sendMessage("§a耕作土を作りました。土質: "+({loam:"壌土",silt:"シルト",clay:"粘土質"}[soil.soilType]??soil.soilType)+"。種を持って操作すると植えられます。");}catch(error){console.warn("[TFC-Bedrook] farmland conversion failed:",error);}
+ try{const originalBlockType=block.typeId;const originalSoilType=inferSoilTypeFromBlockId(originalBlockType);const biomeId=block.dimension.getBiome(block.location).id;const fertilityClass=inferSoilFertilityClassFromBiomeId(biomeId);const rainfallMultiplier=inferBiomeRainfallMultiplierFromBiomeId(biomeId);const soil=createSoilState({...readSoil(block),soilType:originalSoilType,fertilityClass,rainfallMultiplier});block.setType("tfc:farmland");if(!writeWorldState(soilKey(block),soil)){try{block.setType(originalBlockType);}catch(rollbackError){console.warn("[TFC-Bedrook] farmland block rollback failed:",rollbackError);}event.player.sendMessage("§c土壌データを保存できなかったため、耕作土への変換を取り消しました。");return;}recordAchievement(event.player,"first_farmland");event.player.sendMessage("§a耕作土を作りました。土質: "+({loam:"壌土",silt:"シルト",clay:"粘土質"}[soil.soilType]??soil.soilType)+"。種を持って操作すると植えられます。");}catch(error){console.warn("[TFC-Bedrook] farmland conversion failed:",error);}
 });world.afterEvents.playerSpawn.subscribe(event=>{if(event.player)recoverPlayerStationJobs(event.player);});
 }
