@@ -71,9 +71,14 @@ test("duplicate and malformed saved entries are removed", () => {
   ]);
 });
 
-test("legacy invented achievements are not misrepresented as official TFC progress", () => {
+test("only legacy pottery progress with an equivalent official criterion is migrated", () => {
   const oldSave = { version: 1, unlocked: [{ id: "first_ore", tick: 12 }, { id: "first_pottery", tick: 15 }] };
-  const next = unlockAchievement(oldSave, "story.knap_clay", 18);
+  const normalized = createAchievementState(oldSave);
+  assert.deepEqual(normalized.unlocked, [{ id: "story.knap_clay", tick: 15 }]);
+  const next = unlockAchievement(oldSave, "world.seeds", 18);
   assert.equal(next.unlocked, true);
-  assert.deepEqual(next.state.unlocked, [{ id: "story.knap_clay", tick: 18 }]);
+  assert.deepEqual(next.state.unlocked, [
+    { id: "story.knap_clay", tick: 15 },
+    { id: "world.seeds", tick: 18 }
+  ]);
 });
