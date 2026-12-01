@@ -355,6 +355,24 @@ test("soil tick initializes its clock without scanning irrigation water",()=>{
  assert.ok(section.slice(init,scan).includes("writeWorldState(soilKey(block),soil)"));
 });
 
+test("crop inspection recovers a pending journal before reading crop lifecycle state",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ const recovery=section.indexOf("recoverPendingCropJournalAboveSoil(soilBlock)");
+ const lifecycle=section.indexOf("readWorldState(posKey(block,\"crop_expired\"),false)");
+ assert.ok(recovery>=0&&lifecycle>recovery);
+});
+test("crop harvest rechecks and recovers pending journal after the async form before resetting state",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ const form=section.indexOf("await form.show(player)");
+ const secondRecovery=section.indexOf("recoverPendingCropJournalAboveSoil(soilBlock)",form);
+ const reset=section.indexOf("prepareCropHarvestReset(block,");
+ assert.ok(form>=0&&secondRecovery>form&&reset>secondRecovery);
+ assert.ok(section.includes("作物データの復旧中です。収穫を中止しました。"));
+});
 test("soil tick refuses to overwrite a malformed pending crop journal",()=>{
  const start=runtime.indexOf("function recoverPendingCropJournalAboveSoil");
  const end=runtime.indexOf("function soilTick",start);
