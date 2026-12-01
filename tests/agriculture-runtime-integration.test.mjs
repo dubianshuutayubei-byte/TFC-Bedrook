@@ -299,12 +299,12 @@ test("crop harvest and removal clear pending growth journals and stale spread me
 
 test("crop tick caches the soil block for soil, water and support checks",()=>{
  const start=runtime.indexOf("function cropTick(block){");
- const end=runtime.indexOf("\\nfunction fireTick(block)",start);
+ const end=runtime.indexOf("function fireTick(block)",start);
  const tick=runtime.slice(start,end);
  assert.ok(start>=0&&end>start,"crop tick function must exist");
- assert.equal((tick.match(/block\\.below\\(\\)/g)||[]).length,1,"crop tick should resolve the soil block once");
- assert.match(tick,/hasFreshWaterAdjacent\\(soilBlock\\)/);
- assert.match(tick,/hasCropSupport\\(soilBlock\\)/);
+ assert.equal(tick.split("block.below()").length-1,1,"crop tick should resolve the soil block once");
+ assert.ok(tick.includes("hasFreshWaterAdjacent(soilBlock)"));
+ assert.ok(tick.includes("hasCropSupport(soilBlock)"));
 });
 
 test("crop block ticking remains randomized and avoids per-tick crop simulation",()=>{
