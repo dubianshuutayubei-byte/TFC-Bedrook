@@ -133,6 +133,37 @@ test("official minerologist advancement requires all unique TFC mineral ores", (
   }
 });
 
+
+test("official nickel advancement requires all four garnierite grades", () => {
+  const start = runtime.indexOf("const TFC_NICKEL_ORE_ITEMS=Object.freeze([");
+  const end = runtime.indexOf("]);", start);
+  const section = runtime.slice(start, end);
+  const ids = [...section.matchAll(/"tfc:ore\\/[a-z_]+"/g)].map((match) => match[0]);
+  assert.equal(ids.length, 4);
+  assert.equal(new Set(ids).size, 4);
+  assert.ok(runtime.includes('{id:"world.nickel",criteria:TFC_NICKEL_ORE_ITEMS}'));
+});
+
+test("official iron advancement requires hematite, limonite and magnetite nuggets", () => {
+  const start = runtime.indexOf("const TFC_IRON_ORE_PIECES=Object.freeze([");
+  const end = runtime.indexOf("]);", start);
+  const section = runtime.slice(start, end);
+  const ids = [...section.matchAll(/"tfc:ore\\/[a-z_]+"/g)].map((match) => match[0]);
+  assert.equal(ids.length, 3);
+  assert.equal(new Set(ids).size, 3);
+  assert.ok(runtime.includes('{id:"world.iron",criteria:TFC_IRON_ORE_PIECES}'));
+});
+
+test("official artist advancement requires all 16 vanilla dye colors", () => {
+  const start = runtime.indexOf("const TFC_ALL_DYES=Object.freeze([");
+  const end = runtime.indexOf("]);", start);
+  const section = runtime.slice(start, end);
+  const ids = [...section.matchAll(/"minecraft:[a-z_]+_dye"/g)].map((match) => match[0]);
+  assert.equal(ids.length, 16);
+  assert.equal(new Set(ids).size, 16);
+  assert.ok(runtime.includes('{id:"world.artist",criteria:TFC_ALL_DYES}'));
+});
+
 test("official catalog includes the complete 115-entry TFC advancement definition set", () => {
   const ids = [...catalog.matchAll(/"id":"(story|world)\.[^"]+"/g)].map((match) => match[0]);
   assert.equal(ids.length, 115);
