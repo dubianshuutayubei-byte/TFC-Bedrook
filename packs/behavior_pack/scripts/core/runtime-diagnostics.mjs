@@ -25,10 +25,22 @@ export function getAgricultureStorageDiagnostics(worldLike){
  const bytes=worldLike.getDynamicPropertyTotalByteCount();
  if(!Number.isFinite(bytes)||bytes<0)throw new TypeError("dynamic-property byte count must be non-negative");
  const cropBreakdown=Object.fromEntries(CROP_STORAGE_KINDS.map((kind,index)=>[kind,ids.filter(id=>id.startsWith(CROP_STORAGE_PREFIXES[index])).length]));
- return {totalProperties:ids.length,totalBytes:bytes,soilProperties:soil.length,cropProperties:crop.length,cropJournals:journals.length,cropBreakdown};
+ let journalStats=null;
+ if(typeof worldLike.getDynamicProperty==="function"){
+  let valid=0,invalid=0,totalChars=0,maxChars=0;
+  for(const key of journals){
+   let raw;try{raw=worldLike.getDynamicProperty(key);}catch{invalid++;continue;}
+   if(typeof raw!=="string"){invalid++;continue;}
+   totalChars+=raw.length;maxChars=Math.max(maxChars,raw.length);
+   try{const parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))valid++;else invalid++;}catch{invalid++;}
+  }
+  journalStats={valid,invalid,totalChars,maxChars};
+ }
+ return {totalProperties:ids.length,totalBytes:bytes,soilProperties:soil.length,cropProperties:crop.length,cropJournals:journals.length,cropBreakdown,journalStats};
 }
 export function formatAgricultureStorageDiagnostics(worldLike){
  const s=getAgricultureStorageDiagnostics(worldLike);
  const details=Object.entries(s.cropBreakdown).filter(([,count])=>count>0).map(([kind,count])=>kind+"="+count).join(", ")||"作物データなし";
- return "農業Dynamic Property: 土壌="+s.soilProperties+"件 / 作物="+s.cropProperties+"件 / 保留ジャーナル="+s.cropJournals+"件\n作物内訳: "+details+"\nワールド全体: "+s.totalProperties+"件 / "+s.totalBytes+" bytes";
+ const journal=s.journalStats? "ジャーナル有効="+s.journalStats.valid+"件 / 不正="+s.journalStats.invalid+"件 / 合計="+s.journalStats.totalChars+"文字 / 最大="+s.journalStats.maxChars+"文字":"ジャーナル内容の取得APIなし";
+ return "農業Dynamic Property: 土壌="+s.soilProperties+"件 / 作物="+s.cropProperties+"件 / 保留ジャーナル="+s.cropJournals+"件\n作物内訳: "+details+"\n"+journal+"\nワールド全体: "+s.totalProperties+"件 / "+s.totalBytes+" bytes";
 }
