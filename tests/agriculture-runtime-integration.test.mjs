@@ -313,3 +313,15 @@ test("crop block ticking remains randomized and avoids per-tick crop simulation"
  assert.equal(tick.looping,true);
  assert.deepEqual(tick.interval_range,[12000,24000]);
 });
+
+
+test("soil reads avoid repeated substrate and biome sampling after metadata is persisted",()=>{
+ const start=runtime.indexOf("function readSoil(block){");
+ const end=runtime.indexOf("function soilTick(block)",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"readSoil function must exist");
+ assert.ok(section.includes("const needsSubstrate=saved.soilType==null"));
+ assert.ok(section.includes("const needsBiome=saved.fertilityClass==null||saved.rainfallMultiplier==null"));
+ assert.ok(section.includes("if(needsSubstrate)substrate=block.below()?.typeId"));
+ assert.ok(section.includes("if(needsBiome)biomeId=block.dimension.getBiome("));
+});
