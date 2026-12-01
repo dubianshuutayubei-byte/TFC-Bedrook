@@ -166,7 +166,7 @@ export function calculateCropNutrientSatisfaction(totalAvailable, totalRequired,
   const growth = Math.max(0, finiteOr(growthDelta, 0));
   const required = Math.max(0, finiteOr(totalRequired, 0));
   if (growth <= 0) return 1;
-  if (required <= 0) return 0;
+  if (required <= 0) return 1;
   const available = Math.max(0, finiteOr(totalAvailable, 0));
   const growthRatio = Math.max(0, finiteOr(totalGrowthDelta, growth)) / growth;
   return clamp(growthRatio * available / required, 0, 1);
