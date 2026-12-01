@@ -1288,7 +1288,29 @@ function trySpreadFruit(block,profile){
  if(existing>=2||candidates.length===0||Math.random()>=0.2)return;
  candidates[Math.floor(Math.random()*candidates.length)].setType(fruitBlock);
 }
-async function cropInteractUnlocked(player,clicked){
+async function prepareCropHarvestReset(block,nextAge){
+ const keys=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update"];
+ const before=new Map(keys.map(kind=>[kind,readWorldState(posKey(block,kind),kind==="crop_quality"?1:kind==="crop_absorbed_nutrients"?{nitrogen:0,phosphorus:0,potassium:0}:kind==="crop_expired"?false:0)]));
+ const previousAge=Number(block.permutation.getState("tfc:age")??0);
+ const reset=[
+  ["crop_progress",0],["crop_quality",1],["crop_yield_weight",0],
+  ["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}],
+  ["crop_expiry",0],["crop_expired",false],
+  ["crop_last_update",world.getDay()*24000+world.getTimeOfDay()]
+ ];
+ const restore=()=>{
+  let ok=true;
+  for(const [kind,value] of before)if(!writeWorldState(posKey(block,kind),value))ok=false;
+  try{block.setPermutation(block.permutation.withState("tfc:age",previousAge));}catch{ok=false;}
+  return ok;
+ };
+ for(const [kind,value] of reset)if(!writeWorldState(posKey(block,kind),value)){restore();return null;}
+ try{block.setPermutation(block.permutation.withState("tfc:age",nextAge));}
+ catch(error){restore();console.warn("[TFC-Bedrook] crop harvest reset failed:",error);return null;}
+ return restore;
+}
+
+function cropInteractUnlocked(player,clicked){
  if(!player||!clicked||clicked.typeId!=="tfc:crop")return;
  const block=clicked.permutation.getState("tfc:part")==="upper"?clicked.below():clicked;
  if(!block||block.typeId!=="tfc:crop"||block.permutation.getState("tfc:part")==="upper")return;
@@ -1348,18 +1370,18 @@ async function cropInteractUnlocked(player,clicked){
  const currentQuality=Math.max(0,Math.min(1,Number(readWorldState(posKey(block,"crop_quality"),1))||0));
  if(profile.pickable){
   const yieldCount=calculateCropYield(1,currentQuality);
-  if(!giveCropOutputs(player,[[profile.harvest,yieldCount]])){player.sendMessage("§c所持品に空きがないため収穫できません。");return;}
-  block.setPermutation(block.permutation.withState("tfc:age",1));
-  writeWorldState(posKey(block,"crop_progress"),0);writeWorldState(posKey(block,"crop_quality"),1);writeWorldState(posKey(block,"crop_yield_weight"),0);writeWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});writeWorldState(posKey(block,"crop_expiry"),0);writeWorldState(posKey(block,"crop_expired"),false);writeWorldState(posKey(block,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());
+  const rollback=prepareCropHarvestReset(block,1);
+  if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
+  if(!giveCropOutputs(player,[[profile.harvest,yieldCount]])){rollback();player.sendMessage("§c所持品に空きがないため収穫できません。");return;}
   player.sendMessage("§a実を収穫しました。株は残り、再び成長します。");
   return;
  }
  if(profile.spreading)return;
  const yieldCount=calculateCropYield(cropType==="potato"?2:3,currentQuality);
- if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){player.sendMessage("§c所持品に空きがないため収穫できません。");return;}
+ const rollback=prepareCropHarvestReset(block,0);
+ if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
+ if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){rollback();player.sendMessage("§c所持品に空きがないため収穫できません。");return;}
  if(profile.twoBlock){const upper=block.above();if(upper?.typeId==="tfc:crop"&&upper.permutation.getState("tfc:part")==="upper")upper.setType("minecraft:air");}
- block.setPermutation(block.permutation.withState("tfc:age",0));
- writeWorldState(posKey(block,"crop_progress"),0);writeWorldState(posKey(block,"crop_quality"),1);writeWorldState(posKey(block,"crop_yield_weight"),0);writeWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});writeWorldState(posKey(block,"crop_expiry"),0);writeWorldState(posKey(block,"crop_expired"),false);writeWorldState(posKey(block,"crop_last_update"),world.getDay()*24000+world.getTimeOfDay());
  player.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(currentQuality*100)+"% / "+yieldCount+"個");
 }
 
