@@ -258,3 +258,11 @@ test("rotten compost kills a crop and unlocks its official achievement only afte
   assert.ok(runtime.indexOf('writeWorldState(posKey(block,"crop_expired"),true)') < runtime.indexOf('recordAchievement(player,"world.rotten_compost")'));
   assert.ok(runtime.includes('give(player,"tfc:rotten_compost",1)'));
 });
+
+test("compost achievement unlocks only after successful compost output spawn", () => {
+  const spawn = runtime.indexOf("const dropped=block.dimension.spawnItem(createOutputStack(output.itemId,output.amount)");
+  const unlock = runtime.indexOf('recordAchievement(player,"world.compost")');
+  assert.ok(spawn >= 0 && unlock > spawn);
+  assert.ok(runtime.includes('if(output.itemId==="tfc:compost")recordAchievement(player,"world.compost")'));
+  assert.ok(runtime.includes('if(!dropped){if(!writeWorldState(key,state))'));
+});
