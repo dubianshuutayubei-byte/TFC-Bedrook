@@ -264,3 +264,17 @@ test("compost output, fertilizer use and soil NPK updates form one connected pat
  assert.ok(runtime.includes("writeWorldState(soilKey(block),nextSoil)"));
  assert.ok(runtime.includes("const fertilizer=FERTILIZER_PROFILES[held?.typeId]"));
 });
+
+
+test("breaking an expired crop clears its saved lifecycle state without granting harvest drops",()=>{
+ const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const end=runtime.indexOf('const seeds=WILD_SEED_DROPS[brokenId]',start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"crop block-break handler must exist");
+ assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
+ assert.match(section,/if\(profile&&part!=="upper"&&!cropExpired&&canHarvestCrop\(profile,age\)\)/);
+ assert.match(section,/const cropStateKinds=\["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal"\]/);
+ assert.match(section,/world\.setDynamicProperty\(key,undefined\)/);
+ assert.ok(section.indexOf('const cropExpired=')<section.indexOf('world.setDynamicProperty(key,undefined)'));
+ assert.ok(section.indexOf('const cropQuality=')<section.indexOf('world.setDynamicProperty(key,undefined)'));
+});
