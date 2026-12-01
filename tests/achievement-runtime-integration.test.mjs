@@ -17,6 +17,17 @@ test("static inventory_changed and multiple_all criteria are evaluated from play
   assert.ok(runtime.includes("}},100);"));
 });
 
+test("official all-crops advancement requires every one of the 29 TFC seed items", () => {
+  const start = runtime.indexOf("const TFC_ALL_CROP_SEED_ITEMS=Object.freeze([");
+  const end = runtime.indexOf("]);", start);
+  const section = runtime.slice(start, end);
+  const ids = [...section.matchAll(/"tfc:[^"]+_seed"/g)].map((match) => match[0]);
+  assert.equal(ids.length, 29);
+  assert.equal(new Set(ids).size, 29);
+  assert.ok(runtime.includes('{id:"world.all_crops",criteria:TFC_ALL_CROP_SEED_ITEMS}'));
+  assert.ok(runtime.includes("entry.criteria.every(criterion=>inventoryHasCriterion(container,criterion))"));
+});
+
 test("dynamic upstream criteria are skipped instead of being partially mis-awarded", () => {
   const start = runtime.indexOf("function getInventoryCriterionItems(entry)");
   const end = runtime.indexOf("\nfunction inventoryHasCriterion", start);
