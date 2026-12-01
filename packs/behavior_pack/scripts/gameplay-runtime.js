@@ -1512,10 +1512,14 @@ function cropTick(block){
  const profile=CROP_PROFILES[cropType]??CROP_PROFILES.wheat;
  const requestedGameTick=world.getDay()*24000+world.getTimeOfDay();
  const cropClockKey=posKey(block,"crop_last_update");
- const lastUpdate=readWorldState(cropClockKey,null);
- const nowGameTick=lastUpdate===null?requestedGameTick:Math.max(Number(lastUpdate)||0,requestedGameTick);
+ const rawLastUpdate=readWorldState(cropClockKey,null);
+ const lastUpdate=typeof rawLastUpdate==="number"&&Number.isFinite(rawLastUpdate)&&rawLastUpdate>=0?rawLastUpdate:null;
+ const nowGameTick=lastUpdate===null?requestedGameTick:Math.max(lastUpdate,requestedGameTick);
  const elapsedHours=calculateElapsedSoilHours(lastUpdate,nowGameTick);
- if(elapsedHours<=0)return;
+ if(elapsedHours<=0){
+  if(rawLastUpdate!==null&&lastUpdate===null&&!writeWorldState(cropClockKey,requestedGameTick))console.warn("[TFC-Bedrook] invalid crop clock repair deferred:",cropClockKey);
+  return;
+ }
  let soil,soilBlock;try{soilBlock=block.below();if(!soilBlock)return;soil=readSoil(soilBlock);}catch{return;}
  const hasWater=!profile.requiresWater||hasFreshWaterAdjacent(soilBlock);
  const hasSupport=!profile.supportRequired||hasCropSupport(soilBlock);
