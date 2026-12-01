@@ -70,7 +70,7 @@ test("every crop harvest uses its matching TFC compost tier or remains explicitl
     squash:["green",4],lentils:["green",4],soybean:["green",4],peanuts:["green",4],cassava:["green",4],
     green_beans:["green",4],pumpkin:["green",4],melon:["green",4],tomato:["green",4],red_bell_pepper:["green",4],
     yellow_bell_pepper:["green",4],radish:["green",4],alfalfa:["green",1],canola:["brown",1],jute:["brown",2],
-    sugarcane:["none",0],papyrus:["none",0]
+    sugarcane:["green",4],papyrus:["none",0]
   };
   assert.deepEqual(Object.keys(CROP_PROFILES).sort(),Object.keys(expected).sort());
   for(const [crop,profile] of Object.entries(CROP_PROFILES)){
