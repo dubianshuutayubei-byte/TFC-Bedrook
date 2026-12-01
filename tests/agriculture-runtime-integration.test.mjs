@@ -422,3 +422,27 @@ test("upper half of a two-block crop cannot duplicate harvest drops",()=>{
  const guard=section.indexOf('part!=="upper"');
  assert.ok(guard>=0&&drop>guard);
 });
+
+
+test("new crop planting clears any stale update journal at the reused position",()=>{
+ const start=runtime.indexOf("async function farmlandInteract");
+ const end=runtime.indexOf("function ",start+20);
+ const section=runtime.slice(start,end>start?end:undefined);
+ assert.ok(section.includes('["crop_update_journal",null]'));
+ assert.ok(section.indexOf('["crop_update_journal",null]')<section.indexOf('if(!writeWorldState(posKey(top,key),value))'));
+});
+
+test("failed harvest reports incomplete persistent-state rollback",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ assert.equal((section.match(/if\(!restored\)console\.warn\("\[TFC-Bedrook\] crop harvest rollback incomplete:/g)||[]).length,2);
+ assert.equal((section.match(/収穫物を渡せず、作物データの復旧にも失敗しました/g)||[]).length,2);
+});
+
+test("harvest reset logs incomplete rollback when a persistent write fails",()=>{
+ const start=runtime.indexOf("function prepareCropHarvestReset(block,nextAge)");
+ const end=runtime.indexOf("async function cropInteractUnlocked",start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes('if(!restore())console.warn("[TFC-Bedrook] crop harvest reset rollback incomplete:'));
+});
