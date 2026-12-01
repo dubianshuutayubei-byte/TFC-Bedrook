@@ -1540,6 +1540,7 @@ function runSampledAgricultureTick(name,callback){
  const startedAt=Date.now();let failed=false;
  try{callback();}catch(error){failed=true;throw error;}finally{recordRuntimeTask(name+"-sample-1-of-64",startedAt,failed);}
 }
+function readCropNumber(block,field,fallback,min,max){const value=readWorldState(posKey(block,field),fallback);return typeof value==="number"&&Number.isFinite(value)?Math.min(max,Math.max(min,value)):fallback;}
 function cropTick(block){
  if(block.permutation.getState("tfc:part")==="upper")return;
  const journalKey=posKey(block,"crop_update_journal");
@@ -1580,9 +1581,9 @@ function cropTick(block){
  const totalGrowthDelta=calculateCropTotalGrowthDelta(growthPoints/100,nutrientCycle.totalConsumed,nutrientsForGrowth);
  soil=nutrientCycle.soil;
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=3});
- let quality=Number(readWorldState(posKey(block,"crop_quality"),1));
- let weight=Number(readWorldState(posKey(block,"crop_yield_weight"),0));
- let progress=Number(readWorldState(posKey(block,"crop_progress"),0));
+ let quality=readCropNumber(block,"crop_quality",1,0,1);
+ let weight=readCropNumber(block,"crop_yield_weight",0,0,1000000);
+ let progress=readCropNumber(block,"crop_progress",0,0,99.999999);
  let nextAge=age;
  if(!lifecycle.expired&&growing&&age<3){
   const accumulated=accumulateCropYieldQuality(quality,weight,calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,totalGrowthDelta),growthDelta);
