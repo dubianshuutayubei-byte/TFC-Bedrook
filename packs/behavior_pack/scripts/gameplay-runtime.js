@@ -1055,6 +1055,7 @@ async function composterStation(player,block){
   try{
    const dropped=block.dimension.spawnItem(createOutputStack(output.itemId,output.amount),{x:block.location.x,y:block.location.y+1,z:block.location.z});
    if(!dropped){if(!writeWorldState(key,state))console.warn("[TFC-Bedrook] composter output rollback failed:",key);syncComposterBlockState(block,state);player.sendMessage("§c完成品を生成できなかったため、堆肥の状態を復元しました。");return;}
+   if(output.itemId==="tfc:compost")recordAchievement(player,"world.compost");
    player.sendMessage("§a"+(output.itemId==="tfc:compost"?"堆肥":"腐敗堆肥")+"を "+output.amount+" 個回収しました。");
   }catch(error){if(!writeWorldState(key,state))console.warn("[TFC-Bedrook] composter output rollback failed:",key);syncComposterBlockState(block,state);player.sendMessage("§c回収に失敗したためコンポスター状態を復元しました。");}
  }
