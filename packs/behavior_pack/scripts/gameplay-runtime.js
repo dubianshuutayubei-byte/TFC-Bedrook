@@ -45,11 +45,12 @@ import { HEATED_METAL_PROFILES } from "./core/metal-vessel-item-bridge.mjs";
 import { addHeldHeatedIngotToCrucible, pourHeldMold, coolHeldMold, extractHeldMold, inspectCrucible } from "./core/metal-vessel-gameplay-service.mjs";
 import { summarizeOreSamples, getProspectingOreBlockMap } from "./core/geology-service.mjs";
 import { getOreBlockDropMap } from "./core/ore-drop-service.mjs";
-import { unlockAchievement, serializeAchievementState, deserializeAchievementState } from "./core/achievement-service.mjs";
+import { ACHIEVEMENTS, unlockAchievement, serializeAchievementState, deserializeAchievementState } from "./core/achievement-service.mjs";
 
 const TFC_ORE_BLOCK_DROPS=getOreBlockDropMap();
 const STATE_KEY="tfc:player_state",PROGRESS_KEY="tfc:knapping_progress";
 const ACHIEVEMENT_STATE_KEY="tfc:achievements";
+const ACHIEVEMENT_TITLES=new Map(ACHIEVEMENTS.map(entry=>[entry.id,entry.title]));
 function recordAchievement(player,id){
  if(!player||player.typeId!=="minecraft:player")return false;
  try{
@@ -58,8 +59,8 @@ function recordAchievement(player,id){
   const result=unlockAchievement(current,id,system.currentTick);
   if(!result.unlocked)return false;
   player.setDynamicProperty(ACHIEVEMENT_STATE_KEY,serializeAchievementState(result.state));
-  const catalog={first_ore:"地中の恵み",first_farmland:"土を耕す者",first_crop:"最初の収穫",first_pottery:"土から器へ",first_fire:"火の扱いを覚える",first_animal:"野生との出会い",first_stone_shard:"石器の第一歩",first_copper:"銅の時代",first_bronze:"青銅の技"};
-  player.sendMessage("§6[TFC実績解除] §e"+(catalog[id]??id));
+  const title=ACHIEVEMENT_TITLES.get(id);if(!title)return false;
+  player.sendMessage("§6[TFC進捗達成] §e"+title);
   return true;
  }catch(error){console.warn("[TFC-Bedrook] achievement save failed:",id,error);return false;}
 }
@@ -730,7 +731,7 @@ async function shapePottery(player){
  const choice=choices[response.selection];
  if(count(player,"minecraft:clay_ball")<choice.amount){player.sendMessage("§c粘土玉が不足しています。必要数: "+choice.amount);return;}
  if(!take(player,"minecraft:clay_ball",choice.amount)){player.sendMessage("§c粘土玉を取り出せませんでした。");return;}
- if(!give(player,choice.id,1)){give(player,"minecraft:clay_ball",choice.amount);player.sendMessage("§c成形品を渡せませんでした。粘土玉を返却しました。");return;}recordAchievement(player,"first_pottery");player.sendMessage("§a"+choice.name+"を成形しました。Pit Kilnで焼成できます。");
+ if(!give(player,choice.id,1)){give(player,"minecraft:clay_ball",choice.amount);player.sendMessage("§c成形品を渡せませんでした。粘土玉を返却しました。");return;}recordAchievement(player,"story.knap_clay");player.sendMessage("§a"+choice.name+"を成形しました。Pit Kilnで焼成できます。");
 }
 async function crucibleStation(player,block,state){
  const key=posKey(block,"crucible_charge"),loaded=inspectCrucible(world,block.dimension.id,block.location);
@@ -778,7 +779,7 @@ async function crucibleStation(player,block,state){
   if(!result.ok){player.sendMessage("§c取り出せません: "+result.reason);return;}
   container.setItem(slot,stack);
   const rest=container.addItem(result.outputStack);if(rest)player.dimension.spawnItem(rest,player.location);
-  if(result.itemId==="tfc:bronze_ingot")recordAchievement(player,"first_bronze");
+  
   player.sendMessage("§a鋳造品を取り出しました: "+result.itemId);return;
  }
 }
@@ -1181,7 +1182,7 @@ async function station(player,id,block){
  }
  const state=createFireState(readWorldState(posKey(block,"fire"),{}));
  const held=inv(player)?.getItem(player.selectedSlotIndex),fuel=(id==="anvil"||id==="drying_rack"||id==="composter"||id==="quern"||id==="smokehouse")?null:(held?FUELS[held.typeId]:null);
- if(fuel){if(!take(player,held.typeId,1)){player.sendMessage("§c燃料を取り出せません。");return;}const fuelStateSaved=writeWorldState(posKey(block,"fire"),addFuel(state,fuel));if(!fuelStateSaved){give(player,held.typeId,1);player.sendMessage("§c燃料状態を保存できなかったため、燃料を返却しました。");return;}if(id==="firepit")recordAchievement(player,"first_fire");player.sendMessage("§a燃料投入: "+Math.round(fuel.duration/20)+"秒分");return;}
+ if(fuel){if(!take(player,held.typeId,1)){player.sendMessage("§c燃料を取り出せません。");return;}const fuelStateSaved=writeWorldState(posKey(block,"fire"),addFuel(state,fuel));if(!fuelStateSaved){give(player,held.typeId,1);player.sendMessage("§c燃料状態を保存できなかったため、燃料を返却しました。");return;}player.sendMessage("§a燃料投入: "+Math.round(fuel.duration/20)+"秒分");return;}
  if(id==="crucible"){await crucibleStation(player,block,state);return;}
  const tempLabels={unheated:"未加熱",warming:"暖まり中",hot:"熱い",very_hot:"非常に熱い",faint_red:"かすかな赤熱",dark_red:"暗赤色",bright_red:"明るい赤熱",orange:"橙熱",yellow:"黄色熱",yellow_white:"黄白色",white:"白熱",brilliant_white:"強白熱"};
  const body=recipes.map((r,i)=>{const inputs=Object.entries(r.inputs).map(([itemId,amount])=>(count(player,itemId)>=amount?"§a":"§c")+(ITEM_LABELS[itemId]??itemId)+" ×"+amount+"§r").join("、");const outputs=Object.entries(r.outputs).map(([itemId,amount])=>(ITEM_LABELS[itemId]??itemId)+" ×"+amount).join("、");return(i+1)+". "+r.title+"\n   "+(id==="quern"?"手動回転 3回":id==="drying_rack"||id==="composter"?"所要時間 "+Math.ceil(r.durationTicks/20)+"秒":id==="smokehouse"?"焚き火の煙 / "+Math.ceil(r.durationTicks/20)+"秒":"必要温度 "+r.minimumTemperatureC+"°C / "+Math.ceil(r.durationTicks/20)+"秒")+"\n   材料: "+inputs+"\n   完成品: "+outputs;}).join("\n\n");
@@ -1197,7 +1198,7 @@ async function station(player,id,block){
   for(let x=-2;x<=2&&!water;x++)for(let z=-2;z<=2&&!water;z++)for(const y of [0,1]){try{const b=block.dimension.getBlock({x:block.location.x+x,y:block.location.y+y,z:block.location.z+z});if(b&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water")){water=true;break;}}catch{}}
   if(!water){player.sendMessage("§c近くに水が必要です。");return;}
   const coolingMap={"tfc:heated_copper_ingot":"tfc:copper_ingot","tfc:heated_tin_ingot":"tfc:tin_ingot","tfc:heated_bronze_ingot":"tfc:bronze_ingot"};const output=coolingMap[heldNow?.typeId];if(!output||!take(player,heldNow.typeId,1)){player.sendMessage("§c加熱済みの銅・錫・青銅インゴットを手に持ってください。");return;}
-  if(!give(player,output,1)){give(player,heldNow.typeId,1);player.sendMessage("§c冷却後のインゴットを渡せませんでした。加熱インゴットを返却しました。");return;}if(output==="tfc:copper_ingot")recordAchievement(player,"first_copper");player.sendMessage("§b金属インゴットを水で冷却しました。");return;
+  if(!give(player,output,1)){give(player,heldNow.typeId,1);player.sendMessage("§c冷却後のインゴットを渡せませんでした。加熱インゴットを返却しました。");return;}player.sendMessage("§b金属インゴットを水で冷却しました。");return;
  }
  if(response.selection>=recipes.length)return;
  const recipe=recipes[response.selection];
@@ -1247,7 +1248,7 @@ async function knap(player){
   if(!take(player,"minecraft:clay_ball",4)){player.sendMessage("§c粘土玉を取り出せませんでした。");return;}
   if(!give(player,"tfc:clay_vessel",1)){give(player,"minecraft:clay_ball",4);player.sendMessage("§c成形品を渡せませんでした。粘土玉を返却しました。");return;}recordAchievement(player,"first_pottery");player.sendMessage("§a未焼成の粘土容器を成形しました。Pit Kilnで焼成してください。");
  }else{
-  if(take(player,"tfc:flint",1)){if(!give(player,"tfc:stone_shard",2)){give(player,"tfc:flint",1);player.sendMessage("§c石片を渡せませんでした。火打石を返却しました。");return;}recordAchievement(player,"first_stone_shard");player.sendMessage("§a石片を2個作成しました。");}
+  if(take(player,"tfc:flint",1)){if(!give(player,"tfc:stone_shard",2)){give(player,"tfc:flint",1);player.sendMessage("§c石片を渡せませんでした。火打石を返却しました。");return;}player.sendMessage("§a石片を2個作成しました。");}
   else player.sendMessage("§c火打石がありません。");
  }
 }
@@ -1493,7 +1494,7 @@ async function cropInteractUnlocked(player,clicked){
   const rollback=prepareCropHarvestReset(block,1);
   if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
   if(!giveCropOutputs(player,[[profile.harvest,yieldCount]])){const restored=rollback();player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫物を渡せず、作物データの復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));return;}
-  recordAchievement(player,"first_crop");
+  
   player.sendMessage("§a実を収穫しました。株は残り、再び成長します。");
   return;
  }
@@ -2064,7 +2065,7 @@ function shearAnimal(player,entity){
   player.sendMessage("§e羊毛の受け渡しに失敗したため、採取状態を戻しました。");
   return;
  }
- recordAchievement(player,"first_animal");
+ 
  player.sendMessage("§a羊毛を"+amount+"個採取しました。");
 }
 async function animalInteract(player,entity){
@@ -2137,6 +2138,7 @@ async function animalInteract(player,entity){
  const fedState=feedAnimal(state,6,healPercent,{currentDay,currentTime,adultFamiliarityCap:profile.familiarityCap??100});
  if(!saveAnimal(entity,fedState)){const refunded=give(player,held.typeId,1);if(!refunded)console.warn("[TFC-Bedrook] manual animal feed refund failed:",entity.id,held.typeId);player.sendMessage(refunded?"§e動物データを保存できなかったため、餌を返しました。":"§c動物データの保存に失敗し、餌の返却も完了できませんでした。管理者にログを確認してもらってください。");return;}
  state=fedState;
+ recordAchievement(player,"world.familiarity");
  player.sendMessage("§a餌を与えました。なつき度: "+Math.floor(state.familiarity));
 }
 
@@ -2218,7 +2220,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    try{world.setDynamicProperty(soilStateKey,undefined);}catch(error){console.warn("[TFC-Bedrook] broken farmland soil metadata cleanup deferred:",soilStateKey,error);}
   }
   const oreDrop=TFC_ORE_BLOCK_DROPS[brokenId];
-  if(oreDrop){const amount=oreDrop.minCount+Math.floor(Math.random()*(oreDrop.maxCount-oreDrop.minCount+1));const dropped=player.dimension.spawnItem(new ItemStack(oreDrop.itemId,amount),event.block.location);if(dropped)recordAchievement(player,"first_ore");}
+  if(oreDrop){const amount=oreDrop.minCount+Math.floor(Math.random()*(oreDrop.maxCount-oreDrop.minCount+1));const dropped=player.dimension.spawnItem(new ItemStack(oreDrop.itemId,amount),event.block.location);}
   if(brokenId==="tfc:firepit")player.dimension.spawnItem(new ItemStack("tfc:wood_ash",1),event.block.location);
   if(brokenId==="tfc:pumpkin_fruit")player.dimension.spawnItem(new ItemStack("tfc:pumpkin",1),event.block.location);
   if(brokenId==="tfc:melon_fruit")player.dimension.spawnItem(new ItemStack("tfc:melon",1),event.block.location);
@@ -2246,7 +2248,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    }
   }
   const seeds=WILD_SEED_DROPS[brokenId];
-  if(seeds&&Math.random()<0.12){const seed=seeds[Math.floor(Math.random()*seeds.length)];player.dimension.spawnItem(new ItemStack(seed,1),event.block.location);player.sendMessage("§a野生の種を見つけました: "+seed);}
+  if(seeds&&Math.random()<0.12){const seed=seeds[Math.floor(Math.random()*seeds.length)];const droppedSeed=player.dimension.spawnItem(new ItemStack(seed,1),event.block.location);if(droppedSeed)recordAchievement(player,"world.seeds");player.sendMessage("§a野生の種を見つけました: "+seed);}
  }catch(error){console.warn("[TFC-Bedrook] block-break drops failed:",error);}
 });system.beforeEvents.startup.subscribe(event=>{
 event.itemComponentRegistry.registerCustomComponent("tfc:open_knapping",{onUse:a=>{if(a.source?.typeId==="minecraft:player")void knap(a.source);}});
@@ -2358,6 +2360,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(event=>{
  const block=event.block;
  if(!["minecraft:dirt","minecraft:grass_block","minecraft:coarse_dirt","minecraft:rooted_dirt","minecraft:farmland"].includes(block.typeId))return;
  if(!recoverPendingCropJournalAboveSoil(block)){event.player.sendMessage("§e作物データの復旧中です。少し待ってからもう一度操作してください。");return;}
- try{const originalBlockType=block.typeId;const originalSoilType=inferSoilTypeFromBlockId(originalBlockType);const biomeId=block.dimension.getBiome(block.location).id;const fertilityClass=inferSoilFertilityClassFromBiomeId(biomeId);const rainfallMultiplier=inferBiomeRainfallMultiplierFromBiomeId(biomeId);const soil=createSoilState({...readSoil(block),soilType:originalSoilType,fertilityClass,rainfallMultiplier});block.setType("tfc:farmland");if(!writeWorldState(soilKey(block),soil)){try{block.setType(originalBlockType);}catch(rollbackError){console.warn("[TFC-Bedrook] farmland block rollback failed:",rollbackError);}event.player.sendMessage("§c土壌データを保存できなかったため、耕作土への変換を取り消しました。");return;}recordAchievement(event.player,"first_farmland");event.player.sendMessage("§a耕作土を作りました。土質: "+({loam:"壌土",silt:"シルト",clay:"粘土質"}[soil.soilType]??soil.soilType)+"。種を持って操作すると植えられます。");}catch(error){console.warn("[TFC-Bedrook] farmland conversion failed:",error);}
+ try{const originalBlockType=block.typeId;const originalSoilType=inferSoilTypeFromBlockId(originalBlockType);const biomeId=block.dimension.getBiome(block.location).id;const fertilityClass=inferSoilFertilityClassFromBiomeId(biomeId);const rainfallMultiplier=inferBiomeRainfallMultiplierFromBiomeId(biomeId);const soil=createSoilState({...readSoil(block),soilType:originalSoilType,fertilityClass,rainfallMultiplier});block.setType("tfc:farmland");if(!writeWorldState(soilKey(block),soil)){try{block.setType(originalBlockType);}catch(rollbackError){console.warn("[TFC-Bedrook] farmland block rollback failed:",rollbackError);}event.player.sendMessage("§c土壌データを保存できなかったため、耕作土への変換を取り消しました。");return;}event.player.sendMessage("§a耕作土を作りました。土質: "+({loam:"壌土",silt:"シルト",clay:"粘土質"}[soil.soilType]??soil.soilType)+"。種を持って操作すると植えられます。");}catch(error){console.warn("[TFC-Bedrook] farmland conversion failed:",error);}
 });world.afterEvents.playerSpawn.subscribe(event=>{if(event.player)recoverPlayerStationJobs(event.player);});
 }
