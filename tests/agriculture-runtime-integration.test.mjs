@@ -75,7 +75,7 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
 test("crop runtime repairs malformed persisted clocks instead of freezing crop updates",()=>{
  assert.match(runtime,/const rawLastUpdate=readWorldState\(cropClockKey,null\)/);
  assert.match(runtime,/typeof rawLastUpdate==="number"&&Number\.isFinite\(rawLastUpdate\)&&rawLastUpdate>=0\?rawLastUpdate:null/);
- assert.match(runtime,/if\(rawLastUpdate!==null&&lastUpdate===null&&!writeWorldState\(cropClockKey,requestedGameTick\)\)/);
+ assert.match(runtime,/if\(lastUpdate===null&&!writeWorldState\(cropClockKey,requestedGameTick\)\)/);
  const tickStart=runtime.indexOf("function cropTick(block)");
  assert.ok(runtime.indexOf("writeWorldState(cropClockKey,requestedGameTick)",tickStart)<runtime.indexOf("let soil,soilBlock;try{soilBlock=block.below()",tickStart));
 });
