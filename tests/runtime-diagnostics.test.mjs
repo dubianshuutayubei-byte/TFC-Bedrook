@@ -21,8 +21,8 @@ test("agriculture storage diagnostics counts soil, crop and journal keys",()=>{
  const fake={getDynamicPropertyIds:()=>ids,getDynamicPropertyTotalByteCount:()=>4096};
 
  const result=getAgricultureStorageDiagnostics(fake);
- assert.deepEqual(result,{totalProperties:5,totalBytes:4096,soilProperties:2,cropProperties:2,cropJournals:1});
- assert.match(formatAgricultureStorageDiagnostics(fake),/土壌=2件/);
+ assert.deepEqual(result,{totalProperties:5,totalBytes:4096,soilProperties:2,cropProperties:2,cropJournals:1,cropBreakdown:{crop_progress:1,crop_quality:0,crop_yield_weight:0,crop_absorbed_nutrients:0,crop_expiry:0,crop_expired:0,crop_last_update:0,crop_update_journal:1,crop_spread_parent:0,crop_spread_used:0}});
+ assert.match(formatAgricultureStorageDiagnostics(fake),/土壌=2件/);\n assert.match(formatAgricultureStorageDiagnostics(fake),/crop_progress=1/);
 });
 test("agriculture storage diagnostics rejects unavailable or invalid API values",()=>{
  assert.throws(()=>getAgricultureStorageDiagnostics({}),/required/);
