@@ -2138,7 +2138,7 @@ async function animalInteract(player,entity){
  const fedState=feedAnimal(state,6,healPercent,{currentDay,currentTime,adultFamiliarityCap:profile.familiarityCap??100});
  if(!saveAnimal(entity,fedState)){const refunded=give(player,held.typeId,1);if(!refunded)console.warn("[TFC-Bedrook] manual animal feed refund failed:",entity.id,held.typeId);player.sendMessage(refunded?"§e動物データを保存できなかったため、餌を返しました。":"§c動物データの保存に失敗し、餌の返却も完了できませんでした。管理者にログを確認してもらってください。");return;}
  state=fedState;
- recordAchievement(player,"world.familiarity");
+ if(entity.typeId.startsWith("tfc:"))recordAchievement(player,"world.familiarity");
  player.sendMessage("§a餌を与えました。なつき度: "+Math.floor(state.familiarity));
 }
 
