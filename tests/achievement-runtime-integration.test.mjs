@@ -18,6 +18,17 @@ test("pottery achievement requires successful delivery and failed delivery refun
   assert.ok(section.includes('give(player,"minecraft:clay_ball",choice.amount)'));
 });
 
+test("clay knapping also unlocks pottery only after successful vessel delivery", () => {
+  const start = runtime.indexOf("async function knap(player)");
+  const end = runtime.indexOf("\nfunction soilKey(", start);
+  const section = runtime.slice(start, end);
+  const delivery = section.indexOf('if(!give(player,"tfc:clay_vessel",1))');
+  const unlock = section.indexOf('recordAchievement(player,"first_pottery")');
+  assert.ok(start >= 0 && end > start);
+  assert.ok(delivery >= 0 && unlock > delivery);
+  assert.ok(section.includes('give(player,"minecraft:clay_ball",4)'));
+});
+
 test("stone shard achievement requires successful shard delivery and refunds flint on failure", () => {
   const start = runtime.indexOf("async function knap(player)");
   const end = runtime.indexOf("\nfunction soilKey(", start);
