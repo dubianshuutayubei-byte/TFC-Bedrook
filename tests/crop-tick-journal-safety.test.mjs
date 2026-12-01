@@ -72,12 +72,19 @@ test("crop journal replay restores all persistent crop simulation fields",()=>{
   ]) assert.ok(journal.includes(token),"missing journal replay field: "+token);
 });
 
-test("two-block crop upper half is created and typed only during journal replay",()=>{
+test("two-block crop upper half is created with the lower crop's current growth stage",()=>{
   const journal=extract("applyCropTickJournal","cropTick");
   assert.match(journal,/if\(journal\.createUpper\)/);
   assert.match(journal,/upperBlock\.isAir/);
   assert.match(journal,/withState\("tfc:part","upper"\)/);
   assert.match(journal,/upperBlock\.setType\(\"tfc:crop\"\)/);
+  assert.match(journal,/withState\("tfc:age",journal\.age\)/);
+});
+test("two-block crop upper half advances to maturity with the lower half during journal replay",()=>{
+ const journal=extract("applyCropTickJournal","cropTick");
+ assert.match(journal,/CROP_PROFILES\[journal\.cropType\]\.twoBlock&&journal\.age>=2/);
+ assert.match(journal,/upperBlock\.permutation\.getState\("tfc:crop_type"\)===journal\.cropType/);
+ assert.match(journal,/if\(upperAge!==journal\.age\)upperBlock\.setPermutation/);
 });
 
 
