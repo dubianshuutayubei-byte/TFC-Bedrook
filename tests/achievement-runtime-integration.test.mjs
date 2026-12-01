@@ -8,6 +8,24 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const runtime = readFileSync(join(root, "packs/behavior_pack/scripts/gameplay-runtime.js"), "utf8");
 const catalog = readFileSync(join(root, "packs/behavior_pack/scripts/core/tfc-advancement-catalog.mjs"), "utf8");
 
+test("static inventory_changed and multiple_all criteria are evaluated from player inventory", () => {
+  assert.ok(runtime.includes("function getInventoryCriterionItems(entry)"));
+  assert.ok(runtime.includes('rule.matchAll(/inventory_changed\\(\'([^\']+)\'/g)'));
+  assert.ok(runtime.includes("criteria.every(criterion=>inventoryHasCriterion(container,criterion))"));
+  assert.ok(runtime.includes("stack.hasTag(target)"));
+  assert.ok(runtime.includes("recordInventoryAdvancements(player)"));
+  assert.ok(runtime.includes("}},100);"));
+});
+
+test("dynamic upstream criteria are skipped instead of being partially mis-awarded", () => {
+  const start = runtime.indexOf("function getInventoryCriterionItems(entry)");
+  const end = runtime.indexOf("\nfunction inventoryHasCriterion", start);
+  const section = runtime.slice(start, end);
+  assert.ok(section.includes('rule.includes("%")'));
+  assert.ok(section.includes('rule.includes(" for ")'));
+  assert.ok(section.includes('matches.length!==expected'));
+});
+
 test("gameplay uses official TFC advancement IDs rather than invented milestone IDs", () => {
   assert.ok(runtime.includes('recordAchievement(player,"story.knap_clay")'));
   assert.ok(runtime.includes('recordAchievement(player,"world.familiarity")'));
