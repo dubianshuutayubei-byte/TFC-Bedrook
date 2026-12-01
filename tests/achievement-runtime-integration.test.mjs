@@ -106,6 +106,33 @@ test("wild seed progress follows successful seed item spawn", () => {
   assert.ok(section.indexOf('if(droppedSeed)recordAchievement(player,"world.seeds")') > section.indexOf("spawnItem"));
 });
 
+
+test("official gemologist advancement requires all nine TFC gem ores", () => {
+  const start = runtime.indexOf("const TFC_GEM_ORE_ITEMS=Object.freeze([");
+  const end = runtime.indexOf("]);", start);
+  const section = runtime.slice(start, end);
+  const ids = [...section.matchAll(/"tfc:ore\\/[a-z_]+"/g)].map((match) => match[0]);
+  assert.equal(ids.length, 9);
+  assert.equal(new Set(ids).size, 9);
+  assert.ok(runtime.includes('{id:"world.gemologist",criteria:TFC_GEM_ORE_ITEMS}'));
+  for (const gem of ["amethyst", "diamond", "emerald", "lapis_lazuli", "opal", "pyrite", "ruby", "sapphire", "topaz"]) {
+    assert.ok(section.includes('"tfc:ore/' + gem + '"'));
+  }
+});
+
+test("official minerologist advancement requires all unique TFC mineral ores", () => {
+  const start = runtime.indexOf("const TFC_ALL_MINERAL_ORE_ITEMS=Object.freeze([");
+  const end = runtime.indexOf("]);", start);
+  const section = runtime.slice(start, end);
+  const ids = [...section.matchAll(/"tfc:ore\\/[a-z_]+"/g)].map((match) => match[0]);
+  assert.equal(ids.length, 16);
+  assert.equal(new Set(ids).size, 16);
+  assert.ok(runtime.includes('{id:"world.minerologist",criteria:TFC_ALL_MINERAL_ORE_ITEMS}'));
+  for (const mineral of ["bituminous_coal", "lignite", "graphite", "cinnabar", "cryolite", "saltpeter", "sulfur", "sylvite", "borax", "gypsum", "lapis_lazuli", "halite", "diamond", "emerald", "amethyst", "opal"]) {
+    assert.ok(section.includes('"tfc:ore/' + mineral + '"'));
+  }
+});
+
 test("official catalog includes the complete 115-entry TFC advancement definition set", () => {
   const ids = [...catalog.matchAll(/"id":"(story|world)\.[^"]+"/g)].map((match) => match[0]);
   assert.equal(ids.length, 115);
