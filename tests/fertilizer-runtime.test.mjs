@@ -28,3 +28,16 @@ test("sylvite powder is a registered potassium fertilizer",()=>{
  const item=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items/powder_sylvite.json"),"utf8"));
  assert.equal(item["minecraft:item"].description.identifier,"tfc:powder/sylvite");
 });
+
+test("fertilizers can be applied directly to crops and update their supporting soil",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("\nasync function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/const fertilizer=FERTILIZER_PROFILES\[held\?\.typeId\]/);
+ assert.match(section,/if\(!take\(player,held\.typeId,1\)\)return/);
+ assert.match(section,/const nextSoil=applyFertilizer\(soil,fertilizer\.nutrients\)/);
+ assert.match(section,/writeWorldState\(soilKey\(soilBlock\),nextSoil\)/);
+ assert.match(section,/give\(player,held\.typeId,1\)/);
+ assert.match(section,/作物に与えました/);
+});
