@@ -553,3 +553,28 @@ test("crop tick carries the soil weather clock through its nutrient journal",()=
  assert.ok(section.includes("version:1,soil,absorbed:nutrientCycle.absorbed"));
  assert.ok(section.includes("if(!applyCropTickJournal(block,update))"));
 });
+
+test("crop journal skips unchanged dynamic properties without changing deletion semantics",()=>{
+ const helperStart=runtime.indexOf("function writeWorldStateIfChanged(key,value){");
+ const helperEnd=runtime.indexOf("\\n",helperStart);
+ const helper=runtime.slice(helperStart,helperEnd);
+ assert.ok(helperStart>=0&&helperEnd>helperStart);
+ assert.ok(helper.includes("world.getDynamicProperty(key)===serialized"));
+ assert.ok(helper.includes("world.setDynamicProperty(key,serialized)"));
+ assert.ok(helper.includes("value===null?undefined:JSON.stringify(value)"));
+ const journalStart=runtime.indexOf("function applyCropTickJournal(block,journal){");
+ const journalEnd=runtime.indexOf("\\nfunction cropTick(block)",journalStart);
+ const journal=runtime.slice(journalStart,journalEnd);
+ assert.ok(journal.includes("writeWorldStateIfChanged(stateKey,value)"));
+ assert.ok(!journal.includes("writeWorldState(stateKey,value)"));
+});
+
+test("unchanged-state write optimization is isolated to crop journal replay",()=>{
+ const helperStart=runtime.indexOf("function writeWorldStateIfChanged(key,value){");
+ const helperEnd=runtime.indexOf("\\n",helperStart);
+ const before=runtime.slice(0,helperStart);
+ const after=runtime.slice(helperEnd);
+ assert.ok(before.includes("function writeWorldState(key,value){"));
+ assert.ok(after.includes("function applyCropTickJournal(block,journal){"));
+ assert.equal((runtime.match(/writeWorldStateIfChanged\(/g)||[]).length,2);
+});
