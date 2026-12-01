@@ -96,12 +96,25 @@ const TFC_ALL_CROP_SEED_ITEMS=Object.freeze([
  "tfc:yellow_bell_pepper_seed","tfc:pumpkin_seed","tfc:melon_seed","tfc:canola_seed","tfc:radish_seed",
  "tfc:alfalfa_seed","tfc:jute_seed","tfc:papyrus_seed","tfc:sugarcane_seed"
 ]);
+// Official TFC 1.21.x GEMS and ALL_MINERALS, mapped to Bedrock ore item IDs.
+const TFC_GEM_ORE_ITEMS=Object.freeze([
+ "tfc:ore/amethyst","tfc:ore/diamond","tfc:ore/emerald","tfc:ore/lapis_lazuli","tfc:ore/opal",
+ "tfc:ore/pyrite","tfc:ore/ruby","tfc:ore/sapphire","tfc:ore/topaz"
+]);
+const TFC_ALL_MINERAL_ORE_ITEMS=Object.freeze([
+ "tfc:ore/bituminous_coal","tfc:ore/lignite","tfc:ore/graphite","tfc:ore/cinnabar",
+ "tfc:ore/cryolite","tfc:ore/saltpeter","tfc:ore/sulfur","tfc:ore/sylvite",
+ "tfc:ore/borax","tfc:ore/gypsum","tfc:ore/lapis_lazuli","tfc:ore/halite",
+ "tfc:ore/diamond","tfc:ore/emerald","tfc:ore/amethyst","tfc:ore/opal"
+]);
 const INVENTORY_ADVANCEMENT_RULES=Object.freeze([
  ...ACHIEVEMENTS
   .filter(entry=>entry.visible!==false&&["inventory_changed","multiple_all"].includes(entry.trigger))
   .map(entry=>({id:entry.id,criteria:getInventoryCriterionItems(entry)}))
   .filter(entry=>entry.criteria.length>0),
- {id:"world.all_crops",criteria:TFC_ALL_CROP_SEED_ITEMS}
+ {id:"world.all_crops",criteria:TFC_ALL_CROP_SEED_ITEMS},
+ {id:"world.gemologist",criteria:TFC_GEM_ORE_ITEMS},
+ {id:"world.minerologist",criteria:TFC_ALL_MINERAL_ORE_ITEMS}
 ]);
 
 function recordInventoryAdvancements(player){
