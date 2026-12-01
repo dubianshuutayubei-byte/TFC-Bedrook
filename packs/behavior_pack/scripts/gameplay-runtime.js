@@ -13,6 +13,13 @@ const CROP_NUTRIENT_DEMAND_TOTALS=Object.freeze(Object.fromEntries(
   cropType,Object.values(profile.nutrientDemand??{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0)
  ])
 ));
+const SOIL_WATER_SCAN_OFFSETS=Object.freeze(Array.from({length:25},(_,index)=>({x:index%5-2,z:Math.floor(index/5)-2})));
+const CROP_WATER_SCAN_OFFSETS=Object.freeze(
+ [-1,0,1].flatMap(dx=>[-1,0,1].flatMap(dz=>dx||dz?[-1,0,1].map(dy=>({x:dx,y:dy,z:dz})):[]))
+);
+const CROP_SUPPORT_SCAN_OFFSETS=Object.freeze(
+ [[1,0],[-1,0],[0,1],[0,-1]].flatMap(([x,z])=>[0,1].map(y=>({x,y,z})))
+);
 import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscapeImpulse, getNearestFaunaCandidate } from "./core/fauna-ecology-service.mjs";
 import { hasFaunaDiet, hasFaunaDietItem } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, isFaunaSocialSpecies } from "./core/fauna-social-service.mjs";
@@ -1256,8 +1263,9 @@ function soilTick(block){
  // Duplicate callbacks at the same game time must not rescan the area or rewrite identical soil data.
  if(elapsedHours<=0)return;
  let nearbyWater=false;
- for(let x=-2;x<=2&&!nearbyWater;x++)for(let z=-2;z<=2;z++){
-  try{const b=block.dimension.getBlock({x:block.location.x+x,y:block.location.y,z:block.location.z+z});if(b&&b.typeId==="minecraft:water"){nearbyWater=true;break;}}catch{}
+ for(const offset of SOIL_WATER_SCAN_OFFSETS){
+  if(nearbyWater)break;
+  try{const b=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});if(b&&b.typeId==="minecraft:water")nearbyWater=true;}catch{}
  }
  const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";
  const rainfallMm=getRainfallMm(weather,0.8*elapsedHours,soil.rainfallMultiplier);
@@ -1269,17 +1277,15 @@ function soilTick(block){
 
 function hasFreshWaterAdjacent(block){
  const l=block.location;
- for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)if(dx||dz){
-  for(const dy of [0,-1,1]){
-   try{const b=block.dimension.getBlock({x:l.x+dx,y:l.y+dy,z:l.z+dz});if(b&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water"))return true;}catch{}
-  }
+ for(const offset of CROP_WATER_SCAN_OFFSETS){
+  try{const b=block.dimension.getBlock({x:l.x+offset.x,y:l.y+offset.y,z:l.z+offset.z});if(b&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water"))return true;}catch{}
  }
  return false;
 }
 function hasCropSupport(block){
  const l=block.location;
- for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])for(const dy of [0,1]){
-  try{if(block.dimension.getBlock({x:l.x+dx,y:l.y+dy,z:l.z+dz})?.typeId==="tfc:trellis")return true;}catch{}
+ for(const offset of CROP_SUPPORT_SCAN_OFFSETS){
+  try{if(block.dimension.getBlock({x:l.x+offset.x,y:l.y+offset.y,z:l.z+offset.z})?.typeId==="tfc:trellis")return true;}catch{}
  }
  return false;
 }
