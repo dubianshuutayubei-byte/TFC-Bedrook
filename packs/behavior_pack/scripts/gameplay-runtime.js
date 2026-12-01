@@ -1233,7 +1233,7 @@ async function knap(player){
  }
 }
 function soilKey(block){return posKey(block,"soil");}
-function readSoil(block){const saved=readWorldState(soilKey(block),{});const needsSubstrate=saved.soilType==null;const needsBiome=saved.fertilityClass==null||saved.rainfallMultiplier==null;let substrate,biomeId="minecraft:plains";if(needsSubstrate||needsBiome){try{if(needsSubstrate)substrate=block.below()?.typeId;if(needsBiome)biomeId=block.dimension.getBiome({x:Math.floor(block.location.x),y:Math.floor(block.location.y),z:Math.floor(block.location.z)}).id;}catch{}}return createSoilState({...saved,soilType:saved.soilType??inferSoilTypeFromBlockId(substrate),fertilityClass:saved.fertilityClass??inferSoilFertilityClassFromBiomeId(biomeId),rainfallMultiplier:saved.rainfallMultiplier??inferBiomeRainfallMultiplierFromBiomeId(biomeId)});}
+function readSoil(block,savedInput){const saved=savedInput??readWorldState(soilKey(block),{});const needsSubstrate=saved.soilType==null;const needsBiome=saved.fertilityClass==null||saved.rainfallMultiplier==null;let substrate,biomeId="minecraft:plains";if(needsSubstrate||needsBiome){try{if(needsSubstrate)substrate=block.below()?.typeId;if(needsBiome)biomeId=block.dimension.getBiome({x:Math.floor(block.location.x),y:Math.floor(block.location.y),z:Math.floor(block.location.z)}).id;}catch{}}return createSoilState({...saved,soilType:saved.soilType??inferSoilTypeFromBlockId(substrate),fertilityClass:saved.fertilityClass??inferSoilFertilityClassFromBiomeId(biomeId),rainfallMultiplier:saved.rainfallMultiplier??inferBiomeRainfallMultiplierFromBiomeId(biomeId)});}
 function recoverPendingCropJournalAboveSoil(soilBlock){
  try{
   const crop=soilBlock.above();
@@ -1251,9 +1251,9 @@ function recoverPendingCropJournalAboveSoil(soilBlock){
 }
 function soilTick(block){
  if(!recoverPendingCropJournalAboveSoil(block))return;
- const soil=readSoil(block);
- const requestedTick=world.getDay()*24000+world.getTimeOfDay();
  const rawSoilState=readWorldState(soilKey(block),{});
+ const soil=readSoil(block,rawSoilState);
+ const requestedTick=world.getDay()*24000+world.getTimeOfDay();
  const rawSoilClock=rawSoilState?.lastUpdateGameTick;
  const validSoilClock=rawSoilClock==null||(typeof rawSoilClock==="number"&&Number.isFinite(rawSoilClock)&&rawSoilClock>=0);
  if(!validSoilClock)soil.lastUpdateGameTick=null;
