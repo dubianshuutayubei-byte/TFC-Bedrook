@@ -271,3 +271,8 @@ test("bread consumption and clay-ball use unlock their official inventory achiev
   assert.ok(runtime.includes('if(itemId==="tfc:bread")recordAchievement(p,"world.bread")'));
   assert.ok(runtime.includes('if(player?.typeId==="minecraft:player"&&stack?.typeId==="minecraft:clay_ball")recordAchievement(player,"story.find_clay")'));
 });
+
+test("eating spoiled food unlocks the official rotten-food achievement after food state is saved", () => {
+  assert.ok(runtime.includes('if(itemId==="tfc:spoiled_food")recordAchievement(p,"world.eat_rotten_food")'));
+  assert.ok(runtime.indexOf('p.setDynamicProperty(STATE_KEY,serializePlayerState(result.playerState))') < runtime.indexOf('if(itemId==="tfc:spoiled_food")recordAchievement(p,"world.eat_rotten_food")'));
+});
