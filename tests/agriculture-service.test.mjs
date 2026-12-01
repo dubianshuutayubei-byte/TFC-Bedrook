@@ -251,7 +251,7 @@ test("official cover crops receive full yield satisfaction without consuming NPK
  }
 });
 
-test("zero-demand cover crops retain TFC baseline soil nutrient production",()=>{
+test("zero-demand cover crops retain full TFC nutrient return and yield satisfaction",()=>{
  const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
  const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
  assert.equal(result.satisfaction,1);
