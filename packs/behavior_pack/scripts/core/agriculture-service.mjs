@@ -78,11 +78,13 @@ export function applyNutrientUptake(soilInput, nutrient, amount) {
   return soil;
 }
 
-export function applyFertilizer(soilInput, fertilizer) {
+export function applyFertilizer(soilInput, fertilizerInput = {}) {
   const soil = createSoilState(soilInput);
+  const fertilizer = fertilizerInput && typeof fertilizerInput === "object" ? fertilizerInput : {};
   const multiplier = getSoilFertilityMultiplier(soil);
   for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
-    soil[nutrient] = clamp(soil[nutrient] + Math.max(0, finiteOr(fertilizer[nutrient], 0)) * multiplier, 0, 100);
+    const supplied = Math.max(0, finiteOr(fertilizer[nutrient], 0));
+    soil[nutrient] = clamp(soil[nutrient] + supplied * multiplier, 0, 100);
   }
   return soil;
 }
