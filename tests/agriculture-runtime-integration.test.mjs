@@ -593,9 +593,9 @@ test("legacy crop spread metadata is deleted on harvest with rollback preservati
  const end=runtime.indexOf("async function cropInteractUnlocked",start);
  const section=runtime.slice(start,end);
  assert.match(section,/const keys=\[[\s\S]*?"crop_spread_parent","crop_spread_used"/);
- assert.match(section,/\\["crop_spread_parent",null\\],\\["crop_spread_used",null\\]/);
- assert.match(section,/kind==="crop_spread_parent"\\|\\|kind==="crop_spread_used"\\?writeWorldStateIfChanged/);
- assert.match(section,/world\\.setDynamicProperty\\(posKey\\(block,kind\\),raw\\)/);
+ assert.match(section,/\["crop_spread_parent",null\],\["crop_spread_used",null\]/);
+ assert.match(section,/kind==="crop_spread_parent"\|\|kind==="crop_spread_used"\?writeWorldStateIfChanged/);
+ assert.match(section,/world\.setDynamicProperty\(posKey\(block,kind\),raw\)/);
 });
 test("legacy crop spread metadata remains included in diagnostics and break cleanup",()=>{
  const start=runtime.indexOf("world.afterEvents.playerBreakBlock.subscribe(event=>{");
