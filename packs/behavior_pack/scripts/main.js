@@ -2,7 +2,7 @@ import { world, system } from "@minecraft/server";
 import { showMainMenu } from "./ui/main-menu.js";
 import { initializeGameplay } from "./gameplay-runtime.js";
 import { createPlayerState, deserializePlayerState, serializePlayerState, advancePlayerNeeds } from "./core/player-state-service.mjs";
-import { recordRuntimeTask, formatRuntimeDiagnostics } from "./core/runtime-diagnostics.mjs";
+import { recordRuntimeTask, formatRuntimeDiagnostics, formatAgricultureStorageDiagnostics } from "./core/runtime-diagnostics.mjs";
 import { runRuntimeSelfTests } from "./runtime-self-tests.mjs";
 
 initializeGameplay();
@@ -56,7 +56,7 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
     player.sendMessage("§6[TFC-Bedrook] Runtime diagnostics\\n" + formatRuntimeDiagnostics());
     return;
   }
-  if (event.id === "tfc:selftest") {
+  if (event.id === "tfc:agriculture_storage") {\n    try { player.sendMessage("§6[TFC-Bedrook] Agriculture storage\\n" + formatAgricultureStorageDiagnostics(world)); }\n    catch (error) { player.sendMessage("§c農業ストレージ診断に失敗しました: " + error); }\n    return;\n  }\n  if (event.id === "tfc:selftest") {
     const results = runRuntimeSelfTests();
     const passed = results.filter((result) => result.ok).length;
     const failed = results.filter((result) => !result.ok);
