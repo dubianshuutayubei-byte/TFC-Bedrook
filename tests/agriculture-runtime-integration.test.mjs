@@ -355,6 +355,18 @@ test("soil tick initializes its clock without scanning irrigation water",()=>{
  assert.ok(section.slice(init,scan).includes("writeWorldState(soilKey(block),soil)"));
 });
 
+test("soil tick reuses its persisted state snapshot instead of reading the same dynamic property twice",()=>{
+ const start=runtime.indexOf("function readSoil(block,savedInput)");
+ const end=runtime.indexOf("function recoverPendingCropJournalAboveSoil",start);
+ const reader=runtime.slice(start,end);
+ assert.ok(reader.includes("const saved=savedInput??readWorldState(soilKey(block),{})"));
+ const tickStart=runtime.indexOf("function soilTick(block)");
+ const tickEnd=runtime.indexOf("function hasFreshWaterAdjacent",tickStart);
+ const tick=runtime.slice(tickStart,tickEnd);
+ assert.equal((tick.match(/readWorldState\(soilKey\(block\),\{\}\)/g)||[]).length,1);
+ assert.ok(tick.includes("readSoil(block,rawSoilState)"));
+});
+
 test("soil tick skips duplicate callbacks with no elapsed game time",()=>{
  const start=runtime.indexOf("function soilTick(block){");
  const end=runtime.indexOf("function hasFreshWaterAdjacent(block)",start);
