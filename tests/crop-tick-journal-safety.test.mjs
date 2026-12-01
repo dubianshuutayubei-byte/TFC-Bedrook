@@ -62,3 +62,17 @@ test("two-block crop upper half is created and typed only during journal replay"
   assert.match(journal,/withState\("tfc:part","upper"\)/);
   assert.match(journal,/if\(upper\?\.typeId!==\"tfc:crop\"\)return false/);
 });
+
+
+test("crop journal replay rejects a replaced crop block and mismatched crop identity",()=>{
+  const journal=extract("applyCropTickJournal","cropTick");
+  assert.match(journal,/block\?\.typeId!=="tfc:crop"/);
+  assert.match(journal,/getState\("tfc:crop_type"\)\?\?"wheat"\)!==journal\.cropType/);
+});
+
+test("crop journal replay only creates a two-block upper half in valid crop space",()=>{
+  const journal=extract("applyCropTickJournal","cropTick");
+  assert.match(journal,/journal\.createUpper&&\(!CROP_PROFILES\[journal\.cropType\]\.twoBlock\|\|journal\.age<2\)/);
+  assert.match(journal,/const upperWasAir=upper\?\.isAir===true/);
+  assert.match(journal,/if\(!upperWasAir&&\(upperPart!=="upper"\|\|upperType!==journal\.cropType\)\)return false/);
+});
