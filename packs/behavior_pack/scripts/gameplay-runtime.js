@@ -133,6 +133,15 @@ const INVENTORY_ADVANCEMENT_RULES=Object.freeze([
  {id:"world.artist",criteria:TFC_ALL_DYES}
 ]);
 
+function recordBiomeAdvancements(player){
+ if(!player||player.typeId!=="minecraft:player")return;
+ let biomeId="";
+ try{biomeId=String(player.dimension.getBiome({x:Math.floor(player.location.x),y:Math.floor(player.location.y),z:Math.floor(player.location.z)}).id??"").toLowerCase();}catch{return;}
+ const biomeName=biomeId.includes(":")?biomeId.slice(biomeId.lastIndexOf(":")+1):biomeId;
+ if(biomeName==="ocean_reef")recordAchievement(player,"world.coral_reef");
+ if(biomeName==="deep_ocean_trench")recordAchievement(player,"world.trench");
+}
+
 function recordInventoryAdvancements(player){
  if(!player||player.typeId!=="minecraft:player")return;
  const container=inv(player);if(!container)return;
@@ -2369,7 +2378,7 @@ system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPla
 system.runInterval(()=>{for(const player of world.getAllPlayers()){try{tickFoodFreshness(player,system.currentTick);}catch(error){console.warn("[TFC-Bedrook] food freshness tick failed:",error);}}},1200);
 system.runInterval(()=>{try{tickTrackedFoodContainers(system.currentTick);}catch(error){console.warn("[TFC-Bedrook] tracked food container tick failed:",error);}},1200);
 system.runInterval(()=>{for(const player of world.getAllPlayers()){try{tickMetalHeat(player,system.currentTick);}catch(error){console.warn("[TFC-Bedrook] metal heat tick failed:",error);}}},20);
-system.runInterval(()=>{for(const player of world.getAllPlayers()){try{recordInventoryAdvancements(player);}catch(error){console.warn("[TFC-Bedrook] inventory advancement scan failed:",player.id,error);}}},100);
+system.runInterval(()=>{for(const player of world.getAllPlayers()){try{recordInventoryAdvancements(player);recordBiomeAdvancements(player);}catch(error){console.warn("[TFC-Bedrook] advancement scan failed:",player.id,error);}}},100);
 });
 world.afterEvents.itemUse.subscribe(event=>{
  const player=event.source,stack=event.itemStack;
