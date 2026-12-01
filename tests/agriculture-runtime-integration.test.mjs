@@ -652,6 +652,31 @@ test("legacy crop spread metadata is deleted on harvest with rollback preservati
  assert.match(section,/kind==="crop_spread_parent"\|\|kind==="crop_spread_used"\?writeWorldStateIfChanged/);
  assert.match(section,/world\.setDynamicProperty\(posKey\(block,kind\),raw\)/);
 });
+test("two-block crop upper half is validated and removed before output delivery",()=>{
+ const start=runtime.indexOf("function removeTwoBlockCropUpperForHarvest");
+ const end=runtime.indexOf("function prepareCropHarvestReset",start);
+ const helper=runtime.slice(start,end);
+ assert.match(helper,/upper\.typeId!=="tfc:crop"/);
+ assert.match(helper,/getState\("tfc:part"\)!=="upper"/);
+ assert.match(helper,/getState\("tfc:crop_type"\)!==cropType/);
+ assert.ok(helper.indexOf("upper.setType(\"minecraft:air\")")<helper.indexOf("return ()=>"));
+ const harvestStart=runtime.indexOf("async function cropInteractUnlocked");
+ const harvestEnd=runtime.indexOf("async function cropInteract(player,clicked)",harvestStart);
+ const harvest=runtime.slice(harvestStart,harvestEnd);
+ assert.ok(harvest.indexOf("removeTwoBlockCropUpperForHarvest(block,cropType)")<harvest.indexOf("giveCropOutputs(player,[[profile.harvest,yieldCount]"));
+});
+test("failed two-block crop harvest restores upper and lower crop state",()=>{
+ const start=runtime.indexOf("function removeTwoBlockCropUpperForHarvest");
+ const end=runtime.indexOf("function prepareCropHarvestReset",start);
+ const helper=runtime.slice(start,end);
+ assert.match(helper,/return\s*\(\)=>\s*\{/);
+ assert.match(helper,/upper\.setType\("tfc:crop"\)/);
+ const harvestStart=runtime.indexOf("async function cropInteractUnlocked");
+ const harvestEnd=runtime.indexOf("async function cropInteract(player,clicked)",harvestStart);
+ const harvest=runtime.slice(harvestStart,harvestEnd);
+ assert.match(harvest,/const upperRestored=restoreUpper\(\);const cropRestored=rollback\(\);/);
+ assert.match(harvest,/const restored=upperRestored&&cropRestored/);
+});
 test("legacy crop spread metadata remains included in diagnostics and break cleanup",()=>{
  const start=runtime.indexOf("world.afterEvents.playerBreakBlock.subscribe(event=>{");
  const end=runtime.indexOf("});system.beforeEvents.startup.subscribe",start);
