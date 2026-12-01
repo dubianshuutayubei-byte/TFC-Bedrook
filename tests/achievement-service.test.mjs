@@ -15,7 +15,7 @@ test("catalog matches the official TFC 1.21.x advancement set", () => {
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids.filter((id) => id.endsWith(".root")).length, 2);
   assert.equal(ACHIEVEMENTS.filter(({ visible }) => visible !== false).length, 113);
-  assert.ok(ACHIEVEMENTS.every(({ id, title, description, category, trigger }) => id && title && description && category && trigger));
+  assert.ok(ACHIEVEMENTS.every(({ id, title, description, category, trigger, sourceRule }) => id && title && description && category && trigger && sourceRule));
 });
 
 test("every advancement parent points to an existing advancement in its tree", () => {
