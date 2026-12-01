@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 
 // TFC Field Guide 1.21.x, Food and Agriculture > Crops.
@@ -60,4 +61,17 @@ test("TFC crop planting traits remain explicit for water, support, height and sp
   }
   for (const id of ["pumpkin", "melon"]) assert.equal(CROP_PROFILES[id].spreading, true, id);
   for (const id of ["red_bell_pepper", "yellow_bell_pepper"]) assert.equal(CROP_PROFILES[id].pickable, true, id);
+});
+
+test("generated crop data JSON stays exactly synchronized with canonical crop profiles",()=>{
+ const generated=JSON.parse(readFileSync(new URL("../packs/behavior_pack/data/crops.json",import.meta.url),"utf8"));
+ assert.deepEqual(generated,CROP_PROFILES);
+});
+test("all crop climate and hydration ranges are ordered and remain within soil limits",()=>{
+ for(const [id,crop] of Object.entries(CROP_PROFILES)){
+  assert.ok(Number.isFinite(crop.minTemperatureC)&&Number.isFinite(crop.maxTemperatureC),id+" temperature range");
+  assert.ok(crop.minTemperatureC<=crop.maxTemperatureC,id+" temperature order");
+  assert.ok(Number.isFinite(crop.minHydration)&&Number.isFinite(crop.maxHydration),id+" hydration range");
+  assert.ok(crop.minHydration>=0&&crop.maxHydration<=100&&crop.minHydration<=crop.maxHydration,id+" hydration bounds");
+ }
 });
