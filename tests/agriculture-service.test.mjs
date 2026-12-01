@@ -338,3 +338,17 @@ test("fertilizer application clamps each nutrient independently at the soil capa
  const next=applyFertilizer({nitrogen:95,phosphorus:20,potassium:99},{nitrogen:20,phosphorus:15,potassium:10});
  assert.deepEqual([next.nitrogen,next.phosphorus,next.potassium],[100,35,100]);
 });
+
+
+test("compost application safely handles absent or malformed option objects",()=>{
+ const base={nitrogen:10,phosphorus:10,potassium:10};
+ const expected=applySoilCompost(base);
+ assert.deepEqual(applySoilCompost(base,null),expected);
+ assert.deepEqual(applySoilCompost(base,42),expected);
+ assert.deepEqual(applySoilCompost(base,{}),expected);
+});
+
+test("compost option overrides preserve explicit zero nutrient additions",()=>{
+ const next=applySoilCompost({nitrogen:10,phosphorus:10,potassium:10},{nitrogen:0,phosphorus:5,potassium:0});
+ assert.deepEqual([next.nitrogen,next.phosphorus,next.potassium],[10,15,10]);
+});
