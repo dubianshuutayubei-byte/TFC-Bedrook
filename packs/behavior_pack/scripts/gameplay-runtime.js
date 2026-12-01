@@ -1410,7 +1410,20 @@ async function cropInteractUnlocked(player,clicked){
  const progress=Math.max(0,Math.min(100,Number(readWorldState(posKey(block,"crop_progress"),0))||0));
  const quality=Math.max(0,Math.min(1,Number(readWorldState(posKey(block,"crop_quality"),1))||0));
  const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
- const soil=readSoil(block.below());
+ const soil=readSoil(soilBlock);
+ const held=inv(player)?.getItem(player.selectedSlotIndex);
+ const fertilizer=FERTILIZER_PROFILES[held?.typeId];
+ if(fertilizer){
+  if(!take(player,held.typeId,1))return;
+  const nextSoil=applyFertilizer(soil,fertilizer.nutrients);
+  if(!writeWorldState(soilKey(soilBlock),nextSoil)){
+   const refunded=give(player,held.typeId,1);
+   player.sendMessage(refunded?"§c土壌保存に失敗したため肥料を返却しました。":"§c土壌保存と肥料返却に失敗しました。管理者に報告してください。");
+   return;
+  }
+  player.sendMessage("§a"+fertilizer.name+"を作物に与えました。"+Object.entries(fertilizer.nutrients).map(([name,value])=>name+" +"+value).join(" / ")+"（土壌肥沃度補正後）");
+  return;
+ }
  const temperature=temperatureAt(block.dimension,block.location);
  const calendar=getTfcCalendarDate(((world.getDay()%96)+96)%96);
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperature},soil);
