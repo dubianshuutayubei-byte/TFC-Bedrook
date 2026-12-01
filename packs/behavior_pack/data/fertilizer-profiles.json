@@ -30,6 +30,16 @@
         "potassium": 20
       },
       "source": "焚き火設備を破壊"
+    },
+    {
+      "id": "tfc:powder/sylvite",
+      "name": "シルバイト粉末",
+      "nutrients": {
+        "nitrogen": 0,
+        "phosphorus": 0,
+        "potassium": 50
+      },
+      "source": "鉱石を粉砕"
     }
   ],
   "notes": [
