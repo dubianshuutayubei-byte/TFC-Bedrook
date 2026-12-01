@@ -117,6 +117,17 @@ test("crop yield quality accumulates over growth instead of taking the single wo
 });
 
 
+test("crop tick loads persisted progress before estimating time to maturity",()=>{
+ const start=runtime.indexOf("function cropTick(block)");
+ const end=runtime.indexOf("function fireTick(block)",start);
+ const section=runtime.slice(start,end);
+ const progressRead=section.indexOf('let progress=readCropNumber(block,"crop_progress",0,0,99.999999)');
+ const remainingRead=section.indexOf("const remainingGrowthPoints=Math.max(0,(3-age)*100-progress)");
+ assert.ok(progressRead>=0,"crop progress must be loaded");
+ assert.ok(remainingRead>progressRead,"time-to-maturity must only use initialized progress");
+ assert.equal((section.match(/let progress=readCropNumber\(block,"crop_progress"/g)||[]).length,1);
+});
+
 test("crop runtime advances expiry for immature and mature plants and blocks expired crops",()=>{
  assert.ok(runtime.includes("advanceCropLifecycle("));
  assert.ok(runtime.includes("mature:age>=3"));
