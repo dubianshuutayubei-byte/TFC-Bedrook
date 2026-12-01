@@ -578,3 +578,31 @@ test("unchanged-state write optimization is isolated to crop journal replay",()=
  assert.ok(after.includes("function applyCropTickJournal(block,journal){"));
  assert.equal((runtime.match(/writeWorldStateIfChanged\(/g)||[]).length,2);
 });
+
+
+test("unused crop spread metadata is not initialized for new crops",()=>{
+ const start=runtime.indexOf("async function farmlandInteract(player,block){");
+ const end=runtime.indexOf("\nfunction currentTemperatureC",start);
+ const section=runtime.slice(start,end);
+ const initial=section.slice(section.indexOf("const initialCropState=["),section.indexOf("];",section.indexOf("const initialCropState=["))+2);
+ assert.ok(initial.includes('["crop_update_journal",null]'));
+ assert.doesNotMatch(initial,/crop_spread_parent|crop_spread_used/);
+});
+test("legacy crop spread metadata is deleted on harvest with rollback preservation",()=>{
+ const start=runtime.indexOf("function prepareCropHarvestReset(block,nextAge){");
+ const end=runtime.indexOf("async function cropInteractUnlocked",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/const keys=\[[\s\S]*?"crop_spread_parent","crop_spread_used"/);
+ assert.match(section,/\\["crop_spread_parent",null\\],\\["crop_spread_used",null\\]/);
+ assert.match(section,/kind==="crop_spread_parent"\\|\\|kind==="crop_spread_used"\\?writeWorldStateIfChanged/);
+ assert.match(section,/world\\.setDynamicProperty\\(posKey\\(block,kind\\),raw\\)/);
+});
+test("legacy crop spread metadata remains included in diagnostics and break cleanup",()=>{
+ const start=runtime.indexOf("world.afterEvents.playerBreakBlock.subscribe(event=>{");
+ const end=runtime.indexOf("});system.beforeEvents.startup.subscribe",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/crop_spread_parent/);
+ assert.match(section,/crop_spread_used/);
+ assert.match(runtime,/crop_spread_parent/);
+ assert.match(runtime,/crop_spread_used/);
+});
