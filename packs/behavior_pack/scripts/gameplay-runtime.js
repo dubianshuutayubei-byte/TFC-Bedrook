@@ -2046,14 +2046,16 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    if(profile?.twoBlock){const otherLocation={x:event.block.location.x,y:event.block.location.y+(part==="upper"?-1:1),z:event.block.location.z};const other=player.dimension.getBlock(otherLocation);if(other?.typeId==="tfc:crop"&&other.permutation.getState("tfc:crop_type")===cropType)other.setType("minecraft:air");}
    const cropAnchorY=event.block.location.y-(part==="upper"?1:0);
    const cropAnchor={x:event.block.location.x,y:cropAnchorY,z:event.block.location.z};
+   const cropStateKey=(kind)=>"tfc:"+kind+":"+player.dimension.id+":"+Math.floor(cropAnchor.x)+","+Math.floor(cropAnchor.y)+","+Math.floor(cropAnchor.z);
+   const cropExpired=readWorldState(cropStateKey("crop_expired"),false)===true;
+   const cropQuality=Number(readWorldState(cropStateKey("crop_quality"),1));
    const cropStateKinds=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal"];
    for(const kind of cropStateKinds){
-    const key="tfc:"+kind+":"+player.dimension.id+":"+Math.floor(cropAnchor.x)+","+Math.floor(cropAnchor.y)+","+Math.floor(cropAnchor.z);
+    const key=cropStateKey(kind);
     try{world.setDynamicProperty(key,undefined);}catch(error){console.warn("[TFC-Bedrook] crop metadata cleanup deferred:",key,error);}
    }
-   const cropExpired=readWorldState("tfc:crop_expired:"+player.dimension.id+":"+Math.floor(cropAnchor.x)+","+Math.floor(cropAnchor.y)+","+Math.floor(cropAnchor.z),false)===true;
    if(profile&&part!=="upper"&&!cropExpired&&canHarvestCrop(profile,age)){
-    const quality=Number(readWorldState("tfc:crop_quality:"+player.dimension.id+":"+Math.floor(cropAnchor.x)+","+Math.floor(cropAnchor.y)+","+Math.floor(cropAnchor.z),1));
+    const quality=cropQuality;
     const pickable=profile.pickable===true;
     const amount=calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
     player.dimension.spawnItem(new ItemStack(profile.harvest,amount),event.block.location);
