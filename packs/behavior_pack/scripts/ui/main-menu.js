@@ -220,7 +220,7 @@ export async function showMainMenu(player) {
     .button("プレイヤー情報")
     .button("システム一覧")
     .button("食品鮮度一覧")
-    .button("TFC実績")
+    .button("TFC進捗")
     .button("閉じる");
   const response = await showForm(player, form);
   if (!response || response.canceled) return;
