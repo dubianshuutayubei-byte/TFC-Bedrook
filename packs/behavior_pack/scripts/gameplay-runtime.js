@@ -1217,7 +1217,7 @@ async function station(player,id,block){
  }
  const state=createFireState(readWorldState(posKey(block,"fire"),{}));
  const held=inv(player)?.getItem(player.selectedSlotIndex),fuel=(id==="anvil"||id==="drying_rack"||id==="composter"||id==="quern"||id==="smokehouse")?null:(held?FUELS[held.typeId]:null);
- if(fuel){if(!take(player,held.typeId,1)){player.sendMessage("§c燃料を取り出せません。");return;}const fuelStateSaved=writeWorldState(posKey(block,"fire"),addFuel(state,fuel));if(!fuelStateSaved){give(player,held.typeId,1);player.sendMessage("§c燃料状態を保存できなかったため、燃料を返却しました。");return;}player.sendMessage("§a燃料投入: "+Math.round(fuel.duration/20)+"秒分");return;}
+ if(fuel){if(!take(player,held.typeId,1)){player.sendMessage("§c燃料を取り出せません。");return;}const fuelStateSaved=writeWorldState(posKey(block,"fire"),addFuel(state,fuel));if(!fuelStateSaved){give(player,held.typeId,1);player.sendMessage("§c燃料状態を保存できなかったため、燃料を返却しました。");return;}if(id==="charcoal_forge")recordAchievement(player,"story.forge");player.sendMessage("§a燃料投入: "+Math.round(fuel.duration/20)+"秒分");return;}
  if(id==="crucible"){await crucibleStation(player,block,state);return;}
  const tempLabels={unheated:"未加熱",warming:"暖まり中",hot:"熱い",very_hot:"非常に熱い",faint_red:"かすかな赤熱",dark_red:"暗赤色",bright_red:"明るい赤熱",orange:"橙熱",yellow:"黄色熱",yellow_white:"黄白色",white:"白熱",brilliant_white:"強白熱"};
  const body=recipes.map((r,i)=>{const inputs=Object.entries(r.inputs).map(([itemId,amount])=>(count(player,itemId)>=amount?"§a":"§c")+(ITEM_LABELS[itemId]??itemId)+" ×"+amount+"§r").join("、");const outputs=Object.entries(r.outputs).map(([itemId,amount])=>(ITEM_LABELS[itemId]??itemId)+" ×"+amount).join("、");return(i+1)+". "+r.title+"\n   "+(id==="quern"?"手動回転 3回":id==="drying_rack"||id==="composter"?"所要時間 "+Math.ceil(r.durationTicks/20)+"秒":id==="smokehouse"?"焚き火の煙 / "+Math.ceil(r.durationTicks/20)+"秒":"必要温度 "+r.minimumTemperatureC+"°C / "+Math.ceil(r.durationTicks/20)+"秒")+"\n   材料: "+inputs+"\n   完成品: "+outputs;}).join("\n\n");
@@ -2246,6 +2246,13 @@ export function initializeGameplay(){
   const amount=drop.min+Math.floor(Math.random()*(drop.max-drop.min+1));
   entity.dimension.spawnItem(new ItemStack(drop.itemId,amount),entity.location);
  }catch(error){console.warn("[TFC-Bedrook] animal hide drop failed:",error);}
+});
+world.afterEvents.playerPlaceBlock.subscribe(event=>{
+ const player=event.player,placedId=event.block?.typeId;
+ if(!player||player.typeId!=="minecraft:player")return;
+ if(placedId==="tfc:firepit")recordAchievement(player,"story.firepit");
+ else if(placedId==="tfc:pot")recordAchievement(player,"story.pot");
+ else if(placedId==="tfc:grill")recordAchievement(player,"story.grill");
 });
 world.afterEvents.playerBreakBlock.subscribe(event=>{
  const brokenId=event.brokenBlockPermutation?.type?.id,player=event.player;if(!player)return;
