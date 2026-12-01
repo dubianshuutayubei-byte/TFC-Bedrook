@@ -58,7 +58,7 @@ function recordAchievement(player,id){
   const result=unlockAchievement(current,id,system.currentTick);
   if(!result.unlocked)return false;
   player.setDynamicProperty(ACHIEVEMENT_STATE_KEY,serializeAchievementState(result.state));
-  const catalog={first_ore:"地中の恵み",first_farmland:"土を耕す者",first_crop:"最初の収穫",first_pottery:"土から器へ",first_fire:"火の扱いを覚える",first_animal:"野生との出会い"};
+  const catalog={first_ore:"地中の恵み",first_farmland:"土を耕す者",first_crop:"最初の収穫",first_pottery:"土から器へ",first_fire:"火の扱いを覚える",first_animal:"野生との出会い",first_stone_shard:"石器の第一歩",first_copper:"銅の時代",first_bronze:"青銅の技"};
   player.sendMessage("§6[TFC実績解除] §e"+(catalog[id]??id));
   return true;
  }catch(error){console.warn("[TFC-Bedrook] achievement save failed:",id,error);return false;}
@@ -1181,7 +1181,7 @@ async function station(player,id,block){
  }
  const state=createFireState(readWorldState(posKey(block,"fire"),{}));
  const held=inv(player)?.getItem(player.selectedSlotIndex),fuel=(id==="anvil"||id==="drying_rack"||id==="composter"||id==="quern"||id==="smokehouse")?null:(held?FUELS[held.typeId]:null);
- if(fuel){if(!take(player,held.typeId,1)){player.sendMessage("§c燃料を取り出せません。");return;}writeWorldState(posKey(block,"fire"),addFuel(state,fuel));player.sendMessage("§a燃料投入: "+Math.round(fuel.duration/20)+"秒分");return;}
+ if(fuel){if(!take(player,held.typeId,1)){player.sendMessage("§c燃料を取り出せません。");return;}const fuelStateSaved=writeWorldState(posKey(block,"fire"),addFuel(state,fuel));if(!fuelStateSaved){give(player,held.typeId,1);player.sendMessage("§c燃料状態を保存できなかったため、燃料を返却しました。");return;}if(id==="firepit")recordAchievement(player,"first_fire");player.sendMessage("§a燃料投入: "+Math.round(fuel.duration/20)+"秒分");return;}
  if(id==="crucible"){await crucibleStation(player,block,state);return;}
  const tempLabels={unheated:"未加熱",warming:"暖まり中",hot:"熱い",very_hot:"非常に熱い",faint_red:"かすかな赤熱",dark_red:"暗赤色",bright_red:"明るい赤熱",orange:"橙熱",yellow:"黄色熱",yellow_white:"黄白色",white:"白熱",brilliant_white:"強白熱"};
  const body=recipes.map((r,i)=>{const inputs=Object.entries(r.inputs).map(([itemId,amount])=>(count(player,itemId)>=amount?"§a":"§c")+(ITEM_LABELS[itemId]??itemId)+" ×"+amount+"§r").join("、");const outputs=Object.entries(r.outputs).map(([itemId,amount])=>(ITEM_LABELS[itemId]??itemId)+" ×"+amount).join("、");return(i+1)+". "+r.title+"\n   "+(id==="quern"?"手動回転 3回":id==="drying_rack"||id==="composter"?"所要時間 "+Math.ceil(r.durationTicks/20)+"秒":id==="smokehouse"?"焚き火の煙 / "+Math.ceil(r.durationTicks/20)+"秒":"必要温度 "+r.minimumTemperatureC+"°C / "+Math.ceil(r.durationTicks/20)+"秒")+"\n   材料: "+inputs+"\n   完成品: "+outputs;}).join("\n\n");
@@ -1493,6 +1493,7 @@ async function cropInteractUnlocked(player,clicked){
   const rollback=prepareCropHarvestReset(block,1);
   if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
   if(!giveCropOutputs(player,[[profile.harvest,yieldCount]])){const restored=rollback();player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫物を渡せず、作物データの復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));return;}
+  recordAchievement(player,"first_crop");
   player.sendMessage("§a実を収穫しました。株は残り、再び成長します。");
   return;
  }
@@ -1503,6 +1504,7 @@ async function cropInteractUnlocked(player,clicked){
  const restoreUpper=profile.twoBlock?removeTwoBlockCropUpperForHarvest(block,cropType):()=>true;
  if(!restoreUpper){const restored=rollback();player.sendMessage(restored?"§c上半分を確認できなかったため収穫を中止しました。":"§c作物の復旧に失敗しました。作物には触れず管理者に報告してください。");return;}
  if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){const upperRestored=restoreUpper();const cropRestored=rollback();const restored=upperRestored&&cropRestored;player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫に失敗し、作物の復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));return;}
+ recordAchievement(player,"first_crop");
  player.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(currentQuality*100)+"% / "+yieldCount+"個");
 }
 
@@ -2252,7 +2254,7 @@ event.itemComponentRegistry.registerCustomComponent("tfc:consume_food",{onConsum
 event.itemComponentRegistry.registerCustomComponent("tfc:fill_water_vessel",{onUseOn:a=>{if(a.source?.typeId==="minecraft:player")fillWaterVessel(a.source,a.block);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:drink_water",{onUse:a=>{if(a.source?.typeId==="minecraft:player")drinkWaterVessel(a.source);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:mix_dough",{onUse:a=>{if(a.source?.typeId==="minecraft:player")mixDough(a.source);}});
-event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){if(a.block.typeId==="tfc:firepit")recordAchievement(a.player,"first_fire");void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
+event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
 event.blockComponentRegistry.registerCustomComponent("tfc:composter_tick",{onTick:a=>composterTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:barrel_interaction",{onPlayerInteract:a=>{if(a.player)void barrelInteract(a.player,a.block);},onBreak:a=>dropBarrelContents(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:barrel_tick",{onTick:a=>barrelTick(a.block)});
