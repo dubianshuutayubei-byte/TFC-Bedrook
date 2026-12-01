@@ -1329,7 +1329,6 @@ function trySpreadFruit(block,profile){
 }
 function prepareCropHarvestReset(block,nextAge){
  const keys=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"];
- const defaults={crop_quality:1,crop_absorbed_nutrients:{nitrogen:0,phosphorus:0,potassium:0},crop_expired:false,crop_update_journal:null,crop_spread_parent:null,crop_spread_used:false};
  const before=new Map(keys.map(kind=>{const key=posKey(block,kind);try{return [kind,world.getDynamicProperty(key)];}catch{return [kind,undefined];}}));
  const previousAge=Number(block.permutation.getState("tfc:age")??0);
  const reset=[
