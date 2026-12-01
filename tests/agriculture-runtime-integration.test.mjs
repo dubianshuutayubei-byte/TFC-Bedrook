@@ -446,3 +446,23 @@ test("harvest reset logs incomplete rollback when a persistent write fails",()=>
  const section=runtime.slice(start,end);
  assert.ok(section.includes('if(!restore())console.warn("[TFC-Bedrook] crop harvest reset rollback incomplete:'));
 });
+
+
+test("breaking either farmland block variant removes its coordinate-bound soil metadata",()=>{
+ const start=runtime.indexOf("world.afterEvents.playerBreakBlock.subscribe(event=>{");
+ const end=runtime.indexOf("});system.beforeEvents.startup.subscribe",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(section.includes('brokenId==="tfc:farmland"||brokenId==="minecraft:farmland"'));
+ assert.ok(section.includes('"tfc:soil:"+player.dimension.id+":"+Math.floor(event.block.location.x)'));
+ assert.ok(section.includes("world.setDynamicProperty(soilStateKey,undefined)"));
+});
+
+test("farmland soil metadata cleanup is independent from crop metadata cleanup",()=>{
+ const start=runtime.indexOf("world.afterEvents.playerBreakBlock.subscribe(event=>{");
+ const end=runtime.indexOf("});system.beforeEvents.startup.subscribe",start);
+ const section=runtime.slice(start,end);
+ const soilCleanup=section.indexOf("world.setDynamicProperty(soilStateKey,undefined)");
+ const cropCleanup=section.indexOf("for(const kind of cropStateKinds)");
+ assert.ok(soilCleanup>=0&&cropCleanup>soilCleanup);
+});
