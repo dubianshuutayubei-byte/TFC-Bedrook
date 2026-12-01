@@ -1282,23 +1282,26 @@ function soilTick(block){
  if(!writeWorldState(soilKey(block),next))console.warn("[TFC-Bedrook] soil update deferred; clock retained:",soilKey(block));
 }
 
-function hasFreshWaterAdjacent(block){
+function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport){
+ if(!requiresWater&&!requiresSupport)return {hasWater:true,hasSupport:true};
  const l=block.location;
+ let hasWater=!requiresWater,hasSupport=!requiresSupport;
  for(const offset of CROP_WATER_SCAN_OFFSETS){
-  try{const b=block.dimension.getBlock({x:l.x+offset.x,y:l.y+offset.y,z:l.z+offset.z});if(b&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water"))return true;}catch{}
+  const isSupportOffset=offset.y>=0&&(offset.y<=1)&&((Math.abs(offset.x)===1&&offset.z===0)||(Math.abs(offset.z)===1&&offset.x===0));
+  if((!hasWater&&!requiresWater)||(!hasSupport&&!isSupportOffset))continue;
+  try{
+   const nearby=block.dimension.getBlock({x:l.x+offset.x,y:l.y+offset.y,z:l.z+offset.z});
+   if(!nearby)continue;
+   if(!hasWater&&(nearby.typeId==="minecraft:water"||nearby.typeId==="minecraft:flowing_water"))hasWater=true;
+   if(!hasSupport&&isSupportOffset&&nearby.typeId==="tfc:trellis")hasSupport=true;
+  }catch{}
+  if(hasWater&&hasSupport)break;
  }
- return false;
-}
-function hasCropSupport(block){
- const l=block.location;
- for(const offset of CROP_SUPPORT_SCAN_OFFSETS){
-  try{if(block.dimension.getBlock({x:l.x+offset.x,y:l.y+offset.y,z:l.z+offset.z})?.typeId==="tfc:trellis")return true;}catch{}
- }
- return false;
+ return {hasWater,hasSupport};
 }
 async function farmlandInteract(player,block){if(!player||!block)return;if(!recoverPendingCropJournalAboveSoil(block)){player.sendMessage("§e作物データの復旧中です。少し待ってからもう一度操作してください。");return;}const held=inv(player)?.getItem(player.selectedSlotIndex);const soil=readSoil(block);
 const seedProfile=Object.values(CROP_PROFILES).find(profile=>profile.seed===held?.typeId);
-if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const top=block.above();const availableSpace=top?.isAir?(seedProfile.twoBlock?(top.above()?.isAir?2:1):1):0;const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:hasFreshWaterAdjacent(block),hasSupport:hasCropSupport(block)});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):reason==="fresh_water_required"?"§cこの作物には近くの淡水が必要です。":"§cこの作物には隣接する支柱（TFCトレリス）が必要です。");return;}if(take(player,seedProfile.seed,1)){
+if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const top=block.above();const availableSpace=top?.isAir?(seedProfile.twoBlock?(top.above()?.isAir?2:1):1):0;const nearby=evaluateCropNearbyRequirements(block,seedProfile.requiresWater,seedProfile.supportRequired);const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:nearby.hasWater,hasSupport:nearby.hasSupport});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):reason==="fresh_water_required"?"§cこの作物には近くの淡水が必要です。":"§cこの作物には隣接する支柱（TFCトレリス）が必要です。");return;}if(take(player,seedProfile.seed,1)){
  let cropPlaced=false;
  try{
   top.setType("tfc:crop");cropPlaced=true;
@@ -1420,8 +1423,9 @@ async function cropInteractUnlocked(player,clicked){
  const failures=[];
  if(temperature<profile.minTemperatureC||temperature>profile.maxTemperatureC)failures.push("気温が適正範囲外");
  if(soil.hydration<profile.minHydration||soil.hydration>profile.maxHydration)failures.push("土壌水分が適正範囲外");
- if(profile.requiresWater&&!hasFreshWaterAdjacent(block.below()))failures.push("近くに淡水がない");
- if(profile.supportRequired&&!hasCropSupport(block.below()))failures.push("トレリスがない");
+ const nearby=evaluateCropNearbyRequirements(block.below(),profile.requiresWater,profile.supportRequired);
+ if(profile.requiresWater&&!nearby.hasWater)failures.push("近くに淡水がない");
+ if(profile.supportRequired&&!nearby.hasSupport)failures.push("トレリスがない");
  const canHarvest=canHarvestCrop(profile,age);
  const body=[
   "段階: "+(stageNames[Math.max(0,Math.min(3,age))]??"不明"),
@@ -1553,8 +1557,8 @@ function cropTick(block){
   return;
  }
  let soil,soilBlock;try{soilBlock=block.below();if(!soilBlock)return;soil=readSoil(soilBlock);}catch{return;}
- const hasWater=!profile.requiresWater||hasFreshWaterAdjacent(soilBlock);
- const hasSupport=!profile.supportRequired||hasCropSupport(soilBlock);
+ const nearby=evaluateCropNearbyRequirements(soilBlock,profile.requiresWater,profile.supportRequired);
+ const hasWater=nearby.hasWater,hasSupport=nearby.hasSupport;
  const upperBlock=profile.twoBlock&&age<2?block.above():null;
  const hasSpace=!profile.twoBlock||age>=2||upperBlock?.isAir===true;
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},soil);
