@@ -1450,9 +1450,21 @@ function applyCropTickJournal(block,journal){
  if(!["hydration","nitrogen","phosphorus","potassium"].every(key=>finite(journal.soil[key])&&journal.soil[key]>=0&&journal.soil[key]<=100))return false;
  if(!["nitrogen","phosphorus","potassium"].every(key=>finite(journal.absorbed[key])&&journal.absorbed[key]>=0))return false;
  if(!finite(journal.expiry)||journal.expiry<0||typeof journal.expired!=="boolean"||!finite(journal.quality)||journal.quality<0||journal.quality>1||!finite(journal.weight)||journal.weight<0||!finite(journal.progress)||journal.progress<0||journal.progress>=100||!finite(journal.lastUpdate)||journal.lastUpdate<0||!Number.isInteger(journal.age)||journal.age<0||journal.age>3||typeof journal.cropType!=="string"||!CROP_PROFILES[journal.cropType]||typeof journal.createUpper!=="boolean"||(journal.createUpper&&(!CROP_PROFILES[journal.cropType].twoBlock||journal.age<2)))return false;
+ let soilBlock,upperBlock=null;
+ try{
+  soilBlock=block.below();
+  if(!soilBlock)return false;
+  if(journal.createUpper){
+   upperBlock=block.above();
+   if(!upperBlock)return false;
+   if(!upperBlock.isAir){
+    if(upperBlock.typeId!=="tfc:crop"||upperBlock.permutation.getState("tfc:part")!=="upper"||upperBlock.permutation.getState("tfc:crop_type")!==journal.cropType)return false;
+   }
+  }
+ }catch{return false;}
  const key=posKey(block,"crop_update_journal");
  const writes=[
-  [soilKey(block.below()),journal.soil],
+  [soilKey(soilBlock),journal.soil],
   [posKey(block,"crop_absorbed_nutrients"),journal.absorbed],
   [posKey(block,"crop_expiry"),journal.expiry],
   [posKey(block,"crop_expired"),journal.expired],
@@ -1466,14 +1478,8 @@ function applyCropTickJournal(block,journal){
   const currentAge=Number(block.permutation.getState("tfc:age")??0);
   if(currentAge!==journal.age)block.setPermutation(block.permutation.withState("tfc:age",journal.age));
   if(journal.createUpper){
-   const upper=block.above();
-   const upperWasAir=upper?.isAir===true;
-   if(upperWasAir)upper.setType("tfc:crop");
-   if(upper?.typeId!=="tfc:crop")return false;
-   const upperPart=upper.permutation.getState("tfc:part");
-   const upperType=upper.permutation.getState("tfc:crop_type");
-   if(!upperWasAir&&(upperPart!=="upper"||upperType!==journal.cropType))return false;
-   upper.setPermutation(upper.permutation.withState("tfc:crop_type",journal.cropType).withState("tfc:part","upper").withState("tfc:age",2));
+   if(upperBlock.isAir)upperBlock.setType("tfc:crop");
+   upperBlock.setPermutation(upperBlock.permutation.withState("tfc:crop_type",journal.cropType).withState("tfc:part","upper").withState("tfc:age",2));
   }
  }catch(error){console.warn("[TFC-Bedrook] crop block-state commit deferred:",error);return false;}
  if(!writeWorldState(key,null))return false;
