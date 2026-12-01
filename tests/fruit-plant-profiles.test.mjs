@@ -12,12 +12,13 @@ test("fruit plant runtime profiles mirror the canonical data catalog", () => {
 });
 
 test("TFC 1.21.x berry and fruit-tree families are represented", () => {
-  const counts = Object.groupBy(Object.values(source), profile => profile.kind);
-  assert.equal(counts.waterlogged_berry_bush.length, 1);
-  assert.equal(counts.banana_plant.length, 1);
-  assert.equal(counts.spreading_berry_bush.length, 4);
-  assert.equal(counts.stationary_berry_bush.length, 6);
-  assert.equal(counts.fruit_tree.length, 8);
+  const profiles = Object.values(source);
+  const count = kind => profiles.filter(profile => profile.kind === kind).length;
+  assert.equal(count("waterlogged_berry_bush"), 1);
+  assert.equal(count("banana_plant"), 1);
+  assert.equal(count("spreading_berry_bush"), 4);
+  assert.equal(count("stationary_berry_bush"), 6);
+  assert.equal(count("fruit_tree"), 8);
 });
 
 test("fruiting is calendar-driven and invalid months never produce harvests", () => {
