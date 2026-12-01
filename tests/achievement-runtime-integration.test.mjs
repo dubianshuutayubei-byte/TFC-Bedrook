@@ -213,3 +213,14 @@ test("safe static multiple-all advancement groups are connected to inventory sca
   assert.ok(runtime.includes('"minecraft:compass","minecraft:daylight_detector","minecraft:spyglass"'));
   assert.ok(runtime.includes('"tfc:ore/lignite","tfc:ore/bituminous_coal"'));
 });
+
+test("official volcano achievement requires every official volcanic biome", () => {
+  const start = runtime.indexOf("const TFC_VOLCANIC_BIOMES_1_21=Object.freeze([");
+  const end = runtime.indexOf("]);", start);
+  const section = runtime.slice(start, end);
+  const ids = [...section.matchAll(/"([a-z0-9_]+)"/g)].map((match) => match[1]);
+  assert.ok(ids.length >= 10);
+  assert.ok(ids.every((id) => id.includes("volcanic")));
+  assert.ok(runtime.includes('TFC_VOLCANIC_BIOMES_1_21.every(id=>visited.includes(id))'));
+  assert.ok(runtime.includes('recordAchievement(player,"world.volcano")'));
+});
