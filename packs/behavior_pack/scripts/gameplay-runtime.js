@@ -1297,6 +1297,9 @@ if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILE
   let blockRolledBack=!cropPlaced;
   if(cropPlaced){try{top.setType("minecraft:air");blockRolledBack=top.isAir;}catch{blockRolledBack=false;}}
   if(blockRolledBack){
+   for(const kind of ["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"]){
+    try{world.setDynamicProperty(posKey(top,kind),undefined);}catch(cleanupError){console.warn("[TFC-Bedrook] failed planting metadata cleanup deferred:",posKey(top,kind),cleanupError);}
+   }
    const refunded=give(player,seedProfile.seed,1);
    player.sendMessage(refunded?"§c作物の初期化に失敗したため、種を返却しました。":"§c作物の初期化と種の返却に失敗しました。管理者に報告してください。");
   }else{
@@ -2117,7 +2120,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
   if(brokenId==="tfc:melon_fruit")player.dimension.spawnItem(new ItemStack("tfc:melon",1),event.block.location);
   if(brokenId==="tfc:crop"){
    const permutation=event.brokenBlockPermutation,cropType=permutation?.getState("tfc:crop_type"),profile=CROP_PROFILES[cropType],age=permutation?.getState("tfc:age"),part=permutation?.getState("tfc:part")??"lower";
-   if(profile?.twoBlock){const otherLocation={x:event.block.location.x,y:event.block.location.y+(part==="upper"?-1:1),z:event.block.location.z};const other=player.dimension.getBlock(otherLocation);if(other?.typeId==="tfc:crop"&&other.permutation.getState("tfc:crop_type")===cropType)other.setType("minecraft:air");}
+   if(profile?.twoBlock){const otherLocation={x:event.block.location.x,y:event.block.location.y+(part==="upper"?-1:1),z:event.block.location.z};const other=player.dimension.getBlock(otherLocation);const expectedPart=part==="upper"?"lower":"upper";if(other?.typeId==="tfc:crop"&&other.permutation.getState("tfc:crop_type")===cropType&&other.permutation.getState("tfc:part")===expectedPart)other.setType("minecraft:air");}
    const cropAnchorY=event.block.location.y-(part==="upper"?1:0);
    const cropAnchor={x:event.block.location.x,y:cropAnchorY,z:event.block.location.z};
    const cropStateKey=(kind)=>"tfc:"+kind+":"+player.dimension.id+":"+Math.floor(cropAnchor.x)+","+Math.floor(cropAnchor.y)+","+Math.floor(cropAnchor.z);
