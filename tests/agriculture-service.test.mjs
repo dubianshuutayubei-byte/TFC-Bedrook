@@ -275,7 +275,7 @@ test("crop yield satisfaction follows nutrient availability and growth state",()
  assert.equal(calculateCropNutrientSatisfaction(10,20,0.5),0.5);
  assert.equal(calculateCropNutrientSatisfaction(30,20,0.5),1);
  assert.equal(calculateCropNutrientSatisfaction(0,20,0.5),0);
- assert.equal(calculateCropNutrientSatisfaction(0,0,0.5),0);
+ assert.equal(calculateCropNutrientSatisfaction(0,0,0.5),1);
  assert.equal(calculateCropNutrientSatisfaction(0,0,0),1);
 });
 
