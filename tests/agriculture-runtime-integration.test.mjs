@@ -277,7 +277,7 @@ test("breaking an expired crop clears its saved lifecycle state without granting
  assert.ok(start>=0&&end>start,"crop block-break handler must exist");
  assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
  assert.match(section,/if\(profile&&part!=="upper"&&!cropExpired&&canHarvestCrop\(profile,age\)\)/);
- assert.match(section,/const cropStateKinds=\["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal"\]/);
+ assert.match(section,/const cropStateKinds=\["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"\]/);
  assert.match(section,/world\.setDynamicProperty\(key,undefined\)/);
  assert.ok(section.indexOf('const cropExpired=')<section.indexOf('world.setDynamicProperty(key,undefined)'));
  assert.ok(section.indexOf('const cropQuality=')<section.indexOf('world.setDynamicProperty(key,undefined)'));
