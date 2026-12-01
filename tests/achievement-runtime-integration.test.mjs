@@ -205,3 +205,11 @@ test("official adventuring time tracks every unique TFC 1.21 biome persistently"
   assert.ok(runtime.includes('recordAchievement(player,"world.adventuring_time")'));
   assert.ok(runtime.includes('if(!TFC_OFFICIAL_BIOMES_1_21.includes(biomeName))return'));
 });
+
+test("safe static multiple-all advancement groups are connected to inventory scanning", () => {
+  const groups = ["story.bronze_age","story.quern","story.glass_colors","story.glassworking_tools","story.lens","world.coal"];
+  for (const id of groups) assert.ok(runtime.includes('{id:"' + id + '",criteria:'));
+  assert.ok(runtime.includes('"tfc:handstone","tfc:quern"'));
+  assert.ok(runtime.includes('"minecraft:compass","minecraft:daylight_detector","minecraft:spyglass"'));
+  assert.ok(runtime.includes('"tfc:ore/lignite","tfc:ore/bituminous_coal"'));
+});
