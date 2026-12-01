@@ -324,3 +324,17 @@ test("all crop profiles declare finite non-negative NPK demand and finite NPK ef
   }
  }
 });
+
+
+test("fertilizer application safely ignores missing or malformed fertilizer input",()=>{
+ const base={hydration:40,nitrogen:25,phosphorus:30,potassium:35};
+ assert.deepEqual(applyFertilizer(base),createSoilState(base));
+ assert.deepEqual(applyFertilizer(base,null),createSoilState(base));
+ assert.deepEqual(applyFertilizer(base,42),createSoilState(base));
+ assert.deepEqual(applyFertilizer(base,{nitrogen:-100,phosphorus:"invalid",potassium:Infinity}),createSoilState(base));
+});
+
+test("fertilizer application clamps each nutrient independently at the soil capacity",()=>{
+ const next=applyFertilizer({nitrogen:95,phosphorus:20,potassium:99},{nitrogen:20,phosphorus:15,potassium:10});
+ assert.deepEqual([next.nitrogen,next.phosphorus,next.potassium],[100,35,100]);
+});
