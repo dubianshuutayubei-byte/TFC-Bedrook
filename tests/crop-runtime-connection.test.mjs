@@ -166,3 +166,15 @@ test("crop harvest persists the crop reset before delivering outputs and restore
  assert.match(body,/const rollback=prepareCropHarvestReset\(block,0\)/);
  assert.match(body,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)\)\{rollback\(\)/);
 });
+
+test("normal crop interaction unlocks first harvest only after outputs are successfully granted",()=>{
+ const start=runtime.indexOf("function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("\\n\\nasync function cropInteract(",start);
+ const section=runtime.slice(start,end);
+ const unlocks=[...section.matchAll(/recordAchievement\\(player,"first_crop"\\)/g)].map(m=>m.index);
+ const pickable=section.indexOf("giveCropOutputs(player,[[profile.harvest,yieldCount]])");
+ const nonPickable=section.indexOf("giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])");
+ assert.equal(unlocks.length,2);
+ assert.ok(unlocks[0]>pickable);
+ assert.ok(unlocks[1]>nonPickable);
+});
