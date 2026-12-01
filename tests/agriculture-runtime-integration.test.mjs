@@ -347,3 +347,29 @@ test("soil tick skips duplicate callbacks with no elapsed game time",()=>{
  const write=section.indexOf("writeWorldState(soilKey(block),next)");
  assert.ok(guard>=0&&scan>guard&&write>scan);
 });
+
+
+test("soil updates recover pending crop journals before reading or writing soil",()=>{
+ const helperStart=runtime.indexOf("function recoverPendingCropJournalAboveSoil(soilBlock)");
+ const helperEnd=runtime.indexOf("function soilTick(block)",helperStart);
+ const helper=runtime.slice(helperStart,helperEnd);
+ const soilStart=runtime.indexOf("function soilTick(block)");
+ const soilEnd=runtime.indexOf("function hasFreshWaterAdjacent(block)",soilStart);
+ const soilTick=runtime.slice(soilStart,soilEnd);
+ assert.ok(helperStart>=0&&helperEnd>helperStart);
+ assert.ok(helper.includes('crop?.typeId!=="tfc:crop"'));
+ assert.ok(helper.includes('crop.permutation.getState("tfc:part")==="upper"'));
+ assert.ok(helper.includes('readWorldState(key,null)'));
+ assert.ok(helper.includes("applyCropTickJournal(crop,pending)"));
+ assert.ok(soilTick.indexOf("recoverPendingCropJournalAboveSoil(block)")<soilTick.indexOf("readSoil(block)"));
+ assert.ok(soilTick.includes("if(!recoverPendingCropJournalAboveSoil(block))return"));
+});
+
+test("farmland fertilizer and planting interactions recover pending crop journals first",()=>{
+ const start=runtime.indexOf("async function farmlandInteract(player,block)");
+ const end=runtime.indexOf("function fireTick(block)",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(section.indexOf("recoverPendingCropJournalAboveSoil(block)")<section.indexOf("readSoil(block)"));
+ assert.ok(section.includes("作物データの復旧中です"));
+});
