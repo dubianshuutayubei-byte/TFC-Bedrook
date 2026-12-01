@@ -294,13 +294,14 @@ export function canHarvestCrop(profile = {}, ageInput = 0) {
 
 /** Advance the crop's TFC-inspired expiry meter. One expiry unit is approximately 24 game days. */
 export function advanceCropLifecycle(expiryInput, elapsedHours, options = {}) {
-  const { growing = false, healthy = true, mature = false, expiryLimit: rawExpiryLimit = 2 } = asRecord(options);
+  const { growing = false, healthy = true, mature = false, matureElapsedHours = 0, expiryLimit: rawExpiryLimit = 2 } = asRecord(options);
   const limit = Math.max(0.01, finiteOr(rawExpiryLimit, 2));
   const expiry = clamp(finiteOr(expiryInput, 0), 0, limit);
   const hours = Math.max(0, finiteOr(elapsedHours, 0));
   if (!healthy) return { expiry: limit, expired: true, expiryDelta: limit - expiry };
   // TFC allocates elapsed growth to expiry whenever conditions prevent growth or the crop is mature.
-  const expiryDelta = (!growing || mature) ? hours / 576 : 0;
+  const expiryHours = !growing || mature ? hours : Math.min(hours, Math.max(0, finiteOr(matureElapsedHours, 0)));
+  const expiryDelta = expiryHours / 576;
   const nextExpiry = Math.min(limit, expiry + expiryDelta);
   return { expiry: nextExpiry, expired: nextExpiry >= limit, expiryDelta };
 }
