@@ -352,3 +352,24 @@ test("compost option overrides preserve explicit zero nutrient additions",()=>{
  const next=applySoilCompost({nitrogen:10,phosphorus:10,potassium:10},{nitrogen:0,phosphorus:5,potassium:0});
  assert.deepEqual([next.nitrogen,next.phosphorus,next.potassium],[10,15,10]);
 });
+
+
+test("crop nutrient cycle safely handles malformed profile and absorbed-state inputs",()=>{
+ const soil={hydration:55,nitrogen:40,phosphorus:30,potassium:20};
+ const baseline=advanceCropNutrientCycle(soil,{},24,0,{});
+ for(const invalid of [null,42,"invalid"]){
+  const result=advanceCropNutrientCycle(soil,invalid,24,0,invalid);
+  assert.deepEqual(result,baseline);
+ }
+ const malformed=advanceCropNutrientCycle(soil,{nutrientDemand:null,nutrientEffects:42},24,0,{nitrogen:"bad",phosphorus:-10,potassium:Infinity});
+ assert.deepEqual(malformed,baseline);
+});
+
+test("crop nutrient cycle does not mutate the caller soil or absorbed-state objects",()=>{
+ const soil={hydration:60,nitrogen:50,phosphorus:40,potassium:30};
+ const absorbed={nitrogen:5,phosphorus:2,potassium:1};
+ const soilBefore={...soil},absorbedBefore={...absorbed};
+ advanceCropNutrientCycle(soil,{nutrientDemand:{nitrogen:20},nutrientEffects:{potassium:0.2}},48,0.5,absorbed);
+ assert.deepEqual(soil,soilBefore);
+ assert.deepEqual(absorbed,absorbedBefore);
+});
