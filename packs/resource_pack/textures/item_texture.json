@@ -322,6 +322,66 @@
     },
     "tfc_soaked_papyrus_strip": {
       "textures": "textures/items/tfc_pottery"
+    },
+    "tfc_blackberry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_blueberry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_bunchberry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_cloudberry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_cranberry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_elderberry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_gooseberry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_raspberry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_snowberry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_strawberry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_wintergreen_berry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_banana": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_cherry": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_green_apple": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_lemon": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_olive": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_orange": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_peach": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_plum": {
+      "textures": "textures/items/tfc_seed"
+    },
+    "tfc_red_apple": {
+      "textures": "textures/items/tfc_seed"
     }
   }
 }
