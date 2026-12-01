@@ -34,7 +34,8 @@ test("pumpkin and melon fruit blocks produce their harvest items when broken", (
 test("two-block crop halves are removed together when either half is broken", () => {
   assert.match(runtime, /const permutation=event\.brokenBlockPermutation,cropType=permutation\?\.getState\("tfc:crop_type"\),profile=CROP_PROFILES\[cropType\],age=permutation\?\.getState\("tfc:age"\),part=permutation\?\.getState\("tfc:part"\)\?\?"lower"/);
   assert.match(runtime, /if\(profile\?\.twoBlock\)\{const otherLocation=/);
-  assert.match(runtime, /other\.permutation\.getState\("tfc:crop_type"\)===cropType\)other\.setType\("minecraft:air"\)/);
+  assert.match(runtime, /other\.permutation\.getState\("tfc:crop_type"\)===cropType&&other\.permutation\.getState\("tfc:part"\)===expectedPart\)other\.setType\("minecraft:air"\)/);
+  assert.match(runtime, /const expectedPart=part==="upper"\?"lower":"upper"/);
 });
 
 test("crop harvest UI rechecks maturity after the form closes", () => {
@@ -485,4 +486,23 @@ test("crop harvest rollback restores exact raw metadata including previously abs
  assert.match(section,/world\.getDynamicProperty\(key\)/);
  assert.match(section,/world\.setDynamicProperty\(posKey\(block,kind\),raw\)/);
  assert.doesNotMatch(section,/readWorldState\(posKey\(block,kind\)/);
+});
+
+
+test("failed crop planting removes partially initialized metadata only after block rollback",()=>{
+ const start=runtime.indexOf("async function farmlandInteract(player,block){");
+ const end=runtime.indexOf("\\nfunction currentTemperatureC",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/if\(blockRolledBack\)\{[\s\S]*?for\(const kind of \["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"\]\)/);
+ assert.ok(section.indexOf("if(blockRolledBack)")<section.indexOf("world.setDynamicProperty(posKey(top,kind),undefined)"));
+ assert.ok(section.indexOf("world.setDynamicProperty(posKey(top,kind),undefined)")<section.indexOf("give(player,seedProfile.seed,1)"));
+});
+
+test("paired crop cleanup requires the expected upper or lower part, not only a matching crop type",()=>{
+ const start=runtime.indexOf("playerBreakBlock.subscribe(event=>{");
+ const end=runtime.indexOf("});system.beforeEvents.startup.subscribe",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/const expectedPart=part==="upper"\?"lower":"upper"/);
+ assert.match(section,/other\.permutation\.getState\("tfc:part"\)===expectedPart/);
 });
