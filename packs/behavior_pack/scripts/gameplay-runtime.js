@@ -107,6 +107,19 @@ const TFC_ALL_MINERAL_ORE_ITEMS=Object.freeze([
  "tfc:ore/borax","tfc:ore/gypsum","tfc:ore/lapis_lazuli","tfc:ore/halite",
  "tfc:ore/diamond","tfc:ore/emerald","tfc:ore/amethyst","tfc:ore/opal"
 ]);
+// Official TFC 1.21.x generated inventory criteria, expanded to concrete Bedrock item IDs.
+const TFC_NICKEL_ORE_ITEMS=Object.freeze([
+ "tfc:ore/small_garnierite","tfc:ore/poor_garnierite","tfc:ore/normal_garnierite","tfc:ore/rich_garnierite"
+]);
+const TFC_IRON_ORE_PIECES=Object.freeze([
+ "tfc:ore/small_hematite","tfc:ore/small_limonite","tfc:ore/small_magnetite"
+]);
+const TFC_ALL_DYES=Object.freeze([
+ "minecraft:white_dye","minecraft:orange_dye","minecraft:magenta_dye","minecraft:light_blue_dye",
+ "minecraft:yellow_dye","minecraft:lime_dye","minecraft:pink_dye","minecraft:gray_dye",
+ "minecraft:light_gray_dye","minecraft:cyan_dye","minecraft:purple_dye","minecraft:blue_dye",
+ "minecraft:brown_dye","minecraft:green_dye","minecraft:red_dye","minecraft:black_dye"
+]);
 const INVENTORY_ADVANCEMENT_RULES=Object.freeze([
  ...ACHIEVEMENTS
   .filter(entry=>entry.visible!==false&&["inventory_changed","multiple_all"].includes(entry.trigger))
@@ -114,7 +127,10 @@ const INVENTORY_ADVANCEMENT_RULES=Object.freeze([
   .filter(entry=>entry.criteria.length>0),
  {id:"world.all_crops",criteria:TFC_ALL_CROP_SEED_ITEMS},
  {id:"world.gemologist",criteria:TFC_GEM_ORE_ITEMS},
- {id:"world.minerologist",criteria:TFC_ALL_MINERAL_ORE_ITEMS}
+ {id:"world.minerologist",criteria:TFC_ALL_MINERAL_ORE_ITEMS},
+ {id:"world.nickel",criteria:TFC_NICKEL_ORE_ITEMS},
+ {id:"world.iron",criteria:TFC_IRON_ORE_PIECES},
+ {id:"world.artist",criteria:TFC_ALL_DYES}
 ]);
 
 function recordInventoryAdvancements(player){
