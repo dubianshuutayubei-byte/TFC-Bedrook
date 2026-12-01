@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+const extract=(name,next)=>runtime.slice(runtime.indexOf("function "+name+"("),runtime.indexOf("function "+next+"("));
+
+test("crop tick persists its journal before applying world-state and block-state changes",()=>{
+  const tick=extract("cropTick","fireTick");
+  const save=tick.indexOf("writeWorldState(journalKey,update)");
+  const commit=tick.indexOf("applyCropTickJournal(block,update)");
+  assert.ok(save>=0,"crop update journal write must exist");
+  assert.ok(commit>save,"journal must be durable before world-state commit");
+  assert.match(tick,/if\(!writeWorldState\(journalKey,update\)\)/);
+});
+
+test("crop tick recovers a pending journal before simulating another growth interval",()=>{
+  const tick=extract("cropTick","fireTick");
+  const recovery=tick.indexOf("if(pending&&typeof pending===\"object\")");
+  const ageRead=tick.indexOf('getState("tfc:age")');
+  const simulation=tick.indexOf("advanceCropNutrientCycle(");
+  assert.ok(recovery>=0,"pending journal recovery branch must exist");
+  assert.ok(ageRead>recovery,"recovery must run before reading crop stage");
+  assert.ok(simulation>recovery,"recovery must run before another simulation");
+  assert.match(tick,/if\(!applyCropTickJournal\(block,pending\)\)[\s\S]*?return;/);
+});
+
+test("crop journal validates bounded soil, nutrient absorption, crop identity and stage before replay",()=>{
+  const journal=extract("applyCropTickJournal","cropTick");
+  for(const token of [
+    'journal.version!==1',
+    'journal.soil[key]>=0&&journal.soil[key]<=100',
+    'journal.absorbed[key]>=0',
+    'journal.quality>1',
+    'journal.progress>=100',
+    'journal.age>3',
+    '!CROP_PROFILES[journal.cropType]'
+  ]) assert.ok(journal.includes(token),"missing journal validation: "+token);
+});
+
+test("crop journal replay restores all persistent crop simulation fields",()=>{
+  const journal=extract("applyCropTickJournal","cropTick");
+  for(const token of [
+    'soilKey(block.below())',
+    'posKey(block,"crop_absorbed_nutrients")',
+    'posKey(block,"crop_expiry")',
+    'posKey(block,"crop_expired")',
+    'posKey(block,"crop_quality")',
+    'posKey(block,"crop_yield_weight")',
+    'posKey(block,"crop_progress")',
+    'posKey(block,"crop_last_update")'
+  ]) assert.ok(journal.includes(token),"missing journal replay field: "+token);
+});
+
+test("two-block crop upper half is created and typed only during journal replay",()=>{
+  const journal=extract("applyCropTickJournal","cropTick");
+  assert.match(journal,/if\(journal\.createUpper\)/);
+  assert.match(journal,/upper\?\.isAir/);
+  assert.match(journal,/withState\("tfc:part","upper"\)/);
+  assert.match(journal,/if\(upper\?\.typeId!==\"tfc:crop\"\)return false/);
+});
