@@ -750,3 +750,18 @@ test("soil tick snapshot remains safe when persisted soil JSON is not an object"
  assert.match(runtime,/readSoil\(block,rawSoilState\)/);
  assert.match(runtime,/const saved=raw&&typeof raw==="object"&&!Array\.isArray\(raw\)\?raw:\{\}/);
 });
+
+test("crop tick sanitizes persisted quality, yield weight, and progress before journaling",()=>{
+ assert.match(runtime,/function readCropNumber\(block,field,fallback,min,max\)/);
+ assert.match(runtime,/let quality=readCropNumber\(block,"crop_quality",1,0,1\)/);
+ assert.match(runtime,/let weight=readCropNumber\(block,"crop_yield_weight",0,0,1000000\)/);
+ assert.match(runtime,/let progress=readCropNumber\(block,"crop_progress",0,0,99\.999999\)/);
+});
+test("malformed crop numeric state cannot create an invalid crop journal payload",()=>{
+ const start=runtime.indexOf("function readCropNumber(block,field,fallback,min,max)");
+ const end=runtime.indexOf("\nfunction cropTick(block)",start);
+ const helper=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(helper,/typeof value==="number"&&Number\.isFinite\(value\)/);
+ assert.match(helper,/Math\.min\(max,Math\.max\(min,value\)\)/);
+});
