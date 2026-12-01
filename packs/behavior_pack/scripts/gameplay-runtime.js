@@ -2100,6 +2100,10 @@ export function initializeGameplay(){
 world.afterEvents.playerBreakBlock.subscribe(event=>{
  const brokenId=event.brokenBlockPermutation?.type?.id,player=event.player;if(!player)return;
  try{
+  if(brokenId==="tfc:farmland"||brokenId==="minecraft:farmland"){
+   const soilStateKey="tfc:soil:"+player.dimension.id+":"+Math.floor(event.block.location.x)+","+Math.floor(event.block.location.y)+","+Math.floor(event.block.location.z);
+   try{world.setDynamicProperty(soilStateKey,undefined);}catch(error){console.warn("[TFC-Bedrook] broken farmland soil metadata cleanup deferred:",soilStateKey,error);}
+  }
   const oreDrop=TFC_ORE_BLOCK_DROPS[brokenId];
   if(oreDrop){const amount=oreDrop.minCount+Math.floor(Math.random()*(oreDrop.maxCount-oreDrop.minCount+1));player.dimension.spawnItem(new ItemStack(oreDrop.itemId,amount),event.block.location);}
   if(brokenId==="tfc:firepit")player.dimension.spawnItem(new ItemStack("tfc:wood_ash",1),event.block.location);
