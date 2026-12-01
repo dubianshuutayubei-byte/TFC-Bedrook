@@ -282,3 +282,16 @@ test("breaking an expired crop clears its saved lifecycle state without granting
  assert.ok(section.indexOf('const cropExpired=')<section.indexOf('world.setDynamicProperty(key,undefined)'));
  assert.ok(section.indexOf('const cropQuality=')<section.indexOf('world.setDynamicProperty(key,undefined)'));
 });
+
+
+test("crop harvest and removal clear pending growth journals and stale spread metadata",()=>{
+ const helperStart=runtime.indexOf("function prepareCropHarvestReset(block,nextAge)");
+ const helperEnd=runtime.indexOf("function cropInteractUnlocked",helperStart);
+ const helper=runtime.slice(helperStart,helperEnd);
+ assert.match(helper,/const keys=\[[^\]]*"crop_update_journal","crop_spread_parent","crop_spread_used"\]/);
+ assert.match(helper,/\["crop_update_journal",null\],\["crop_spread_parent",null\],\["crop_spread_used",false\]/);
+ const breakStart=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const breakEnd=runtime.indexOf("const seeds=WILD_SEED_DROPS[brokenId]",breakStart);
+ const cleanup=runtime.slice(breakStart,breakEnd);
+ assert.match(cleanup,/const cropStateKinds=\[[^\]]*"crop_update_journal","crop_spread_parent","crop_spread_used"\]/);
+});
