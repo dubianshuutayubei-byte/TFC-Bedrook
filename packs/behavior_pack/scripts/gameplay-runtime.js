@@ -1302,7 +1302,7 @@ if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILE
    ["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}],
    ["crop_expiry",0],["crop_expired",false],
    ["crop_last_update",world.getDay()*24000+world.getTimeOfDay()],
-   ["crop_update_journal",null],["crop_spread_parent",null],["crop_spread_used",false]
+   ["crop_update_journal",null]
   ];
   for(const [key,value] of initialCropState)if(!writeWorldState(posKey(top,key),value))throw new Error("crop state persistence failed: "+key);
  }catch(error){
@@ -1351,7 +1351,7 @@ function prepareCropHarvestReset(block,nextAge){
   ["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}],
   ["crop_expiry",0],["crop_expired",false],
   ["crop_last_update",world.getDay()*24000+world.getTimeOfDay()],
-  ["crop_update_journal",null],["crop_spread_parent",null],["crop_spread_used",false]
+  ["crop_update_journal",null],["crop_spread_parent",null],["crop_spread_used",null]
  ];
  const restore=()=>{
   let ok=true;
@@ -1359,7 +1359,7 @@ function prepareCropHarvestReset(block,nextAge){
   try{block.setPermutation(block.permutation.withState("tfc:age",previousAge));}catch{ok=false;}
   return ok;
  };
- for(const [kind,value] of reset)if(!writeWorldState(posKey(block,kind),value)){if(!restore())console.warn("[TFC-Bedrook] crop harvest reset rollback incomplete:",posKey(block,"crop_update_journal"));return null;}
+ for(const [kind,value] of reset)if(!(kind==="crop_spread_parent"||kind==="crop_spread_used"?writeWorldStateIfChanged(posKey(block,kind),null):writeWorldState(posKey(block,kind),value))){if(!restore())console.warn("[TFC-Bedrook] crop harvest reset rollback incomplete:",posKey(block,"crop_update_journal"));return null;}
  try{block.setPermutation(block.permutation.withState("tfc:age",nextAge));}
  catch(error){if(!restore())console.warn("[TFC-Bedrook] crop harvest reset rollback incomplete:",posKey(block,"crop_update_journal"));console.warn("[TFC-Bedrook] crop harvest reset failed:",error);return null;}
  return restore;
