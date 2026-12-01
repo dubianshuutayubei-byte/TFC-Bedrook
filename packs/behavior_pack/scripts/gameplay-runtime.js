@@ -1464,12 +1464,12 @@ function applyCropTickJournal(block,journal){
   if(currentAge!==journal.age)block.setPermutation(block.permutation.withState("tfc:age",journal.age));
   if(journal.createUpper){
    const upper=block.above();
-   if(upper?.isAir)upper.setType("tfc:crop");
+   const upperWasAir=upper?.isAir===true;
+   if(upperWasAir)upper.setType("tfc:crop");
    if(upper?.typeId!=="tfc:crop")return false;
    const upperPart=upper.permutation.getState("tfc:part");
    const upperType=upper.permutation.getState("tfc:crop_type");
-   if(upperPart!=="upper"&&upperPart!==undefined)return false;
-   if(upperType!==undefined&&upperType!==journal.cropType)return false;
+   if(!upperWasAir&&(upperPart!=="upper"||upperType!==journal.cropType))return false;
    upper.setPermutation(upper.permutation.withState("tfc:crop_type",journal.cropType).withState("tfc:part","upper").withState("tfc:age",2));
   }
  }catch(error){console.warn("[TFC-Bedrook] crop block-state commit deferred:",error);return false;}
