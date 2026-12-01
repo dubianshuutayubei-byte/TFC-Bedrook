@@ -10,22 +10,25 @@ export function getRuntimeDiagnostics(){
 export function formatRuntimeDiagnostics(){
  const rows=getRuntimeDiagnostics();
  if(!rows.length)return "まだ計測データがありません。";
- return rows.map(x=>x.name+": runs="+x.runs+", failures="+x.failures+", last="+x.lastMs+"ms, avg="+x.averageMs+"ms, max="+x.maxMs+"ms").join("\\n");
+ return rows.map(x=>x.name+": runs="+x.runs+", failures="+x.failures+", last="+x.lastMs+"ms, avg="+x.averageMs+"ms, max="+x.maxMs+"ms").join("\n");
 }
 
-const CROP_STORAGE_PREFIXES=Object.freeze(["tfc:crop_progress:","tfc:crop_quality:","tfc:crop_yield_weight:","tfc:crop_absorbed_nutrients:","tfc:crop_expiry:","tfc:crop_expired:","tfc:crop_last_update:","tfc:crop_update_journal:","tfc:crop_spread_parent:","tfc:crop_spread_used:"]);
+const CROP_STORAGE_KINDS=Object.freeze(["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"]);
+const CROP_STORAGE_PREFIXES=Object.freeze(CROP_STORAGE_KINDS.map(kind=>"tfc:"+kind+":"));
 export function getAgricultureStorageDiagnostics(worldLike){
  if(!worldLike||typeof worldLike.getDynamicPropertyIds!=="function"||typeof worldLike.getDynamicPropertyTotalByteCount!=="function")throw new TypeError("world dynamic-property diagnostics are required");
  const ids=worldLike.getDynamicPropertyIds();
- if(!Array.isArray(ids))throw new TypeError("dynamic-property identifiers must be an array");
+ if(!Array.isArray(ids)||!ids.every(id=>typeof id==="string"))throw new TypeError("dynamic-property identifiers must be an array of strings");
  const soil=ids.filter(id=>id.startsWith("tfc:soil:"));
  const crop=ids.filter(id=>CROP_STORAGE_PREFIXES.some(prefix=>id.startsWith(prefix)));
  const journals=ids.filter(id=>id.startsWith("tfc:crop_update_journal:"));
  const bytes=worldLike.getDynamicPropertyTotalByteCount();
  if(!Number.isFinite(bytes)||bytes<0)throw new TypeError("dynamic-property byte count must be non-negative");
+ const cropBreakdown=Object.fromEntries(CROP_STORAGE_KINDS.map((kind,index)=>[kind,ids.filter(id=>id.startsWith(CROP_STORAGE_PREFIXES[index])).length]));
  return {totalProperties:ids.length,totalBytes:bytes,soilProperties:soil.length,cropProperties:crop.length,cropJournals:journals.length,cropBreakdown};
 }
 export function formatAgricultureStorageDiagnostics(worldLike){
  const s=getAgricultureStorageDiagnostics(worldLike);
- const details=Object.entries(s.cropBreakdown).filter(([,count])=>count>0).map(([kind,count])=>kind+"="+count).join(", ")||"作物データなし";\n return "農業Dynamic Property: 土壌="+s.soilProperties+"件 / 作物="+s.cropProperties+"件 / 保留ジャーナル="+s.cropJournals+"件\\n作物内訳: "+details+"\\nワールド全体: "+s.totalProperties+"件 / "+s.totalBytes+" bytes";
+ const details=Object.entries(s.cropBreakdown).filter(([,count])=>count>0).map(([kind,count])=>kind+"="+count).join(", ")||"作物データなし";
+ return "農業Dynamic Property: 土壌="+s.soilProperties+"件 / 作物="+s.cropProperties+"件 / 保留ジャーナル="+s.cropJournals+"件\n作物内訳: "+details+"\nワールド全体: "+s.totalProperties+"件 / "+s.totalBytes+" bytes";
 }
