@@ -730,7 +730,7 @@ async function shapePottery(player){
  const choice=choices[response.selection];
  if(count(player,"minecraft:clay_ball")<choice.amount){player.sendMessage("§c粘土玉が不足しています。必要数: "+choice.amount);return;}
  if(!take(player,"minecraft:clay_ball",choice.amount)){player.sendMessage("§c粘土玉を取り出せませんでした。");return;}
- give(player,choice.id,1);player.sendMessage("§a"+choice.name+"を成形しました。Pit Kilnで焼成できます。");
+ give(player,choice.id,1);recordAchievement(player,"first_pottery");player.sendMessage("§a"+choice.name+"を成形しました。Pit Kilnで焼成できます。");
 }
 async function crucibleStation(player,block,state){
  const key=posKey(block,"crucible_charge"),loaded=inspectCrucible(world,block.dimension.id,block.location);
