@@ -373,3 +373,14 @@ test("crop nutrient cycle does not mutate the caller soil or absorbed-state obje
  assert.deepEqual(soil,soilBefore);
  assert.deepEqual(absorbed,absorbedBefore);
 });
+
+
+test("soil elapsed-time conversion uses 1000 game ticks per simulation hour",()=>{
+  assert.equal(calculateElapsedSoilHours(1000,2200),1.2);
+  assert.equal(calculateElapsedSoilHours(1000,1000),0);
+  assert.equal(calculateElapsedSoilHours(null,2200),0);
+});
+
+test("soil elapsed-time conversion never moves backwards",()=>{
+  assert.equal(calculateElapsedSoilHours(5000,4000),0);
+});
