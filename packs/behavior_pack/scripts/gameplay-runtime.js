@@ -730,7 +730,7 @@ async function shapePottery(player){
  const choice=choices[response.selection];
  if(count(player,"minecraft:clay_ball")<choice.amount){player.sendMessage("§c粘土玉が不足しています。必要数: "+choice.amount);return;}
  if(!take(player,"minecraft:clay_ball",choice.amount)){player.sendMessage("§c粘土玉を取り出せませんでした。");return;}
- give(player,choice.id,1);recordAchievement(player,"first_pottery");player.sendMessage("§a"+choice.name+"を成形しました。Pit Kilnで焼成できます。");
+ if(!give(player,choice.id,1)){give(player,"minecraft:clay_ball",choice.amount);player.sendMessage("§c成形品を渡せませんでした。粘土玉を返却しました。");return;}recordAchievement(player,"first_pottery");player.sendMessage("§a"+choice.name+"を成形しました。Pit Kilnで焼成できます。");
 }
 async function crucibleStation(player,block,state){
  const key=posKey(block,"crucible_charge"),loaded=inspectCrucible(world,block.dimension.id,block.location);
@@ -1197,7 +1197,7 @@ async function station(player,id,block){
   for(let x=-2;x<=2&&!water;x++)for(let z=-2;z<=2&&!water;z++)for(const y of [0,1]){try{const b=block.dimension.getBlock({x:block.location.x+x,y:block.location.y+y,z:block.location.z+z});if(b&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water")){water=true;break;}}catch{}}
   if(!water){player.sendMessage("§c近くに水が必要です。");return;}
   const coolingMap={"tfc:heated_copper_ingot":"tfc:copper_ingot","tfc:heated_tin_ingot":"tfc:tin_ingot","tfc:heated_bronze_ingot":"tfc:bronze_ingot"};const output=coolingMap[heldNow?.typeId];if(!output||!take(player,heldNow.typeId,1)){player.sendMessage("§c加熱済みの銅・錫・青銅インゴットを手に持ってください。");return;}
-  give(player,output,1);if(output==="tfc:copper_ingot")recordAchievement(player,"first_copper");player.sendMessage("§b金属インゴットを水で冷却しました。");return;
+  if(!give(player,output,1)){give(player,heldNow.typeId,1);player.sendMessage("§c冷却後のインゴットを渡せませんでした。加熱インゴットを返却しました。");return;}if(output==="tfc:copper_ingot")recordAchievement(player,"first_copper");player.sendMessage("§b金属インゴットを水で冷却しました。");return;
  }
  if(response.selection>=recipes.length)return;
  const recipe=recipes[response.selection];
@@ -1245,9 +1245,9 @@ async function knap(player){
  if(recipe==="clay_vessel"){
   if(count(player,"minecraft:clay_ball")<4){player.sendMessage("§c粘土玉が不足しています。必要数: 4");return;}
   if(!take(player,"minecraft:clay_ball",4)){player.sendMessage("§c粘土玉を取り出せませんでした。");return;}
-  give(player,"tfc:clay_vessel",1);player.sendMessage("§a未焼成の粘土容器を成形しました。Pit Kilnで焼成してください。");
+  if(!give(player,"tfc:clay_vessel",1)){give(player,"minecraft:clay_ball",4);player.sendMessage("§c成形品を渡せませんでした。粘土玉を返却しました。");return;}player.sendMessage("§a未焼成の粘土容器を成形しました。Pit Kilnで焼成してください。");
  }else{
-  if(take(player,"tfc:flint",1)){give(player,"tfc:stone_shard",2);recordAchievement(player,"first_stone_shard");player.sendMessage("§a石片を2個作成しました。");}
+  if(take(player,"tfc:flint",1)){if(!give(player,"tfc:stone_shard",2)){give(player,"tfc:flint",1);player.sendMessage("§c石片を渡せませんでした。火打石を返却しました。");return;}recordAchievement(player,"first_stone_shard");player.sendMessage("§a石片を2個作成しました。");}
   else player.sendMessage("§c火打石がありません。");
  }
 }
