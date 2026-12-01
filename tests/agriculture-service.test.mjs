@@ -432,3 +432,17 @@ test("crop stage progression normalizes invalid maximum stage values",()=>{
  assert.deepEqual(advanceCropStage(2,NaN,250),{stage:0,remainder:50,mature:true});
  assert.deepEqual(advanceCropStage(2,-5,250),{stage:0,remainder:50,mature:true});
 });
+
+test("crop lifecycle expiry begins only after the crop becomes mature within a long update",()=>{
+ const result=advanceCropLifecycle(0,24,{growing:true,healthy:true,mature:false,matureElapsedHours:12});
+ assert.equal(result.expiryDelta,12/576);
+ assert.equal(result.expiry,12/576);
+});
+test("crop lifecycle uses all elapsed time when growth is blocked or crop was already mature",()=>{
+ assert.equal(advanceCropLifecycle(0,24,{growing:false,healthy:true,mature:false,matureElapsedHours:0}).expiryDelta,24/576);
+ assert.equal(advanceCropLifecycle(0,24,{growing:false,healthy:true,mature:true}).expiryDelta,24/576);
+});
+test("crop lifecycle clamps mature elapsed time to the current update interval",()=>{
+ assert.equal(advanceCropLifecycle(0,24,{growing:true,matureElapsedHours:100}).expiryDelta,24/576);
+ assert.equal(advanceCropLifecycle(0,24,{growing:true,matureElapsedHours:-5}).expiryDelta,0);
+});
