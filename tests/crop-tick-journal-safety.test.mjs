@@ -44,7 +44,7 @@ test("crop journal validates bounded soil, nutrient absorption, crop identity an
 test("crop journal replay restores all persistent crop simulation fields",()=>{
   const journal=extract("applyCropTickJournal","cropTick");
   for(const token of [
-    'soilKey(block.below())',
+    'soilKey(soilBlock)',
     'posKey(block,"crop_absorbed_nutrients")',
     'posKey(block,"crop_expiry")',
     'posKey(block,"crop_expired")',
@@ -60,7 +60,7 @@ test("two-block crop upper half is created and typed only during journal replay"
   assert.match(journal,/if\(journal\.createUpper\)/);
   assert.match(journal,/upperBlock\.isAir/);
   assert.match(journal,/withState\("tfc:part","upper"\)/);
-  assert.match(journal,/if\(upper\?\.typeId!==\"tfc:crop\"\)return false/);
+  assert.match(journal,/upperBlock\.setType\(\"tfc:crop\"\)/);
 });
 
 
