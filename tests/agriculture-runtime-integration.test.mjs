@@ -355,6 +355,15 @@ test("soil tick initializes its clock without scanning irrigation water",()=>{
  assert.ok(section.slice(init,scan).includes("writeWorldState(soilKey(block),soil)"));
 });
 
+test("soil tick refuses to overwrite a malformed pending crop journal",()=>{
+ const start=runtime.indexOf("function recoverPendingCropJournalAboveSoil");
+ const end=runtime.indexOf("function soilTick",start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes("readCropTickJournal(key)"));
+ assert.ok(section.includes("if(!pendingResult.valid)"));
+ assert.ok(section.includes("return false"));
+ assert.ok(section.indexOf("if(!pendingResult.valid)")<section.indexOf("applyCropTickJournal(crop,pendingResult.journal)"));
+});
 test("soil tick reuses its persisted state snapshot instead of reading the same dynamic property twice",()=>{
  const start=runtime.indexOf("function readSoil(block,savedInput)");
  const end=runtime.indexOf("function recoverPendingCropJournalAboveSoil",start);
