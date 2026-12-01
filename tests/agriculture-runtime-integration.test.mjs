@@ -213,10 +213,12 @@ test("crop harvest output delivery is preflighted and rolled back before crop st
  const harvestEnd=runtime.indexOf("async function cropInteract(player,clicked){",harvestStart);
  const harvest=runtime.slice(harvestStart,harvestEnd);
  assert.ok(harvestStart>=0&&harvestEnd>harvestStart);
- assert.match(harvest,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\]\]\)\)\{player\.sendMessage/);
- assert.match(harvest,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)\)\{player\.sendMessage/);
- assert.ok(harvest.indexOf("giveCropOutputs")<harvest.indexOf('block.setPermutation(block.permutation.withState("tfc:age",0))'));
- assert.ok(harvest.indexOf("giveCropOutputs")<harvest.indexOf('block.setPermutation(block.permutation.withState("tfc:age",1))'));
+ assert.match(harvest,/const rollback=prepareCropHarvestReset\(block,1\)/);
+ assert.match(harvest,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\]\]\)\)\{rollback\(\)/);
+ assert.match(harvest,/const rollback=prepareCropHarvestReset\(block,0\)/);
+ assert.match(harvest,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)\)\{rollback\(\)/);
+ assert.ok(harvest.indexOf("prepareCropHarvestReset(block,0)")<harvest.indexOf("giveCropOutputs"));
+ assert.ok(harvest.indexOf("prepareCropHarvestReset(block,1)")<harvest.indexOf("giveCropOutputs"));
 });
 
 test("breaking a pickable crop returns fruit without incorrectly dropping its seed",()=>{
