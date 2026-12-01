@@ -374,7 +374,7 @@ function tickFoodFreshness(player,nowTick){
 }
 function posKey(block,kind){const l=block.location;return "tfc:"+kind+":"+block.dimension.id+":"+Math.floor(l.x)+","+Math.floor(l.y)+","+Math.floor(l.z);}
 function readWorldState(key,fallback){try{const raw=world.getDynamicProperty(key);return typeof raw==="string"?JSON.parse(raw):fallback;}catch{return fallback;}}
-function writeWorldState(key,value){try{world.setDynamicProperty(key,JSON.stringify(value));return true;}catch(error){console.warn("[TFC-Bedrook] world state save:",error);return false;}}
+function writeWorldState(key,value){try{world.setDynamicProperty(key,value===null?undefined:JSON.stringify(value));return true;}catch(error){console.warn("[TFC-Bedrook] world state save:",error);return false;}}
 
 const PROSPECTING_ORES=Object.freeze({
  "minecraft:coal_ore":"石炭","minecraft:deepslate_coal_ore":"石炭",
