@@ -1246,7 +1246,7 @@ async function knap(player){
  if(recipe==="clay_vessel"){
   if(count(player,"minecraft:clay_ball")<4){player.sendMessage("§c粘土玉が不足しています。必要数: 4");return;}
   if(!take(player,"minecraft:clay_ball",4)){player.sendMessage("§c粘土玉を取り出せませんでした。");return;}
-  if(!give(player,"tfc:clay_vessel",1)){give(player,"minecraft:clay_ball",4);player.sendMessage("§c成形品を渡せませんでした。粘土玉を返却しました。");return;}recordAchievement(player,"first_pottery");player.sendMessage("§a未焼成の粘土容器を成形しました。Pit Kilnで焼成してください。");
+  if(!give(player,"tfc:clay_vessel",1)){give(player,"minecraft:clay_ball",4);player.sendMessage("§c成形品を渡せませんでした。粘土玉を返却しました。");return;}recordAchievement(player,"story.knap_clay");player.sendMessage("§a未焼成の粘土容器を成形しました。Pit Kilnで焼成してください。");
  }else{
   if(take(player,"tfc:flint",1)){if(!give(player,"tfc:stone_shard",2)){give(player,"tfc:flint",1);player.sendMessage("§c石片を渡せませんでした。火打石を返却しました。");return;}player.sendMessage("§a石片を2個作成しました。");}
   else player.sendMessage("§c火打石がありません。");
@@ -1505,7 +1505,7 @@ async function cropInteractUnlocked(player,clicked){
  const restoreUpper=profile.twoBlock?removeTwoBlockCropUpperForHarvest(block,cropType):()=>true;
  if(!restoreUpper){const restored=rollback();player.sendMessage(restored?"§c上半分を確認できなかったため収穫を中止しました。":"§c作物の復旧に失敗しました。作物には触れず管理者に報告してください。");return;}
  if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){const upperRestored=restoreUpper();const cropRestored=rollback();const restored=upperRestored&&cropRestored;player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫に失敗し、作物の復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));return;}
- recordAchievement(player,"first_crop");
+ 
  player.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(currentQuality*100)+"% / "+yieldCount+"個");
 }
 
@@ -2074,7 +2074,7 @@ async function animalInteract(player,entity){
  let state=animalState(entity);
   if(!state){player.sendMessage("§e動物データを読み込めないため、状態を保護しています。");return;}
  if(!state.isAlive){player.sendMessage("§e死亡した動物には操作できません。");return;}
- recordAchievement(player,"first_animal");
+ 
  if(state.sex==="unknown"){const originalState=state;state={...state,sex:profile.fixedSex??(Math.random()<0.5?"male":"female")};if(!saveAnimal(entity,state)){state=originalState;player.sendMessage("§e性別データを保存できないため、操作を延期しました。");return;}}
  const held=inv(player)?.getItem(player.selectedSlotIndex);
  if(!held){
@@ -2239,7 +2239,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
     try{world.setDynamicProperty(key,undefined);}catch(error){console.warn("[TFC-Bedrook] crop metadata cleanup deferred:",key,error);}
    }
    if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge)){
-    recordAchievement(player,"first_crop");
+    
     const quality=cropQuality;
     const pickable=profile.pickable===true;
     const amount=calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
