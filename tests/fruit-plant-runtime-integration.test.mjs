@@ -83,6 +83,8 @@ test("spreading berry bushes reproduce naturally without exceeding their species
   assert.ok(runtime.includes("function trySpreadBerryBush(block,plantId,profile,state)"));
   assert.ok(runtime.includes('profile?.kind!=="spreading_berry_bush"'));
   assert.ok(runtime.includes("for(let y=1;y<profile.maxHeight;y++)"));
+  assert.ok(runtime.includes("y:block.location.y-y"));
+  assert.ok(runtime.includes("height<profile.maxHeight"));
   assert.ok(runtime.includes("if(height<profile.maxHeight)"));
   assert.ok(runtime.includes("soilIds.includes(soil?.typeId)"));
   assert.ok(runtime.includes("Math.random()>=0.04"));
