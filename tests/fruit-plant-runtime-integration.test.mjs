@@ -116,3 +116,19 @@ test("cranberry and banana have placeable plant blocks, lifecycle states and har
   assert.ok(runtime.includes('"requires_waterlogged_habitat"'));
   assert.ok(runtime.includes('"tfc:plant/banana_plant"'));
 });
+
+test("mature fruit tree saplings generate species-mapped trunks and canopies", () => {
+  assert.ok(runtime.includes("const FRUIT_TREE_WOOD=Object.freeze({"));
+  assert.ok(runtime.includes("function growFruitTreeStructure(block,treeId)"));
+  assert.ok(runtime.includes("minecraft:cherry_log"));
+  assert.ok(runtime.includes("minecraft:oak_log"));
+  assert.ok(runtime.includes("minecraft:jungle_log"));
+  assert.ok(runtime.includes("minecraft:acacia_log"));
+  assert.ok(runtime.includes("minecraft:birch_log"));
+  assert.ok(runtime.includes("minecraft:dark_oak_log"));
+  assert.ok(runtime.includes('if(state.status==="mature"){if(growFruitTreeStructure(block,treeId))writeWorldState(key,null);return;}'));
+  assert.ok(runtime.includes('周囲に空間がないため、樹木化を保留しています。'));
+  for (const id of ["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"]) {
+    assert.match(runtime, new RegExp(id + ':\\["minecraft:'));
+  }
+});
