@@ -125,7 +125,8 @@ export function validateFruitTreeSaplingState(state) {
   if (!state || state.version !== 1 || !FRUIT_PLANT_PROFILES[state.treeId] || FRUIT_PLANT_PROFILES[state.treeId].kind !== "fruit_tree") return false;
   return ["growing", "mature", "dead"].includes(state.status)
     && Number.isInteger(state.growthDays) && state.growthDays === FRUIT_PLANT_PROFILES[state.treeId].growthDays
-    && Number.isInteger(state.accumulatedGrowthDays) && state.accumulatedGrowthDays >= 0
+    && Number.isInteger(state.accumulatedGrowthDays) && state.accumulatedGrowthDays >= 0 && state.accumulatedGrowthDays <= state.growthDays
     && Number.isInteger(state.plantedDay) && state.plantedDay >= 0
-    && Number.isInteger(state.lastProcessedDay) && state.lastProcessedDay >= state.plantedDay;
+    && Number.isInteger(state.lastProcessedDay) && state.lastProcessedDay >= state.plantedDay
+    && (state.status === "growing" ? state.accumulatedGrowthDays < state.growthDays : state.accumulatedGrowthDays === state.growthDays);
 }
