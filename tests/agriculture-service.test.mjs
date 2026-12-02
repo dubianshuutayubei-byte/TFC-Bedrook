@@ -155,6 +155,19 @@ test("crop planting requirements are checked before seed consumption", () => {
   }).suitable, true);
 });
 
+test("every two-block crop profile requires two clear planting spaces",()=>{
+ const twoBlockCrops=Object.entries(CROP_PROFILES).filter(([,profile])=>profile.twoBlock===true);
+ assert.ok(twoBlockCrops.length>0);
+ for(const [cropId,profile] of twoBlockCrops){
+  assert.deepEqual(evaluateCropPlantingConditions(profile,{availableSpace:1}),{
+   suitable:false,failures:["insufficient_space"],requiredSpace:2
+  },cropId+" must reject a one-block planting gap");
+  assert.deepEqual(evaluateCropPlantingConditions(profile,{availableSpace:2}),{
+   suitable:true,failures:[],requiredSpace:2
+  },cropId+" must accept a two-block planting gap");
+ }
+});
+
 test("soil elapsed time uses the in-game clock and safely handles first update or clock rollback",()=>{
  assert.equal(calculateElapsedSoilHours(null,5000),0);
  assert.equal(calculateElapsedSoilHours(1000,3500),2.5);
