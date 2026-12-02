@@ -194,3 +194,13 @@ test("fruit tree sapling growth stops exactly at maturity and does not accumulat
     assert.equal(later.state.accumulatedGrowthDays, profile.growthDays, treeId + " no post-maturity growth");
   }
 });
+
+test("fruit plant validator rejects fruit counts inconsistent with seasonal lifecycle", () => {
+  const ripe = createFruitPlantState("cherry", { day: 40, fruitCount: 3 });
+  const healthy = createFruitPlantState("cherry", { day: 0, fruitCount: 3 });
+  assert.equal(validateFruitPlantState(ripe), true);
+  assert.equal(validateFruitPlantState(healthy), true);
+  assert.equal(validateFruitPlantState({ ...ripe, fruitCount: 0 }), false);
+  assert.equal(validateFruitPlantState({ ...healthy, fruitCount: 1 }), false);
+  assert.equal(validateFruitPlantState({ ...ripe, fruitCount: 65 }), false);
+});
