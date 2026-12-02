@@ -165,7 +165,7 @@ test("crop nutrient return scales with every elapsed growth stage up to maturity
 
 
 test("crop yield runtime includes TFC nutrient uptake bonus in total growth delta",()=>{
- assert.match(runtime,/calculateCropTotalGrowthDelta\(growthPoints\/100,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(growthDelta,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle\.totalAvailable,nutrientCycle\.totalRequired,growthDelta,totalGrowthDelta\)/);
 });
 
@@ -658,7 +658,7 @@ test("crop tick carries the soil weather clock through its nutrient journal",()=
  const end=runtime.indexOf("function fireTick",start);
  const section=runtime.slice(start,end);
  assert.ok(section.includes("soil=readSoil(soilBlock)"));
- assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed)"));
+ assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,activeGrowthHours,growthDelta,absorbed)"));
  assert.ok(section.includes("soil=nutrientCycle.soil"));
  assert.ok(section.includes("version:1,soil,absorbed:nutrientCycle.absorbed"));
  assert.ok(section.includes("if(!applyCropTickJournal(block,update))"));
@@ -820,7 +820,7 @@ test("crop yield nutrient quality uses capped actual growth rather than uncapped
 test("crop nutrient uptake time stops at maturity within a long elapsed update",()=>{
  assert.match(runtime,/const activeGrowthHours=growing\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
- assert.doesNotMatch(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,25\*activeGrowthHours\)/);\n assert.match(runtime,/soil\.hydration-Math\.max\(0,2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
 });
 
 
