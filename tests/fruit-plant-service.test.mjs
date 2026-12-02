@@ -115,3 +115,31 @@ test("fruit tree sapling state rejects non-tree plants and invalid time", () => 
   const sapling = createFruitTreeSaplingState("orange", { plantedDay: 0 });
   assert.equal(advanceFruitTreeSaplingState(sapling, NaN).reason, "invalid_day");
 });
+
+test("all eight official fruit-tree sapling profiles preserve their growth requirements",()=>{
+ const trees=Object.entries(FRUIT_PLANT_PROFILES).filter(([,profile])=>profile.kind==="fruit_tree");
+ assert.equal(trees.length,8);
+ for(const [treeId,profile] of trees){
+  const sapling=createFruitTreeSaplingState(treeId,{plantedDay:0});
+  assert.equal(sapling.growthDays,profile.growthDays,treeId+" configured growth duration");
+  assert.equal(validateFruitTreeSaplingState(sapling),true,treeId+" initial sapling");
+  const active=advanceFruitTreeSaplingState(sapling,profile.growthDays+1);
+  assert.equal(active.ok,true,treeId+" growth update");
+  assert.equal(active.state.status,"mature",treeId+" mature after configured active growth");
+  assert.equal(active.state.accumulatedGrowthDays,profile.growthDays+1,treeId+" accumulated growth");
+  assert.equal(validateFruitTreeSaplingState(active.state),true,treeId+" mature state");
+  const unsuitable=createFruitTreeSaplingState(treeId,{plantedDay:0});
+  const failed=advanceFruitTreeSaplingState(unsuitable,profile.growthDays+1,{climateSuitable:false});
+  assert.equal(failed.state.status,"dead",treeId+" unsuitable maturity climate");
+ }
+});
+
+test("fruit-tree sapling growth pauses through dormant months for every tree species",()=>{
+ for(const [treeId,profile] of Object.entries(FRUIT_PLANT_PROFILES).filter(([,entry])=>entry.kind==="fruit_tree")){
+  const sapling=createFruitTreeSaplingState(treeId,{plantedDay:48});
+  const winter=advanceFruitTreeSaplingState(sapling,55);
+  assert.equal(winter.state.accumulatedGrowthDays,0,treeId+" dormant pause");
+  assert.equal(winter.state.status,"growing",treeId+" remains viable while dormant");
+  assert.equal(validateFruitTreeSaplingState(winter.state),true,treeId+" paused state");
+ }
+});
