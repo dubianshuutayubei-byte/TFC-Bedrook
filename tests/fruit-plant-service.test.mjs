@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, validateFruitPlantState } from "../packs/behavior_pack/scripts/core/fruit-plant-service.mjs";
+import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, validateFruitPlantState, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "../packs/behavior_pack/scripts/core/fruit-plant-service.mjs";
 
 test("fruit plant state initializes against the 96-day TFC calendar", () => {
   const state = createFruitPlantState("cherry", { day: 40 });
@@ -63,4 +63,30 @@ test("elapsed calendar days are simulated without advancing repeatedly on the sa
   const afterTwoDays = advanceFruitPlantState(picked.state, 42);
   assert.equal(afterTwoDays.state.lifecycle, "fruiting");
   assert.equal(afterTwoDays.state.fruitCount, 1);
+});
+
+test("fruit tree saplings accumulate growth only in active seasonal months", () => {
+  const sapling = createFruitTreeSaplingState("cherry", { plantedDay: 0 });
+  assert.equal(validateFruitTreeSaplingState(sapling), true);
+  const afterEightDays = advanceFruitTreeSaplingState(sapling, 8);
+  assert.equal(afterEightDays.state.accumulatedGrowthDays, 8);
+  assert.equal(afterEightDays.state.status, "growing");
+  const afterNineDays = advanceFruitTreeSaplingState(afterEightDays.state, 9);
+  assert.equal(afterNineDays.state.status, "mature");
+});
+
+test("fruit tree saplings pause in dormancy and die when climate is unsuitable at maturity check", () => {
+  const sapling = createFruitTreeSaplingState("cherry", { plantedDay: 48 });
+  const winter = advanceFruitTreeSaplingState(sapling, 56, { climateSuitable: false });
+  assert.equal(winter.state.accumulatedGrowthDays, 0);
+  assert.equal(winter.state.status, "growing");
+  const growing = advanceFruitTreeSaplingState(winter.state, 65, { climateSuitable: false });
+  assert.equal(growing.state.accumulatedGrowthDays, 8);
+  assert.equal(growing.state.status, "dead");
+});
+
+test("fruit tree sapling state rejects non-tree plants and invalid time", () => {
+  assert.equal(createFruitTreeSaplingState("blueberry"), null);
+  const sapling = createFruitTreeSaplingState("orange", { plantedDay: 0 });
+  assert.equal(advanceFruitTreeSaplingState(sapling, NaN).reason, "invalid_day");
 });
