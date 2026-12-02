@@ -2526,13 +2526,13 @@ function growFruitTreeStructure(block,treeId){
   snapshots.push({x:base.x,y:base.y,z:base.z,typeId:saplingBlock.typeId});
   for(const p of positions){
    const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});
-   if(!target||(!target.isAir&&!target.isLiquid))return false;
+   if(!target||!target.isAir)return false;
    snapshots.push({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z,typeId:target.typeId});
   }
   for(const p of logPositions)dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z}).setType(logId);
   for(const p of leafPositions){
    const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});
-   if(target?.isAir||target?.isLiquid)target.setType(leafId);
+   if(target)target.setType(leafId);
   }
   return true;
  }catch(error){
