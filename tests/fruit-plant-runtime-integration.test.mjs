@@ -158,3 +158,12 @@ test("fruit tree structure placement snapshots and restores blocks on partial fa
   assert.ok(helper.includes("setType(snapshot.typeId)"));
   assert.ok(helper.includes("fruit tree rollback failed"));
 });
+
+test("breaking a fruit tree leaf clears its saved seasonal fruit state without dropping a leaf block", () => {
+  assert.ok(runtime.includes("const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze"));
+  assert.ok(runtime.includes("if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(brokenId))"));
+  assert.ok(runtime.includes('world.setDynamicProperty(posKey(event.block,"fruit_plant_state"),undefined)'));
+  const branchStart = runtime.indexOf("if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(brokenId))");
+  const branch = runtime.slice(branchStart, runtime.indexOf("\\n try{", branchStart));
+  assert.ok(!branch.includes("spawnItem"));
+});
