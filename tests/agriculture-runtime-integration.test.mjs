@@ -820,7 +820,8 @@ test("crop yield nutrient quality uses capped actual growth rather than uncapped
 test("crop nutrient uptake time stops at maturity within a long elapsed update",()=>{
  assert.match(runtime,/const activeGrowthHours=growing\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
- assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,25\*activeGrowthHours\)/);\n assert.match(runtime,/soil\.hydration-Math\.max\(0,2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
+ assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,25\*activeGrowthHours\)/);
+ assert.match(runtime,/soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
 });
 
 
