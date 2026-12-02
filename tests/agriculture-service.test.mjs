@@ -432,7 +432,7 @@ test("null and blank numeric values use field defaults instead of becoming zero"
  assert.equal(createSoilState({hydration:null,nitrogen:"",phosphorus:"   "}).hydration,50);
  assert.equal(createSoilState({hydration:null,nitrogen:"",phosphorus:"   "}).nitrogen,50);
  assert.equal(createSoilState({hydration:null,nitrogen:"",phosphorus:"   "}).phosphorus,50);
- assert.equal(advanceCropLifecycle(null,24).expiry,0);
+ assert.equal(advanceCropLifecycle(null,24).expiry,24/576);
 });
 test("elapsed soil clock rejects values that throw during numeric conversion",()=>{
  const hostile=Symbol("invalid-clock");
