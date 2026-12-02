@@ -72,6 +72,7 @@ export function validateFruitPlantState(state) {
   if (!state || ![1, 2].includes(state.version) || !FRUIT_PLANT_PROFILES[state.plantId]) return false;
   return LIFECYCLE_ORDER.includes(state.lifecycle)
     && Number.isInteger(state.fruitCount) && state.fruitCount >= 0 && state.fruitCount <= MAX_FRUIT_COUNT
+    && (state.lifecycle === "fruiting" ? state.fruitCount >= 1 : state.fruitCount === 0)
     && Number.isInteger(state.lastProcessedDay) && state.lastProcessedDay >= 0
     && (state.lastHarvestDay === undefined || Number.isInteger(state.lastHarvestDay) && state.lastHarvestDay >= -1);
 }
