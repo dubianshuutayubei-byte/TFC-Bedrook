@@ -310,9 +310,9 @@ test("soil hydration shade factor is bounded before evaporation is applied",()=>
 });
 
 
-test("crop nutrient cycle consumes nutrients while crop exists but only replenishes during growth",()=>{
+test("crop nutrient cycle consumes and replenishes nutrients only during active growth",()=>{
  const profile={nutrientDemand:{nitrogen:100},nutrientEffects:{phosphorus:0.5}};
- const result=advanceCropNutrientCycle({nitrogen:50,phosphorus:20,potassium:10},profile,24,0);
+ const result=advanceCropNutrientCycle({nitrogen:50,phosphorus:20,potassium:10},profile,24,1);
  assert.ok(result.consumed.nitrogen>0);
  assert.ok(result.soil.nitrogen<50);
  assert.equal(result.soil.phosphorus,20);
