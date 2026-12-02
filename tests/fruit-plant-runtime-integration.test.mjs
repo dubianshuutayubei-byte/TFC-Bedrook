@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
 const runtime = readFileSync(new URL("packs/behavior_pack/scripts/gameplay-runtime.js", root), "utf8");
-const plants = ["blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"];
+const plants = ["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"];
 
 test("official stationary and spreading berry bushes have placeable Bedrock blocks", () => {
   for (const id of plants) {
@@ -94,4 +94,25 @@ test("spreading berry bushes reproduce naturally without exceeding their species
     const profileSource = readFileSync(profilePath, "utf8");
     assert.match(profileSource, new RegExp('"'+id+'"\\s*:\\s*\\{[\\s\\S]*?"kind": "spreading_berry_bush"[\\s\\S]*?"maxHeight": '+height));
   }
+});
+
+test("cranberry and banana have placeable plant blocks, lifecycle states and harvest runtime", () => {
+  for (const [id, suffix] of [["cranberry","cranberry_bush"],["banana","banana_plant"]]) {
+    const blockId = "tfc:plant/" + suffix;
+    const blockPath = new URL("packs/behavior_pack/blocks/plant_" + suffix + ".json", root);
+    const itemPath = new URL("packs/behavior_pack/items/plant/" + suffix + ".json", root);
+    assert.equal(existsSync(blockPath), true, id + " block missing");
+    assert.equal(existsSync(itemPath), true, id + " planting item missing");
+    const block = JSON.parse(readFileSync(blockPath, "utf8"))["minecraft:block"];
+    const item = JSON.parse(readFileSync(itemPath, "utf8"))["minecraft:item"];
+    assert.equal(block.description.identifier, blockId);
+    assert.equal(block.components["tfc:fruit_plant"].plantId, id);
+    assert.equal(block.description.states["tfc:lifecycle"].includes("fruiting"), true);
+    assert.equal(item.components["minecraft:block_placer"].block, blockId);
+  }
+  assert.ok(runtime.includes("function fruitPlantHabitatSuitable(block,plantId)"));
+  assert.ok(runtime.includes('profile?.kind!=="waterlogged_berry_bush"'));
+  assert.ok(runtime.includes('["minecraft:water","minecraft:flowing_water"].includes(adjacent?.typeId)'));
+  assert.ok(runtime.includes('"requires_waterlogged_habitat"'));
+  assert.ok(runtime.includes('"tfc:plant/banana_plant"'));
 });
