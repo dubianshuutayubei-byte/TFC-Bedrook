@@ -1,0 +1,50 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "tfc:plant/orange_leaves",
+      "menu_category": {
+        "category": "nature"
+      },
+      "states": {
+        "tfc:lifecycle": [
+          "dormant",
+          "healthy",
+          "flowering",
+          "fruiting"
+        ],
+        "tfc:fruit_count": {
+          "values": {
+            "min": 0,
+            "max": 64
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.cube",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "tfc_crop",
+          "render_method": "alpha_test",
+          "ambient_occlusion": true,
+          "face_dimming": true
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          1200,
+          1200
+        ],
+        "looping": true
+      },
+      "tfc:fruit_plant": {
+        "plantId": "orange"
+      },
+      "minecraft:display_name": "tile.tfc:plant/orange_leaves.name"
+    }
+  }
+}
