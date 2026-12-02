@@ -100,3 +100,24 @@ test("all 29 crop profiles have valid climate, planting, and item references",()
   }
  }
 });
+
+
+test("all crop profiles resolve to registered crop states, seed items, harvest items, and fruit blocks",()=>{
+ const cropBlock=JSON.parse(readFileSync(join(root,"packs/behavior_pack/blocks/crop.json"),"utf8"))["minecraft:block"];
+ const cropTypes=cropBlock.description.states["tfc:crop_type"];
+ assert.deepEqual([...cropTypes].sort(),Object.keys(CROP_PROFILES).sort(),"block crop states and canonical profiles must match exactly");
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  for(const field of ["seed","harvest"]){
+   const itemId=profile[field];
+   assert.equal(typeof itemId,"string",cropId+" "+field+" identifier");
+   const itemPath=join(root,"packs/behavior_pack/items",itemId.replace(/^tfc:/,"").replaceAll("/","_")+".json");
+   const item=JSON.parse(readFileSync(itemPath,"utf8"))["minecraft:item"];
+   assert.equal(item.description.identifier,itemId,cropId+" "+field+" item identifier");
+  }
+  if(profile.fruitBlock){
+   const blockPath=join(root,"packs/behavior_pack/blocks",profile.fruitBlock.replace(/^tfc:/,"")+".json");
+   const fruit=JSON.parse(readFileSync(blockPath,"utf8"))["minecraft:block"];
+   assert.equal(fruit.description.identifier,profile.fruitBlock,cropId+" fruit block identifier");
+  }
+ }
+});
