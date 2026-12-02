@@ -62,7 +62,7 @@ test("all eight official fruit trees have placeable saplings and runtime lifecyc
   assert.ok(runtime.includes("function fruitTreeSaplingTick(block,params={})"));
   assert.ok(runtime.includes("function fruitTreeSaplingInteract(player,block,params={})"));
   assert.ok(runtime.includes("advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable})"));
-  assert.ok(runtime.includes('import { createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState }'));
+  assert.ok(runtime.includes('createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs"'));
 });
 
 
