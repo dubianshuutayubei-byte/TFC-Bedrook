@@ -816,3 +816,9 @@ test("crop yield nutrient quality uses capped actual growth rather than uncapped
  assert.match(runtime,/calculateCropTotalGrowthDelta\(growthDelta,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.doesNotMatch(runtime,/calculateCropTotalGrowthDelta\(growthPoints\/100,/);
 });
+
+test("crop nutrient uptake time stops at maturity within a long elapsed update",()=>{
+ assert.match(runtime,/const activeGrowthHours=growing\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
+ assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
+ assert.doesNotMatch(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+});
