@@ -68,3 +68,35 @@ test("crop nutrient changes and fertilizer are clamped to the physical soil rang
  const depleted=applyCropNutrientEffects({nitrogen:0,phosphorus:100,potassium:0},{nitrogen:-2,phosphorus:2,potassium:-1},1);
  assert.deepEqual([depleted.nitrogen,depleted.phosphorus,depleted.potassium],[0,100,0]);
 });
+
+
+test("all 29 canonical crop profiles and nested nutrient tables are immutable",()=>{
+ assert.equal(Object.keys(CROP_PROFILES).length,29);
+ for(const [crop,profile] of Object.entries(CROP_PROFILES)){
+  assert.ok(Object.isFrozen(profile),crop+" profile is frozen");
+  assert.ok(Object.isFrozen(profile.nutrientDemand),crop+" nutrient demand is frozen");
+  assert.ok(Object.isFrozen(profile.nutrientEffects),crop+" nutrient effects are frozen");
+ }
+});
+
+test("all 29 crop profiles have valid climate, planting, and item references",()=>{
+ const nutrients=new Set(["nitrogen","phosphorus","potassium"]);
+ for(const [crop,profile] of Object.entries(CROP_PROFILES)){
+  assert.ok(Number.isFinite(profile.minTemperatureC),crop+" min temperature");
+  assert.ok(Number.isFinite(profile.maxTemperatureC),crop+" max temperature");
+  assert.ok(profile.minTemperatureC<=profile.maxTemperatureC,crop+" temperature interval");
+  assert.ok(Number.isFinite(profile.minHydration),crop+" min hydration");
+  assert.ok(Number.isFinite(profile.maxHydration),crop+" max hydration");
+  assert.ok(profile.minHydration>=0&&profile.maxHydration<=100&&profile.minHydration<=profile.maxHydration,crop+" hydration interval");
+  assert.ok(typeof profile.seed==="string"&&profile.seed.startsWith("tfc:"),crop+" seed id");
+  assert.ok(typeof profile.harvest==="string"&&profile.harvest.startsWith("tfc:"),crop+" harvest id");
+  for(const [key,value] of Object.entries(profile.nutrientDemand)){
+   assert.ok(nutrients.has(key),crop+" demand nutrient "+key);
+   assert.ok(Number.isFinite(value)&&value>=0,crop+" demand value "+key);
+  }
+  for(const [key,value] of Object.entries(profile.nutrientEffects)){
+   assert.ok(nutrients.has(key),crop+" effect nutrient "+key);
+   assert.ok(Number.isFinite(value)&&value>=-1&&value<=1,crop+" effect value "+key);
+  }
+ }
+});
