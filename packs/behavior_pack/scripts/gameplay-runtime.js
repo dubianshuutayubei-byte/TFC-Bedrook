@@ -2517,12 +2517,25 @@ function growFruitTreeStructure(block,treeId){
   if(Math.abs(dx)+Math.abs(dz)<=2)leafPositions.push({x:dx,y:4,z:dz});
  }
  const positions=[...logPositions.slice(1).map(p=>({...p,type:logId})),...leafPositions.map(p=>({...p,type:leafId}))];
+ const snapshots=[];
  try{
-  for(const p of positions){const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});if(!target||(!target.isAir&&!target.isLiquid))return false;}
-  for(const p of logPositions){dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z}).setType(logId);}
-  for(const p of leafPositions){const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});if(target?.isAir||target?.isLiquid)target.setType(leafId);}
+  for(const p of positions){
+   const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});
+   if(!target||(!target.isAir&&!target.isLiquid))return false;
+   snapshots.push({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z,typeId:target.typeId});
+  }
+  for(const p of logPositions)dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z}).setType(logId);
+  for(const p of leafPositions){
+   const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});
+   if(target?.isAir||target?.isLiquid)target.setType(leafId);
+  }
   return true;
- }catch(error){console.warn("[TFC-Bedrook] fruit tree structure growth deferred:",treeId,error);return false;}
+ }catch(error){
+  for(const snapshot of snapshots){
+   try{dimension.getBlock({x:snapshot.x,y:snapshot.y,z:snapshot.z})?.setType(snapshot.typeId);}catch(rollbackError){console.warn("[TFC-Bedrook] fruit tree rollback failed:",treeId,rollbackError);}
+  }
+  console.warn("[TFC-Bedrook] fruit tree structure growth deferred:",treeId,error);return false;
+ }
 }
 function fruitTreeSaplingTick(block,params={}){
  const treeId=String(params.treeId??"");
