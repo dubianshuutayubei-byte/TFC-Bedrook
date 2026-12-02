@@ -133,13 +133,11 @@ test("all eight official fruit-tree sapling profiles preserve their growth requi
   assert.equal(state.accumulatedGrowthDays,profile.growthDays,treeId+" accumulated active days");
   assert.equal(validateFruitTreeSaplingState(state),true,treeId+" mature state");
   let unsuitable=createFruitTreeSaplingState(treeId,{plantedDay:0});
-  day=0;
-  while(unsuitable.accumulatedGrowthDays<profile.growthDays-1&&day<192){
-   day++;
-   unsuitable=advanceFruitTreeSaplingState(unsuitable,day).state;
+  for(day=1;day<=192&&unsuitable.status==="growing";day++){
+   const suitableUntilLastActiveDay=unsuitable.accumulatedGrowthDays<profile.growthDays-1;
+   unsuitable=advanceFruitTreeSaplingState(unsuitable,day,{climateSuitable:suitableUntilLastActiveDay}).state;
   }
-  const failed=advanceFruitTreeSaplingState(unsuitable,day+1,{climateSuitable:false});
-  assert.equal(failed.state.status,"dead",treeId+" unsuitable maturity climate");
+  assert.equal(unsuitable.status,"dead",treeId+" unsuitable maturity climate");
  }
 });
 test("fruit-tree sapling growth pauses through dormant months for every tree species",()=>{
