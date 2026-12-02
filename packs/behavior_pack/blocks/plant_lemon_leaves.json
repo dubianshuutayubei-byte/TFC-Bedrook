@@ -44,7 +44,8 @@
       "tfc:fruit_plant": {
         "plantId": "lemon"
       },
-      "minecraft:display_name": "tile.tfc:plant/lemon_leaves.name"
+      "minecraft:display_name": "tile.tfc:plant/lemon_leaves.name",
+      "minecraft:collision_box": false
     }
   }
 }
