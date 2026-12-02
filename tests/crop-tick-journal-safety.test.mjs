@@ -31,7 +31,7 @@ test("malformed crop journals are preserved and pause both crop and soil simulat
  assert.ok(crop.includes("simulation paused"));
  assert.ok(recovery.includes("if(!pendingResult.valid)"));
  assert.ok(recovery.includes("soil update paused"));
- assert.ok(!crop.includes("writeWorldState(journalKey,update)"));
+ assert.ok(crop.indexOf("if(!pendingResult.valid)")<crop.indexOf("writeWorldState(journalKey,update)"));
 });
 
 test("crop tick recovers a pending journal before simulating another growth interval",()=>{
@@ -75,24 +75,26 @@ test("crop journal replay restores all persistent crop simulation fields",()=>{
 
 test("mature two-block crop journal restores a missing upper half without overwriting another block",()=>{
  const journal=extract("applyCropTickJournal","cropTick");
- assert.match(journal,/journal\\.createUpper\\|\\|\\(CROP_PROFILES\\[journal\\.cropType\\]\\.twoBlock&&journal\\.age>=2\\)/);
- assert.match(journal,/if\\(!upperBlock\\.isAir\\)[\\s\\S]*?upperBlock\\.typeId!=="tfc:crop"/);
- assert.match(journal,/if\\(upperBlock\\.isAir\\)upperBlock\\.setType\\("tfc:crop"\\)/);
- assert.match(journal,/withState\\("tfc:part","upper"\\)/);
+ assert.ok(journal.includes("if(journal.createUpper||(CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=2))"));
+ assert.ok(journal.includes("if(!upperBlock.isAir)"));
+ assert.ok(journal.includes('upperBlock.typeId!=="tfc:crop"'));
+ assert.ok(journal.includes('upperBlock.permutation.getState("tfc:part")!=="upper"'));
+ assert.ok(journal.includes('upperBlock.setType("tfc:crop")'));
+ assert.ok(journal.includes('withState("tfc:part","upper")'));
 });
 test("two-block crop upper half is created with the lower crop's current growth stage",()=>{
   const journal=extract("applyCropTickJournal","cropTick");
-  assert.match(journal,/if\(journal\.createUpper\)/);
+  assert.match(journal,/if\(journal\.createUpper\|\|/);
   assert.match(journal,/upperBlock\.isAir/);
   assert.match(journal,/withState\("tfc:part","upper"\)/);
-  assert.match(journal,/upperBlock\.setType\(\"tfc:crop\"\)/);
+  assert.match(journal,/upperBlock\.setType\("tfc:crop"\)/);
   assert.match(journal,/withState\("tfc:age",journal\.age\)/);
 });
 test("two-block crop upper half advances to maturity with the lower half during journal replay",()=>{
  const journal=extract("applyCropTickJournal","cropTick");
  assert.match(journal,/CROP_PROFILES\[journal\.cropType\]\.twoBlock&&journal\.age>=2/);
- assert.match(journal,/upperBlock\.permutation\.getState\("tfc:crop_type"\)===journal\.cropType/);
- assert.match(journal,/if\(upperAge!==journal\.age\)upperBlock\.setPermutation/);
+ assert.match(journal,/upperBlock\.permutation\.getState\("tfc:crop_type"\)!==journal\.cropType/);
+ assert.match(journal,/upperBlock\.setPermutation\(upperBlock\.permutation\.withState\("tfc:crop_type",journal\.cropType\)/);
 });
 
 
