@@ -109,7 +109,7 @@ test("wild seed progress follows successful seed item spawn", () => {
 
 test("official gemologist advancement requires all nine TFC gem ores", () => {
   const start = runtime.indexOf("const TFC_GEM_ORE_ITEMS=Object.freeze([");
-  const end = runtime.indexOf("]);", start);
+  const end = runtime.indexOf("));", start);
   const section = runtime.slice(start, end);
   const ids = [...section.matchAll(/"tfc:ore\/[a-z_]+"/g)].map((match) => match[0]);
   assert.equal(ids.length, 9);
