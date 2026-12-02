@@ -195,5 +195,5 @@ test("charcoal forge achievement is granted only after fuel state is persisted",
 });
 
 test("achievement notification catalog includes official TFC milestones",()=>{
- for(const title of ["石器の第一歩","銅の時代","青銅の技"])assert.ok(ACHIEVEMENTS.some(entry=>entry.title===title));
+ for(const id of ["story.knap_clay","story.copper_age","story.bronze_age"])assert.ok(ACHIEVEMENTS.some(entry=>entry.id===id));
 });
