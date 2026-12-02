@@ -155,6 +155,22 @@ test("crop planting requirements are checked before seed consumption", () => {
   }).suitable, true);
 });
 
+test("all crop nutrient profiles use consistent NPK demand and soil-effect directions",()=>{
+ const nutrients=["nitrogen","phosphorus","potassium"];
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  for(const [nutrient,demand] of Object.entries(profile.nutrientDemand??{})){
+   assert.ok(nutrients.includes(nutrient),cropId+" has an unsupported nutrient demand");
+   assert.ok(Number.isFinite(demand)&&demand>0,cropId+" "+nutrient+" demand must be positive");
+  }
+  for(const [nutrient,effect] of Object.entries(profile.nutrientEffects??{})){
+   assert.ok(nutrients.includes(nutrient),cropId+" has an unsupported soil nutrient effect");
+   assert.ok(Number.isFinite(effect)&&effect>=-1&&effect<=1,cropId+" "+nutrient+" soil effect must be finite and normalized");
+   if(effect<0)assert.ok((profile.nutrientDemand?.[nutrient]??0)>0,cropId+" negative "+nutrient+" effect must have matching uptake demand");
+   if(effect>0)assert.equal(profile.nutrientDemand?.[nutrient]??0,0,cropId+" positive "+nutrient+" effect must not also consume that nutrient");
+  }
+ }
+});
+
 test("every two-block crop profile requires two clear planting spaces",()=>{
  const twoBlockCrops=Object.entries(CROP_PROFILES).filter(([,profile])=>profile.twoBlock===true);
  assert.ok(twoBlockCrops.length>0);
