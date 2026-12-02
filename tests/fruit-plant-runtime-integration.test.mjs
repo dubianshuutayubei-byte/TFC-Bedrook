@@ -167,3 +167,14 @@ test("breaking a fruit tree leaf clears its saved seasonal fruit state without d
   const branch = runtime.slice(branchStart, runtime.indexOf("\\n try{", branchStart));
   assert.ok(!branch.includes("spawnItem"));
 });
+
+test("fruit tree growth requires dry air clearance and includes rollback snapshots", () => {
+  const start = runtime.indexOf("function growFruitTreeStructure(block,treeId){");
+  const end = runtime.indexOf("\\nfunction fruitTreeSaplingTick", start);
+  const helper = runtime.slice(start, end);
+  assert.ok(helper.includes("if(!target||!target.isAir)return false"));
+  assert.ok(!helper.includes("target.isLiquid"));
+  assert.ok(helper.includes("setType(snapshot.typeId)"));
+  assert.ok(helper.includes("const logPositions="));
+  assert.ok(helper.includes("const leafPositions="));
+});
