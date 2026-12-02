@@ -11,7 +11,7 @@ import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
-const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush"));
+const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
 
 import { recordRuntimeTask } from "./core/runtime-diagnostics.mjs";
 const CROP_NUTRIENT_DEMAND_TOTALS=Object.freeze(Object.fromEntries(
@@ -2458,6 +2458,15 @@ function syncFruitPlantBlock(block,state){
   return true;
  }catch(error){console.warn("[TFC-Bedrook] fruit plant block-state sync deferred:",block.typeId,error);return false;}
 }
+function fruitPlantHabitatSuitable(block,plantId){
+ const profile=FRUIT_PLANT_PROFILES[plantId];
+ if(profile?.kind!=="waterlogged_berry_bush")return true;
+ try{if(block.isWaterlogged===true)return true;}catch{}
+ for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  try{const adjacent=block.dimension.getBlock({x:block.location.x+dx,y:block.location.y,z:block.location.z+dz});if(["minecraft:water","minecraft:flowing_water"].includes(adjacent?.typeId))return true;}catch{}
+ }
+ return false;
+}
 function fruitPlantClimate(block,plantId){
  let biomeId="minecraft:plains";
  try{biomeId=block.dimension.getBiome(block.location).id;}catch{}
@@ -2470,7 +2479,9 @@ function fruitPlantClimate(block,plantId){
   const saved=ground?readWorldState(soilKey(ground),null):null;
   if(Number.isFinite(saved?.hydration))hydration=Math.max(0,Math.min(100,saved.hydration));
  }catch{}
- return{...evaluateFruitPlantClimate(plantId,{temperatureC,hydration}),temperatureC,hydration,biomeId};
+ const climate=evaluateFruitPlantClimate(plantId,{temperatureC,hydration});
+ const habitatSuitable=fruitPlantHabitatSuitable(block,plantId);
+ return{...climate,suitable:climate.suitable&&habitatSuitable,reasons:habitatSuitable?climate.reasons:[...(climate.reasons??[]),"requires_waterlogged_habitat"],habitatSuitable,temperatureC,hydration,biomeId};
 }
 function syncFruitTreeSaplingBlock(block,state){
  try{
