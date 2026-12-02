@@ -519,3 +519,41 @@ for (const profile of Object.values(CROP_PROFILES)) {
   Object.freeze(profile);
 }
 
+const CROP_NUTRIENTS = Object.freeze(["nitrogen", "phosphorus", "potassium"]);
+
+export function validateCropProfiles(profiles = CROP_PROFILES) {
+  const errors = [];
+  if (!profiles || typeof profiles !== "object" || Array.isArray(profiles)) return ["invalid_catalogue"];
+  for (const [id, profile] of Object.entries(profiles)) {
+    const fail = reason => errors.push(id + ":" + reason);
+    if (!profile || typeof profile !== "object" || Array.isArray(profile)) {
+      fail("invalid_profile");
+      continue;
+    }
+    if (!Number.isFinite(profile.minTemperatureC) || !Number.isFinite(profile.maxTemperatureC)
+      || profile.minTemperatureC > profile.maxTemperatureC) fail("invalid_temperature_range");
+    if (!Number.isFinite(profile.minHydration) || !Number.isFinite(profile.maxHydration)
+      || profile.minHydration < 0 || profile.maxHydration > 100
+      || profile.minHydration > profile.maxHydration) fail("invalid_hydration_range");
+    for (const field of ["nutrientDemand", "nutrientEffects"]) {
+      const values = profile[field];
+      if (!values || typeof values !== "object" || Array.isArray(values)) {
+        fail("invalid_" + field);
+        continue;
+      }
+      for (const [nutrient, value] of Object.entries(values)) {
+        if (!CROP_NUTRIENTS.includes(nutrient) || !Number.isFinite(value)
+          || (field === "nutrientDemand" && value < 0)) fail("invalid_" + field + "_" + nutrient);
+      }
+    }
+    for (const field of ["seed", "harvest"]) {
+      if (typeof profile[field] !== "string" || !/^tfc:[a-z0-9_]+$/.test(profile[field])) fail("invalid_" + field);
+    }
+    for (const field of ["twoBlock", "supportRequired", "requiresWater", "spreading", "pickable"]) {
+      if (profile[field] !== undefined && typeof profile[field] !== "boolean") fail("invalid_" + field);
+    }
+    if (profile.spreading === true && (typeof profile.fruitBlock !== "string" || !/^tfc:[a-z0-9_]+$/.test(profile.fruitBlock))) fail("invalid_fruitBlock");
+    if (profile.spreading !== true && profile.fruitBlock !== undefined) fail("unexpected_fruitBlock");
+  }
+  return errors;
+}
