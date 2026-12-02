@@ -35,17 +35,20 @@ export function advanceFruitPlantState(state, currentDay, { climateSuitable = tr
   if (!Number.isFinite(day) || day < 0) return { ok: false, state, reason: "invalid_day" };
   const wholeDay = Math.floor(day);
   if (wholeDay < state.lastProcessedDay) return { ok: false, state, reason: "time_reversed" };
-  const month = Math.floor((wholeDay % 96) / 8);
-  const expected = getFruitPlantLifecycle(state.plantId, month);
-  if (!expected) return { ok: false, state, reason: "invalid_lifecycle" };
-  const previousLifecycle = state.lifecycle;
-  const lifecycle = climateSuitable ? lifecycleStep(previousLifecycle, expected) : "dormant";
-  if (!lifecycle) return { ok: false, state, reason: "invalid_lifecycle" };
-  const enteredFruiting = lifecycle === "fruiting" && previousLifecycle !== "fruiting";
-  const fruitCount = lifecycle === "dormant" ? 0 : enteredFruiting ? Math.max(1, clampCount(state.fruitCount)) : clampCount(state.fruitCount);
+  let lifecycle = state.lifecycle;
+  let fruitCount = clampCount(state.fruitCount);
+  for (let simulatedDay = state.lastProcessedDay + 1; simulatedDay <= wholeDay; simulatedDay++) {
+    const expected = getFruitPlantLifecycle(state.plantId, Math.floor((simulatedDay % 96) / 8));
+    if (!expected) return { ok: false, state, reason: "invalid_lifecycle" };
+    const nextLifecycle = climateSuitable ? lifecycleStep(lifecycle, expected) : "dormant";
+    if (!nextLifecycle) return { ok: false, state, reason: "invalid_lifecycle" };
+    if (nextLifecycle === "dormant") fruitCount = 0;
+    else if (nextLifecycle === "fruiting" && lifecycle !== "fruiting") fruitCount = Math.max(1, fruitCount);
+    lifecycle = nextLifecycle;
+  }
   return {
     ok: true,
-    changed: lifecycle !== previousLifecycle || wholeDay !== state.lastProcessedDay || fruitCount !== state.fruitCount,
+    changed: lifecycle !== state.lifecycle || wholeDay !== state.lastProcessedDay || fruitCount !== state.fruitCount,
     state: { ...state, version: 2, lifecycle, fruitCount, lastProcessedDay: wholeDay }
   };
 }
