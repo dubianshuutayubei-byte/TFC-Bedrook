@@ -35,3 +35,10 @@ test("spreading bushes retain official height limits", () => {
     { blackberry: 4, raspberry: 3, blueberry: 2, elderberry: 3 }
   );
 });
+
+test("all fruit plant products reference canonical TFC food item IDs", () => {
+  for (const [id, profile] of Object.entries(source)) {
+    assert.equal(profile.product, "tfc:food/" + id);
+    assert.equal(FRUIT_PLANT_PROFILES[id].product, profile.product);
+  }
+});
