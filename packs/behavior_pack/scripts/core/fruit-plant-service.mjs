@@ -38,8 +38,11 @@ export function advanceFruitPlantState(state, currentDay, { climateSuitable = tr
   let lifecycle = climateSuitable ? state.lifecycle : "dormant";
   let fruitCount = climateSuitable ? clampCount(state.fruitCount) : 0;
   for (let simulatedDay = state.lastProcessedDay + 1; simulatedDay <= wholeDay; simulatedDay++) {
-    const expected = getFruitPlantLifecycle(state.plantId, Math.floor((simulatedDay % 96) / 8));
+    let expected = getFruitPlantLifecycle(state.plantId, Math.floor((simulatedDay % 96) / 8));
     if (!expected) return { ok: false, state, reason: "invalid_lifecycle" };
+    // A harvested plant must regrow before another fruit can appear, even if its calendar month remains fruiting.
+    const lastHarvestDay = Number.isInteger(state.lastHarvestDay) ? state.lastHarvestDay : -1;
+    if (expected === "fruiting" && lastHarvestDay >= 0 && simulatedDay - lastHarvestDay < 8) expected = "healthy";
     const nextLifecycle = climateSuitable ? lifecycleStep(lifecycle, expected) : "dormant";
     if (!nextLifecycle) return { ok: false, state, reason: "invalid_lifecycle" };
     if (nextLifecycle === "dormant") fruitCount = 0;
