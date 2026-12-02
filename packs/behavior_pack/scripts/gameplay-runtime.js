@@ -8,6 +8,8 @@ import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, a
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
 import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
+import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
+import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant } from "./core/fruit-plant-service.mjs";
 import { recordRuntimeTask } from "./core/runtime-diagnostics.mjs";
 const CROP_NUTRIENT_DEMAND_TOTALS=Object.freeze(Object.fromEntries(
  Object.entries(CROP_PROFILES).map(([cropType,profile])=>[
@@ -2429,6 +2431,60 @@ event.itemComponentRegistry.registerCustomComponent("tfc:consume_food",{onConsum
 event.itemComponentRegistry.registerCustomComponent("tfc:fill_water_vessel",{onUseOn:a=>{if(a.source?.typeId==="minecraft:player")fillWaterVessel(a.source,a.block);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:drink_water",{onUse:a=>{if(a.source?.typeId==="minecraft:player")drinkWaterVessel(a.source);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:mix_dough",{onUse:a=>{if(a.source?.typeId==="minecraft:player")mixDough(a.source);}});
+function syncFruitPlantBlock(block,state){
+ try{
+  let permutation=block.permutation.withState("tfc:lifecycle",state.lifecycle).withState("tfc:fruit_count",state.fruitCount);
+  block.setPermutation(permutation);
+  return true;
+ }catch(error){console.warn("[TFC-Bedrook] fruit plant block-state sync deferred:",block.typeId,error);return false;}
+}
+function fruitPlantTick(block,params={}){
+ const plantId=String(params.plantId??"");
+ if(!FRUIT_PLANT_PROFILES[plantId])return;
+ const key=posKey(block,"fruit_plant_state");
+ const raw=readWorldState(key,null);
+ let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
+ if(!state){console.warn("[TFC-Bedrook] fruit plant state initialization failed:",key);return;}
+ const advanced=advanceFruitPlantState(state,world.getDay());
+ if(!advanced.ok){console.warn("[TFC-Bedrook] fruit plant state update rejected:",key,advanced.reason);return;}
+ state=advanced.state;
+ if((raw===null||advanced.changed)&&!writeWorldState(key,state))return;
+ syncFruitPlantBlock(block,state);
+}
+function fruitPlantInteract(player,block,params={}){
+ if(!player||player.typeId!=="minecraft:player")return;
+ const plantId=String(params.plantId??"");
+ const profile=FRUIT_PLANT_PROFILES[plantId];
+ if(!profile)return;
+ const key=posKey(block,"fruit_plant_state");
+ const raw=readWorldState(key,null);
+ let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
+ if(!state){player.sendMessage("§c果樹データを初期化できません。");return;}
+ const advanced=advanceFruitPlantState(state,world.getDay());
+ if(!advanced.ok){player.sendMessage("§e果樹データを確認できません。");return;}
+ state=advanced.state;
+ if(raw===null||advanced.changed){
+  if(!writeWorldState(key,state)){player.sendMessage("§c果樹データの保存に失敗しました。");return;}
+ }
+ if(state.lifecycle!=="fruiting"||state.fruitCount<1){
+  const labels={dormant:"休眠中",healthy:"成長中",flowering:"開花中",fruiting:"結実中"};
+  player.sendMessage("§7この植物は現在"+(labels[state.lifecycle]??"成長中")+"です。");
+  syncFruitPlantBlock(block,state);
+  return;
+ }
+ const harvested=harvestFruitPlant(state,world.getDay(),1);
+ if(!harvested.ok){player.sendMessage("§eまだ収穫できません。");return;}
+ if(!writeWorldState(key,harvested.state)){player.sendMessage("§c収穫状態の保存に失敗しました。");return;}
+ if(!give(player,profile.product,1)){
+  if(!writeWorldState(key,state))console.warn("[TFC-Bedrook] fruit harvest rollback failed:",key);
+  syncFruitPlantBlock(block,state);
+  player.sendMessage("§cインベントリに空きがないため収穫できません。");
+  return;
+ }
+ syncFruitPlantBlock(block,harvested.state);
+ player.sendMessage("§a"+profile.product+"を1個収穫しました。");
+}
+event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
 event.blockComponentRegistry.registerCustomComponent("tfc:composter_tick",{onTick:a=>composterTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:barrel_interaction",{onPlayerInteract:a=>{if(a.player)void barrelInteract(a.player,a.block);},onBreak:a=>dropBarrelContents(a.block)});
