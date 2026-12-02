@@ -216,3 +216,30 @@ test("charcoal forge achievement is granted only after fuel state is persisted",
 test("achievement notification catalog includes official TFC milestones",()=>{
  for(const id of ["story.knap_clay","story.copper_age","story.bronze_age"])assert.ok(ACHIEVEMENTS.some(entry=>entry.id===id));
 });
+
+import { validateCropProfiles } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
+
+test("all canonical TFC crop profiles pass strict schema validation", () => {
+ assert.deepEqual(validateCropProfiles(), []);
+ assert.equal(Object.keys(CROP_PROFILES).length, 29);
+});
+
+test("crop profile validation rejects invalid climate, hydration, nutrient and item data", () => {
+ const clone = () => Object.fromEntries(Object.entries(CROP_PROFILES).map(([id, profile]) => [
+  id, { ...profile, nutrientDemand: { ...profile.nutrientDemand }, nutrientEffects: { ...profile.nutrientEffects } }
+ ]));
+ for (const [label, mutate, expected] of [
+  ["reversed temperature", p => { p.wheat.minTemperatureC = 30; }, "wheat:invalid_temperature_range"],
+  ["out of range hydration", p => { p.rice.maxHydration = 101; }, "rice:invalid_hydration_range"],
+  ["negative nutrient demand", p => { p.potato.nutrientDemand.nitrogen = -1; }, "potato:invalid_nutrientDemand_nitrogen"],
+  ["unknown nutrient", p => { p.wheat.nutrientEffects.calcium = 1; }, "wheat:invalid_nutrientEffects_calcium"],
+  ["missing seed", p => { p.barley.seed = ""; }, "barley:invalid_seed"],
+  ["missing spreading fruit", p => { p.pumpkin.fruitBlock = undefined; }, "pumpkin:invalid_fruitBlock"],
+  ["unexpected fruit block", p => { p.wheat.fruitBlock = "tfc:wheat_fruit"; }, "wheat:unexpected_fruitBlock"]
+ ]) {
+  const profiles = clone();
+  mutate(profiles);
+  assert.ok(validateCropProfiles(profiles).includes(expected), label);
+ }
+ assert.deepEqual(validateCropProfiles(null), ["invalid_catalogue"]);
+});
