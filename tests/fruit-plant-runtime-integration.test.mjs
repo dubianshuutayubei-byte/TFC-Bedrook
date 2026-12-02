@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+
+const root = new URL("../", import.meta.url);
+const runtime = readFileSync(new URL("packs/behavior_pack/scripts/gameplay-runtime.js", root), "utf8");
+const plants = ["blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"];
+
+test("official stationary and spreading berry bushes have placeable Bedrock blocks", () => {
+  for (const id of plants) {
+    const blockId = "tfc:plant/" + id + "_bush";
+    const blockPath = new URL("packs/behavior_pack/blocks/plant_" + id + "_bush.json", root);
+    const itemPath = new URL("packs/behavior_pack/items/plant/" + id + "_bush.json", root);
+    assert.equal(existsSync(blockPath), true, id + " block definition missing");
+    assert.equal(existsSync(itemPath), true, id + " planting item missing");
+    const block = JSON.parse(readFileSync(blockPath, "utf8"))["minecraft:block"];
+    const item = JSON.parse(readFileSync(itemPath, "utf8"))["minecraft:item"];
+    assert.equal(block.description.identifier, blockId);
+    assert.equal(block.components["tfc:fruit_plant"].plantId, id);
+    assert.equal(block.description.states["tfc:lifecycle"].includes("fruiting"), true);
+    assert.equal(item.description.identifier, blockId);
+    assert.equal(item.components["minecraft:block_placer"].block, blockId);
+  }
+});
+
+test("berry bush runtime advances seasonal lifecycle and harvests canonical fruit foods", () => {
+  assert.ok(runtime.includes('registerCustomComponent("tfc:fruit_plant"'));
+  assert.ok(runtime.includes("function fruitPlantTick(block,params={})"));
+  assert.ok(runtime.includes("function fruitPlantInteract(player,block,params={})"));
+  assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay())"));
+  assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),1)"));
+  assert.ok(runtime.includes("give(player,profile.product,1)"));
+  assert.ok(runtime.includes('import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs"'));
+});
