@@ -147,3 +147,14 @@ test("all eight fruit tree canopies use harvestable seasonal fruit leaves", () =
   assert.ok(runtime.includes("function fruitPlantInteract(player,block,params={})"));
   assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),1)"));
 });
+
+test("fruit tree structure placement snapshots and restores blocks on partial failure", () => {
+  const start = runtime.indexOf("function growFruitTreeStructure(block,treeId){");
+  const end = runtime.indexOf("\\nfunction fruitTreeSaplingTick", start);
+  const helper = runtime.slice(start, end);
+  assert.ok(helper.includes("const snapshots=[]"));
+  assert.ok(helper.includes("typeId:saplingBlock.typeId"));
+  assert.ok(helper.includes("typeId:target.typeId"));
+  assert.ok(helper.includes("setType(snapshot.typeId)"));
+  assert.ok(helper.includes("fruit tree rollback failed"));
+});
