@@ -458,13 +458,13 @@ test("soil updates recover pending crop journals before reading or writing soil"
  const helperEnd=runtime.indexOf("function soilTick(block)",helperStart);
  const helper=runtime.slice(helperStart,helperEnd);
  const soilStart=runtime.indexOf("function soilTick(block)");
- const soilEnd=runtime.indexOf("function hasFreshWaterAdjacent(block)",soilStart);
+ const soilEnd=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport)",soilStart);
  const soilTick=runtime.slice(soilStart,soilEnd);
  assert.ok(helperStart>=0&&helperEnd>helperStart);
  assert.ok(helper.includes('crop?.typeId!=="tfc:crop"'));
  assert.ok(helper.includes('crop.permutation.getState("tfc:part")==="upper"'));
- assert.ok(helper.includes('readWorldState(key,null)'));
- assert.ok(helper.includes("applyCropTickJournal(crop,pending)"));
+ assert.ok(helper.includes("readCropTickJournal(key)"));
+ assert.ok(helper.includes("applyCropTickJournal(crop,pendingResult.journal)"));
  assert.ok(soilTick.indexOf("recoverPendingCropJournalAboveSoil(block)")<soilTick.indexOf("readSoil(block)"));
  assert.ok(soilTick.includes("if(!recoverPendingCropJournalAboveSoil(block))return"));
 });
@@ -497,15 +497,19 @@ test("crop harvest reset clears all per-crop lifecycle and spread metadata befor
  const helper=runtime.slice(start,end);
  const required=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"];
  for(const key of required)assert.ok(helper.includes('"'+key+'"'),"harvest reset must clear "+key);
- assert.ok(helper.indexOf("for(const [kind,value] of reset)")<helper.indexOf("block.setPermutation(block.permutation.withState"));
+ const commitAge=helper.indexOf("try{block.setPermutation(block.permutation.withState");
+ assert.ok(helper.indexOf("for(const [kind,value] of reset)")<commitAge);
 });
 
 test("failed crop output delivery rolls back harvest state and does not consume the crop",()=>{
  const start=runtime.indexOf("async function cropInteractUnlocked");
  const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
  const section=runtime.slice(start,end);
- assert.ok(section.includes("if(!giveCropOutputs(player,[[profile.harvest,yieldCount]])){rollback();"));
- assert.ok(section.includes("if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){rollback();"));
+ assert.ok(section.includes("const delivery= giveCropOutputs(player,[[profile.harvest,yieldCount]])"));
+ assert.ok(section.includes("if(delivery!==true)"));
+ assert.ok(section.includes("delivery===false"));
+ assert.ok(section.includes("const delivery=giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])"));
+ assert.ok(section.includes("if(delivery!==true)"));
 });
 
 test("two-block crop removal always anchors metadata cleanup at the lower half",()=>{
@@ -515,7 +519,7 @@ test("two-block crop removal always anchors metadata cleanup at the lower half",
  assert.ok(section.includes('const cropAnchorY=event.block.location.y-(part==="upper"?1:0)'));
  assert.ok(section.includes('y:event.block.location.y+(part==="upper"?-1:1)'));
  assert.ok(section.includes('if(profile?.twoBlock){'));
- assert.ok(section.includes('if(profile&&part!=="upper"&&!cropExpired&&canHarvestCrop(profile,age))'));
+ assert.ok(section.includes('if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge))'));
 });
 
 test("upper half of a two-block crop cannot duplicate harvest drops",()=>{
@@ -523,8 +527,9 @@ test("upper half of a two-block crop cannot duplicate harvest drops",()=>{
  const end=runtime.indexOf("const seeds=WILD_SEED_DROPS[brokenId]",start);
  const section=runtime.slice(start,end);
  const drop=section.indexOf("player.dimension.spawnItem(new ItemStack(profile.harvest,amount)");
- const guard=section.indexOf('part!=="upper"');
+ const guard=section.indexOf("if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge))");
  assert.ok(guard>=0&&drop>guard);
+ assert.ok(section.includes('if(part==="upper")harvestAge=other.permutation.getState("tfc:age")'));
 });
 
 
@@ -540,7 +545,7 @@ test("failed harvest reports incomplete persistent-state rollback",()=>{
  const start=runtime.indexOf("async function cropInteractUnlocked");
  const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
  const section=runtime.slice(start,end);
- assert.equal((section.match(/if\(!restored\)console\.warn\("\[TFC-Bedrook\] crop harvest rollback incomplete:/g)||[]).length,2);
+ assert.equal((section.match(/if\(!restored\)console\.warn\("\[TFC-Bedrook\] crop harvest rollback incomplete:/g)||[]).length,1);
  assert.equal((section.match(/収穫物を渡せず、作物データの復旧にも失敗しました/g)||[]).length,2);
 });
 
@@ -594,7 +599,7 @@ test("crop harvest rollback restores exact raw metadata including previously abs
 
 test("failed crop planting removes partially initialized metadata only after block rollback",()=>{
  const start=runtime.indexOf("async function farmlandInteract(player,block){");
- const end=runtime.indexOf("\\nfunction currentTemperatureC",start);
+ const end=runtime.indexOf("\nfunction currentTemperatureC",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(section,/if\(blockRolledBack\)\{[\s\S]*?for\(const kind of \["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"\]\)/);
@@ -638,7 +643,7 @@ test("agriculture neighborhood scans reuse fixed offset tables without changing 
  assert.match(runtime,/const CROP_SUPPORT_SCAN_OFFSETS=Object\.freeze\(/);
  assert.match(runtime,/for\(const offset of SOIL_WATER_SCAN_OFFSETS\)/);
  assert.match(runtime,/for\(const offset of CROP_WATER_SCAN_OFFSETS\)/);
- assert.match(runtime,/for\(const offset of CROP_SUPPORT_SCAN_OFFSETS\)/);
+ assert.match(runtime,/const isSupportOffset=offset\.y>=0&&\(offset\.y<=1\)/);
  assert.doesNotMatch(runtime,/for\(const dy of \[0,-1,1\]\)/);
  const supportStart=runtime.indexOf("function hasCropSupport(block){");
  const supportEnd=runtime.indexOf("\\nasync function farmlandInteract",supportStart);
@@ -679,7 +684,7 @@ test("unchanged-state write optimization is isolated to crop journal replay",()=
  const after=runtime.slice(helperEnd);
  assert.ok(before.includes("function writeWorldState(key,value){"));
  assert.ok(after.includes("function applyCropTickJournal(block,journal){"));
- assert.equal((runtime.match(/writeWorldStateIfChanged\(/g)||[]).length,2);
+ assert.equal((runtime.match(/writeWorldStateIfChanged\(/g)||[]).length,3);
 });
 
 
