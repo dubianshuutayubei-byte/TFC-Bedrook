@@ -44,7 +44,8 @@
       "tfc:fruit_plant": {
         "plantId": "green_apple"
       },
-      "minecraft:display_name": "tile.tfc:plant/green_apple_leaves.name"
+      "minecraft:display_name": "tile.tfc:plant/green_apple_leaves.name",
+      "minecraft:collision_box": false
     }
   }
 }
