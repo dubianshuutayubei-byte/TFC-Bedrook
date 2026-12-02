@@ -32,7 +32,7 @@ test("every food profile has a matching registered edible item",()=>{
  const profiles=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/food-profiles.json"),"utf8"));
  const fileIds={milk:"milk_bottle"};
  for(const profile of profiles.foods){
-  const fileId=fileIds[profile.id]??profile.id;
+  const fileId=fileIds[profile.id]??(profile.id.startsWith("food/")?profile.id.slice("food/".length):profile.id);
   const item=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items",fileId+".json"),"utf8"))["minecraft:item"];
   const food=item.components["tfc:consume_food"];
   assert.ok(food,"missing food component for "+profile.id);
