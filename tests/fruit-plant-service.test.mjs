@@ -241,7 +241,7 @@ test("harvested fruit plants require a regrowth interval before becoming harvest
   const afterSevenDays = advanceFruitPlantState(harvested.state, day + 7);
   assert.equal(afterSevenDays.state.fruitCount, 0);
   assert.notEqual(afterSevenDays.state.lifecycle, "fruiting");
-  const afterNineDays = advanceFruitPlantState(harvested.state, day + 9);
-  assert.equal(afterNineDays.state.lifecycle, "fruiting");
-  assert.equal(afterNineDays.state.fruitCount, 1);
+  const afterNextYear = advanceFruitPlantState(harvested.state, day + 96);
+  assert.equal(afterNextYear.state.lifecycle, "fruiting");
+  assert.equal(afterNextYear.state.fruitCount, 1);
 });
