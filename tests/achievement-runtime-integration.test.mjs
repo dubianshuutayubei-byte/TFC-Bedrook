@@ -245,7 +245,7 @@ test("globe-trotter advancement persists both official z-coordinate extremes", (
 });
 
 test("full-fertilizer advancement requires persisted farmland with all three nutrients at 100", () => {
-  const occurrences = runtime.match(/\["nitrogen","phosphorus","potassium"\]\.every\(nutrient=>Number\(nextSoil\[nutrient\]\?\?0\)>=100\)recordAchievement\(player,"world\.full_fertilizer"\)/g) ?? [];
+  const occurrences = runtime.match(/\["nitrogen","phosphorus","potassium"\]\.every\(nutrient=>Number\(nextSoil\[nutrient\]\?\?0\)>=100\)\)recordAchievement\(player,"world\.full_fertilizer"\)/g) ?? [];
   assert.equal(occurrences.length, 2);
   assert.ok(runtime.includes('const nextSoil=applyFertilizer(soil,fertilizer.nutrients);if(!writeWorldState(soilKey(block),nextSoil))'));
   assert.ok(runtime.includes('recordAchievement(player,"world.full_fertilizer")'));
