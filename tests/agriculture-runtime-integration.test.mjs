@@ -40,6 +40,18 @@ test("breaking the upper half of a mature two-block crop uses the lower half mat
  assert.match(section,/if\(profile&&!cropExpired&&canHarvestCrop\(profile,harvestAge\)\)/);
  assert.doesNotMatch(section,/part!=="upper"&&!cropExpired/);
 });
+test("expired crops are cleanup-only and never produce harvest or seed drops",()=>{
+ const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const end=runtime.indexOf('\n  }\n  const seeds=',start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
+ assert.match(section,/if\(profile&&!cropExpired&&canHarvestCrop\(profile,harvestAge\)\)/);
+ assert.ok(section.indexOf("const cropExpired=")<section.indexOf("for(const kind of cropStateKinds)"));
+ assert.match(section,/if\(!pickable\)player\.dimension\.spawnItem\(new ItemStack\(profile\.seed,1\)/);
+ const interaction=runtime.slice(runtime.indexOf("async function cropInteractUnlocked"),runtime.indexOf("\nfunction cropTick",runtime.indexOf("async function cropInteractUnlocked")));
+ assert.match(interaction,/if\(readWorldState\(posKey\(block,"crop_expired"\),false\)===true\)\{player\.sendMessage\("§cこの作物は枯死しています。ブロックを破壊して片付けてください。"/);
+});
 test("breaking either half of a two-block crop resolves the same lower-anchor metadata",()=>{
  const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
  const end=runtime.indexOf('\n  }\n  const seeds=',start);
