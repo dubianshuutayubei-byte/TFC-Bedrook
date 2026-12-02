@@ -178,3 +178,15 @@ test("fruit tree growth requires dry air clearance and includes rollback snapsho
   assert.ok(helper.includes("const logPositions="));
   assert.ok(helper.includes("const leafPositions="));
 });
+
+
+test("all eight fruit tree leaf blocks are non-solid while remaining interactable harvest targets", () => {
+  for (const id of fruitTrees) {
+    const blockPath = new URL("packs/behavior_pack/blocks/plant_" + id + "_leaves.json", root);
+    const block = JSON.parse(readFileSync(blockPath, "utf8"))["minecraft:block"];
+    assert.equal(block.components["minecraft:collision_box"], false, id + " leaves should not block player movement");
+    assert.equal(block.components["tfc:fruit_plant"].plantId, id);
+    assert.ok(block.components["minecraft:tick"], id + " seasonal lifecycle tick missing");
+    assert.equal(block.description.states["tfc:lifecycle"].includes("fruiting"), true);
+  }
+});
