@@ -32,7 +32,7 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes("adjustTfcAverageTemperatureForElevation(block.location.y,biomeClimate.meanAnnualTempC)"));
   assert.ok(runtime.includes("composterAverageRainfallMm(biomeId)/10"));
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable})"));
-  assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay())"));
+  assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable})"));
   assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),1)"));
   assert.ok(runtime.includes("give(player,profile.product,1)"));
   assert.ok(runtime.includes("TFC_PLANTABLE_FRUIT_BUSH_BLOCKS.includes(brokenId)"));
