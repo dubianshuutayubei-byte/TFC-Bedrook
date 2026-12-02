@@ -19,7 +19,7 @@ test("static inventory_changed and multiple_all criteria are evaluated from play
 
 test("official all-crops advancement requires every one of the 29 TFC seed items", () => {
   const start = runtime.indexOf("const TFC_ALL_CROP_SEED_ITEMS=Object.freeze([");
-  const end = runtime.indexOf("]);", start);
+  const end = runtime.indexOf("));", start);
   const section = runtime.slice(start, end);
   const ids = [...section.matchAll(/"tfc:[^"]+_seed"/g)].map((match) => match[0]);
   assert.equal(ids.length, 29);
