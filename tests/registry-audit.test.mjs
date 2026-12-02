@@ -5,11 +5,18 @@ import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+function listJsonFiles(folder){
+  return readdirSync(join(root,folder),{withFileTypes:true}).flatMap(entry=>{
+    const relative=join(folder,entry.name);
+    if(entry.isDirectory())return listJsonFiles(relative);
+    return entry.isFile()&&entry.name.endsWith(".json")?[relative]:[];
+  });
+}
 function readIdentifiers(folder,kind){
-  return readdirSync(join(root,folder)).filter(name=>name.endsWith(".json")).map(name=>{
-    const data=JSON.parse(readFileSync(join(root,folder,name),"utf8"));
+  return listJsonFiles(folder).map(file=>{
+    const data=JSON.parse(readFileSync(join(root,file),"utf8"));
     const identifier=data[kind]?.description?.identifier;
-    assert.ok(identifier,folder+"/"+name+" has no "+kind+" identifier");
+    assert.ok(identifier,file+" has no "+kind+" identifier");
     return identifier;
   });
 }
@@ -32,8 +39,8 @@ test("item block placers resolve to registered block definitions and catalog cou
  const blocks=readIdentifiers("packs/behavior_pack/blocks","minecraft:block");
  const blockSet=new Set(blocks);
  const bad=[];
- for(const file of readdirSync(join(root,"packs/behavior_pack/items")).filter(name=>name.endsWith(".json"))){
-  const item=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items",file),"utf8"))["minecraft:item"];
+ for(const file of listJsonFiles("packs/behavior_pack/items")){
+  const item=JSON.parse(readFileSync(join(root,file),"utf8"))["minecraft:item"];
   const placed=item.components?.["minecraft:block_placer"]?.block;
   if(placed&&!blockSet.has(placed))bad.push(file+" -> "+placed);
  }
