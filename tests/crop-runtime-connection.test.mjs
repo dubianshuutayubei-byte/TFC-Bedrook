@@ -169,16 +169,17 @@ test("crop harvest persists the crop reset before delivering outputs and restore
  assert.match(body,/if\(delivery!==true\)/);
 });
 
-test("normal crop interaction unlocks first harvest only after outputs are successfully granted",()=>{
+test("crop harvest reports success only after output delivery is complete",()=>{
  const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
- const end=runtime.indexOf("\n\nasync function cropInteract(",start);
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
  const section=runtime.slice(start,end);
- const unlocks=[...section.matchAll(/recordAchievement\(player,"first_crop"\)/g)].map(m=>m.index);
- const pickable=section.indexOf("giveCropOutputs(player,[[profile.harvest,yieldCount]])");
- const nonPickable=section.indexOf("giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])");
- assert.equal(unlocks.length,2);
- assert.ok(unlocks[0]>pickable);
- assert.ok(unlocks[1]>nonPickable);
+ const pickable=section.indexOf("const delivery= giveCropOutputs(player,[[profile.harvest,yieldCount]])");
+ const pickableSuccess=section.indexOf("実を収穫しました。株は残り、再び成長します。");
+ const normal=section.indexOf("const delivery=giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])");
+ const normalSuccess=section.indexOf("収穫しました。収穫量補正:");
+ assert.ok(pickable>=0&&pickableSuccess>pickable);
+ assert.ok(normal>=0&&normalSuccess>normal);
+ assert.doesNotMatch(section,/recordAchievement\(player,"first_crop"\)/);
 });
 
 test("firepit achievement is granted only after fuel state is persisted",()=>{
