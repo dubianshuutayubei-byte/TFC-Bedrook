@@ -43,7 +43,7 @@ import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
 import { isWaterBlock, sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
 import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
-import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms } from "./core/climate-service.mjs";
+import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms, adjustTfcAverageTemperatureForElevation } from "./core/climate-service.mjs";
 import { findMatchingAlloys } from "./core/metal-service.mjs";
 import { classifyTemperature, coolItemTemperature } from "./core/heat-service.mjs";
 import { HEATED_METAL_PROFILES } from "./core/metal-vessel-item-bridge.mjs";
@@ -2445,8 +2445,10 @@ function syncFruitPlantBlock(block,state){
 function fruitPlantClimate(block,plantId){
  let biomeId="minecraft:plains";
  try{biomeId=block.dimension.getBiome(block.location).id;}catch{}
- const temperatureC=temperatureAt(block.dimension,block.location);
- let hydration=Math.max(0,Math.min(100,composterAverageRainfallMm(biomeId)/5));
+ const biomeClimate=getBiomeClimateProfile(biomeId);
+ const temperatureC=adjustTfcAverageTemperatureForElevation(block.location.y,biomeClimate.meanAnnualTempC);
+ // TFC maps 0..600 mm average rainfall to 0..60 rain hydration; Bedrock biome rainfall remains an approximation.
+ let hydration=Math.max(0,Math.min(60,Math.round(composterAverageRainfallMm(biomeId)/10)));
  try{
   const ground=block.below();
   const saved=ground?readWorldState(soilKey(ground),null):null;
