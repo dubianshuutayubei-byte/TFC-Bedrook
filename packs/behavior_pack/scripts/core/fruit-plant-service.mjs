@@ -112,7 +112,7 @@ export function advanceFruitTreeSaplingState(state, currentDay, { climateSuitabl
   for (let simulatedDay = state.lastProcessedDay + 1; simulatedDay <= wholeDay; simulatedDay++) {
     const lifecycle = getFruitPlantLifecycle(state.treeId, Math.floor((simulatedDay % 96) / 8));
     if (lifecycle !== "dormant") accumulated++;
-    if (accumulated > state.growthDays) {
+    if (accumulated >= state.growthDays) {
       status = climateSuitable ? "mature" : "dead";
       break;
     }
