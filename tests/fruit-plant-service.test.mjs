@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { FRUIT_PLANT_PROFILES } from "../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, validateFruitPlantState, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "../packs/behavior_pack/scripts/core/fruit-plant-service.mjs";
 
 test("all twenty fruit plants initialize to their exact lifecycle in every TFC month",()=>{
