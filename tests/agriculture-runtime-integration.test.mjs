@@ -810,3 +810,9 @@ test("crop tick accounts for time spent mature during a long elapsed update",()=
  assert.match(runtime,/const matureElapsedHours=growing\?Math\.max\(0,elapsedHours-hoursToMaturity\):0/);
  assert.match(runtime,/matureElapsedHours\}\)/);
 });
+
+test("crop yield nutrient quality uses capped actual growth rather than uncapped potential growth",()=>{
+ assert.match(runtime,/const growthDelta=Math\.min\(Math\.max\(0,3-age\),growthPoints\/100\)/);
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(growthDelta,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.doesNotMatch(runtime,/calculateCropTotalGrowthDelta\(growthPoints\/100,/);
+});
