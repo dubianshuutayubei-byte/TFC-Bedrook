@@ -497,7 +497,7 @@ test("crop harvest reset clears all per-crop lifecycle and spread metadata befor
  const helper=runtime.slice(start,end);
  const required=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"];
  for(const key of required)assert.ok(helper.includes('"'+key+'"'),"harvest reset must clear "+key);
- const commitAge=helper.indexOf("try{block.setPermutation(block.permutation.withState");
+ const commitAge=helper.indexOf("withState(\"tfc:age\",nextAge)");
  assert.ok(helper.indexOf("for(const [kind,value] of reset)")<commitAge);
 });
 
