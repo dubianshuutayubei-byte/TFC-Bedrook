@@ -2521,6 +2521,31 @@ function fruitTreeSaplingInteract(player,block,params={}){
  player.sendMessage("§7"+(labels[advanced.state.status]??"状態不明")+"。累積成長日数: "+advanced.state.accumulatedGrowthDays+"/"+advanced.state.growthDays+"。");
  if(!climate.suitable)player.sendMessage("§7現在の気候は適合していません。気温 "+climate.temperatureC.toFixed(1)+"°C / 水分 "+Math.floor(climate.hydration)+"%。");
 }
+function trySpreadBerryBush(block,plantId,profile,state){
+ if(profile?.kind!=="spreading_berry_bush"||!Number.isInteger(profile.maxHeight)||state?.lifecycle==="dormant")return false;
+ const bushId=block.typeId;
+ const soilIds=["tfc:farmland","minecraft:farmland","minecraft:dirt","minecraft:grass_block","minecraft:coarse_dirt","minecraft:podzol","minecraft:moss_block"];
+ let height=1;
+ try{
+  for(let y=1;y<profile.maxHeight;y++){const above=block.dimension.getBlock({x:block.location.x,y:block.location.y+y,z:block.location.z});if(above?.typeId!==bushId)break;height++;}
+ }catch{return false;}
+ const candidates=[];
+ const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ for(const [dx,dz] of dirs){
+  try{
+   const target=block.dimension.getBlock({x:block.location.x+dx,y:block.location.y,z:block.location.z+dz});
+   if(!target?.isAir)continue;
+   const soil=target.below();
+   if(soilIds.includes(soil?.typeId))candidates.push(target);
+  }catch{}
+ }
+ if(height<profile.maxHeight){
+  try{const above=block.dimension.getBlock({x:block.location.x,y:block.location.y+1,z:block.location.z});if(above?.isAir)candidates.push(above);}catch{}
+ }
+ if(candidates.length===0||Math.random()>=0.04)return false;
+ try{candidates[Math.floor(Math.random()*candidates.length)].setType(bushId);return true;}
+ catch(error){console.warn("[TFC-Bedrook] berry bush spread deferred:",plantId,error);return false;}
+}
 function fruitPlantTick(block,params={}){
  const plantId=String(params.plantId??"");
  if(!FRUIT_PLANT_PROFILES[plantId])return;
@@ -2534,6 +2559,8 @@ function fruitPlantTick(block,params={}){
  state=advanced.state;
  if((raw===null||advanced.changed)&&!writeWorldState(key,state))return;
  syncFruitPlantBlock(block,state);
+ const profile=FRUIT_PLANT_PROFILES[plantId];
+ if(profile?.kind==="spreading_berry_bush"&&(state.lifecycle==="healthy"||state.lifecycle==="fruiting"))trySpreadBerryBush(block,plantId,profile,state);
 }
 function fruitPlantInteract(player,block,params={}){
  if(!player||player.typeId!=="minecraft:player")return;
