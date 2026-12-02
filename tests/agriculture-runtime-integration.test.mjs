@@ -261,7 +261,8 @@ test("crop harvest output delivery is preflighted and rolled back before crop st
  const helperEnd=runtime.indexOf("\nfunction fillWaterVessel",helperStart);
  const helper=runtime.slice(helperStart,helperEnd);
  assert.ok(helperStart>=0&&helperEnd>helperStart,"atomic crop output helper must exist");
- assert.match(helper,/const slots=Array\.from\(\{length:container\.size\}/);
+ assert.match(helper,/let slots/);
+ assert.match(helper,/try\\{slots=Array\\.from\\(\\{length:container\\.size\\}/);
  assert.match(helper,/if\(remaining>0\)return false/);
  assert.match(helper,/applied\.push\(\[index,plan\]\)/);
  assert.match(helper,/for\(const \[index,plan\] of applied\.reverse\(\)\)/);
