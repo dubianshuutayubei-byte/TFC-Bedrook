@@ -33,3 +33,12 @@
 ## 検証状況
 
 テストファイルは追加・更新済み。GitHub上でのファイル反映と主要文字列の静的確認まで。Nodeテスト実行およびMinecraft Bedrock実機テストは未実施。
+
+## 2026-12-02 追記：公式気候範囲の接続
+
+- TFC 1.21.x の `tfc:climate_range/plant/*.json` から20植物すべての最低・最高気温と最低・最高水分を転記。
+- `fruit-plant-climate-profiles.mjs` を追加し、範囲外の気候では結実・成長を止める判定を実装。
+- ランタイムの気温は季節変動を含む瞬間温度ではなく、TFCの植物判定に合わせて年平均気温を標高補正して使用。
+- TFCの雨由来水分スケール（平均降雨0..600mmを0..60）に合わせた。Bedrock側のバイオーム別降雨値は現在既存の簡易推定値を利用するため、ここはまだ近似。保存済みの土壌水分がある場合はそちらを優先。
+- テスト定義 `tests/fruit-plant-climate.test.mjs` とランタイム接続テストを追加。
+- 参照：`src/generated/resources/data/tfc/tfc/climate_range/plant/*.json`、`FarmlandBlock.java`、`ClimateModel.java`、`SeasonalPlantBlock.java`。
