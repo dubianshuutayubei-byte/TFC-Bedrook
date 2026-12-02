@@ -75,3 +75,57 @@ export function validateFruitPlantState(state) {
     && Number.isInteger(state.lastProcessedDay) && state.lastProcessedDay >= 0
     && (state.lastHarvestDay === undefined || Number.isInteger(state.lastHarvestDay) && state.lastHarvestDay >= -1);
 }
+
+export function createFruitTreeSaplingState(treeId, { plantedDay = 0 } = {}) {
+  const id = String(treeId ?? "");
+  const profile = FRUIT_PLANT_PROFILES[id];
+  if (!profile || profile.kind !== "fruit_tree") return null;
+  const day = Number(plantedDay);
+  if (!Number.isFinite(day) || day < 0) return null;
+  return {
+    version: 1,
+    treeId: id,
+    status: "growing",
+    growthDays: profile.growthDays,
+    accumulatedGrowthDays: 0,
+    plantedDay: Math.floor(day),
+    lastProcessedDay: Math.floor(day)
+  };
+}
+
+/**
+ * TFC fruit saplings accumulate growth only during non-dormant months.
+ * Climate is checked when the configured growth duration has elapsed, matching
+ * FruitTreeSaplingBlock's delayed climate validation before tree creation.
+ */
+export function advanceFruitTreeSaplingState(state, currentDay, { climateSuitable = true } = {}) {
+  if (!state || state.version !== 1 || !FRUIT_PLANT_PROFILES[state.treeId] || FRUIT_PLANT_PROFILES[state.treeId].kind !== "fruit_tree") {
+    return { ok: false, state, reason: "invalid_state" };
+  }
+  const day = Number(currentDay);
+  if (!Number.isFinite(day) || day < 0) return { ok: false, state, reason: "invalid_day" };
+  const wholeDay = Math.floor(day);
+  if (wholeDay < state.lastProcessedDay) return { ok: false, state, reason: "time_reversed" };
+  if (state.status !== "growing") return { ok: true, changed: false, state };
+  let accumulated = Math.max(0, Math.floor(Number(state.accumulatedGrowthDays) || 0));
+  let status = "growing";
+  for (let simulatedDay = state.lastProcessedDay + 1; simulatedDay <= wholeDay; simulatedDay++) {
+    const lifecycle = getFruitPlantLifecycle(state.treeId, Math.floor((simulatedDay % 96) / 8));
+    if (lifecycle !== "dormant") accumulated++;
+    if (accumulated > state.growthDays) {
+      status = climateSuitable ? "mature" : "dead";
+      break;
+    }
+  }
+  const next = { ...state, accumulatedGrowthDays: accumulated, status, lastProcessedDay: wholeDay };
+  return { ok: true, changed: status !== state.status || accumulated !== state.accumulatedGrowthDays || wholeDay !== state.lastProcessedDay, state: next };
+}
+
+export function validateFruitTreeSaplingState(state) {
+  if (!state || state.version !== 1 || !FRUIT_PLANT_PROFILES[state.treeId] || FRUIT_PLANT_PROFILES[state.treeId].kind !== "fruit_tree") return false;
+  return ["growing", "mature", "dead"].includes(state.status)
+    && Number.isInteger(state.growthDays) && state.growthDays === FRUIT_PLANT_PROFILES[state.treeId].growthDays
+    && Number.isInteger(state.accumulatedGrowthDays) && state.accumulatedGrowthDays >= 0
+    && Number.isInteger(state.plantedDay) && state.plantedDay >= 0
+    && Number.isInteger(state.lastProcessedDay) && state.lastProcessedDay >= state.plantedDay;
+}
