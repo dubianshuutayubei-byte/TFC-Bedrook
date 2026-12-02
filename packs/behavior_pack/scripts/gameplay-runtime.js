@@ -2482,6 +2482,9 @@ function syncFruitTreeSaplingBlock(block,state){
 function fruitTreeSaplingBreak(block){
  const key=posKey(block,"fruit_tree_sapling_state");
  writeWorldState(key,null);
+ try{
+  block.dimension.spawnItem(new ItemStack(block.typeId,1),{x:block.location.x+0.5,y:block.location.y+0.5,z:block.location.z+0.5});
+ }catch(error){console.warn("[TFC-Bedrook] fruit tree sapling drop failed:",block.typeId,error);}
 }
 function fruitTreeSaplingTick(block,params={}){
  const treeId=String(params.treeId??"");
