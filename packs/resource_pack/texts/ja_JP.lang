@@ -636,3 +636,14 @@ item.tfc:powder/sulfur.name=粉末：硫黄
 item.tfc:powder/sylvite.name=粉末：シルバイト
 item.tfc:powder/tetrahedrite.name=粉末：四面銅鉱
 item.tfc:powder/topaz.name=粉末：トパーズ
+
+tile.tfc:plant/blackberry_bush.name=ブラックベリーの茂み
+tile.tfc:plant/blueberry_bush.name=ブルーベリーの茂み
+tile.tfc:plant/bunchberry_bush.name=バンチベリーの茂み
+tile.tfc:plant/cloudberry_bush.name=クラウドベリーの茂み
+tile.tfc:plant/elderberry_bush.name=エルダーベリーの茂み
+tile.tfc:plant/gooseberry_bush.name=グーズベリーの茂み
+tile.tfc:plant/raspberry_bush.name=ラズベリーの茂み
+tile.tfc:plant/snowberry_bush.name=スノーベリーの茂み
+tile.tfc:plant/strawberry_bush.name=イチゴの茂み
+tile.tfc:plant/wintergreen_berry_bush.name=ウィンターグリーンベリーの茂み
