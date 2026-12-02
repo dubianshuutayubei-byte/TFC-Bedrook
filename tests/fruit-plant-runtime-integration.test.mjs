@@ -132,3 +132,18 @@ test("mature fruit tree saplings generate species-mapped trunks and canopies", (
     assert.match(runtime, new RegExp(id + ':\\["minecraft:'));
   }
 });
+
+test("all eight fruit tree canopies use harvestable seasonal fruit leaves", () => {
+  const woodMappings = runtime.slice(runtime.indexOf("const FRUIT_TREE_WOOD"), runtime.indexOf("function growFruitTreeStructure"));
+  for (const id of fruitTrees) {
+    const blockPath = new URL("packs/behavior_pack/blocks/plant_" + id + "_leaves.json", root);
+    assert.equal(existsSync(blockPath), true, id + " fruit leaves missing");
+    const block = JSON.parse(readFileSync(blockPath, "utf8"))["minecraft:block"];
+    assert.equal(block.description.identifier, "tfc:plant/" + id + "_leaves");
+    assert.equal(block.components["tfc:fruit_plant"].plantId, id);
+    assert.equal(block.description.states["tfc:lifecycle"].includes("fruiting"), true);
+    assert.ok(woodMappings.includes('tfc:plant/' + id + '_leaves'), id + " tree canopy mapping missing");
+  }
+  assert.ok(runtime.includes("function fruitPlantInteract(player,block,params={})"));
+  assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),1)"));
+});
