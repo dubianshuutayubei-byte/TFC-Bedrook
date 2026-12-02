@@ -40,3 +40,27 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes('spawnItem(new ItemStack(brokenId,1),event.block.location)'));
   assert.ok(runtime.includes('import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs"'));
 });
+
+
+const fruitTrees = ["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"];
+test("all eight official fruit trees have placeable saplings and runtime lifecycle wiring", () => {
+  for (const id of fruitTrees) {
+    const blockId = "tfc:plant/" + id + "_sapling";
+    const blockPath = new URL("packs/behavior_pack/blocks/plant_" + id + "_sapling.json", root);
+    const itemPath = new URL("packs/behavior_pack/items/plant/" + id + "_sapling.json", root);
+    assert.equal(existsSync(blockPath), true, id + " sapling block definition missing");
+    assert.equal(existsSync(itemPath), true, id + " sapling item definition missing");
+    const block = JSON.parse(readFileSync(blockPath, "utf8"))["minecraft:block"];
+    const item = JSON.parse(readFileSync(itemPath, "utf8"))["minecraft:item"];
+    assert.equal(block.description.identifier, blockId);
+    assert.deepEqual(block.description.states["tfc:sapling_status"], ["growing","mature","dead"]);
+    assert.equal(block.components["tfc:fruit_tree_sapling"].treeId, id);
+    assert.equal(item.description.identifier, blockId);
+    assert.equal(item.components["minecraft:block_placer"].block, blockId);
+  }
+  assert.ok(runtime.includes('registerCustomComponent("tfc:fruit_tree_sapling"'));
+  assert.ok(runtime.includes("function fruitTreeSaplingTick(block,params={})"));
+  assert.ok(runtime.includes("function fruitTreeSaplingInteract(player,block,params={})"));
+  assert.ok(runtime.includes("advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable})"));
+  assert.ok(runtime.includes('import { createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState }'));
+});
