@@ -315,8 +315,11 @@ test("crop nutrient cycle consumes and replenishes nutrients only during active 
  const result=advanceCropNutrientCycle({nitrogen:50,phosphorus:20,potassium:10},profile,24,1);
  assert.ok(result.consumed.nitrogen>0);
  assert.ok(result.soil.nitrogen<50);
- assert.equal(result.soil.phosphorus,20);
- assert.equal(result.satisfaction,0);
+ assert.ok(result.soil.phosphorus>20);
+ assert.equal(result.satisfaction,1);
+ const dormant=advanceCropNutrientCycle({nitrogen:50,phosphorus:20,potassium:10},profile,24,0);
+ assert.equal(dormant.consumed.nitrogen,0);
+ assert.equal(dormant.soil.phosphorus,20);
 });
 
 test("all crop profiles declare finite non-negative NPK demand and finite NPK effects",()=>{
