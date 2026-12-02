@@ -509,3 +509,13 @@ export const CROP_PROFILES = Object.freeze({
     "twoBlock": true
   }
 });
+
+// Keep the canonical crop catalogue immutable at every nested level.
+// A shallow Object.freeze on the exported map still allowed individual crop
+// profiles and their nutrient tables to be changed by runtime consumers.
+for (const profile of Object.values(CROP_PROFILES)) {
+  if (profile.nutrientDemand && typeof profile.nutrientDemand === "object") Object.freeze(profile.nutrientDemand);
+  if (profile.nutrientEffects && typeof profile.nutrientEffects === "object") Object.freeze(profile.nutrientEffects);
+  Object.freeze(profile);
+}
+
