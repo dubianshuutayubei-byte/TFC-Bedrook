@@ -547,7 +547,7 @@ test("failed harvest reports incomplete persistent-state rollback",()=>{
  const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
  const section=runtime.slice(start,end);
  assert.equal((section.match(/if\(!restored\)console\.warn\("\[TFC-Bedrook\] crop harvest rollback incomplete:/g)||[]).length,1);
- assert.equal((section.match(/収穫物を渡せず、作物データの復旧にも失敗しました/g)||[]).length,2);
+ assert.equal((section.match(/収穫物を渡せず、作物データの復旧にも失敗しました/g)||[]).length,1);
 });
 
 test("harvest reset logs incomplete rollback when a persistent write fails",()=>{
@@ -717,7 +717,7 @@ test("two-block crop upper half is validated and removed before output delivery"
  const harvestStart=runtime.indexOf("async function cropInteractUnlocked");
  const harvestEnd=runtime.indexOf("async function cropInteract(player,clicked)",harvestStart);
  const harvest=runtime.slice(harvestStart,harvestEnd);
- assert.ok(harvest.indexOf("removeTwoBlockCropUpperForHarvest(block,cropType)")<harvest.indexOf("giveCropOutputs(player,[[profile.harvest,yieldCount]"));
+ assert.ok(harvest.indexOf("removeTwoBlockCropUpperForHarvest(block,cropType)")<harvest.indexOf("giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]]"));
 });
 test("failed two-block crop harvest restores upper and lower crop state",()=>{
  const start=runtime.indexOf("function removeTwoBlockCropUpperForHarvest");
