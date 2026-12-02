@@ -44,7 +44,8 @@
       "tfc:fruit_plant": {
         "plantId": "cherry"
       },
-      "minecraft:display_name": "tile.tfc:plant/cherry_leaves.name"
+      "minecraft:display_name": "tile.tfc:plant/cherry_leaves.name",
+      "minecraft:collision_box": false
     }
   }
 }
