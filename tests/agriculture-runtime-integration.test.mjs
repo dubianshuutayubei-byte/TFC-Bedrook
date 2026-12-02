@@ -435,7 +435,8 @@ test("soil tick reuses its persisted state snapshot instead of reading the same 
  const start=runtime.indexOf("function readSoil(block,savedInput)");
  const end=runtime.indexOf("function recoverPendingCropJournalAboveSoil",start);
  const reader=runtime.slice(start,end);
- assert.ok(reader.includes("const saved=savedInput??readWorldState(soilKey(block),{})"));
+ assert.ok(reader.includes("const raw=savedInput??readWorldState(soilKey(block),{})"));
+ assert.ok(reader.includes("const saved=raw&&typeof raw===\"object\"&&!Array.isArray(raw)?raw:{}"));
  const tickStart=runtime.indexOf("function soilTick(block)");
  const tickEnd=runtime.indexOf("function evaluateCropNearbyRequirements",tickStart);
  const tick=runtime.slice(tickStart,tickEnd);
@@ -466,7 +467,7 @@ test("soil updates recover pending crop journals before reading or writing soil"
  assert.ok(helper.includes('crop.permutation.getState("tfc:part")==="upper"'));
  assert.ok(helper.includes("readCropTickJournal(key)"));
  assert.ok(helper.includes("applyCropTickJournal(crop,pendingResult.journal)"));
- assert.ok(soilTick.indexOf("recoverPendingCropJournalAboveSoil(block)")<soilTick.indexOf("readSoil(block)"));
+ assert.ok(soilTick.indexOf("recoverPendingCropJournalAboveSoil(block)")<soilTick.indexOf("readSoil(block,rawSoilState)"));
  assert.ok(soilTick.includes("if(!recoverPendingCropJournalAboveSoil(block))return"));
 });
 
@@ -546,7 +547,7 @@ test("failed harvest reports incomplete persistent-state rollback",()=>{
  const start=runtime.indexOf("async function cropInteractUnlocked");
  const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
  const section=runtime.slice(start,end);
- assert.equal((section.match(/if\(!restored\)console\.warn\("\[TFC-Bedrook\] crop harvest rollback incomplete:/g)||[]).length,1);
+ assert.equal((section.match(/if\(!restored\)console\.warn\("\[TFC-Bedrook\] crop harvest rollback incomplete:/g)||[]).length,2);
  assert.equal((section.match(/収穫物を渡せず、作物データの復旧にも失敗しました/g)||[]).length,1);
 });
 
@@ -761,7 +762,7 @@ test("planting, crop inspection, and crop ticks use the shared nearby-requiremen
 test("agriculture tick profiling samples one in 64 callbacks without changing tick handlers",()=>{
  assert.match(runtime,/let agricultureTickSampleCounter=0;/);
  assert.match(runtime,/agricultureTickSampleCounter%64!==0/);
- assert.match(runtime,/recordRuntimeTask\(name+"-sample-1-of-64",startedAt,failed\)/);
+ assert.match(runtime,/recordRuntimeTask\(name\+"-sample-1-of-64",startedAt,failed\)/);
  assert.match(runtime,/onTick:a=>runSampledAgricultureTick\("soil-hydration-tick",\(\)=>soilTick\(a\.block\)\)/);
  assert.match(runtime,/onTick:a=>runSampledAgricultureTick\("crop-growth-tick",\(\)=>cropTick\(a\.block\)\)/);
 });
