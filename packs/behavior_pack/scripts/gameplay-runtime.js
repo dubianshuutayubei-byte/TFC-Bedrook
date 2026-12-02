@@ -2519,6 +2519,9 @@ function growFruitTreeStructure(block,treeId){
  const positions=[...logPositions.slice(1).map(p=>({...p,type:logId})),...leafPositions.map(p=>({...p,type:leafId}))];
  const snapshots=[];
  try{
+  const saplingBlock=dimension.getBlock({x:base.x,y:base.y,z:base.z});
+  if(!saplingBlock)return false;
+  snapshots.push({x:base.x,y:base.y,z:base.z,typeId:saplingBlock.typeId});
   for(const p of positions){
    const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});
    if(!target||(!target.isAir&&!target.isLiquid))return false;
