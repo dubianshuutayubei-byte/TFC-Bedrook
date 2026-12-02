@@ -188,7 +188,7 @@ test("official full-nutrition achievement unlocks only after all five nutrition 
   const end = runtime.indexOf("function tickFoodContainerFreshness", start);
   const section = runtime.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.ok(section.includes('["grain","fruit","vegetables","protein","dairy"].every(category=>Number(nutrition[category]??0)>=100)'));
+  assert.ok(section.includes('["grain","fruit","vegetables","protein","dairy"].every(category=>Number(nutritionTotals[category]??0)>=100)'));
   assert.ok(section.indexOf("p.setDynamicProperty(STATE_KEY") < section.indexOf('recordAchievement(p,"world.full_nutrition")'));
   assert.ok(catalog.includes('"id":"world.full_nutrition"'));
 });
