@@ -27,6 +27,9 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes('registerCustomComponent("tfc:fruit_plant"'));
   assert.ok(runtime.includes("function fruitPlantTick(block,params={})"));
   assert.ok(runtime.includes("function fruitPlantInteract(player,block,params={})"));
+  assert.ok(runtime.includes("function fruitPlantClimate(block,plantId)"));
+  assert.ok(runtime.includes("evaluateFruitPlantClimate(plantId,{temperatureC,hydration})"));
+  assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable})"));
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay())"));
   assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),1)"));
   assert.ok(runtime.includes("give(player,profile.product,1)"));
