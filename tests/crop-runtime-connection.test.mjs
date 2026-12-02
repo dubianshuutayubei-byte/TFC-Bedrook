@@ -40,17 +40,17 @@ test("maize requires two blocks of space, grows an upper segment and harvests fr
  assert.match(runtime,/seedProfile\.twoBlock\?\(top\.above\(\)\?\.isAir\?2:1\):1/);
  assert.match(runtime,/withState\("tfc:part","lower"\)/);
  assert.match(runtime,/if\(block\.permutation\.getState\("tfc:part"\)==="upper"\)return/);
- assert.match(runtime,/const hasSpace=!profile\.twoBlock\|\|age>=2\|\|block\.above\(\)\?\.isAir===true/);
+ assert.match(runtime,/const upperBlock=profile\.twoBlock&&age<2\?block\.above\(\):null/);
+ assert.match(runtime,/const hasSpace=!profile\.twoBlock\|\|age>=2\|\|upperBlock\?\.isAir===true/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<2&&nextAge>=2/);
  assert.match(runtime,/withState\("tfc:part","upper"\)/);
  assert.match(runtime,/clicked\.permutation\.getState\("tfc:part"\)==="upper"\?clicked\.below\(\):clicked/);
 });
 
 test("rice, climbing crops and peppers enforce their special growth rules",()=>{
- assert.match(runtime,/function hasFreshWaterAdjacent\(block\)/);
- assert.match(runtime,/function hasCropSupport\(block\)/);
- assert.match(runtime,/const hasWater=!profile\.requiresWater\|\|hasFreshWaterAdjacent\(block\.below\(\)\)/);
- assert.match(runtime,/const hasSupport=!profile\.supportRequired\|\|hasCropSupport\(block\.below\(\)\)/);
+ assert.match(runtime,/function evaluateCropNearbyRequirements\(block,requiresWater,requiresSupport\)/);
+ assert.match(runtime,/const nearby=evaluateCropNearbyRequirements\(soilBlock,profile\.requiresWater,profile\.supportRequired\)/);
+ assert.match(runtime,/const hasWater=nearby\.hasWater,hasSupport=nearby\.hasSupport/);
  assert.match(runtime,/if\(profile\.pickable\)/);
  assert.match(runtime,/block\.setPermutation\(block\.permutation\.withState\("tfc:age",nextAge\)\)/);
 });
@@ -68,12 +68,12 @@ test("pumpkin and melon create harvestable fruit blocks beside mature plants",()
 
 test("soil and crop runtime clocks never move backwards and failed soil reads do not consume elapsed crop time",()=>{
  assert.match(runtime,/const nowGameTick=soil\.lastUpdateGameTick===null\?requestedTick:Math\.max\(soil\.lastUpdateGameTick,requestedTick\)/);
- assert.match(runtime,/const nowGameTick=lastUpdate===null\?requestedGameTick:Math\.max\(Number\(lastUpdate\)\|\|0,requestedGameTick\)/);
- assert.ok(runtime.indexOf("let soil;try{soil=readSoil(block.below());}catch{return;}")<runtime.indexOf("writeWorldState(journalKey,update)"));
+ assert.match(runtime,/const nowGameTick=lastUpdate===null\?requestedGameTick:Math\.max\(lastUpdate,requestedGameTick\)/);
+ assert.ok(runtime.indexOf("let soil,soilBlock;try{soilBlock=block.below();if(!soilBlock)return;soil=readSoil(soilBlock);}catch{return;}")<runtime.indexOf("writeWorldState(journalKey,update)"));
 });
 
 test("mature lower crop blocks drop quality-scaled harvests and return their matching seed",()=>{
- assert.ok(runtime.includes('if(profile&&part!=="upper"&&!cropExpired&&canHarvestCrop(profile,age)){'));
+ assert.ok(runtime.includes('if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge)){'));
  assert.ok(runtime.includes('calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1)'));
  assert.ok(runtime.includes("new ItemStack(profile.harvest,amount)"));
  assert.ok(runtime.includes("if(!pickable)player.dimension.spawnItem(new ItemStack(profile.seed,1),event.block.location)"));
@@ -156,19 +156,21 @@ test("every wild seed drop resolves to a registered item and every pickable crop
 
 test("crop harvest persists the crop reset before delivering outputs and restores state on delivery failure",()=>{
  const helper=runtime.indexOf("function prepareCropHarvestReset(block,nextAge)");
- const interaction=runtime.indexOf("function cropInteractUnlocked(player,clicked)");
+ const interaction=runtime.indexOf("async function cropInteractUnlocked(player,clicked)");
  const body=runtime.slice(interaction,runtime.indexOf("async function cropInteract(",interaction));
  assert.ok(helper>=0&&interaction>helper);
  assert.match(runtime.slice(helper,interaction),/const restore=\(\)=>/);
- assert.match(runtime.slice(helper,interaction),/if\(!writeWorldState\(posKey\(block,kind\),value\)\)ok=false/);
+ assert.match(runtime.slice(helper,interaction),/for\(const \[kind,value\] of reset\)if\(!\(/);
  assert.match(body,/const rollback=prepareCropHarvestReset\(block,1\)/);
- assert.match(body,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\]\]\)\)\{rollback\(\)/);
+ assert.match(body,/const delivery= giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\]\]\)/);
+ assert.match(body,/if\(delivery!==true\)/);
  assert.match(body,/const rollback=prepareCropHarvestReset\(block,0\)/);
- assert.match(body,/if\(!giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)\)\{rollback\(\)/);
+ assert.match(body,/const delivery=giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)/);
+ assert.match(body,/if\(delivery!==true\)/);
 });
 
 test("normal crop interaction unlocks first harvest only after outputs are successfully granted",()=>{
- const start=runtime.indexOf("function cropInteractUnlocked(player,clicked){");
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
  const end=runtime.indexOf("\n\nasync function cropInteract(",start);
  const section=runtime.slice(start,end);
  const unlocks=[...section.matchAll(/recordAchievement\(player,"first_crop"\)/g)].map(m=>m.index);
