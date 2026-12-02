@@ -44,7 +44,8 @@
       "tfc:fruit_plant": {
         "plantId": "olive"
       },
-      "minecraft:display_name": "tile.tfc:plant/olive_leaves.name"
+      "minecraft:display_name": "tile.tfc:plant/olive_leaves.name",
+      "minecraft:collision_box": false
     }
   }
 }
