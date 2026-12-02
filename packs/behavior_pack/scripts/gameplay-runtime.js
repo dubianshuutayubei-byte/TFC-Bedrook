@@ -2497,6 +2497,33 @@ function fruitTreeSaplingBreak(block){
   block.dimension.spawnItem(new ItemStack(block.typeId,1),{x:block.location.x+0.5,y:block.location.y+0.5,z:block.location.z+0.5});
  }catch(error){console.warn("[TFC-Bedrook] fruit tree sapling drop failed:",block.typeId,error);}
 }
+const FRUIT_TREE_WOOD=Object.freeze({
+ cherry:["minecraft:cherry_log","minecraft:cherry_leaves"],
+ green_apple:["minecraft:oak_log","minecraft:oak_leaves"],
+ lemon:["minecraft:jungle_log","minecraft:jungle_leaves"],
+ olive:["minecraft:acacia_log","minecraft:acacia_leaves"],
+ orange:["minecraft:jungle_log","minecraft:jungle_leaves"],
+ peach:["minecraft:birch_log","minecraft:birch_leaves"],
+ plum:["minecraft:dark_oak_log","minecraft:dark_oak_leaves"],
+ red_apple:["minecraft:oak_log","minecraft:oak_leaves"]
+});
+function growFruitTreeStructure(block,treeId){
+ const wood=FRUIT_TREE_WOOD[treeId];if(!wood)return false;
+ const [logId,leafId]=wood;const base=block.location;const dimension=block.dimension;
+ const logPositions=[{x:0,y:0,z:0},{x:0,y:1,z:0},{x:0,y:2,z:0},{x:0,y:3,z:0}];
+ const leafPositions=[];
+ for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+  if(dx!==0||dz!==0)leafPositions.push({x:dx,y:3,z:dz});
+  if(Math.abs(dx)+Math.abs(dz)<=2)leafPositions.push({x:dx,y:4,z:dz});
+ }
+ const positions=[...logPositions.slice(1).map(p=>({...p,type:logId})),...leafPositions.map(p=>({...p,type:leafId}))];
+ try{
+  for(const p of positions){const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});if(!target||(!target.isAir&&!target.isLiquid))return false;}
+  for(const p of logPositions){dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z}).setType(logId);}
+  for(const p of leafPositions){const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});if(target?.isAir||target?.isLiquid)target.setType(leafId);}
+  return true;
+ }catch(error){console.warn("[TFC-Bedrook] fruit tree structure growth deferred:",treeId,error);return false;}
+}
 function fruitTreeSaplingTick(block,params={}){
  const treeId=String(params.treeId??"");
  const profile=FRUIT_PLANT_PROFILES[treeId];
@@ -2512,6 +2539,7 @@ function fruitTreeSaplingTick(block,params={}){
  if(!advanced.ok){console.warn("[TFC-Bedrook] fruit tree sapling update rejected:",key,advanced.reason);return;}
  state=advanced.state;
  if((raw===null||advanced.changed)&&!writeWorldState(key,state))return;
+ if(state.status==="mature"){if(growFruitTreeStructure(block,treeId))writeWorldState(key,null);return;}
  syncFruitTreeSaplingBlock(block,state);
 }
 function fruitTreeSaplingInteract(player,block,params={}){
@@ -2527,8 +2555,9 @@ function fruitTreeSaplingInteract(player,block,params={}){
  const advanced=advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){player.sendMessage("§e苗木の成長状態を更新できません。");return;}
  if((raw===null||advanced.changed)&&!writeWorldState(key,advanced.state)){player.sendMessage("§c苗木データの保存に失敗しました。");return;}
+ if(advanced.state.status==="mature"){if(growFruitTreeStructure(block,treeId)){writeWorldState(key,null);player.sendMessage("§a果樹が成熟し、樹木に成長しました。");return;}player.sendMessage("§e周囲に空間がないため、樹木化を保留しています。");return;}
  syncFruitTreeSaplingBlock(block,advanced.state);
- const labels={growing:"成長中",mature:"成長完了（樹木化処理は未実装）",dead:"枯死"};
+ const labels={growing:"成長中",mature:"成長完了",dead:"枯死"};
  player.sendMessage("§7"+(labels[advanced.state.status]??"状態不明")+"。累積成長日数: "+advanced.state.accumulatedGrowthDays+"/"+advanced.state.growthDays+"。");
  if(!climate.suitable)player.sendMessage("§7現在の気候は適合していません。気温 "+climate.temperatureC.toFixed(1)+"°C / 水分 "+Math.floor(climate.hydration)+"%。");
 }
