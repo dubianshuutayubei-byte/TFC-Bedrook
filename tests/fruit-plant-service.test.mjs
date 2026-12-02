@@ -152,3 +152,19 @@ test("fruit-tree sapling growth pauses through dormant months for every tree spe
   assert.equal(validateFruitTreeSaplingState(winter.state),true,treeId+" paused state");
  }
 });
+
+
+test("all eight fruit-tree species bear and can be harvested in their configured fruiting months",()=>{
+ for(const [treeId,profile] of Object.entries(FRUIT_PLANT_PROFILES).filter(([,entry])=>entry.kind==="fruit_tree")){
+  const fruitingMonth=profile.lifecycle.findIndex(stage=>stage==="fruiting");
+  assert.notEqual(fruitingMonth,-1,treeId+" fruiting month exists");
+  const ripe=createFruitPlantState(treeId,{day:fruitingMonth*8,fruitCount:1});
+  assert.equal(ripe.lifecycle,"fruiting",treeId+" seasonal fruiting");
+  const picked=harvestFruitPlant(ripe,fruitingMonth*8,1);
+  assert.equal(picked.ok,true,treeId+" harvest succeeds");
+  assert.equal(picked.harvested,1,treeId+" one fruit harvested");
+  assert.equal(picked.state.lifecycle,"healthy",treeId+" returns to healthy after harvest");
+  assert.equal(picked.state.fruitCount,0,treeId+" fruit removed");
+  assert.equal(validateFruitPlantState(picked.state),true,treeId+" post-harvest state");
+ }
+});
