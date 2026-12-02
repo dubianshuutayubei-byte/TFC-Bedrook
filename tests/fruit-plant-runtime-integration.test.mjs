@@ -78,3 +78,18 @@ test("breaking a fruit tree sapling drops its planting item", () => {
   assert.ok(runtime.includes('block.dimension.spawnItem(new ItemStack(block.typeId,1)'));
   assert.ok(runtime.includes('onBreak:a=>fruitTreeSaplingBreak(a.block)'));
 });
+
+test("spreading berry bushes reproduce naturally without exceeding their species height cap", () => {
+  assert.ok(runtime.includes("function trySpreadBerryBush(block,plantId,profile,state)"));
+  assert.ok(runtime.includes('profile?.kind!=="spreading_berry_bush"'));
+  assert.ok(runtime.includes("for(let y=1;y<profile.maxHeight;y++)"));
+  assert.ok(runtime.includes("if(height<profile.maxHeight)"));
+  assert.ok(runtime.includes("soilIds.includes(soil?.typeId)"));
+  assert.ok(runtime.includes("Math.random()>=0.04"));
+  assert.ok(runtime.includes('profile?.kind==="spreading_berry_bush"&&(state.lifecycle==="healthy"||state.lifecycle==="fruiting")'));
+  for (const [id, height] of [["blackberry",4],["raspberry",3],["blueberry",2],["elderberry",3]]) {
+    const profilePath = new URL("packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs", root);
+    const profileSource = readFileSync(profilePath, "utf8");
+    assert.match(profileSource, new RegExp('"'+id+'"\\s*:\\s*\\{[\\s\\S]*?"kind": "spreading_berry_bush"[\\s\\S]*?"maxHeight": '+height));
+  }
+});
