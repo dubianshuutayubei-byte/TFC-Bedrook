@@ -12,6 +12,7 @@ import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
+const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze(["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:plant/"+id+"_leaves"));
 
 import { recordRuntimeTask } from "./core/runtime-diagnostics.mjs";
 const CROP_NUTRIENT_DEMAND_TOTALS=Object.freeze(Object.fromEntries(
@@ -2407,6 +2408,7 @@ world.afterEvents.playerPlaceBlock.subscribe(event=>{
 world.afterEvents.playerBreakBlock.subscribe(event=>{
  const brokenId=event.brokenBlockPermutation?.type?.id,player=event.player;if(!player)return;
  if(TFC_PLANTABLE_FRUIT_BUSH_BLOCKS.includes(brokenId)){try{player.dimension.spawnItem(new ItemStack(brokenId,1),event.block.location);world.setDynamicProperty(posKey(event.block,"fruit_plant_state"),undefined);}catch(error){console.warn("[TFC-Bedrook] fruit bush break cleanup/drop failed:",brokenId,error);}}
+ if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(brokenId)){try{world.setDynamicProperty(posKey(event.block,"fruit_plant_state"),undefined);}catch(error){console.warn("[TFC-Bedrook] fruit tree leaf state cleanup failed:",brokenId,error);}}
  try{
   if(brokenId==="tfc:farmland"||brokenId==="minecraft:farmland"){
    const soilStateKey="tfc:soil:"+player.dimension.id+":"+Math.floor(event.block.location.x)+","+Math.floor(event.block.location.y)+","+Math.floor(event.block.location.z);
