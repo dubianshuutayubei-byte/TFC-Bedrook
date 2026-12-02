@@ -35,7 +35,7 @@ test("agriculture storage diagnostics counts every crop metadata prefix",()=>{
  ];
  const fake={getDynamicPropertyIds:()=>ids,getDynamicPropertyTotalByteCount:()=>4096};
  const result=getAgricultureStorageDiagnostics(fake);
- assert.deepEqual(result,{totalProperties:13,totalBytes:4096,soilProperties:2,cropProperties:10,cropJournals:1,cropBreakdown:{crop_progress:1,crop_quality:1,crop_yield_weight:1,crop_absorbed_nutrients:1,crop_expiry:1,crop_expired:1,crop_last_update:1,crop_update_journal:1,crop_spread_parent:1,crop_spread_used:1}});
+ assert.deepEqual(result,{totalProperties:13,totalBytes:4096,soilProperties:2,cropProperties:10,cropJournals:1,cropBreakdown:{crop_progress:1,crop_quality:1,crop_yield_weight:1,crop_absorbed_nutrients:1,crop_expiry:1,crop_expired:1,crop_last_update:1,crop_update_journal:1,crop_spread_parent:1,crop_spread_used:1},journalStats:null});
  const report=formatAgricultureStorageDiagnostics(fake);
  assert.match(report,/土壌=2件/);
  assert.match(report,/crop_progress=1/);
