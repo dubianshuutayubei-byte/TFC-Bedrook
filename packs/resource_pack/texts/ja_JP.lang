@@ -647,6 +647,8 @@ tile.tfc:plant/raspberry_bush.name=ラズベリーの茂み
 tile.tfc:plant/snowberry_bush.name=スノーベリーの茂み
 tile.tfc:plant/strawberry_bush.name=イチゴの茂み
 tile.tfc:plant/wintergreen_berry_bush.name=ウィンターグリーンベリーの茂み
+tile.tfc:plant/cranberry_bush.name=クランベリーの茂み
+tile.tfc:plant/banana_plant.name=バナナの株
 
 item.tfc:food/banana.name=バナナ
 item.tfc:food/blackberry.name=ブラックベリー
