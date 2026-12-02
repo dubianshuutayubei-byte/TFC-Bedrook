@@ -227,3 +227,21 @@ test("unsuitable habitat immediately suppresses fruiting even without a calendar
   assert.equal(suppressed.state.fruitCount, 0);
   assert.equal(validateFruitPlantState(suppressed.state), true);
 });
+
+test("harvested fruit plants require a regrowth interval before becoming harvestable again", () => {
+  const day = 64;
+  const ripe = createFruitPlantState("blueberry", { day, fruitCount: 4 });
+  const harvested = harvestFruitPlant(ripe, day, 1);
+  assert.equal(harvested.ok, true);
+  assert.equal(harvested.state.lifecycle, "healthy");
+  assert.equal(harvested.state.fruitCount, 0);
+  assert.equal(harvested.state.lastHarvestDay, day);
+  const sameDay = advanceFruitPlantState(harvested.state, day);
+  assert.equal(sameDay.state.fruitCount, 0);
+  const afterSevenDays = advanceFruitPlantState(harvested.state, day + 7);
+  assert.equal(afterSevenDays.state.fruitCount, 0);
+  assert.notEqual(afterSevenDays.state.lifecycle, "fruiting");
+  const afterNineDays = advanceFruitPlantState(harvested.state, day + 9);
+  assert.equal(afterNineDays.state.lifecycle, "fruiting");
+  assert.equal(afterNineDays.state.fruitCount, 1);
+});
