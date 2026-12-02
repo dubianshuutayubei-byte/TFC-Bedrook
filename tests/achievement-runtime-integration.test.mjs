@@ -111,7 +111,7 @@ test("official gemologist advancement requires all nine TFC gem ores", () => {
   const start = runtime.indexOf("const TFC_GEM_ORE_ITEMS=Object.freeze([");
   const end = runtime.indexOf("]);", start);
   const section = runtime.slice(start, end);
-  const ids = [...section.matchAll(/"tfc:ore\\/[a-z_]+"/g)].map((match) => match[0]);
+  const ids = [...section.matchAll(/"tfc:ore\/[a-z_]+"/g)].map((match) => match[0]);
   assert.equal(ids.length, 9);
   assert.equal(new Set(ids).size, 9);
   assert.ok(runtime.includes('{id:"world.gemologist",criteria:TFC_GEM_ORE_ITEMS}'));
@@ -124,7 +124,7 @@ test("official minerologist advancement requires all unique TFC mineral ores", (
   const start = runtime.indexOf("const TFC_ALL_MINERAL_ORE_ITEMS=Object.freeze([");
   const end = runtime.indexOf("]);", start);
   const section = runtime.slice(start, end);
-  const ids = [...section.matchAll(/"tfc:ore\\/[a-z_]+"/g)].map((match) => match[0]);
+  const ids = [...section.matchAll(/"tfc:ore\/[a-z_]+"/g)].map((match) => match[0]);
   assert.equal(ids.length, 16);
   assert.equal(new Set(ids).size, 16);
   assert.ok(runtime.includes('{id:"world.minerologist",criteria:TFC_ALL_MINERAL_ORE_ITEMS}'));
@@ -138,7 +138,7 @@ test("official nickel advancement requires all four garnierite grades", () => {
   const start = runtime.indexOf("const TFC_NICKEL_ORE_ITEMS=Object.freeze([");
   const end = runtime.indexOf("]);", start);
   const section = runtime.slice(start, end);
-  const ids = [...section.matchAll(/"tfc:ore\\/[a-z_]+"/g)].map((match) => match[0]);
+  const ids = [...section.matchAll(/"tfc:ore\/[a-z_]+"/g)].map((match) => match[0]);
   assert.equal(ids.length, 4);
   assert.equal(new Set(ids).size, 4);
   assert.ok(runtime.includes('{id:"world.nickel",criteria:TFC_NICKEL_ORE_ITEMS}'));
@@ -148,7 +148,7 @@ test("official iron advancement requires hematite, limonite and magnetite nugget
   const start = runtime.indexOf("const TFC_IRON_ORE_PIECES=Object.freeze([");
   const end = runtime.indexOf("]);", start);
   const section = runtime.slice(start, end);
-  const ids = [...section.matchAll(/"tfc:ore\\/[a-z_]+"/g)].map((match) => match[0]);
+  const ids = [...section.matchAll(/"tfc:ore\/[a-z_]+"/g)].map((match) => match[0]);
   assert.equal(ids.length, 3);
   assert.equal(new Set(ids).size, 3);
   assert.ok(runtime.includes('{id:"world.iron",criteria:TFC_IRON_ORE_PIECES}'));
