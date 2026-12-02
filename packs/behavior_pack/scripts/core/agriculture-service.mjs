@@ -189,7 +189,9 @@ export function advanceCropNutrientCycle(soilInput, profileInput = {}, elapsedHo
   for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
     const capacity = Math.max(0, finiteOr(demand[nutrient], 0));
     const already = Math.min(capacity, Math.max(0, finiteOr(absorbedState[nutrient], 0)));
-    const need = Math.min(Math.max(0, capacity - already), capacity * hours / 288);
+    // Nutrient uptake occurs during active crop growth, not passive calendar time.
+    // Dormant or climate-blocked crops must not drain soil reserves.
+    const need = growth > 0 ? Math.min(Math.max(0, capacity - already), capacity * hours / 288) : 0;
     const stock = soil[nutrient];
     const taken = Math.min(stock, need);
     soil[nutrient] = clamp(stock - taken, 0, 100);
