@@ -2527,7 +2527,14 @@ function trySpreadBerryBush(block,plantId,profile,state){
  const soilIds=["tfc:farmland","minecraft:farmland","minecraft:dirt","minecraft:grass_block","minecraft:coarse_dirt","minecraft:podzol","minecraft:moss_block"];
  let height=1;
  try{
-  for(let y=1;y<profile.maxHeight;y++){const above=block.dimension.getBlock({x:block.location.x,y:block.location.y+y,z:block.location.z});if(above?.typeId!==bushId)break;height++;}
+  for(let y=1;y<profile.maxHeight;y++){
+   const above=block.dimension.getBlock({x:block.location.x,y:block.location.y+y,z:block.location.z});
+   if(above?.typeId!==bushId)break;height++;
+  }
+  for(let y=1;y<profile.maxHeight&&height<profile.maxHeight;y++){
+   const below=block.dimension.getBlock({x:block.location.x,y:block.location.y-y,z:block.location.z});
+   if(below?.typeId!==bushId)break;height++;
+  }
  }catch{return false;}
  const candidates=[];
  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
