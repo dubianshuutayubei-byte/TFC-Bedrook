@@ -24,3 +24,39 @@ test("missing climate data never defaults to suitable", () => {
   assert.equal(evaluateFruitPlantClimate("unknown", { temperatureC: 10, hydration: 50 }).suitable, false);
   assert.equal(evaluateFruitPlantClimate("cherry", { temperatureC: NaN, hydration: 50 }).suitable, false);
 });
+
+test("every fruit plant accepts inclusive official climate boundaries", () => {
+  for (const [plantId, profile] of Object.entries(FRUIT_PLANT_CLIMATE_PROFILES)) {
+    const atMinimum = evaluateFruitPlantClimate(plantId, {
+      temperatureC: profile.minTemperatureC,
+      hydration: profile.minHydration
+    });
+    assert.equal(atMinimum.suitable, true, plantId + " minimum boundary");
+    const atMaximumTemperature = evaluateFruitPlantClimate(plantId, {
+      temperatureC: profile.maxTemperatureC,
+      hydration: profile.minHydration
+    });
+    assert.equal(atMaximumTemperature.suitable, true, plantId + " maximum temperature boundary");
+    if (profile.maxHydration !== undefined) {
+      assert.equal(evaluateFruitPlantClimate(plantId, {
+        temperatureC: profile.minTemperatureC,
+        hydration: profile.maxHydration
+      }).suitable, true, plantId + " maximum hydration boundary");
+    }
+  }
+});
+
+test("fruit plant climate rejects hydration outside the physical 0..100 scale", () => {
+  for (const plantId of Object.keys(FRUIT_PLANT_CLIMATE_PROFILES)) {
+    assert.deepEqual(
+      evaluateFruitPlantClimate(plantId, { temperatureC: 10, hydration: -0.01 }),
+      { suitable: false, reasons: ["invalid_hydration"] },
+      plantId + " negative hydration"
+    );
+    assert.deepEqual(
+      evaluateFruitPlantClimate(plantId, { temperatureC: 10, hydration: 100.01 }),
+      { suitable: false, reasons: ["invalid_hydration"] },
+      plantId + " hydration above 100"
+    );
+  }
+});
