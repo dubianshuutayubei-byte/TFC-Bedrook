@@ -9,7 +9,7 @@ import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "
 import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
-import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant } from "./core/fruit-plant-service.mjs";
+import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush"));
 
@@ -2472,6 +2472,45 @@ function fruitPlantClimate(block,plantId){
  }catch{}
  return{...evaluateFruitPlantClimate(plantId,{temperatureC,hydration}),temperatureC,hydration,biomeId};
 }
+function syncFruitTreeSaplingBlock(block,state){
+ try{block.setPermutation(block.permutation.withState("tfc:sapling_status",state.status));return true;}
+ catch(error){console.warn("[TFC-Bedrook] fruit tree sapling block-state sync deferred:",block.typeId,error);return false;}
+}
+function fruitTreeSaplingTick(block,params={}){
+ const treeId=String(params.treeId??"");
+ const profile=FRUIT_PLANT_PROFILES[treeId];
+ if(!profile||profile.kind!=="fruit_tree")return;
+ const climate=fruitPlantClimate(block,treeId);
+ const key=posKey(block,"fruit_tree_sapling_state");
+ const raw=readWorldState(key,null);
+ let state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()}):raw;
+ if(!validateFruitTreeSaplingState(state)||state.treeId!==treeId){
+  console.warn("[TFC-Bedrook] fruit tree sapling state invalid:",key);return;
+ }
+ const advanced=advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable});
+ if(!advanced.ok){console.warn("[TFC-Bedrook] fruit tree sapling update rejected:",key,advanced.reason);return;}
+ state=advanced.state;
+ if((raw===null||advanced.changed)&&!writeWorldState(key,state))return;
+ syncFruitTreeSaplingBlock(block,state);
+}
+function fruitTreeSaplingInteract(player,block,params={}){
+ if(!player||player.typeId!=="minecraft:player")return;
+ const treeId=String(params.treeId??"");
+ const profile=FRUIT_PLANT_PROFILES[treeId];
+ if(!profile||profile.kind!=="fruit_tree")return;
+ const climate=fruitPlantClimate(block,treeId);
+ const key=posKey(block,"fruit_tree_sapling_state");
+ const raw=readWorldState(key,null);
+ const state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()}):raw;
+ if(!validateFruitTreeSaplingState(state)||state.treeId!==treeId){player.sendMessage("§c果樹苗木のデータが不正です。");return;}
+ const advanced=advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable});
+ if(!advanced.ok){player.sendMessage("§e苗木の成長状態を更新できません。");return;}
+ if((raw===null||advanced.changed)&&!writeWorldState(key,advanced.state)){player.sendMessage("§c苗木データの保存に失敗しました。");return;}
+ syncFruitTreeSaplingBlock(block,advanced.state);
+ const labels={growing:"成長中",mature:"成長完了（樹木化処理は未実装）",dead:"枯死"};
+ player.sendMessage("§7"+(labels[advanced.state.status]??"状態不明")+"。累積成長日数: "+advanced.state.accumulatedGrowthDays+"/"+advanced.state.growthDays+"。");
+ if(!climate.suitable)player.sendMessage("§7現在の気候は適合していません。気温 "+climate.temperatureC.toFixed(1)+"°C / 水分 "+Math.floor(climate.hydration)+"%。");
+}
 function fruitPlantTick(block,params={}){
  const plantId=String(params.plantId??"");
  if(!FRUIT_PLANT_PROFILES[plantId])return;
@@ -2527,6 +2566,7 @@ function fruitPlantInteract(player,block,params={}){
 }
 
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
+event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
 event.blockComponentRegistry.registerCustomComponent("tfc:composter_tick",{onTick:a=>composterTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:barrel_interaction",{onPlayerInteract:a=>{if(a.player)void barrelInteract(a.player,a.block);},onBreak:a=>dropBarrelContents(a.block)});
