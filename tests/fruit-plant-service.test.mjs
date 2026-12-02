@@ -204,3 +204,15 @@ test("fruit plant validator rejects fruit counts inconsistent with seasonal life
   assert.equal(validateFruitPlantState({ ...healthy, fruitCount: 1 }), false);
   assert.equal(validateFruitPlantState({ ...ripe, fruitCount: 65 }), false);
 });
+
+test("fruit plant climate and lifecycle profiles cover the exact same species", async () => {
+  const { FRUIT_PLANT_CLIMATE_PROFILES } = await import("../packs/behavior_pack/scripts/core/fruit-plant-climate-profiles.mjs");
+  assert.deepEqual(
+    Object.keys(FRUIT_PLANT_CLIMATE_PROFILES).sort(),
+    Object.keys(FRUIT_PLANT_PROFILES).sort()
+  );
+  for (const [plantId, profile] of Object.entries(FRUIT_PLANT_PROFILES)) {
+    assert.equal(profile.lifecycle.length, 12, plantId + " twelve-month lifecycle");
+    assert.ok(FRUIT_PLANT_CLIMATE_PROFILES[plantId], plantId + " climate profile");
+  }
+});
