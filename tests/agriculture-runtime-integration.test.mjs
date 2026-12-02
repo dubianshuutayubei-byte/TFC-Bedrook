@@ -437,7 +437,7 @@ test("soil tick reuses its persisted state snapshot instead of reading the same 
  const reader=runtime.slice(start,end);
  assert.ok(reader.includes("const saved=savedInput??readWorldState(soilKey(block),{})"));
  const tickStart=runtime.indexOf("function soilTick(block)");
- const tickEnd=runtime.indexOf("function hasFreshWaterAdjacent",tickStart);
+ const tickEnd=runtime.indexOf("function evaluateCropNearbyRequirements",tickStart);
  const tick=runtime.slice(tickStart,tickEnd);
  assert.equal((tick.match(/readWorldState\(soilKey\(block\),\{\}\)/g)||[]).length,1);
  assert.ok(tick.includes("readSoil(block,rawSoilState)"));
@@ -445,7 +445,7 @@ test("soil tick reuses its persisted state snapshot instead of reading the same 
 
 test("soil tick skips duplicate callbacks with no elapsed game time",()=>{
  const start=runtime.indexOf("function soilTick(block){");
- const end=runtime.indexOf("function hasFreshWaterAdjacent(block)",start);
+ const end=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport)",start);
  const section=runtime.slice(start,end);
  const guard=section.indexOf("if(elapsedHours<=0)return");
  const scan=section.indexOf("let nearbyWater=false");
