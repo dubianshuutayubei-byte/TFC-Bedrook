@@ -72,3 +72,9 @@ test("fruit tree sapling runtime clears saved growth when the block is broken", 
   assert.ok(runtime.includes('onBreak:a=>fruitTreeSaplingBreak(a.block)'));
   assert.ok(runtime.includes('if(block.permutation.getState("tfc:sapling_status")===state.status)return true;'));
 });
+
+
+test("breaking a fruit tree sapling drops its planting item", () => {
+  assert.ok(runtime.includes('block.dimension.spawnItem(new ItemStack(block.typeId,1)'));
+  assert.ok(runtime.includes('onBreak:a=>fruitTreeSaplingBreak(a.block)'));
+});
