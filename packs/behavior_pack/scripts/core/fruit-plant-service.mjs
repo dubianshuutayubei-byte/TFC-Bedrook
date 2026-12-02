@@ -1,40 +1,57 @@
 import { FRUIT_PLANT_PROFILES, getFruitPlantLifecycle } from "./fruit-plant-profiles.mjs";
 
+const LIFECYCLE_ORDER = Object.freeze(["dormant", "healthy", "flowering", "fruiting"]);
+const MAX_FRUIT_COUNT = 64;
+const clampCount = value => Number.isFinite(Number(value)) ? Math.max(0, Math.min(MAX_FRUIT_COUNT, Math.floor(Number(value)))) : 0;
+
+function lifecycleStep(current, expected) {
+  if (expected === "dormant") return "dormant";
+  const currentIndex = LIFECYCLE_ORDER.indexOf(current);
+  const expectedIndex = LIFECYCLE_ORDER.indexOf(expected);
+  if (currentIndex < 0 || expectedIndex < 0) return null;
+  if (currentIndex === expectedIndex) return current;
+  return LIFECYCLE_ORDER[currentIndex + Math.sign(expectedIndex - currentIndex)];
+}
+
 export function createFruitPlantState(plantId, { day = 0, fruitCount = 0, lastProcessedDay = day } = {}) {
-  const profile = FRUIT_PLANT_PROFILES[String(plantId ?? "")];
-  if (!profile) return null;
+  const id = String(plantId ?? "");
+  if (!FRUIT_PLANT_PROFILES[id]) return null;
   const safeDay = Number.isFinite(Number(day)) ? Math.max(0, Math.floor(Number(day))) : 0;
-  const safeCount = Number.isFinite(Number(fruitCount)) ? Math.max(0, Math.min(64, Math.floor(Number(fruitCount)))) : 0;
+  const lifecycle = getFruitPlantLifecycle(id, Math.floor((safeDay % 96) / 8));
+  const safeCount = clampCount(fruitCount);
   return {
-    version: 1,
-    plantId: String(plantId),
-    lifecycle: getFruitPlantLifecycle(plantId, Math.floor((safeDay % 96) / 8)),
-    fruitCount: getFruitPlantLifecycle(plantId, Math.floor((safeDay % 96) / 8)) === "fruiting" ? Math.max(1, safeCount) : safeCount,
+    version: 2,
+    plantId: id,
+    lifecycle,
+    fruitCount: lifecycle === "fruiting" ? Math.max(1, safeCount) : 0,
     lastProcessedDay: Number.isFinite(Number(lastProcessedDay)) ? Math.max(0, Math.floor(Number(lastProcessedDay))) : safeDay,
     lastHarvestDay: -1
   };
 }
 
-export function advanceFruitPlantState(state, currentDay) {
-  if (!state || state.version !== 1 || !FRUIT_PLANT_PROFILES[state.plantId]) return { ok: false, state, reason: "invalid_state" };
+export function advanceFruitPlantState(state, currentDay, { climateSuitable = true } = {}) {
+  if (!state || ![1, 2].includes(state.version) || !FRUIT_PLANT_PROFILES[state.plantId]) return { ok: false, state, reason: "invalid_state" };
   const day = Number(currentDay);
   if (!Number.isFinite(day) || day < 0) return { ok: false, state, reason: "invalid_day" };
   const wholeDay = Math.floor(day);
   if (wholeDay < state.lastProcessedDay) return { ok: false, state, reason: "time_reversed" };
   const month = Math.floor((wholeDay % 96) / 8);
-  const lifecycle = getFruitPlantLifecycle(state.plantId, month);
+  const expected = getFruitPlantLifecycle(state.plantId, month);
+  if (!expected) return { ok: false, state, reason: "invalid_lifecycle" };
+  const previousLifecycle = state.lifecycle;
+  const lifecycle = climateSuitable ? lifecycleStep(previousLifecycle, expected) : "dormant";
   if (!lifecycle) return { ok: false, state, reason: "invalid_lifecycle" };
-  const enteredFruiting = lifecycle === "fruiting" && state.lifecycle !== "fruiting";
-  const fruitCount = enteredFruiting ? Math.min(64, Math.max(1, state.fruitCount)) : lifecycle === "dormant" ? 0 : state.fruitCount;
+  const enteredFruiting = lifecycle === "fruiting" && previousLifecycle !== "fruiting";
+  const fruitCount = lifecycle === "dormant" ? 0 : enteredFruiting ? Math.max(1, clampCount(state.fruitCount)) : clampCount(state.fruitCount);
   return {
     ok: true,
-    changed: lifecycle !== state.lifecycle || wholeDay !== state.lastProcessedDay || fruitCount !== state.fruitCount,
-    state: { ...state, lifecycle, fruitCount, lastProcessedDay: wholeDay }
+    changed: lifecycle !== previousLifecycle || wholeDay !== state.lastProcessedDay || fruitCount !== state.fruitCount,
+    state: { ...state, version: 2, lifecycle, fruitCount, lastProcessedDay: wholeDay }
   };
 }
 
 export function harvestFruitPlant(state, currentDay, amount = 1) {
-  if (!state || state.version !== 1 || !FRUIT_PLANT_PROFILES[state.plantId]) return { ok: false, state, reason: "invalid_state" };
+  if (!state || ![1, 2].includes(state.version) || !FRUIT_PLANT_PROFILES[state.plantId]) return { ok: false, state, reason: "invalid_state" };
   const day = Number(currentDay);
   const count = Number(amount);
   if (!Number.isFinite(day) || day < 0 || !Number.isInteger(count) || count < 1) return { ok: false, state, reason: "invalid_amount_or_day" };
@@ -44,13 +61,14 @@ export function harvestFruitPlant(state, currentDay, amount = 1) {
   return {
     ok: true,
     harvested: count,
-    state: { ...advanced.state, fruitCount: advanced.state.fruitCount - count, lastHarvestDay: Math.floor(day) }
+    state: { ...advanced.state, lifecycle: "healthy", fruitCount: 0, lastHarvestDay: Math.floor(day) }
   };
 }
 
 export function validateFruitPlantState(state) {
-  if (!state || state.version !== 1 || !FRUIT_PLANT_PROFILES[state.plantId]) return false;
-  return ["dormant","healthy","flowering","fruiting"].includes(state.lifecycle)
-    && Number.isInteger(state.fruitCount) && state.fruitCount >= 0 && state.fruitCount <= 64
-    && Number.isInteger(state.lastProcessedDay) && state.lastProcessedDay >= 0;
+  if (!state || ![1, 2].includes(state.version) || !FRUIT_PLANT_PROFILES[state.plantId]) return false;
+  return LIFECYCLE_ORDER.includes(state.lifecycle)
+    && Number.isInteger(state.fruitCount) && state.fruitCount >= 0 && state.fruitCount <= MAX_FRUIT_COUNT
+    && Number.isInteger(state.lastProcessedDay) && state.lastProcessedDay >= 0
+    && (state.lastHarvestDay === undefined || Number.isInteger(state.lastHarvestDay) && state.lastHarvestDay >= -1);
 }
