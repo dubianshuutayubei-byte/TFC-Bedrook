@@ -508,3 +508,24 @@ test("crop lifecycle clamps mature elapsed time to the current update interval",
  assert.equal(advanceCropLifecycle(0,24,{growing:true,matureElapsedHours:100}).expiryDelta,24/576);
  assert.equal(advanceCropLifecycle(0,24,{growing:true,matureElapsedHours:-5}).expiryDelta,0);
 });
+
+test("all crop profiles define valid climate, seed, harvest, and planting requirements", () => {
+ const nutrientKeys = new Set(["nitrogen", "phosphorus", "potassium"]);
+ for (const [cropId, profile] of Object.entries(CROP_PROFILES)) {
+  assert.ok(Number.isFinite(profile.minTemperatureC), cropId + " minimum temperature");
+  assert.ok(Number.isFinite(profile.maxTemperatureC), cropId + " maximum temperature");
+  assert.ok(profile.minTemperatureC <= profile.maxTemperatureC, cropId + " temperature range");
+  assert.ok(Number.isFinite(profile.minHydration), cropId + " minimum hydration");
+  assert.ok(Number.isFinite(profile.maxHydration), cropId + " maximum hydration");
+  assert.ok(profile.minHydration >= 0 && profile.maxHydration <= 100 && profile.minHydration <= profile.maxHydration, cropId + " hydration range");
+  assert.match(profile.seed, /^tfc:[a-z0-9_]+$/, cropId + " seed item identifier");
+  assert.match(profile.harvest, /^tfc:[a-z0-9_]+$/, cropId + " harvest item identifier");
+  assert.equal(typeof profile.twoBlock === "undefined" || typeof profile.twoBlock === "boolean", true, cropId + " twoBlock flag");
+  assert.equal(typeof profile.requiresWater === "undefined" || typeof profile.requiresWater === "boolean", true, cropId + " water flag");
+  assert.equal(typeof profile.supportRequired === "undefined" || typeof profile.supportRequired === "boolean", true, cropId + " support flag");
+  assert.equal(typeof profile.spreading === "undefined" || typeof profile.spreading === "boolean", true, cropId + " spreading flag");
+  if (profile.fruitBlock !== undefined) assert.match(profile.fruitBlock, /^tfc:[a-z0-9_]+$/, cropId + " fruit block identifier");
+  for (const nutrient of Object.keys(profile.nutrientDemand ?? {})) assert.ok(nutrientKeys.has(nutrient), cropId + " demand nutrient " + nutrient);
+  for (const nutrient of Object.keys(profile.nutrientEffects ?? {})) assert.ok(nutrientKeys.has(nutrient), cropId + " effect nutrient " + nutrient);
+ }
+});
