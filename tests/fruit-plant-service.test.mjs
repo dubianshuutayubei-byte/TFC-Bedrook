@@ -245,3 +245,14 @@ test("harvested fruit plants require a regrowth interval before becoming harvest
   assert.equal(afterNextYear.state.lifecycle, "fruiting");
   assert.equal(afterNextYear.state.fruitCount, 1);
 });
+
+test("a harvested plant cannot be harvested repeatedly in the same fruiting season", () => {
+  const day = 64;
+  const ripe = createFruitPlantState("blueberry", { day, fruitCount: 4 });
+  const first = harvestFruitPlant(ripe, day, 1);
+  assert.equal(first.ok, true);
+  const second = harvestFruitPlant(first.state, day, 1);
+  assert.equal(second.ok, false);
+  assert.equal(second.reason, "not_ripe");
+  assert.equal(second.state.fruitCount, 0);
+});
