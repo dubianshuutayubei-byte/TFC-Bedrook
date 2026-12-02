@@ -2473,8 +2473,15 @@ function fruitPlantClimate(block,plantId){
  return{...evaluateFruitPlantClimate(plantId,{temperatureC,hydration}),temperatureC,hydration,biomeId};
 }
 function syncFruitTreeSaplingBlock(block,state){
- try{block.setPermutation(block.permutation.withState("tfc:sapling_status",state.status));return true;}
- catch(error){console.warn("[TFC-Bedrook] fruit tree sapling block-state sync deferred:",block.typeId,error);return false;}
+ try{
+  if(block.permutation.getState("tfc:sapling_status")===state.status)return true;
+  block.setPermutation(block.permutation.withState("tfc:sapling_status",state.status));
+  return true;
+ }catch(error){console.warn("[TFC-Bedrook] fruit tree sapling block-state sync deferred:",block.typeId,error);return false;}
+}
+function fruitTreeSaplingBreak(block){
+ const key=posKey(block,"fruit_tree_sapling_state");
+ writeWorldState(key,null);
 }
 function fruitTreeSaplingTick(block,params={}){
  const treeId=String(params.treeId??"");
@@ -2566,7 +2573,7 @@ function fruitPlantInteract(player,block,params={}){
 }
 
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
-event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{})});
+event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{}),onBreak:a=>fruitTreeSaplingBreak(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
 event.blockComponentRegistry.registerCustomComponent("tfc:composter_tick",{onTick:a=>composterTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:barrel_interaction",{onPlayerInteract:a=>{if(a.player)void barrelInteract(a.player,a.block);},onBreak:a=>dropBarrelContents(a.block)});
