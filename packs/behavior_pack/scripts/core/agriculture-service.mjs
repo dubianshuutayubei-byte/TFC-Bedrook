@@ -265,8 +265,9 @@ export function evaluateCropPlantingConditions(profile = {}, environment = {}) {
   profile = asRecord(profile);
   environment = asRecord(environment);
   const failures = [];
-  const availableSpace = Math.max(0, Math.floor(finiteOr(environment.availableSpace, 0)));
   const requiredSpace = profile.twoBlock === true ? 2 : 1;
+  // Runtime callers always provide measured space; pure-service callers without an environment use the required default.
+  const availableSpace = Math.max(0, Math.floor(finiteOr(environment.availableSpace, requiredSpace)));
   if (availableSpace < requiredSpace) failures.push("insufficient_space");
   if (profile.requiresWater === true && environment.hasFreshWater !== true) failures.push("fresh_water_required");
   if (profile.supportRequired === true && environment.hasSupport !== true) failures.push("support_required");
