@@ -216,3 +216,14 @@ test("fruit plant climate and lifecycle profiles cover the exact same species", 
     assert.ok(FRUIT_PLANT_CLIMATE_PROFILES[plantId], plantId + " climate profile");
   }
 });
+
+test("unsuitable habitat immediately suppresses fruiting even without a calendar day change", () => {
+  const ripe = createFruitPlantState("blueberry", { day: 64, fruitCount: 4 });
+  assert.equal(ripe.lifecycle, "fruiting");
+  const suppressed = advanceFruitPlantState(ripe, 64, { climateSuitable: false });
+  assert.equal(suppressed.ok, true);
+  assert.equal(suppressed.changed, true);
+  assert.equal(suppressed.state.lifecycle, "dormant");
+  assert.equal(suppressed.state.fruitCount, 0);
+  assert.equal(validateFruitPlantState(suppressed.state), true);
+});
