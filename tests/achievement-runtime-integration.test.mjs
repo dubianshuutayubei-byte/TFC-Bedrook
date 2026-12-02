@@ -291,7 +291,7 @@ test("official fruit achievement requires eating all twenty TFC fruit foods", ()
   const start = runtime.indexOf("const TFC_OFFICIAL_FRUIT_FOOD_IDS=Object.freeze([");
   const end = runtime.indexOf("]);", start);
   const section = runtime.slice(start, end);
-  assert.deepEqual([...section.matchAll(/"tfc:food\/[a-z_]+"/g)].map(match => match[0].slice(1, -1)), ids);
+  assert.deepEqual([...section.matchAll(/"([a-z_]+)"/g)].map(match => "tfc:food/" + match[1]), ids);
   assert.ok(runtime.includes('const EATEN_FRUIT_KEY="tfc:eaten_fruit_foods"'));
   assert.ok(runtime.includes("function recordEatenFruit(player,itemId)"));
   assert.ok(runtime.includes('TFC_OFFICIAL_FRUIT_FOOD_IDS.every(id=>next.includes(id))'));
