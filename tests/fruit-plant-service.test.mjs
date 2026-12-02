@@ -93,9 +93,7 @@ test("fruit tree saplings accumulate growth only in active seasonal months", () 
   assert.equal(validateFruitTreeSaplingState(sapling), true);
   const afterEightDays = advanceFruitTreeSaplingState(sapling, 8);
   assert.equal(afterEightDays.state.accumulatedGrowthDays, 8);
-  assert.equal(afterEightDays.state.status, "growing");
-  const afterNineDays = advanceFruitTreeSaplingState(afterEightDays.state, 9);
-  assert.equal(afterNineDays.state.status, "mature");
+  assert.equal(afterEightDays.state.status, "mature");
 });
 
 test("fruit tree saplings pause in dormancy and die when climate is unsuitable at maturity check", () => {
@@ -103,10 +101,11 @@ test("fruit tree saplings pause in dormancy and die when climate is unsuitable a
   const winter = advanceFruitTreeSaplingState(sapling, 87, { climateSuitable: false });
   assert.equal(winter.state.accumulatedGrowthDays, 0);
   assert.equal(winter.state.status, "growing");
-  const growing = advanceFruitTreeSaplingState(winter.state, 95, { climateSuitable: false });
-  assert.equal(growing.state.accumulatedGrowthDays, 8);
+  const growing = advanceFruitTreeSaplingState(winter.state, 94, { climateSuitable: false });
+  assert.equal(growing.state.accumulatedGrowthDays, 7);
   assert.equal(growing.state.status, "growing");
-  const failedClimate = advanceFruitTreeSaplingState(growing.state, 96, { climateSuitable: false });
+  const failedClimate = advanceFruitTreeSaplingState(growing.state, 95, { climateSuitable: false });
+  assert.equal(failedClimate.state.accumulatedGrowthDays, 8);
   assert.equal(failedClimate.state.status, "dead");
 });
 
@@ -123,13 +122,13 @@ test("all eight official fruit-tree sapling profiles preserve their growth requi
   const sapling=createFruitTreeSaplingState(treeId,{plantedDay:0});
   assert.equal(sapling.growthDays,profile.growthDays,treeId+" configured growth duration");
   assert.equal(validateFruitTreeSaplingState(sapling),true,treeId+" initial sapling");
-  const active=advanceFruitTreeSaplingState(sapling,profile.growthDays+1);
+  const active=advanceFruitTreeSaplingState(sapling,profile.growthDays);
   assert.equal(active.ok,true,treeId+" growth update");
   assert.equal(active.state.status,"mature",treeId+" mature after configured active growth");
-  assert.equal(active.state.accumulatedGrowthDays,profile.growthDays+1,treeId+" accumulated growth");
+  assert.equal(active.state.accumulatedGrowthDays,profile.growthDays,treeId+" accumulated growth");
   assert.equal(validateFruitTreeSaplingState(active.state),true,treeId+" mature state");
   const unsuitable=createFruitTreeSaplingState(treeId,{plantedDay:0});
-  const failed=advanceFruitTreeSaplingState(unsuitable,profile.growthDays+1,{climateSuitable:false});
+  const failed=advanceFruitTreeSaplingState(unsuitable,profile.growthDays,{climateSuitable:false});
   assert.equal(failed.state.status,"dead",treeId+" unsuitable maturity climate");
  }
 });
