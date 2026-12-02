@@ -152,4 +152,5 @@ test("fruit-tree sapling growth pauses through dormant months for every tree spe
   assert.equal(winter.state.accumulatedGrowthDays,0,treeId+" dormant pause");
   assert.equal(winter.state.status,"growing",treeId+" remains viable while dormant");
   assert.equal(validateFruitTreeSaplingState(winter.state),true,treeId+" paused state");
+ }
 });
