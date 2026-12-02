@@ -109,7 +109,7 @@ test("wild seed progress follows successful seed item spawn", () => {
 
 test("official gemologist advancement requires all nine TFC gem ores", () => {
   const start = runtime.indexOf("const TFC_GEM_ORE_ITEMS=Object.freeze([");
-  const end = runtime.indexOf("));", start);
+  const end = runtime.indexOf("]);", start);
   const section = runtime.slice(start, end);
   const ids = [...section.matchAll(/"tfc:ore\/[a-z_]+"/g)].map((match) => match[0]);
   assert.equal(ids.length, 9);
@@ -289,7 +289,7 @@ test("all-crops achievement remembers each official seed acquired over time", ()
 test("official fruit achievement requires eating all twenty TFC fruit foods", () => {
   const ids = ["blackberry","blueberry","bunchberry","cloudberry","cranberry","elderberry","gooseberry","raspberry","snowberry","strawberry","wintergreen_berry","banana","cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id => "tfc:food/" + id);
   const start = runtime.indexOf("const TFC_OFFICIAL_FRUIT_FOOD_IDS=Object.freeze([");
-  const end = runtime.indexOf("]);", start);
+  const end = runtime.indexOf("\nconst EATEN_FRUIT_KEY", start);
   const section = runtime.slice(start, end);
   assert.deepEqual([...section.matchAll(/"([a-z_]+)"/g)].map(match => "tfc:food/" + match[1]), ids);
   assert.ok(runtime.includes('const EATEN_FRUIT_KEY="tfc:eaten_fruit_foods"'));
