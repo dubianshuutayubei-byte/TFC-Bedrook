@@ -3,7 +3,7 @@
 export const FRUIT_PLANT_PROFILES = Object.freeze({
   "cranberry": {
     "kind": "waterlogged_berry_bush",
-    "product": "tfc:cranberry",
+    "product": "tfc:food/cranberry",
     "lifecycle": [
       "dormant",
       "dormant",
@@ -21,7 +21,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "banana": {
     "kind": "banana_plant",
-    "product": "tfc:banana",
+    "product": "tfc:food/banana",
     "lifecycle": [
       "dormant",
       "dormant",
@@ -39,7 +39,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "blackberry": {
     "kind": "spreading_berry_bush",
-    "product": "tfc:blackberry",
+    "product": "tfc:food/blackberry",
     "maxHeight": 4,
     "lifecycle": [
       "dormant",
@@ -58,7 +58,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "raspberry": {
     "kind": "spreading_berry_bush",
-    "product": "tfc:raspberry",
+    "product": "tfc:food/raspberry",
     "maxHeight": 3,
     "lifecycle": [
       "dormant",
@@ -77,7 +77,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "blueberry": {
     "kind": "spreading_berry_bush",
-    "product": "tfc:blueberry",
+    "product": "tfc:food/blueberry",
     "maxHeight": 2,
     "lifecycle": [
       "dormant",
@@ -96,7 +96,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "elderberry": {
     "kind": "spreading_berry_bush",
-    "product": "tfc:elderberry",
+    "product": "tfc:food/elderberry",
     "maxHeight": 3,
     "lifecycle": [
       "dormant",
@@ -115,7 +115,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "snowberry": {
     "kind": "stationary_berry_bush",
-    "product": "tfc:snowberry",
+    "product": "tfc:food/snowberry",
     "lifecycle": [
       "dormant",
       "dormant",
@@ -133,7 +133,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "bunchberry": {
     "kind": "stationary_berry_bush",
-    "product": "tfc:bunchberry",
+    "product": "tfc:food/bunchberry",
     "lifecycle": [
       "dormant",
       "dormant",
@@ -151,7 +151,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "gooseberry": {
     "kind": "stationary_berry_bush",
-    "product": "tfc:gooseberry",
+    "product": "tfc:food/gooseberry",
     "lifecycle": [
       "dormant",
       "dormant",
@@ -169,7 +169,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "cloudberry": {
     "kind": "stationary_berry_bush",
-    "product": "tfc:cloudberry",
+    "product": "tfc:food/cloudberry",
     "lifecycle": [
       "dormant",
       "healthy",
@@ -187,7 +187,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "strawberry": {
     "kind": "stationary_berry_bush",
-    "product": "tfc:strawberry",
+    "product": "tfc:food/strawberry",
     "lifecycle": [
       "flowering",
       "flowering",
@@ -205,7 +205,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "wintergreen_berry": {
     "kind": "stationary_berry_bush",
-    "product": "tfc:wintergreen_berry",
+    "product": "tfc:food/wintergreen_berry",
     "lifecycle": [
       "dormant",
       "dormant",
@@ -223,7 +223,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "cherry": {
     "kind": "fruit_tree",
-    "product": "tfc:cherry",
+    "product": "tfc:food/cherry",
     "growthDays": 8,
     "lifecycle": [
       "healthy",
@@ -242,7 +242,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "green_apple": {
     "kind": "fruit_tree",
-    "product": "tfc:green_apple",
+    "product": "tfc:food/green_apple",
     "growthDays": 10,
     "lifecycle": [
       "dormant",
@@ -261,7 +261,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "lemon": {
     "kind": "fruit_tree",
-    "product": "tfc:lemon",
+    "product": "tfc:food/lemon",
     "growthDays": 8,
     "lifecycle": [
       "dormant",
@@ -280,7 +280,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "olive": {
     "kind": "fruit_tree",
-    "product": "tfc:olive",
+    "product": "tfc:food/olive",
     "growthDays": 12,
     "lifecycle": [
       "dormant",
@@ -299,7 +299,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "orange": {
     "kind": "fruit_tree",
-    "product": "tfc:orange",
+    "product": "tfc:food/orange",
     "growthDays": 7,
     "lifecycle": [
       "dormant",
@@ -318,7 +318,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "peach": {
     "kind": "fruit_tree",
-    "product": "tfc:peach",
+    "product": "tfc:food/peach",
     "growthDays": 11,
     "lifecycle": [
       "healthy",
@@ -337,7 +337,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "plum": {
     "kind": "fruit_tree",
-    "product": "tfc:plum",
+    "product": "tfc:food/plum",
     "growthDays": 8,
     "lifecycle": [
       "healthy",
@@ -356,7 +356,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   },
   "red_apple": {
     "kind": "fruit_tree",
-    "product": "tfc:red_apple",
+    "product": "tfc:food/red_apple",
     "growthDays": 10,
     "lifecycle": [
       "dormant",
