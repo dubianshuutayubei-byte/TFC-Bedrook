@@ -1667,6 +1667,7 @@ async function cropInteractUnlocked(player,clicked){
    return;
   }
   
+  recordAchievement(player,"first_crop");
   player.sendMessage("§a実を収穫しました。株は残り、再び成長します。");
   return;
  }
@@ -1683,6 +1684,7 @@ async function cropInteractUnlocked(player,clicked){
   return;
  }
  
+ recordAchievement(player,"first_crop");
  player.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(currentQuality*100)+"% / "+yieldCount+"個");
 }
 
