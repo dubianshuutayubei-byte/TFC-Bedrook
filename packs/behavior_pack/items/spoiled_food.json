@@ -24,7 +24,9 @@
       },
       "tfc:consume_food": {
         "itemId": "tfc:spoiled_food",
-        "hydration": 0
+        "hydration": 0,
+        "category": "vegetables",
+        "nutrition": 0
       }
     }
   }
