@@ -18,7 +18,8 @@ test("official stationary and spreading berry bushes have placeable Bedrock bloc
     assert.equal(block.description.identifier, blockId);
     assert.equal(block.components["tfc:fruit_plant"].plantId, id);
     assert.equal(block.description.states["tfc:lifecycle"].includes("fruiting"), true);
-    assert.equal(item.description.identifier, blockId);
+    assert.equal(item.description.identifier, blockId, id + " planting item identifier");
+    assert.equal(item.components["minecraft:block_placer"].block, blockId, id + " planting item block target");
     assert.equal(item.components["minecraft:block_placer"].block, blockId);
   }
 });
