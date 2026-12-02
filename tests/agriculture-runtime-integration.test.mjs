@@ -179,7 +179,7 @@ test("crop growth commits through a recoverable write-ahead journal and advances
  assert.ok(runtime.indexOf("writeWorldState(journalKey,update)")<runtime.indexOf("applyCropTickJournal(block,update)"));
  assert.ok(commit.indexOf('[posKey(block,"crop_last_update"),journal.lastUpdate]')>=0);
  assert.ok(commit.indexOf('[posKey(block,"crop_last_update"),journal.lastUpdate]')<commit.indexOf("writeWorldState(key,null)"));
- assert.match(commit,/if\(!writeWorldState\(stateKey,value\)\)return false/);
+ assert.match(commit,/if\(!writeWorldStateIfChanged\(stateKey,value\)\)return false/);
  assert.match(commit,/journal\.createUpper/);
 });
 
