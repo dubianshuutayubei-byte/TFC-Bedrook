@@ -42,3 +42,10 @@
 - TFCの雨由来水分スケール（平均降雨0..600mmを0..60）に合わせた。Bedrock側のバイオーム別降雨値は現在既存の簡易推定値を利用するため、ここはまだ近似。保存済みの土壌水分がある場合はそちらを優先。
 - テスト定義 `tests/fruit-plant-climate.test.mjs` とランタイム接続テストを追加。
 - 参照：`src/generated/resources/data/tfc/tfc/climate_range/plant/*.json`、`FarmlandBlock.java`、`ClimateModel.java`、`SeasonalPlantBlock.java`。
+
+## 2026-12-02 追記：保存状態の整合性検証
+
+- 果樹・ベリー状態の検証で、結実期には果実数が1以上、休眠・健康・開花状態では果実数が0であることを要求。
+- 0個の果実を持つ結実状態、結実していないのに果実数を持つ状態、上限64個を超える状態を拒否する。
+- 果樹苗木は成長中の累積成長日数が必要日数未満、成熟・枯死状態では必要日数と一致することを要求。
+- 対応する回帰テストを追加。GitHub ActionsおよびBedrock実機の実行結果は未確認。
