@@ -67,6 +67,25 @@ test("pumpkin and melon create harvestable fruit blocks beside mature plants",()
  assert.match(runtime,/if\(existing>=2\|\|candidates\.length===0\|\|Math\.random\(\)>=0\.2\)return/);
 });
 
+test("pumpkin and melon fruit blocks have registered produce drops and matching crop profiles",()=>{
+ for(const [cropId,fruitId,produceId] of [
+  ["pumpkin","tfc:pumpkin_fruit","tfc:pumpkin"],
+  ["melon","tfc:melon_fruit","tfc:melon"]
+ ]){
+  const profile=CROP_PROFILES[cropId];
+  assert.equal(profile.spreading,true,cropId+" must use spreading fruit behavior");
+  assert.equal(profile.fruitBlock,fruitId,cropId+" fruit block reference");
+  assert.equal(profile.harvest,produceId,cropId+" produce item reference");
+  const fruitPath=join(root,"packs/behavior_pack/blocks",fruitId.replace("tfc:","")+".json");
+  const fruitBlock=JSON.parse(readFileSync(fruitPath,"utf8"))["minecraft:block"];
+  assert.equal(fruitBlock.description.identifier,fruitId,cropId+" fruit block registration");
+  const itemPath=join(root,"packs/behavior_pack/items",produceId.replace("tfc:","")+".json");
+  const produce=JSON.parse(readFileSync(itemPath,"utf8"))["minecraft:item"];
+  assert.equal(produce.description.identifier,produceId,cropId+" produce item registration");
+  assert.ok(runtime.includes('if(brokenId==="'+fruitId+'")player.dimension.spawnItem(new ItemStack("'+produceId+'",1),event.block.location)'),cropId+" fruit block must drop its produce item");
+ }
+});
+
 test("soil and crop runtime clocks never move backwards and failed soil reads do not consume elapsed crop time",()=>{
  assert.match(runtime,/const nowGameTick=soil\.lastUpdateGameTick===null\?requestedTick:Math\.max\(soil\.lastUpdateGameTick,requestedTick\)/);
  assert.match(runtime,/const nowGameTick=lastUpdate===null\?requestedGameTick:Math\.max\(lastUpdate,requestedGameTick\)/);
