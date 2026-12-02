@@ -10,6 +10,7 @@ import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evalu
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant } from "./core/fruit-plant-service.mjs";
+import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush"));
 
 import { recordRuntimeTask } from "./core/runtime-diagnostics.mjs";
@@ -2441,14 +2442,27 @@ function syncFruitPlantBlock(block,state){
   return true;
  }catch(error){console.warn("[TFC-Bedrook] fruit plant block-state sync deferred:",block.typeId,error);return false;}
 }
+function fruitPlantClimate(block,plantId){
+ let biomeId="minecraft:plains";
+ try{biomeId=block.dimension.getBiome(block.location).id;}catch{}
+ const temperatureC=temperatureAt(block.dimension,block.location);
+ let hydration=Math.max(0,Math.min(100,composterAverageRainfallMm(biomeId)/5));
+ try{
+  const ground=block.below();
+  const saved=ground?readWorldState(soilKey(ground),null):null;
+  if(Number.isFinite(saved?.hydration))hydration=Math.max(0,Math.min(100,saved.hydration));
+ }catch{}
+ return{...evaluateFruitPlantClimate(plantId,{temperatureC,hydration}),temperatureC,hydration,biomeId};
+}
 function fruitPlantTick(block,params={}){
  const plantId=String(params.plantId??"");
  if(!FRUIT_PLANT_PROFILES[plantId])return;
+ const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
  let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
  if(!state){console.warn("[TFC-Bedrook] fruit plant state initialization failed:",key);return;}
- const advanced=advanceFruitPlantState(state,world.getDay());
+ const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){console.warn("[TFC-Bedrook] fruit plant state update rejected:",key,advanced.reason);return;}
  state=advanced.state;
  if((raw===null||advanced.changed)&&!writeWorldState(key,state))return;
@@ -2459,15 +2473,21 @@ function fruitPlantInteract(player,block,params={}){
  const plantId=String(params.plantId??"");
  const profile=FRUIT_PLANT_PROFILES[plantId];
  if(!profile)return;
+ const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
  let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
  if(!state){player.sendMessage("§c果樹データを初期化できません。");return;}
- const advanced=advanceFruitPlantState(state,world.getDay());
+ const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){player.sendMessage("§e果樹データを確認できません。");return;}
  state=advanced.state;
  if(raw===null||advanced.changed){
   if(!writeWorldState(key,state)){player.sendMessage("§c果樹データの保存に失敗しました。");return;}
+ }
+ if(!climate.suitable){
+  player.sendMessage("§7この植物の気候条件に適していません。（気温 "+climate.temperatureC.toFixed(1)+"°C / 水分 "+Math.floor(climate.hydration)+"%）");
+  syncFruitPlantBlock(block,state);
+  return;
  }
  if(state.lifecycle!=="fruiting"||state.fruitCount<1){
   const labels={dormant:"休眠中",healthy:"成長中",flowering:"開花中",fruiting:"結実中"};
@@ -2487,6 +2507,7 @@ function fruitPlantInteract(player,block,params={}){
  syncFruitPlantBlock(block,harvested.state);
  player.sendMessage("§a"+profile.product+"を1個収穫しました。");
 }
+
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
 event.blockComponentRegistry.registerCustomComponent("tfc:composter_tick",{onTick:a=>composterTick(a.block)});
