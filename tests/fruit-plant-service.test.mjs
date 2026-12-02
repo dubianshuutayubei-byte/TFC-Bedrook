@@ -2,6 +2,28 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, validateFruitPlantState, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "../packs/behavior_pack/scripts/core/fruit-plant-service.mjs";
 
+test("all twenty fruit plants initialize to their exact lifecycle in every TFC month",()=>{
+ for(const [plantId,profile] of Object.entries(FRUIT_PLANT_PROFILES)){
+  for(let month=0;month<12;month++){
+   const state=createFruitPlantState(plantId,{day:month*8,fruitCount:5});
+   assert.equal(state.lifecycle,profile.lifecycle[month],plantId+" month "+month);
+   assert.equal(state.fruitCount,profile.lifecycle[month]==="fruiting"?5:0,plantId+" fruit count month "+month);
+   assert.equal(validateFruitPlantState(state),true,plantId+" month "+month+" state");
+  }
+ }
+});
+
+test("fruit plant lifecycle and harvest state remain valid across the 96-day year boundary",()=>{
+ for(const plantId of Object.keys(FRUIT_PLANT_PROFILES)){
+  const beforeYearEnd=createFruitPlantState(plantId,{day:95,fruitCount:4});
+  const nextYear=advanceFruitPlantState(beforeYearEnd,96);
+  assert.equal(nextYear.ok,true,plantId+" year rollover");
+  assert.equal(nextYear.state.lastProcessedDay,96,plantId+" day persistence");
+  assert.equal(validateFruitPlantState(nextYear.state),true,plantId+" rollover state");
+  if(nextYear.state.lifecycle==="dormant")assert.equal(nextYear.state.fruitCount,0,plantId+" dormant fruit cleanup");
+ }
+});
+
 test("fruit plant state initializes against the 96-day TFC calendar", () => {
   const state = createFruitPlantState("cherry", { day: 40 });
   assert.equal(state.lifecycle, "fruiting");
