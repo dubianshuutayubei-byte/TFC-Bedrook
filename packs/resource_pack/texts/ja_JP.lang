@@ -668,3 +668,12 @@ item.tfc:food/red_apple.name=赤リンゴ
 item.tfc:food/snowberry.name=スノーベリー
 item.tfc:food/strawberry.name=イチゴ
 item.tfc:food/wintergreen_berry.name=ウィンターグリーンベリー
+
+tile.tfc:plant/cherry_sapling.name=サクランボの苗木
+tile.tfc:plant/green_apple_sapling.name=青リンゴの苗木
+tile.tfc:plant/lemon_sapling.name=レモンの苗木
+tile.tfc:plant/olive_sapling.name=オリーブの苗木
+tile.tfc:plant/orange_sapling.name=オレンジの苗木
+tile.tfc:plant/peach_sapling.name=モモの苗木
+tile.tfc:plant/plum_sapling.name=プラムの苗木
+tile.tfc:plant/red_apple_sapling.name=リンゴの苗木
