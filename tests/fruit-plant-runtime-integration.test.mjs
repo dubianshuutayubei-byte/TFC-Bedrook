@@ -64,3 +64,11 @@ test("all eight official fruit trees have placeable saplings and runtime lifecyc
   assert.ok(runtime.includes("advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable})"));
   assert.ok(runtime.includes('import { createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState }'));
 });
+
+
+test("fruit tree sapling runtime clears saved growth when the block is broken", () => {
+  assert.ok(runtime.includes("function fruitTreeSaplingBreak(block)"));
+  assert.ok(runtime.includes('writeWorldState(key,null);'));
+  assert.ok(runtime.includes('onBreak:a=>fruitTreeSaplingBreak(a.block)'));
+  assert.ok(runtime.includes('if(block.permutation.getState("tfc:sapling_status")===state.status)return true;'));
+});
