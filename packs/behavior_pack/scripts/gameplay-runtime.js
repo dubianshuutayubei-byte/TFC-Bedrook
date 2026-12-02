@@ -359,7 +359,9 @@ function give(p,id,n=1){
 /** Deliver crop harvests atomically into inventory; a full inventory must never consume a mature crop. */
 function giveCropOutputs(player,outputs){
  const container=inv(player);if(!container)return false;
- const slots=Array.from({length:container.size},(_,index)=>container.getItem(index));
+ let slots;
+ try{slots=Array.from({length:container.size},(_,index)=>container.getItem(index));}
+ catch(error){console.warn("[TFC-Bedrook] crop harvest inventory snapshot failed:",error);return false;}
  const plans=new Map();
  for(const [id,requested] of outputs){
   let remaining=Math.max(0,Math.floor(Number(requested)||0));
@@ -393,11 +395,14 @@ function giveCropOutputs(player,outputs){
   }
   return true;
  }catch(error){
+  let rollbackComplete=true;
   for(const [index,plan] of applied.reverse()){
-   try{if(plan.kind==="existing"){plan.stack.amount=plan.originalAmount;container.setItem(index,plan.stack);}else container.setItem(index,undefined);}catch(rollbackError){console.warn("[TFC-Bedrook] crop harvest inventory rollback failed:",index,rollbackError);}
+   try{if(plan.kind==="existing"){plan.stack.amount=plan.originalAmount;container.setItem(index,plan.stack);}else container.setItem(index,undefined);}
+   catch(rollbackError){rollbackComplete=false;console.warn("[TFC-Bedrook] crop harvest inventory rollback failed:",index,rollbackError);}
   }
   console.warn("[TFC-Bedrook] crop harvest delivery failed:",error);
-  return false;
+  // null means some output may remain in inventory: consume the crop state rather than risk duplicate delivery.
+  return rollbackComplete?false:null;
  }
 }
 
@@ -1655,7 +1660,12 @@ async function cropInteractUnlocked(player,clicked){
   const yieldCount=calculateCropYield(1,currentQuality);
   const rollback=prepareCropHarvestReset(block,1);
   if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
-  if(!giveCropOutputs(player,[[profile.harvest,yieldCount]])){const restored=rollback();player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫物を渡せず、作物データの復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));return;}
+  const delivery= giveCropOutputs(player,[[profile.harvest,yieldCount]]);
+  if(delivery!==true){
+   if(delivery===false){const restored=rollback();player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫物を渡せず、作物データの復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));}
+   else player.sendMessage("§c収穫物の一部配送後に復旧できませんでした。重複防止のため株は収穫済み状態を維持します。");
+   return;
+  }
   
   player.sendMessage("§a実を収穫しました。株は残り、再び成長します。");
   return;
@@ -1666,7 +1676,12 @@ async function cropInteractUnlocked(player,clicked){
  if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
  const restoreUpper=profile.twoBlock?removeTwoBlockCropUpperForHarvest(block,cropType):()=>true;
  if(!restoreUpper){const restored=rollback();player.sendMessage(restored?"§c上半分を確認できなかったため収穫を中止しました。":"§c作物の復旧に失敗しました。作物には触れず管理者に報告してください。");return;}
- if(!giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])){const upperRestored=restoreUpper();const cropRestored=rollback();const restored=upperRestored&&cropRestored;player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫に失敗し、作物の復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));return;}
+ const delivery=giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]]);
+ if(delivery!==true){
+  if(delivery===false){const upperRestored=restoreUpper();const cropRestored=rollback();const restored=upperRestored&&cropRestored;player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫に失敗し、作物の復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));}
+  else player.sendMessage("§c収穫物の一部配送後に復旧できませんでした。重複防止のため株は収穫済み状態を維持します。");
+  return;
+ }
  
  player.sendMessage("§a収穫しました。収穫量補正: "+Math.floor(currentQuality*100)+"% / "+yieldCount+"個");
 }
