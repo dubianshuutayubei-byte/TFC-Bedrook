@@ -155,6 +155,25 @@ test("crop planting requirements are checked before seed consumption", () => {
   }).suitable, true);
 });
 
+test("all 29 crop profiles follow the correct harvest readiness lifecycle",()=>{
+ assert.equal(Object.keys(CROP_PROFILES).length,29);
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  const specialModes=[profile.spreading===true,profile.pickable===true].filter(Boolean).length;
+  assert.ok(specialModes<=1,cropId+" cannot be both spreading and pickable");
+  if(profile.spreading===true){
+   assert.equal(canHarvestCrop(profile,3),false,cropId+" fruiting parent must not be directly harvested");
+   assert.equal(canHarvestCrop(profile,2),false,cropId+" fruiting parent must not be harvested before maturity");
+  }else if(profile.pickable===true){
+   assert.equal(canHarvestCrop(profile,1),false,cropId+" pickable crop must not yield before stage 2");
+   assert.equal(canHarvestCrop(profile,2),true,cropId+" pickable crop must yield from stage 2");
+   assert.equal(canHarvestCrop(profile,3),true,cropId+" pickable crop must remain harvestable at stage 3");
+  }else{
+   assert.equal(canHarvestCrop(profile,2),false,cropId+" standard crop must not yield before stage 3");
+   assert.equal(canHarvestCrop(profile,3),true,cropId+" standard crop must yield at stage 3");
+  }
+ }
+});
+
 test("all crop nutrient profiles use consistent NPK demand and soil-effect directions",()=>{
  const nutrients=["nitrogen","phosphorus","potassium"];
  for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
