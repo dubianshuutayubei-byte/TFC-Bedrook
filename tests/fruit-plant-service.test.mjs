@@ -168,3 +168,24 @@ test("all eight fruit-tree species bear and can be harvested in their configured
   assert.equal(validateFruitPlantState(picked.state),true,treeId+" post-harvest state");
  }
 });
+
+test("fruit tree sapling validator rejects impossible growth counters and lifecycle combinations", () => {
+  const sapling = createFruitTreeSaplingState("cherry", { plantedDay: 12 });
+  assert.equal(validateFruitTreeSaplingState(sapling), true);
+  assert.equal(validateFruitTreeSaplingState({ ...sapling, accumulatedGrowthDays: sapling.growthDays }), false);
+  assert.equal(validateFruitTreeSaplingState({ ...sapling, accumulatedGrowthDays: -1 }), false);
+  assert.equal(validateFruitTreeSaplingState({ ...sapling, lastProcessedDay: 11 }), false);
+  assert.equal(validateFruitTreeSaplingState({ ...sapling, status: "mature", accumulatedGrowthDays: sapling.growthDays - 1 }), false);
+  assert.equal(validateFruitTreeSaplingState({ ...sapling, status: "dead", accumulatedGrowthDays: sapling.growthDays }), true);
+});
+
+test("fruit tree sapling growth stops exactly at maturity and does not accumulate past its limit", () => {
+  for (const [treeId, profile] of Object.entries(FRUIT_PLANT_PROFILES).filter(([, value]) => value.kind === "fruit_tree")) {
+    const sapling = createFruitTreeSaplingState(treeId, { plantedDay: 0 });
+    const matured = advanceFruitTreeSaplingState(sapling, profile.growthDays + 20);
+    assert.equal(matured.state.status, "mature", treeId + " maturity");
+    assert.equal(matured.state.accumulatedGrowthDays, profile.growthDays, treeId + " capped growth");
+    assert.equal(validateFruitTreeSaplingState(matured.state), true, treeId + " valid mature state");
+    assert.equal(advanceFruitTreeSaplingState(matured.state, profile.growthDays + 21).state.accumulatedGrowthDays, profile.growthDays);
+  }
+});
