@@ -36,13 +36,14 @@ test("malformed crop journals are preserved and pause both crop and soil simulat
 
 test("crop tick recovers a pending journal before simulating another growth interval",()=>{
   const tick=extract("cropTick","fireTick");
-  const recovery=tick.indexOf("if(pending&&typeof pending===\"object\")");
+  const recovery=tick.indexOf("if(pendingResult.present)");
   const ageRead=tick.indexOf('getState("tfc:age")');
   const simulation=tick.indexOf("advanceCropNutrientCycle(");
   assert.ok(recovery>=0,"pending journal recovery branch must exist");
   assert.ok(ageRead>recovery,"recovery must run before reading crop stage");
   assert.ok(simulation>recovery,"recovery must run before another simulation");
-  assert.match(tick,/if\(!applyCropTickJournal\(block,pending\)\)[\s\S]*?return;/);
+  assert.match(tick,/if\(!pendingResult.valid\)[\s\S]*?return;/);
+  assert.match(tick,/applyCropTickJournal\(block,pendingResult\.journal\)/);
 });
 
 test("crop journal validates bounded soil, nutrient absorption, crop identity and stage before replay",()=>{
