@@ -77,12 +77,14 @@ test("fruit tree saplings accumulate growth only in active seasonal months", () 
 
 test("fruit tree saplings pause in dormancy and die when climate is unsuitable at maturity check", () => {
   const sapling = createFruitTreeSaplingState("cherry", { plantedDay: 48 });
-  const winter = advanceFruitTreeSaplingState(sapling, 56, { climateSuitable: false });
+  const winter = advanceFruitTreeSaplingState(sapling, 96, { climateSuitable: false });
   assert.equal(winter.state.accumulatedGrowthDays, 0);
   assert.equal(winter.state.status, "growing");
-  const growing = advanceFruitTreeSaplingState(winter.state, 65, { climateSuitable: false });
+  const growing = advanceFruitTreeSaplingState(winter.state, 104, { climateSuitable: false });
   assert.equal(growing.state.accumulatedGrowthDays, 8);
-  assert.equal(growing.state.status, "dead");
+  assert.equal(growing.state.status, "growing");
+  const failedClimate = advanceFruitTreeSaplingState(growing.state, 105, { climateSuitable: false });
+  assert.equal(failedClimate.state.status, "dead");
 });
 
 test("fruit tree sapling state rejects non-tree plants and invalid time", () => {
