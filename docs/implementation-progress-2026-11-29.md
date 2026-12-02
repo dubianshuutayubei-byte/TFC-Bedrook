@@ -1557,3 +1557,12 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - Node.js 24互換性チェック：成功
 - Bedrock 26.60実機での農業イベント順序・二段作物破壊・収穫ロールバックは未確認。
 - 枯死作物専用テクスチャは未実装。農業全体のJava版TFC 1.21.xとの細部照合も継続課題。
+
+
+## 農業修正：休眠・生育停止中のNPK吸収を停止（2026-12-02）
+- 農業ランタイムの養分サイクルを監査し、気温/水分条件などで成長できず growthDelta が0の作物でも、経過時間だけでNPKを吸収してしまう不整合を確認。
+- `advanceCropNutrientCycle` の吸収必要量を active growth 時のみ計算するよう修正。休眠・気候不適合・成長停止中は土壌NPKを消費しない。
+- 成長中は従来の288時間スケールと作物別の累積吸収上限を維持。
+- `tests/crop-dormant-nutrient-uptake.test.mjs` を追加し、96時間の成長停止でNPKが変化しないこと、成長中はNPKを吸収することを検査。
+- コード変更コミット：`c7a8ffa`。テスト追加コミットは別途記録。
+- GitHub Actionsの実行結果はまだ取得できていない。Bedrock 26.60実機での休眠/再成長、セーブ復元は未確認。
