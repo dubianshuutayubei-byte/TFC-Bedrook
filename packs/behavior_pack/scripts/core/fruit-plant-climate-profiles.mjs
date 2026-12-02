@@ -120,6 +120,9 @@ export function evaluateFruitPlantClimate(plantId, { temperatureC, hydration }) 
   if (!profile || !Number.isFinite(temperatureC) || !Number.isFinite(hydration)) {
     return { suitable: false, reasons: ["missing_profile_or_climate"] };
   }
+  if (hydration < 0 || hydration > 100) {
+    return { suitable: false, reasons: ["invalid_hydration"] };
+  }
   const reasons = [];
   if (temperatureC < profile.minTemperatureC) reasons.push("minTemperatureC");
   if (temperatureC > profile.maxTemperatureC) reasons.push("maxTemperatureC");
