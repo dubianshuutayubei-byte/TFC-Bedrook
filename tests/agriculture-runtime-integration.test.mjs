@@ -63,7 +63,7 @@ test("breaking either half of a two-block crop resolves the same lower-anchor me
 test("two-block crop halves are removed together when either half is broken", () => {
   assert.match(runtime, /const permutation=event\.brokenBlockPermutation,cropType=permutation\?\.getState\("tfc:crop_type"\),profile=CROP_PROFILES\[cropType\],age=permutation\?\.getState\("tfc:age"\),part=permutation\?\.getState\("tfc:part"\)\?\?"lower"/);
   assert.match(runtime, /if\(profile\?\.twoBlock\)\{const otherLocation=/);
-  assert.match(runtime, /other\?\.typeId==="tfc:crop"&&other\.permutation\.getState\("tfc:crop_type"\)===cropType&&other\.permutation\.getState\("tfc:part"\)===expectedPart\)\{if\(part==="upper"\)harvestAge=other\.permutation\.getState\("tfc:age"\);other\.setType\("minecraft:air"\)\}/);
+  assert.ok(runtime.includes('if(other?.typeId==="tfc:crop"&&other.permutation.getState("tfc:crop_type")===cropType&&other.permutation.getState("tfc:part")===expectedPart){if(part==="upper")harvestAge=other.permutation.getState("tfc:age");other.setType("minecraft:air");}'));
   assert.match(runtime, /const expectedPart=part==="upper"\?"lower":"upper"/);
 });
 
