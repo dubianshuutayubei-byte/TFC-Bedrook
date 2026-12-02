@@ -159,10 +159,10 @@ test("every two-block crop profile requires two clear planting spaces",()=>{
  const twoBlockCrops=Object.entries(CROP_PROFILES).filter(([,profile])=>profile.twoBlock===true);
  assert.ok(twoBlockCrops.length>0);
  for(const [cropId,profile] of twoBlockCrops){
-  assert.deepEqual(evaluateCropPlantingConditions(profile,{availableSpace:1}),{
+  assert.deepEqual(evaluateCropPlantingConditions(profile,{availableSpace:1,hasFreshWater:true,hasSupport:true}),{
    suitable:false,failures:["insufficient_space"],requiredSpace:2
   },cropId+" must reject a one-block planting gap");
-  assert.deepEqual(evaluateCropPlantingConditions(profile,{availableSpace:2}),{
+  assert.deepEqual(evaluateCropPlantingConditions(profile,{availableSpace:2,hasFreshWater:true,hasSupport:true}),{
    suitable:true,failures:[],requiredSpace:2
   },cropId+" must accept a two-block planting gap");
  }
