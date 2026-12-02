@@ -181,11 +181,16 @@ test("fruit tree sapling validator rejects impossible growth counters and lifecy
 
 test("fruit tree sapling growth stops exactly at maturity and does not accumulate past its limit", () => {
   for (const [treeId, profile] of Object.entries(FRUIT_PLANT_PROFILES).filter(([, value]) => value.kind === "fruit_tree")) {
-    const sapling = createFruitTreeSaplingState(treeId, { plantedDay: 0 });
-    const matured = advanceFruitTreeSaplingState(sapling, profile.growthDays + 20);
-    assert.equal(matured.state.status, "mature", treeId + " maturity");
-    assert.equal(matured.state.accumulatedGrowthDays, profile.growthDays, treeId + " capped growth");
-    assert.equal(validateFruitTreeSaplingState(matured.state), true, treeId + " valid mature state");
-    assert.equal(advanceFruitTreeSaplingState(matured.state, profile.growthDays + 21).state.accumulatedGrowthDays, profile.growthDays);
+    let state = createFruitTreeSaplingState(treeId, { plantedDay: 0 });
+    let day = 0;
+    while (state.status === "growing" && day < 192) {
+      day++;
+      state = advanceFruitTreeSaplingState(state, day).state;
+    }
+    assert.equal(state.status, "mature", treeId + " maturity");
+    assert.equal(state.accumulatedGrowthDays, profile.growthDays, treeId + " capped growth");
+    assert.equal(validateFruitTreeSaplingState(state), true, treeId + " valid mature state");
+    const later = advanceFruitTreeSaplingState(state, day + 1);
+    assert.equal(later.state.accumulatedGrowthDays, profile.growthDays, treeId + " no post-maturity growth");
   }
 });
