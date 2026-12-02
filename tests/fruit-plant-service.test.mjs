@@ -22,7 +22,8 @@ test("harvest requires the fruiting season and available fruit", () => {
   const harvested = harvestFruitPlant(ripe, 40, 2);
   assert.equal(harvested.ok, true);
   assert.equal(harvested.harvested, 2);
-  assert.equal(harvested.state.fruitCount, 1);
+  assert.equal(harvested.state.fruitCount, 0);
+  assert.equal(harvested.state.lifecycle, "healthy");
   assert.equal(harvestFruitPlant(ripe, 48).reason, "not_ripe");
 });
 
@@ -31,4 +32,35 @@ test("invalid time, reversed time, and invalid plants fail closed", () => {
   assert.equal(advanceFruitPlantState(state, 19).reason, "time_reversed");
   assert.equal(advanceFruitPlantState(state, NaN).reason, "invalid_day");
   assert.equal(createFruitPlantState("not_a_tfc_plant"), null);
+});
+
+test("harvested plants progress through flowering and regrow fruit in season", () => {
+  const ripe = createFruitPlantState("cherry", { day: 40, fruitCount: 3 });
+  const picked = harvestFruitPlant(ripe, 40, 3);
+  assert.equal(picked.ok, true);
+  assert.equal(picked.state.lifecycle, "healthy");
+  assert.equal(picked.state.fruitCount, 0);
+  const flowering = advanceFruitPlantState(picked.state, 41);
+  assert.equal(flowering.state.lifecycle, "flowering");
+  assert.equal(flowering.state.fruitCount, 0);
+  const ripeAgain = advanceFruitPlantState(flowering.state, 42);
+  assert.equal(ripeAgain.state.lifecycle, "fruiting");
+  assert.equal(ripeAgain.state.fruitCount, 1);
+});
+
+test("unsuitable climate forces dormancy and clears developing fruit", () => {
+  const ripe = createFruitPlantState("cherry", { day: 40, fruitCount: 4 });
+  const dormant = advanceFruitPlantState(ripe, 41, { climateSuitable: false });
+  assert.equal(dormant.ok, true);
+  assert.equal(dormant.state.lifecycle, "dormant");
+  assert.equal(dormant.state.fruitCount, 0);
+});
+
+test("elapsed calendar days are simulated without advancing repeatedly on the same day", () => {
+  const picked = harvestFruitPlant(createFruitPlantState("cherry", { day: 40, fruitCount: 2 }), 40, 2);
+  const sameDay = advanceFruitPlantState(picked.state, 40);
+  assert.equal(sameDay.state.lifecycle, "healthy");
+  const afterTwoDays = advanceFruitPlantState(picked.state, 42);
+  assert.equal(afterTwoDays.state.lifecycle, "fruiting");
+  assert.equal(afterTwoDays.state.fruitCount, 1);
 });
