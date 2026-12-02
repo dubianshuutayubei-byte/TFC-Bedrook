@@ -358,6 +358,206 @@
       "cooked": false,
       "preservation": "fermented",
       "notes": "樽で凝乳を熟成して作る乳製品。栄養・腐敗値はBedrook仮設定。"
+    },
+    {
+      "id": "food/banana",
+      "displayName": "バナナ",
+      "nutrition": {
+        "fruit": 12
+      },
+      "hydration": 0,
+      "baseDecayPerHour": 0.055,
+      "cooked": false
+    },
+    {
+      "id": "food/blackberry",
+      "displayName": "ブラックベリー",
+      "nutrition": {
+        "fruit": 11
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.02245,
+      "cooked": false
+    },
+    {
+      "id": "food/blueberry",
+      "displayName": "ブルーベリー",
+      "nutrition": {
+        "fruit": 11
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.02245,
+      "cooked": false
+    },
+    {
+      "id": "food/bunchberry",
+      "displayName": "バンチベリー",
+      "nutrition": {
+        "fruit": 11
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.02245,
+      "cooked": false
+    },
+    {
+      "id": "food/cherry",
+      "displayName": "サクランボ",
+      "nutrition": {
+        "fruit": 12
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.0275,
+      "cooked": false
+    },
+    {
+      "id": "food/cloudberry",
+      "displayName": "クラウドベリー",
+      "nutrition": {
+        "fruit": 11
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.02245,
+      "cooked": false
+    },
+    {
+      "id": "food/cranberry",
+      "displayName": "クランベリー",
+      "nutrition": {
+        "fruit": 12
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.06111,
+      "cooked": false
+    },
+    {
+      "id": "food/elderberry",
+      "displayName": "エルダーベリー",
+      "nutrition": {
+        "fruit": 13
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.02245,
+      "cooked": false
+    },
+    {
+      "id": "food/gooseberry",
+      "displayName": "グーズベリー",
+      "nutrition": {
+        "fruit": 12
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.02245,
+      "cooked": false
+    },
+    {
+      "id": "food/green_apple",
+      "displayName": "青リンゴ",
+      "nutrition": {
+        "fruit": 11
+      },
+      "hydration": 0,
+      "baseDecayPerHour": 0.044,
+      "cooked": false
+    },
+    {
+      "id": "food/lemon",
+      "displayName": "レモン",
+      "nutrition": {
+        "fruit": 10
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.055,
+      "cooked": false
+    },
+    {
+      "id": "food/olive",
+      "displayName": "オリーブ",
+      "nutrition": {
+        "fruit": 12
+      },
+      "hydration": 0,
+      "baseDecayPerHour": 0.06875,
+      "cooked": false
+    },
+    {
+      "id": "food/orange",
+      "displayName": "オレンジ",
+      "nutrition": {
+        "fruit": 10
+      },
+      "hydration": 10,
+      "baseDecayPerHour": 0.05,
+      "cooked": false
+    },
+    {
+      "id": "food/peach",
+      "displayName": "モモ",
+      "nutrition": {
+        "fruit": 12
+      },
+      "hydration": 10,
+      "baseDecayPerHour": 0.03929,
+      "cooked": false
+    },
+    {
+      "id": "food/plum",
+      "displayName": "スモモ",
+      "nutrition": {
+        "fruit": 13
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.03929,
+      "cooked": false
+    },
+    {
+      "id": "food/raspberry",
+      "displayName": "ラズベリー",
+      "nutrition": {
+        "fruit": 11
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.02245,
+      "cooked": false
+    },
+    {
+      "id": "food/red_apple",
+      "displayName": "赤リンゴ",
+      "nutrition": {
+        "fruit": 11
+      },
+      "hydration": 0,
+      "baseDecayPerHour": 0.06471,
+      "cooked": false
+    },
+    {
+      "id": "food/snowberry",
+      "displayName": "スノーベリー",
+      "nutrition": {
+        "fruit": 12
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.02245,
+      "cooked": false
+    },
+    {
+      "id": "food/strawberry",
+      "displayName": "イチゴ",
+      "nutrition": {
+        "fruit": 10
+      },
+      "hydration": 10,
+      "baseDecayPerHour": 0.02245,
+      "cooked": false
+    },
+    {
+      "id": "food/wintergreen_berry",
+      "displayName": "ウィンターグリーンベリー",
+      "nutrition": {
+        "fruit": 12
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.02245,
+      "cooked": false
     }
   ],
   "notes": [
