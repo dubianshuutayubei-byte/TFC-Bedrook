@@ -58,12 +58,12 @@ test("breaking either half of a two-block crop resolves the same lower-anchor me
  const section=runtime.slice(start,end);
  assert.match(section,/const cropAnchorY=event\.block\.location\.y-\(part==="upper"\?1:0\)/);
  assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
- assert.match(section,/const cropQuality=Number\(readWorldState\(cropStateKey\("crop_quality",1\)\)/);
+ assert.match(section,/const cropQuality=Number\(readWorldState\(cropStateKey\("crop_quality"\),1\)\)/);
 });
 test("two-block crop halves are removed together when either half is broken", () => {
   assert.match(runtime, /const permutation=event\.brokenBlockPermutation,cropType=permutation\?\.getState\("tfc:crop_type"\),profile=CROP_PROFILES\[cropType\],age=permutation\?\.getState\("tfc:age"\),part=permutation\?\.getState\("tfc:part"\)\?\?"lower"/);
   assert.match(runtime, /if\(profile\?\.twoBlock\)\{const otherLocation=/);
-  assert.match(runtime, /other\.permutation\.getState\("tfc:crop_type"\)===cropType&&other\.permutation\.getState\("tfc:part"\)===expectedPart\)other\.setType\("minecraft:air"\)/);
+  assert.match(runtime, /other\.permutation\.getState\("tfc:crop_type"\)===cropType&&other\.permutation\.getState\("tfc:part"\)===expectedPart\)\{if\(part==="upper"\)harvestAge=other\.permutation\.getState\("tfc:age"\);other\.setType\("minecraft:air"\)\}/);
   assert.match(runtime, /const expectedPart=part==="upper"\?"lower":"upper"/);
 });
 
@@ -92,7 +92,7 @@ test("soil runtime resets malformed persisted clocks without simulating from wor
 
 test("crop growth, soil water use and nutrient effects are scaled by elapsed in-game hours",()=>{
   assert.match(runtime,/const requestedGameTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
-  assert.match(runtime,/const nowGameTick=lastUpdate===null\?requestedGameTick:Math\.max\(Number\(lastUpdate\)\|\|0,requestedGameTick\)/);
+  assert.match(runtime,/const nowGameTick=lastUpdate===null\?requestedGameTick:Math\.max\(lastUpdate,requestedGameTick\)/);
   assert.match(runtime,/calculateElapsedSoilHours\(lastUpdate,nowGameTick\)/);
   assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,25\*elapsedHours\)/);
   assert.match(runtime,/soil\.hydration-2\*evaluation\.growthMultiplier\*elapsedHours/);
@@ -175,7 +175,7 @@ test("crop growth commits through a recoverable write-ahead journal and advances
  const end=runtime.indexOf("\nfunction fireTick(block)",start);
  const commit=runtime.slice(start,end);
  assert.ok(start>=0&&end>start,"crop journal helpers must be present");
- assert.match(runtime,/const pending=readWorldState\(journalKey,null\);[\s\S]*?applyCropTickJournal\(block,pending\)/);
+ assert.match(runtime,/const pendingResult=readCropTickJournal\(journalKey\);[\s\S]*?applyCropTickJournal\(block,pendingResult\.journal\)/);
  assert.ok(runtime.indexOf("writeWorldState(journalKey,update)")<runtime.indexOf("applyCropTickJournal(block,update)"));
  assert.ok(commit.indexOf('[posKey(block,"crop_last_update"),journal.lastUpdate]')>=0);
  assert.ok(commit.indexOf('[posKey(block,"crop_last_update"),journal.lastUpdate]')<commit.indexOf("writeWorldState(key,null)"));
@@ -194,8 +194,8 @@ test("crop journal recovery can finish an upper-half write after a partial block
  const start=runtime.indexOf("function applyCropTickJournal(block,journal){");
  const end=runtime.indexOf("\nfunction cropTick(block)",start);
  const section=runtime.slice(start,end);
- assert.match(section,/if\(upper\?\.isAir\)upper\.setType\("tfc:crop"\)/);
- assert.match(section,/if\(upper\?\.typeId!=="tfc:crop"\)return false;[\s\S]*?upper\.setPermutation/);
+ assert.match(section,/if\(upperBlock\.isAir\)upperBlock\.setType\("tfc:crop"\)/);
+ assert.match(section,/if\(upperBlock\.typeId!=="tfc:crop"\|\|upperBlock\.permutation\.getState\("tfc:part"\)!=="upper"[\s\S]*?upperBlock\.setPermutation/);
 });
 
 
@@ -341,7 +341,7 @@ test("breaking an expired crop clears its saved lifecycle state without granting
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start,"crop block-break handler must exist");
  assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
- assert.match(section,/if\(profile&&part!=="upper"&&!cropExpired&&canHarvestCrop\(profile,age\)\)/);
+ assert.match(section,/if\(profile&&!cropExpired&&canHarvestCrop\(profile,harvestAge\)\)/);
  assert.match(section,/const cropStateKinds=\["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"\]/);
  assert.match(section,/world\.setDynamicProperty\(key,undefined\)/);
  assert.ok(section.indexOf('const cropExpired=')<section.indexOf('world.setDynamicProperty(key,undefined)'));
@@ -354,7 +354,7 @@ test("crop harvest and removal clear pending growth journals and stale spread me
  const helperEnd=runtime.indexOf("function cropInteractUnlocked",helperStart);
  const helper=runtime.slice(helperStart,helperEnd);
  assert.match(helper,/const keys=\[[^\]]*"crop_update_journal","crop_spread_parent","crop_spread_used"\]/);
- assert.match(helper,/\["crop_update_journal",null\],\["crop_spread_parent",null\],\["crop_spread_used",false\]/);
+ assert.match(helper,/\["crop_update_journal",null\],\["crop_spread_parent",null\],\["crop_spread_used",null\]/);
  const breakStart=runtime.indexOf('if(brokenId==="tfc:crop"){');
  const breakEnd=runtime.indexOf("const seeds=WILD_SEED_DROPS[brokenId]",breakStart);
  const cleanup=runtime.slice(breakStart,breakEnd);
@@ -368,8 +368,9 @@ test("crop tick caches the soil block for soil, water and support checks",()=>{
  const tick=runtime.slice(start,end);
  assert.ok(start>=0&&end>start,"crop tick function must exist");
  assert.equal(tick.split("block.below()").length-1,1,"crop tick should resolve the soil block once");
- assert.ok(tick.includes("hasFreshWaterAdjacent(soilBlock)"));
- assert.ok(tick.includes("hasCropSupport(soilBlock)"));
+ assert.ok(tick.includes("evaluateCropNearbyRequirements(soilBlock,profile.requiresWater,profile.supportRequired)"));
+ assert.ok(tick.includes("nearby.hasWater"));
+ assert.ok(tick.includes("nearby.hasSupport"));
 });
 
 test("crop block ticking remains randomized and avoids per-tick crop simulation",()=>{
@@ -381,7 +382,7 @@ test("crop block ticking remains randomized and avoids per-tick crop simulation"
 
 
 test("soil reads avoid repeated substrate and biome sampling after metadata is persisted",()=>{
- const start=runtime.indexOf("function readSoil(block){");
+ const start=runtime.indexOf("function readSoil(block,savedInput){");
  const end=runtime.indexOf("function soilTick(block)",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start,"readSoil function must exist");
@@ -394,7 +395,7 @@ test("soil reads avoid repeated substrate and biome sampling after metadata is p
 
 test("soil tick initializes its clock without scanning irrigation water",()=>{
  const start=runtime.indexOf("function soilTick(block){");
- const end=runtime.indexOf("function hasFreshWaterAdjacent(block)",start);
+ const end=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport)",start);
  const section=runtime.slice(start,end);
  const init=section.indexOf("if(soil.lastUpdateGameTick===null)");
  const scan=section.indexOf("let nearbyWater=false");
