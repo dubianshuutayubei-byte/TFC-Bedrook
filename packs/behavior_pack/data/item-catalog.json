@@ -247,7 +247,15 @@
       "pumpkin_fruit",
       "melon_fruit",
       "maize_seed",
-      "potato_seed"
+      "potato_seed",
+      "tfc:plant/cherry_sapling",
+      "tfc:plant/green_apple_sapling",
+      "tfc:plant/lemon_sapling",
+      "tfc:plant/olive_sapling",
+      "tfc:plant/orange_sapling",
+      "tfc:plant/peach_sapling",
+      "tfc:plant/plum_sapling",
+      "tfc:plant/red_apple_sapling"
     ],
     "equipment": [
       "firepit",
@@ -463,6 +471,14 @@
     "tfc:peanuts",
     "tfc:peanuts_seed",
     "tfc:pit_kiln",
+    "tfc:plant/cherry_sapling",
+    "tfc:plant/green_apple_sapling",
+    "tfc:plant/lemon_sapling",
+    "tfc:plant/olive_sapling",
+    "tfc:plant/orange_sapling",
+    "tfc:plant/peach_sapling",
+    "tfc:plant/plum_sapling",
+    "tfc:plant/red_apple_sapling",
     "tfc:potato",
     "tfc:potato_seed",
     "tfc:powder/amethyst",
@@ -545,8 +561,8 @@
   ],
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
-    "registeredItemCount": 262,
-    "registeredBlockCount": 370,
+    "registeredItemCount": 270,
+    "registeredBlockCount": 378,
     "plannedButUnregistered": [
       "tfc:stone",
       "tfc:stick",
@@ -570,7 +586,8 @@
       "密封樽による発酵・塩漬け・酢漬け・凝乳・チーズ加工を追加。",
       "樽の設置アイテムとクラフトレシピを登録。",
       "乳＋酢の9:1混合による乳酢、凝乳、チーズの液体工程を追加。",
-      "樽のジュート繊維・砂糖・浸漬パピルス加工を追加。"
+      "樽のジュート繊維・砂糖・浸漬パピルス加工を追加。",
+      "果樹8種の苗木アイテム/ブロックは専用定義として登録。苗木アイテムはitems/plant配下のため再帰監査対象。"
     ]
   }
 }
