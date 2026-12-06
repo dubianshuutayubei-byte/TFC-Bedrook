@@ -30,7 +30,7 @@ export function createFruitPlantState(plantId, { day = 0, fruitCount = 0, lastPr
 }
 
 export function advanceFruitPlantState(state, currentDay, { climateSuitable = true } = {}) {
-  if (!state || ![1, 2].includes(state.version) || !FRUIT_PLANT_PROFILES[state.plantId]) return { ok: false, state, reason: "invalid_state" };
+  if (!validateFruitPlantState(state)) return { ok: false, state, reason: "invalid_state" };
   const day = Number(currentDay);
   if (!Number.isFinite(day) || day < 0) return { ok: false, state, reason: "invalid_day" };
   const wholeDay = Math.floor(day);
@@ -77,7 +77,7 @@ export function validateFruitPlantState(state) {
     && Number.isInteger(state.fruitCount) && state.fruitCount >= 0 && state.fruitCount <= MAX_FRUIT_COUNT
     && (state.lifecycle === "fruiting" ? state.fruitCount >= 1 : state.fruitCount === 0)
     && Number.isInteger(state.lastProcessedDay) && state.lastProcessedDay >= 0
-    && (state.lastHarvestDay === undefined || Number.isInteger(state.lastHarvestDay) && state.lastHarvestDay >= -1);
+    && (state.lastHarvestDay === undefined || Number.isInteger(state.lastHarvestDay) && state.lastHarvestDay >= -1 && state.lastHarvestDay <= state.lastProcessedDay);
 }
 
 export function createFruitTreeSaplingState(treeId, { plantedDay = 0 } = {}) {
