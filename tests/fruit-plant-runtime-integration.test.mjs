@@ -225,3 +225,24 @@ test("banana plant exposes and synchronizes a dedicated seasonal bunch-stage sta
   assert.ok(runtime.includes('const stage=({dormant:"none",healthy:"developing",flowering:"flowering",fruiting:"ripe"})[state.lifecycle]??"none";'));
   assert.ok(runtime.includes('permutation.withState("tfc:banana_bunch_stage",stage)'));
 });
+
+
+test("fruit tree canopy layout is layered, symmetric and collision-free", async () => {
+  const { getFruitTreeStructureLayout } = await import("../packs/behavior_pack/scripts/core/fruit-tree-structure.mjs");
+  const layout = getFruitTreeStructureLayout();
+  assert.equal(layout.trunk.length, 4);
+  assert.equal(layout.branches.length, 4);
+  assert.equal(layout.leaves.filter(p => p.y === 3).length > 0, true);
+  assert.equal(layout.leaves.filter(p => p.y === 4).length > 0, true);
+  assert.equal(layout.leaves.filter(p => p.y === 5).length, 9);
+  const key = p => p.x + "," + p.y + "," + p.z;
+  const logKeys = new Set([...layout.trunk, ...layout.branches].map(key));
+  const leafKeys = layout.leaves.map(key);
+  assert.equal(new Set(leafKeys).size, leafKeys.length, "leaf positions are unique");
+  assert.equal(leafKeys.some(k => logKeys.has(k)), false, "leaves do not overlap logs");
+  for (const p of layout.leaves) {
+    assert.ok(leafKeys.includes(key({ ...p, x: -p.x })), "x symmetry");
+    assert.ok(leafKeys.includes(key({ ...p, z: -p.z })), "z symmetry");
+  }
+  assert.ok(runtime.includes("getFruitTreeStructureLayout()"));
+});
