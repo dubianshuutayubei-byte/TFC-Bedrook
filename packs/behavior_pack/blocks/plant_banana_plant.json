@@ -18,7 +18,8 @@
             "min": 0,
             "max": 64
           }
-        }
+        },
+        "tfc:banana_bunch_stage": ["none", "developing", "flowering", "ripe"]
       }
     },
     "components": {
