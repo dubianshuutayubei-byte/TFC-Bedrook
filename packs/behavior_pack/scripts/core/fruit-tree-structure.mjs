@@ -13,7 +13,7 @@ export function getFruitTreeStructureLayout() {
   for (let x = -2; x <= 2; x++) {
     for (let z = -2; z <= 2; z++) {
       if (Math.abs(x) + Math.abs(z) <= 3 && !(Math.abs(x) === 2 && Math.abs(z) === 1) && !(Math.abs(x) === 1 && Math.abs(z) === 2)) {
-        if (!(Math.abs(x) === 2 && z === 0) && !(Math.abs(z) === 2 && x === 0)) leaves.push({ x, y: 3, z });
+        if (!(x === 0 && z === 0) && !(Math.abs(x) === 2 && z === 0) && !(Math.abs(z) === 2 && x === 0)) leaves.push({ x, y: 3, z });
       }
       if (Math.abs(x) + Math.abs(z) <= 3) leaves.push({ x, y: 4, z });
     }
