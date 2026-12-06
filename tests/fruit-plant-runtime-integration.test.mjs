@@ -205,3 +205,13 @@ test("fruit tree wood mapping is valid JavaScript data for all eight species", (
     assert.equal(pair[1], "tfc:plant/" + id + "_leaves", id + " leaf identifier");
   }
 });
+
+
+test("banana bunch yield is delivered atomically through the shared fruit harvest path", () => {
+  assert.ok(runtime.includes("const harvestYield=Math.max(1,Math.floor(Number(profile.harvestYield)||1));"));
+  assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),harvestYield)"));
+  assert.ok(runtime.includes("give(player,profile.product,harvestYield)"));
+  assert.ok(runtime.includes('profile.product+"を"+harvestYield+"個収穫しました。"'));
+  const profileSource = readFileSync(new URL("packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs", root), "utf8");
+  assert.match(profileSource, /"banana"\\s*:\\s*\\{[\\s\\S]*?"harvestYield": 3/);
+});
