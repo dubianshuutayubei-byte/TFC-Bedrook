@@ -190,3 +190,18 @@ test("all eight fruit tree leaf blocks are non-solid while remaining interactabl
     assert.equal(block.description.states["tfc:lifecycle"].includes("fruiting"), true);
   }
 });
+
+
+test("fruit tree wood mapping is valid JavaScript data for all eight species", () => {
+  const start = runtime.indexOf("const FRUIT_TREE_WOOD=Object.freeze(");
+  const end = runtime.indexOf("\n});", start);
+  assert.ok(start >= 0 && end > start, "fruit tree wood map exists");
+  const expression = runtime.slice(start + "const FRUIT_TREE_WOOD=Object.freeze(".length, end);
+  const mapping = Function("return (" + expression + ")")();
+  assert.deepEqual(Object.keys(mapping).sort(), fruitTrees.slice().sort());
+  for (const [id, pair] of Object.entries(mapping)) {
+    assert.equal(pair.length, 2, id + " has log and leaf mapping");
+    assert.ok(pair[0].startsWith("minecraft:"), id + " log identifier");
+    assert.equal(pair[1], "tfc:plant/" + id + "_leaves", id + " leaf identifier");
+  }
+});
