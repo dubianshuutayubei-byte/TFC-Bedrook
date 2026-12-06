@@ -2456,6 +2456,10 @@ event.itemComponentRegistry.registerCustomComponent("tfc:mix_dough",{onUse:a=>{i
 function syncFruitPlantBlock(block,state){
  try{
   let permutation=block.permutation.withState("tfc:lifecycle",state.lifecycle).withState("tfc:fruit_count",state.fruitCount);
+  if(state.plantId==="banana"){
+   const stage=({dormant:"none",healthy:"developing",flowering:"flowering",fruiting:"ripe"})[state.lifecycle]??"none";
+   permutation=permutation.withState("tfc:banana_bunch_stage",stage);
+  }
   block.setPermutation(permutation);
   return true;
  }catch(error){console.warn("[TFC-Bedrook] fruit plant block-state sync deferred:",block.typeId,error);return false;}
