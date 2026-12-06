@@ -22,6 +22,7 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
   "banana": {
     "kind": "banana_plant",
     "product": "tfc:food/banana",
+    "harvestYield": 3,
     "lifecycle": [
       "dormant",
       "dormant",
