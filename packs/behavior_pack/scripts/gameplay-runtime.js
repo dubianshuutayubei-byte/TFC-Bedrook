@@ -2500,13 +2500,13 @@ function fruitTreeSaplingBreak(block){
  }catch(error){console.warn("[TFC-Bedrook] fruit tree sapling drop failed:",block.typeId,error);}
 }
 const FRUIT_TREE_WOOD=Object.freeze({
- cherry:["minecraft:cherry_log","tfc:plant/cherry_leaves"]
- green_apple:["minecraft:oak_log","tfc:plant/green_apple_leaves"]
- lemon:["minecraft:jungle_log","tfc:plant/lemon_leaves"]
- olive:["minecraft:acacia_log","tfc:plant/olive_leaves"]
- orange:["minecraft:jungle_log","tfc:plant/orange_leaves"]
- peach:["minecraft:birch_log","tfc:plant/peach_leaves"]
- plum:["minecraft:dark_oak_log","tfc:plant/plum_leaves"]
+ cherry:["minecraft:cherry_log","tfc:plant/cherry_leaves"],
+ green_apple:["minecraft:oak_log","tfc:plant/green_apple_leaves"],
+ lemon:["minecraft:jungle_log","tfc:plant/lemon_leaves"],
+ olive:["minecraft:acacia_log","tfc:plant/olive_leaves"],
+ orange:["minecraft:jungle_log","tfc:plant/orange_leaves"],
+ peach:["minecraft:birch_log","tfc:plant/peach_leaves"],
+ plum:["minecraft:dark_oak_log","tfc:plant/plum_leaves"],
  red_apple:["minecraft:oak_log","tfc:plant/red_apple_leaves"]
 });
 function growFruitTreeStructure(block,treeId){
