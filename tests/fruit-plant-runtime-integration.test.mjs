@@ -215,3 +215,13 @@ test("banana bunch yield is delivered atomically through the shared fruit harves
   const profileSource = readFileSync(new URL("packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs", root), "utf8");
   assert.match(profileSource, /"banana"\s*:\s*\{[\s\S]*?"harvestYield": 3/);
 });
+
+
+test("banana plant exposes and synchronizes a dedicated seasonal bunch-stage state", () => {
+  const blockPath = new URL("packs/behavior_pack/blocks/plant_banana_plant.json", root);
+  const block = JSON.parse(readFileSync(blockPath, "utf8"))["minecraft:block"];
+  assert.deepEqual(block.description.states["tfc:banana_bunch_stage"], ["none", "developing", "flowering", "ripe"]);
+  assert.ok(runtime.includes('if(state.plantId==="banana"){'));
+  assert.ok(runtime.includes('const stage=({dormant:"none",healthy:"developing",flowering:"flowering",fruiting:"ripe"})[state.lifecycle]??"none";'));
+  assert.ok(runtime.includes('permutation.withState("tfc:banana_bunch_stage",stage)'));
+});
