@@ -11,6 +11,7 @@ import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
+import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
 const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze(["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:plant/"+id+"_leaves"));
 
@@ -2516,13 +2517,10 @@ const FRUIT_TREE_WOOD=Object.freeze({
 function growFruitTreeStructure(block,treeId){
  const wood=FRUIT_TREE_WOOD[treeId];if(!wood)return false;
  const [logId,leafId]=wood;const base=block.location;const dimension=block.dimension;
- const logPositions=[{x:0,y:0,z:0},{x:0,y:1,z:0},{x:0,y:2,z:0},{x:0,y:3,z:0}];
- const leafPositions=[];
- for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
-  if(dx!==0||dz!==0)leafPositions.push({x:dx,y:3,z:dz});
-  if(Math.abs(dx)+Math.abs(dz)<=2)leafPositions.push({x:dx,y:4,z:dz});
- }
- const positions=[...logPositions.slice(1).map(p=>({...p,type:logId})),...leafPositions.map(p=>({...p,type:leafId}))];
+ const layout=getFruitTreeStructureLayout();
+ const logPositions=[...layout.trunk,...layout.branches];
+ const leafPositions=layout.leaves;
+ const positions=[...logPositions.filter(p=>p.y!==0).map(p=>({...p,type:logId})),...leafPositions.map(p=>({...p,type:leafId}))];
  const snapshots=[];
  try{
   const saplingBlock=dimension.getBlock({x:base.x,y:base.y,z:base.z});
