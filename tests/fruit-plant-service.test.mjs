@@ -300,3 +300,28 @@ test("legacy banana fruiting saves are normalized to the configured bunch yield"
   assert.equal(harvested.ok, true);
   assert.equal(harvested.harvested, 3);
 });
+
+
+test("fruit plant states remain valid on every simulated day across two full TFC years",()=>{
+ for(const plantId of Object.keys(FRUIT_PLANT_PROFILES)){
+  let state=createFruitPlantState(plantId,{day:0});
+  assert.equal(validateFruitPlantState(state),true,plantId+" initial");
+  for(let day=1;day<=192;day++){
+   const advanced=advanceFruitPlantState(state,day);
+   assert.equal(advanced.ok,true,plantId+" day "+day+" update");
+   state=advanced.state;
+   assert.equal(validateFruitPlantState(state),true,plantId+" day "+day+" valid lifecycle/count pairing");
+   assert.equal(state.lifecycle==="fruiting",state.fruitCount>0,plantId+" day "+day+" fruit only while ripe");
+  }
+ }
+});
+
+test("non-fruiting lifecycle states never receive fruit counts, including banana bunch yield",()=>{
+ for(const plantId of Object.keys(FRUIT_PLANT_PROFILES)){
+  for(let month=0;month<12;month++){
+   const day=month*8;
+   const state=createFruitPlantState(plantId,{day});
+   if(state.lifecycle!=="fruiting")assert.equal(state.fruitCount,0,plantId+" month "+month);
+  }
+ }
+});
