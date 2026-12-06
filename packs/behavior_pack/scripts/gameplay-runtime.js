@@ -2517,7 +2517,7 @@ const FRUIT_TREE_WOOD=Object.freeze({
 function growFruitTreeStructure(block,treeId){
  const wood=FRUIT_TREE_WOOD[treeId];if(!wood)return false;
  const [logId,leafId]=wood;const base=block.location;const dimension=block.dimension;
- const layout=getFruitTreeStructureLayout();
+ const layout=getFruitTreeStructureLayout(treeId);
  const logPositions=[...layout.trunk,...layout.branches];
  const leafPositions=layout.leaves;
  const positions=[...logPositions.filter(p=>p.y!==0).map(p=>({...p,type:logId})),...leafPositions.map(p=>({...p,type:leafId}))];
