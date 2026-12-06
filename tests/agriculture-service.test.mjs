@@ -1,6 +1,9 @@
 import test from "node:test";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
@@ -528,4 +531,28 @@ test("all crop profiles define valid climate, seed, harvest, and planting requir
   for (const nutrient of Object.keys(profile.nutrientDemand ?? {})) assert.ok(nutrientKeys.has(nutrient), cropId + " demand nutrient " + nutrient);
   for (const nutrient of Object.keys(profile.nutrientEffects ?? {})) assert.ok(nutrientKeys.has(nutrient), cropId + " effect nutrient " + nutrient);
  }
+});
+
+
+test("all crop seed and harvest outputs are registered as real Behavior Pack items",()=>{
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+ const listFiles=folder=>readdirSync(join(root,folder),{withFileTypes:true}).flatMap(entry=>{
+  const relative=join(folder,entry.name);
+  if(entry.isDirectory())return listFiles(relative);
+  return entry.isFile()&&entry.name.endsWith(".json")?[relative]:[];
+ });
+ const registered=new Set(listFiles("packs/behavior_pack/items").map(file=>{
+  const data=JSON.parse(readFileSync(join(root,file),"utf8"));
+  return data["minecraft:item"]?.description?.identifier;
+ }).filter(Boolean));
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  assert.ok(registered.has(profile.seed),cropId+" seed item is not registered: "+profile.seed);
+  assert.ok(registered.has(profile.harvest),cropId+" harvest item is not registered: "+profile.harvest);
+ }
+});
+
+test("runtime crop profiles and canonical crops.json remain exactly synchronized",()=>{
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+ const canonical=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/crops.json"),"utf8"));
+ assert.deepEqual(canonical,CROP_PROFILES);
 });
