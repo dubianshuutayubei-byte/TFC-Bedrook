@@ -57,18 +57,21 @@ test("invalid time, reversed time, and invalid plants fail closed", () => {
   assert.equal(createFruitPlantState("not_a_tfc_plant"), null);
 });
 
-test("harvested plants progress through flowering and regrow fruit in season", () => {
+test("harvest cooldown prevents immediate re-fruiting during the same fruiting season", () => {
   const ripe = createFruitPlantState("cherry", { day: 40, fruitCount: 3 });
   const picked = harvestFruitPlant(ripe, 40, 3);
   assert.equal(picked.ok, true);
   assert.equal(picked.state.lifecycle, "healthy");
   assert.equal(picked.state.fruitCount, 0);
-  const flowering = advanceFruitPlantState(picked.state, 41);
-  assert.equal(flowering.state.lifecycle, "flowering");
-  assert.equal(flowering.state.fruitCount, 0);
-  const ripeAgain = advanceFruitPlantState(flowering.state, 42);
-  assert.equal(ripeAgain.state.lifecycle, "fruiting");
-  assert.equal(ripeAgain.state.fruitCount, 1);
+  const afterOneDay = advanceFruitPlantState(picked.state, 41);
+  assert.equal(afterOneDay.state.lifecycle, "healthy");
+  assert.equal(afterOneDay.state.fruitCount, 0);
+  const afterSevenDays = advanceFruitPlantState(picked.state, 47);
+  assert.equal(afterSevenDays.state.lifecycle, "healthy");
+  assert.equal(afterSevenDays.state.fruitCount, 0);
+  const nextSeason = advanceFruitPlantState(picked.state, 136);
+  assert.equal(nextSeason.state.lifecycle, "fruiting");
+  assert.equal(nextSeason.state.fruitCount, 1);
 });
 
 test("unsuitable climate forces dormancy and clears developing fruit", () => {
@@ -79,13 +82,15 @@ test("unsuitable climate forces dormancy and clears developing fruit", () => {
   assert.equal(dormant.state.fruitCount, 0);
 });
 
-test("elapsed calendar days are simulated without advancing repeatedly on the same day", () => {
+test("elapsed calendar days respect harvest cooldown and do not advance twice on one day", () => {
   const picked = harvestFruitPlant(createFruitPlantState("cherry", { day: 40, fruitCount: 2 }), 40, 2);
   const sameDay = advanceFruitPlantState(picked.state, 40);
   assert.equal(sameDay.state.lifecycle, "healthy");
+  assert.equal(sameDay.state.lastProcessedDay, 40);
   const afterTwoDays = advanceFruitPlantState(picked.state, 42);
-  assert.equal(afterTwoDays.state.lifecycle, "fruiting");
-  assert.equal(afterTwoDays.state.fruitCount, 1);
+  assert.equal(afterTwoDays.state.lifecycle, "healthy");
+  assert.equal(afterTwoDays.state.fruitCount, 0);
+  assert.equal(afterTwoDays.state.lastProcessedDay, 42);
 });
 
 test("fruit tree saplings accumulate growth only in active seasonal months", () => {
