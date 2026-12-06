@@ -325,3 +325,29 @@ test("non-fruiting lifecycle states never receive fruit counts, including banana
   }
  }
 });
+
+
+test("fruit plant service rejects corrupted state and future harvest timestamps before mutation",()=>{
+ const valid=createFruitPlantState("cherry",{day:40,fruitCount:2});
+ const futureHarvest={...valid,lastHarvestDay:41};
+ const invalidLifecycle={...valid,lifecycle:"unknown"};
+ const invalidFruitCount={...valid,fruitCount:0};
+ for(const invalid of [futureHarvest,invalidLifecycle,invalidFruitCount]){
+  const result=advanceFruitPlantState(invalid,40);
+  assert.equal(result.ok,false);
+  assert.equal(result.reason,"invalid_state");
+  assert.equal(result.state,invalid);
+ }
+ assert.equal(validateFruitPlantState(futureHarvest),false);
+});
+
+test("legacy fruit plant saves without lastHarvestDay remain migratable",()=>{
+ const current=createFruitPlantState("cherry",{day:40,fruitCount:2});
+ const legacy={...current,version:1};
+ delete legacy.lastHarvestDay;
+ assert.equal(validateFruitPlantState(legacy),true);
+ const migrated=advanceFruitPlantState(legacy,41);
+ assert.equal(migrated.ok,true);
+ assert.equal(migrated.state.version,2);
+ assert.equal(validateFruitPlantState(migrated.state),true);
+});
