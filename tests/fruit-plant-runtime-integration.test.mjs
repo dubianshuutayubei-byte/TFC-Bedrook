@@ -213,5 +213,5 @@ test("banana bunch yield is delivered atomically through the shared fruit harves
   assert.ok(runtime.includes("give(player,profile.product,harvestYield)"));
   assert.ok(runtime.includes('profile.product+"を"+harvestYield+"個収穫しました。"'));
   const profileSource = readFileSync(new URL("packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs", root), "utf8");
-  assert.match(profileSource, /"banana"\\s*:\\s*\\{[\\s\\S]*?"harvestYield": 3/);
+  assert.match(profileSource, /"banana"\s*:\s*\{[\s\S]*?"harvestYield": 3/);
 });
