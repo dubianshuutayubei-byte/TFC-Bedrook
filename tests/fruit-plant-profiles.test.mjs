@@ -42,3 +42,14 @@ test("all fruit plant products reference canonical TFC food item IDs", () => {
     assert.equal(FRUIT_PLANT_PROFILES[id].product, profile.product);
   }
 });
+
+
+test("banana harvest yield is canonical and invalid yields are rejected", () => {
+  assert.equal(source.banana.harvestYield, 3);
+  assert.deepEqual(validateFruitPlantProfiles({
+    banana: { ...source.banana, harvestYield: 0 }
+  }), ["banana:invalid_harvest_yield"]);
+  assert.deepEqual(validateFruitPlantProfiles({
+    banana: { kind: "banana_plant", product: "tfc:food/banana", lifecycle: source.banana.lifecycle }
+  }), ["banana:missing_harvest_yield"]);
+});
