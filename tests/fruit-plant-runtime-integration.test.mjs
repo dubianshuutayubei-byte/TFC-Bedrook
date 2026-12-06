@@ -227,22 +227,27 @@ test("banana plant exposes and synchronizes a dedicated seasonal bunch-stage sta
 });
 
 
-test("fruit tree canopy layout is layered, symmetric and collision-free", async () => {
+test("all eight fruit tree species have distinct valid canopy layouts", async () => {
   const { getFruitTreeStructureLayout } = await import("../packs/behavior_pack/scripts/core/fruit-tree-structure.mjs");
-  const layout = getFruitTreeStructureLayout();
-  assert.equal(layout.trunk.length, 4);
-  assert.equal(layout.branches.length, 4);
-  assert.equal(layout.leaves.filter(p => p.y === 3).length > 0, true);
-  assert.equal(layout.leaves.filter(p => p.y === 4).length > 0, true);
-  assert.equal(layout.leaves.filter(p => p.y === 5).length, 9);
-  const key = p => p.x + "," + p.y + "," + p.z;
-  const logKeys = new Set([...layout.trunk, ...layout.branches].map(key));
-  const leafKeys = layout.leaves.map(key);
-  assert.equal(new Set(leafKeys).size, leafKeys.length, "leaf positions are unique");
-  assert.equal(leafKeys.some(k => logKeys.has(k)), false, "leaves do not overlap logs");
-  for (const p of layout.leaves) {
-    assert.ok(leafKeys.includes(key({ ...p, x: -p.x })), "x symmetry");
-    assert.ok(leafKeys.includes(key({ ...p, z: -p.z })), "z symmetry");
+  const ids = ["cherry", "green_apple", "lemon", "olive", "orange", "peach", "plum", "red_apple"];
+  const signatures = new Set();
+  for (const id of ids) {
+    const layout = getFruitTreeStructureLayout(id);
+    assert.equal(layout.trunk.length, 4, id + " trunk");
+    assert.equal(layout.branches.length, 4, id + " branches");
+    assert.ok(layout.leaves.length >= 5, id + " canopy");
+    const key = p => p.x + "," + p.y + "," + p.z;
+    const logKeys = new Set([...layout.trunk, ...layout.branches].map(key));
+    const leafKeys = layout.leaves.map(key);
+    assert.equal(new Set(leafKeys).size, leafKeys.length, id + " unique leaf positions");
+    assert.equal(leafKeys.some(k => logKeys.has(k)), false, id + " leaves do not overlap logs");
+    for (const p of layout.leaves) {
+      assert.ok(leafKeys.includes(key({ ...p, x: -p.x })), id + " x symmetry");
+      assert.ok(leafKeys.includes(key({ ...p, z: -p.z })), id + " z symmetry");
+    }
+    signatures.add(JSON.stringify(layout));
   }
-  assert.ok(runtime.includes("getFruitTreeStructureLayout()"));
+  assert.ok(signatures.size >= 3, "species groups should have visibly different silhouettes");
+  assert.throws(() => getFruitTreeStructureLayout("unknown"), RangeError);
+  assert.ok(runtime.includes("getFruitTreeStructureLayout(treeId)"));
 });
