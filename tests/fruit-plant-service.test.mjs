@@ -261,3 +261,22 @@ test("a harvested plant cannot be harvested repeatedly in the same fruiting seas
   assert.equal(second.reason, "not_ripe");
   assert.equal(second.state.fruitCount, 0);
 });
+
+
+test("banana plant fruiting produces and harvests a three-fruit bunch equivalent", () => {
+  const profile = FRUIT_PLANT_PROFILES.banana;
+  assert.equal(profile.kind, "banana_plant");
+  assert.equal(profile.harvestYield, 3);
+  const fruitingMonth = profile.lifecycle.indexOf("fruiting");
+  assert.notEqual(fruitingMonth, -1);
+  const day = fruitingMonth * 8;
+  const ripe = createFruitPlantState("banana", { day });
+  assert.equal(ripe.lifecycle, "fruiting");
+  assert.equal(ripe.fruitCount, 3);
+  const harvested = harvestFruitPlant(ripe, day, profile.harvestYield);
+  assert.equal(harvested.ok, true);
+  assert.equal(harvested.harvested, 3);
+  assert.equal(harvested.state.fruitCount, 0);
+  assert.equal(harvested.state.lifecycle, "healthy");
+  assert.equal(validateFruitPlantState(harvested.state), true);
+});
