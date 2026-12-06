@@ -23,7 +23,7 @@ export function createFruitPlantState(plantId, { day = 0, fruitCount = 0, lastPr
     version: 2,
     plantId: id,
     lifecycle,
-    fruitCount: lifecycle === "fruiting" ? Math.max(1, safeCount) : 0,
+    fruitCount: lifecycle === "fruiting" ? Math.max(FRUIT_PLANT_PROFILES[id].harvestYield ?? 1, safeCount) : 0,
     lastProcessedDay: Number.isFinite(Number(lastProcessedDay)) ? Math.max(0, Math.floor(Number(lastProcessedDay))) : safeDay,
     lastHarvestDay: -1
   };
@@ -46,7 +46,7 @@ export function advanceFruitPlantState(state, currentDay, { climateSuitable = tr
     const nextLifecycle = climateSuitable ? lifecycleStep(lifecycle, expected) : "dormant";
     if (!nextLifecycle) return { ok: false, state, reason: "invalid_lifecycle" };
     if (nextLifecycle === "dormant") fruitCount = 0;
-    else if (nextLifecycle === "fruiting" && lifecycle !== "fruiting") fruitCount = Math.max(1, fruitCount);
+    else if (nextLifecycle === "fruiting") fruitCount = Math.max(FRUIT_PLANT_PROFILES[state.plantId].harvestYield ?? 1, fruitCount);
     lifecycle = nextLifecycle;
   }
   return {
