@@ -36,7 +36,7 @@ export function advanceFruitPlantState(state, currentDay, { climateSuitable = tr
   const wholeDay = Math.floor(day);
   if (wholeDay < state.lastProcessedDay) return { ok: false, state, reason: "time_reversed" };
   let lifecycle = climateSuitable ? state.lifecycle : "dormant";
-  let fruitCount = climateSuitable ? Math.max(FRUIT_PLANT_PROFILES[state.plantId].harvestYield ?? 1, clampCount(state.fruitCount)) : 0;
+  let fruitCount = climateSuitable && lifecycle === "fruiting" ? Math.max(FRUIT_PLANT_PROFILES[state.plantId].harvestYield ?? 1, clampCount(state.fruitCount)) : 0;
   for (let simulatedDay = state.lastProcessedDay + 1; simulatedDay <= wholeDay; simulatedDay++) {
     let expected = getFruitPlantLifecycle(state.plantId, Math.floor((simulatedDay % 96) / 8));
     if (!expected) return { ok: false, state, reason: "invalid_lifecycle" };
