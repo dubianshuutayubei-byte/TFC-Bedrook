@@ -280,3 +280,23 @@ test("banana plant fruiting produces and harvests a three-fruit bunch equivalent
   assert.equal(harvested.state.lifecycle, "healthy");
   assert.equal(validateFruitPlantState(harvested.state), true);
 });
+
+
+test("legacy banana fruiting saves are normalized to the configured bunch yield", () => {
+  const fruitingMonth = FRUIT_PLANT_PROFILES.banana.lifecycle.indexOf("fruiting");
+  const day = fruitingMonth * 8;
+  const legacy = {
+    version: 2,
+    plantId: "banana",
+    lifecycle: "fruiting",
+    fruitCount: 1,
+    lastProcessedDay: day,
+    lastHarvestDay: -1
+  };
+  const migrated = advanceFruitPlantState(legacy, day);
+  assert.equal(migrated.ok, true);
+  assert.equal(migrated.state.fruitCount, 3);
+  const harvested = harvestFruitPlant(migrated.state, day, 3);
+  assert.equal(harvested.ok, true);
+  assert.equal(harvested.harvested, 3);
+});
