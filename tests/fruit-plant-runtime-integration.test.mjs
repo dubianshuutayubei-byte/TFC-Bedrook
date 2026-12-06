@@ -145,12 +145,12 @@ test("all eight fruit tree canopies use harvestable seasonal fruit leaves", () =
     assert.ok(woodMappings.includes('tfc:plant/' + id + '_leaves'), id + " tree canopy mapping missing");
   }
   assert.ok(runtime.includes("function fruitPlantInteract(player,block,params={})"));
-  assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),1)"));
+  assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),harvestYield)"));
 });
 
 test("fruit tree structure placement snapshots and restores blocks on partial failure", () => {
   const start = runtime.indexOf("function growFruitTreeStructure(block,treeId){");
-  const end = runtime.indexOf("\\nfunction fruitTreeSaplingTick", start);
+  const end = runtime.indexOf("\nfunction fruitTreeSaplingTick", start);
   const helper = runtime.slice(start, end);
   assert.ok(helper.includes("const snapshots=[]"));
   assert.ok(helper.includes("typeId:saplingBlock.typeId"));
@@ -164,13 +164,13 @@ test("breaking a fruit tree leaf clears its saved seasonal fruit state without d
   assert.ok(runtime.includes("if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(brokenId))"));
   assert.ok(runtime.includes('world.setDynamicProperty(posKey(event.block,"fruit_plant_state"),undefined)'));
   const branchStart = runtime.indexOf("if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(brokenId))");
-  const branch = runtime.slice(branchStart, runtime.indexOf("\\n try{", branchStart));
+  const branch = runtime.slice(branchStart, runtime.indexOf("\n try{", branchStart));
   assert.ok(!branch.includes("spawnItem"));
 });
 
 test("fruit tree growth requires dry air clearance and includes rollback snapshots", () => {
   const start = runtime.indexOf("function growFruitTreeStructure(block,treeId){");
-  const end = runtime.indexOf("\\nfunction fruitTreeSaplingTick", start);
+  const end = runtime.indexOf("\nfunction fruitTreeSaplingTick", start);
   const helper = runtime.slice(start, end);
   assert.ok(helper.includes("if(!target||!target.isAir)return false"));
   assert.ok(!helper.includes("target.isLiquid"));
@@ -196,7 +196,7 @@ test("fruit tree wood mapping is valid JavaScript data for all eight species", (
   const start = runtime.indexOf("const FRUIT_TREE_WOOD=Object.freeze(");
   const end = runtime.indexOf("\n});", start);
   assert.ok(start >= 0 && end > start, "fruit tree wood map exists");
-  const expression = runtime.slice(start + "const FRUIT_TREE_WOOD=Object.freeze(".length, end);
+  const expression = runtime.slice(start + "const FRUIT_TREE_WOOD=Object.freeze(".length, end + 2);
   const mapping = Function("return (" + expression + ")")();
   assert.deepEqual(Object.keys(mapping).sort(), fruitTrees.slice().sort());
   for (const [id, pair] of Object.entries(mapping)) {
