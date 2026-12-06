@@ -396,6 +396,8 @@ export function validateFruitPlantProfiles(profiles = FRUIT_PLANT_PROFILES) {
     if (!["waterlogged_berry_bush","banana_plant","spreading_berry_bush","stationary_berry_bush","fruit_tree"].includes(profile.kind)) errors.push(id + ":invalid_kind");
     if (typeof profile.product !== "string" || !profile.product.startsWith("tfc:")) errors.push(id + ":invalid_product");
     if (!Array.isArray(profile.lifecycle) || profile.lifecycle.length !== 12 || profile.lifecycle.some(stage => !FRUIT_PLANT_LIFECYCLES.includes(stage))) errors.push(id + ":invalid_lifecycle");
+    if (profile.harvestYield !== undefined && (!Number.isInteger(profile.harvestYield) || profile.harvestYield < 1 || profile.harvestYield > 64)) errors.push(id + ":invalid_harvest_yield");
+    if (profile.kind === "banana_plant" && !Number.isInteger(profile.harvestYield)) errors.push(id + ":missing_harvest_yield");
     if (profile.kind === "spreading_berry_bush" && (!Number.isInteger(profile.maxHeight) || profile.maxHeight < 1)) errors.push(id + ":invalid_max_height");
     if (profile.kind === "fruit_tree" && (!Number.isInteger(profile.growthDays) || profile.growthDays < 1)) errors.push(id + ":invalid_growth_days");
   }
