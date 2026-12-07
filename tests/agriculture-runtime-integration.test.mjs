@@ -932,7 +932,7 @@ test("soil clock initializes without retroactive weather simulation and ignores 
 
 
 test("soil runtime applies hemisphere-aware seasonal rainfall averaged across offline time",()=>{
- assert.match(runtime,/calculateTfcAverageSeasonalRainfallFactor\(0\.25,currentDay-elapsedDays,elapsedDays,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
+ assert.match(runtime,/calculateTfcAverageSeasonalRainfallFactor\(soil\.rainfallVariance,currentDay-elapsedDays,elapsedDays,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
  assert.match(runtime,/const currentDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000/);
  assert.match(runtime,/const elapsedDays=elapsedHours\/24/);
  assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
