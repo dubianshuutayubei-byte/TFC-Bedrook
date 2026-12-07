@@ -16,10 +16,14 @@ const wheat = {
   nutrientDemand: { nitrogen: 100 }
 };
 
-test("soil state is normalized and includes default TFC fertility class", () => {
+test("soil state is normalized and includes neutral default regional rainfall variance", () => {
   const soil=createSoilState({hydration:200});
   assert.equal(soil.hydration,100);
   assert.equal(soil.fertilityClass,"entisol");
+  assert.equal(soil.rainfallVariance,0);
+  assert.equal(createSoilState({rainfallVariance:0.65}).rainfallVariance,0.65);
+  assert.equal(createSoilState({rainfallVariance:4}).rainfallVariance,1);
+  assert.equal(createSoilState({rainfallVariance:-4}).rainfallVariance,-1);
 });
 test("crop growth requires climate and hydration but depleted nutrients only slow it", () => {
   const healthy=evaluateCropGrowth(wheat,{temperatureC:20},{hydration:60,nitrogen:100});
