@@ -520,8 +520,7 @@ function foodContainerSummary(container){
   const color=freshness>=75?"§a":freshness>=40?"§e":"§c";
   lines.push(color+name+" ×"+stack.amount+"（鮮度 "+Math.round(freshness)+"% / "+status+"）");
  }
- return lines.length?lines.join("
-"):"食品は入っていません。";
+ return lines.length?lines.join("\n"):"食品は入っていません。";
 }
 function trackFoodContainer(block){
  try{
