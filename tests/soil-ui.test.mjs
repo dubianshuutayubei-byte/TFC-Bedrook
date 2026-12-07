@@ -10,6 +10,8 @@ test("soil status UI displays substrate, TFC fertility class and ambient tempera
  assert.match(runtime,/soilNames=\{loam:"壌土",silt:"シルト",clay:"粘土質"\}/);
  assert.match(runtime,/fertilityNames=\{entisol:"エンティソル"/);
  assert.match(runtime,/temperatureAt\(block\.dimension,block\.location\)\.toFixed\(1\)/);
+ assert.match(runtime,/annualRainfallMm==null\?"未設定":Math\.round\(soil\.annualRainfallMm\)/);
+ assert.match(runtime,/雨量季節変動/);
  assert.match(runtime,/骨粉・堆肥・木灰・シルバイト粉末を持って操作すると/);
  assert.match(runtime,/FERTILIZER_PROFILES\[held\?\.typeId\]/);
 });
