@@ -23,3 +23,8 @@ The Bedrock project's custom terrain/climate generation is intentionally postpon
 ## Validation
 
 Service tests cover default, explicit, and out-of-range variance normalization. Runtime integration tests assert that soil-specific variance is passed to the seasonal interval calculation. Static and in-game validation are still required; CI status must be checked per commit.
+
+
+## Spreading crop suitability
+
+Pumpkin/melon-style spreading crops previously selected any adjacent air tile above a broad list of soil blocks. The runtime now reads the candidate tile's soil state and local temperature, then applies the same crop profile suitability check used by ordinary crop growth before allowing fruit placement. The existing neighbor cap and spread chance are unchanged. This prevents fruit from spreading into locally unsuitable temperature or hydration conditions without inventing a separate set of crop limits.
