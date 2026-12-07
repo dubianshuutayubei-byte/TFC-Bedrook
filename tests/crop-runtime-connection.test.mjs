@@ -263,3 +263,16 @@ test("crop profile validator rejects unknown categories",()=>{
  profiles.wheat.category="unknown";
  assert.ok(validateCropProfiles(profiles).includes("wheat:invalid_category"));
 });
+
+test("generated crop data mirrors canonical profile categories and item references",()=>{
+ const data=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/crops.json"),"utf8"));
+ assert.deepEqual(Object.keys(data).sort(),Object.keys(CROP_PROFILES).sort());
+ for(const [id,profile] of Object.entries(CROP_PROFILES)){
+  assert.equal(data[id].category,profile.category,id+" category mirror");
+  assert.equal(data[id].seed,profile.seed,id+" seed mirror");
+  assert.equal(data[id].harvest,profile.harvest,id+" harvest mirror");
+  for(const field of ["twoBlock","supportRequired","requiresWater","spreading","fruitBlock","pickable"]){
+   assert.deepEqual(data[id][field],profile[field],id+" "+field+" mirror");
+  }
+ }
+});
