@@ -1752,3 +1752,9 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 作物状態UIに日本語分類を表示し、分類値をスキーマ検証する回帰テストを追加。
 - 参照： https://terrafirmacraft.github.io/Field-Guide/ja_jp/food/crops.html
 - 分類はプレイヤー向け情報であり、成長・収穫計算の数値には影響させない。
+
+## 農業データ同期修正：作物分類カタログ（2026-12-07）
+- 前回追加した29作物のcategoryが実行時canonical moduleにのみ存在し、data/crops.jsonの生成ミラーに反映されていない不整合を確認。
+- data/crops.jsonへ29種すべてのcategoryを同期。
+- crop-runtime-connectionテストへ、作物ID・分類・種・収穫物・各種挙動フラグのcanonical/mirror一致テストを追加。
+- 既存のitem registrationテストはすでに全29種の種/収穫物IDとitem atlas iconを検査しているため、重複する別監査は作らず、同期漏れを優先修正。
