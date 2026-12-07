@@ -15,7 +15,7 @@ test("fertilizer items are consumed only after a fertilizer profile is matched",
 
 test("weather changes feed regional rainfall into soil hydration", () => {
   assert.match(runtime, /world\.afterEvents\.weatherChange\.subscribe\(event=>\{const key=normalizeDimensionId\(event\.dimension\?\.id\);if\(key\)WEATHER_BY_DIMENSION\.set\(key,normalizeWeather\(event\.newWeather\)\);\}\)/);
-  assert.match(runtime, /getRainfallMm\(weather,0\.8\*elapsedHours,soil\.rainfallMultiplier\)/);
+  assert.match(runtime, /getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
   assert.match(runtime, /advanceSoilHydration\(soil,elapsedHours,\{rainfallMm/);
 });
 
@@ -76,7 +76,7 @@ test("soil runtime scales rain, evaporation and irrigation by elapsed in-game ti
   assert.match(runtime,/const requestedTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
   assert.match(runtime,/const nowGameTick=soil\.lastUpdateGameTick===null\?requestedTick:Math\.max\(soil\.lastUpdateGameTick,requestedTick\)/);
   assert.match(runtime,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
-  assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours,soil\.rainfallMultiplier\)/);
+  assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
   assert.match(runtime,/advanceSoilHydration\(soil,elapsedHours,/);
   assert.match(runtime,/next\.hydration\+0\.5\*elapsedHours/);
   assert.match(runtime,/next\.lastUpdateGameTick=nowGameTick/);
@@ -914,7 +914,7 @@ test("soil runtime converts world time to elapsed hours and applies weather plus
  assert.ok(start>=0&&end>start);
  assert.match(section,/world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
  assert.match(section,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
- assert.match(section,/getRainfallMm\(weather,0\.8\*elapsedHours,soil\.rainfallMultiplier\)/);
+ assert.match(section,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
  assert.match(section,/advanceSoilHydration\(soil,elapsedHours/);
  assert.match(section,/evaporationPerHour:nearbyWater\?0\.02:0\.15/);
  assert.match(section,/if\(nearbyWater\)next\.hydration=Math\.min\(100,next\.hydration\+0\.5\*elapsedHours\)/);
