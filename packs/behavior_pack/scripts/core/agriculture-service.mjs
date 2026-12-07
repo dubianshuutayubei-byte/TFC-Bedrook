@@ -22,6 +22,8 @@ export function createSoilState(input = {}) {
     soilType: input.soilType ?? "loam",
     fertilityClass: Object.hasOwn(SOIL_FERTILITY_MULTIPLIERS, input.fertilityClass) ? input.fertilityClass : "entisol",
     rainfallMultiplier: clamp(finiteOr(input.rainfallMultiplier, 1), 0, 2),
+    // Until terrain/climate generation supplies regional values, neutral variance avoids inventing a universal monsoon pattern.
+    rainfallVariance: clamp(finiteOr(input.rainfallVariance, 0), -1, 1),
     lastUpdateGameTick: input.lastUpdateGameTick == null ? null : Math.max(0, finiteOr(input.lastUpdateGameTick, 0))
   };
 
