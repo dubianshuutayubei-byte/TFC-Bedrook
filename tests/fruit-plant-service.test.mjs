@@ -351,3 +351,17 @@ test("legacy fruit plant saves without lastHarvestDay remain migratable",()=>{
  assert.equal(migrated.state.version,2);
  assert.equal(validateFruitPlantState(migrated.state),true);
 });
+
+
+test("fruit plant JSON data and runtime profiles remain exactly synchronized",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const data=JSON.parse(await readFile(new URL("../packs/behavior_pack/data/fruit-plants.json",import.meta.url),"utf8"));
+ assert.deepEqual(data,FRUIT_PLANT_PROFILES);
+ assert.equal(Object.keys(data).length,20);
+ const trees=Object.entries(data).filter(([,profile])=>profile.kind==="fruit_tree");
+ assert.equal(trees.length,8);
+ for(const [treeId,profile] of trees){
+  assert.match(profile.product,/^tfc:food\//,treeId+" fruit product namespace");
+  assert.ok(Number.isInteger(profile.growthDays)&&profile.growthDays>0,treeId+" sapling growth duration");
+ }
+});
