@@ -28,3 +28,13 @@ Service tests cover default, explicit, and out-of-range variance normalization. 
 ## Spreading crop suitability
 
 Pumpkin/melon-style spreading crops previously selected any adjacent air tile above a broad list of soil blocks. The runtime now reads the candidate tile's soil state and local temperature, then applies the same crop profile suitability check used by ordinary crop growth before allowing fruit placement. The existing neighbor cap and spread chance are unchanged. This prevents fruit from spreading into locally unsuitable temperature or hydration conditions without inventing a separate set of crop limits.
+
+
+## Fruit-plant climate fallback
+
+Fruit bushes and trees now resolve hydration in this order:
+1. Persisted live soil hydration, when available.
+2. Persisted regional `annualRainfallMm`, converted on the existing TFC climate scale (10 mm per hydration point, capped at 60).
+3. Existing biome-family rainfall estimate as a fallback only.
+
+This preserves local soil simulation as the primary signal while allowing explicitly supplied regional rainfall to influence newly planted or not-yet-simulated fruit plants. It does not fabricate annual rainfall values. A runtime integration test guards this precedence.
