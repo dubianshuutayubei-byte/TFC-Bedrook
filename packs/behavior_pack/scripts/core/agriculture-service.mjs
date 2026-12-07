@@ -22,11 +22,32 @@ export function createSoilState(input = {}) {
     soilType: input.soilType ?? "loam",
     fertilityClass: Object.hasOwn(SOIL_FERTILITY_MULTIPLIERS, input.fertilityClass) ? input.fertilityClass : "entisol",
     rainfallMultiplier: clamp(finiteOr(input.rainfallMultiplier, 1), 0, 2),
+    // Null means regional climate has not been supplied by world-generation data yet.
+    annualRainfallMm: input.annualRainfallMm == null ? null : clamp(finiteOr(input.annualRainfallMm, 0), 0, 500),
     // Until terrain/climate generation supplies regional values, neutral variance avoids inventing a universal monsoon pattern.
     rainfallVariance: clamp(finiteOr(input.rainfallVariance, 0), -1, 1),
     lastUpdateGameTick: input.lastUpdateGameTick == null ? null : Math.max(0, finiteOr(input.lastUpdateGameTick, 0))
   };
 
+}
+
+
+/**
+ * Attach authoritative regional climate output to persistent soil state.
+ * The climate sampler must receive real geographic context upstream; this
+ * adapter deliberately does not invent annual rainfall or coastal variance.
+ */
+export function applyRegionalClimateToSoil(soilInput, regionalClimate) {
+  const climate = asRecord(regionalClimate);
+  const annualRainfallMm = climate.averageRainfall;
+  const rainfallVariance = climate.rainfallVariance;
+  if (!Number.isFinite(annualRainfallMm) || annualRainfallMm < 0 || annualRainfallMm > 500) {
+    throw new RangeError("regional climate averageRainfall must be within 0..500 mm");
+  }
+  if (!Number.isFinite(rainfallVariance) || rainfallVariance < -1 || rainfallVariance > 1) {
+    throw new RangeError("regional climate rainfallVariance must be within -1..1");
+  }
+  return createSoilState({ ...createSoilState(soilInput), annualRainfallMm, rainfallVariance });
 }
 
 export function evaluateCropGrowth(profile, environment, soilInput) {
