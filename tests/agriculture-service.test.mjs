@@ -699,6 +699,23 @@ test("crop block exposes every runtime crop profile and all spreading fruit bloc
 });
 
 
+test("crop block exposes valid lifecycle, health, and vertical-part states",()=>{
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+ const cropBlock=JSON.parse(readFileSync(join(root,"packs/behavior_pack/blocks/crop.json"),"utf8"))["minecraft:block"];
+ const states=cropBlock.description.states;
+ assert.deepEqual(states["tfc:age"],[0,1,2,3]);
+ assert.deepEqual(states["tfc:part"],["lower","upper"]);
+ assert.deepEqual(states["tfc:condition"],["healthy","dead"]);
+ assert.equal(cropBlock.components["tfc:crop_growth"] instanceof Object,true);
+ assert.equal(cropBlock.components["minecraft:tick"].looping,true);
+ const twoBlockCrops=Object.entries(CROP_PROFILES).filter(([,profile])=>profile.twoBlock===true);
+ assert.ok(twoBlockCrops.length>=1);
+ for(const [cropId,profile] of twoBlockCrops){
+  assert.equal(typeof profile.seed,"string",cropId+" two-block crop seed");
+  assert.equal(typeof profile.harvest,"string",cropId+" two-block crop harvest");
+ }
+});
+
 test("red and yellow bell pepper crops harvest their own distinct registered produce",()=>{
  assert.equal(CROP_PROFILES.red_bell_pepper.harvest,"tfc:red_bell_pepper");
  assert.equal(CROP_PROFILES.yellow_bell_pepper.harvest,"tfc:yellow_bell_pepper");
