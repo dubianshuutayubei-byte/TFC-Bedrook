@@ -849,3 +849,24 @@ test("crop block exposes a persisted healthy/dead condition state",()=>{
  assert.ok(runtime.includes('const condition=journal.expired?"dead":"healthy"'));
  assert.ok(runtime.includes('.withState("tfc:condition",condition)'));
 });
+
+test("crop status preview uses the same quality-scaled yield bases as actual harvest",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes("const harvestBaseYield=profile.pickable?1:cropType===\"potato\"?2:3;"));
+ assert.ok(section.includes("const estimatedHarvestYield=canHarvest?calculateCropYield(harvestBaseYield,quality):0;"));
+ assert.ok(section.includes('"収穫見込み: "+(canHarvest?estimatedHarvestYield+"個":"未成熟")'));
+ assert.ok(section.includes('"収穫後: "+(canHarvest?harvestSeedNote:"成熟後に表示")'));
+ assert.ok(section.includes('const yieldCount=calculateCropYield(1,currentQuality)'));
+ assert.ok(section.includes('const yieldCount=calculateCropYield(cropType==="potato"?2:3,currentQuality)'));
+});
+test("pickable harvest preview does not promise a seed while normal harvest returns one",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ const pickable=section.indexOf("if(profile.pickable){");
+ const regular=section.indexOf("const delivery=giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])");
+ assert.ok(pickable>=0&&regular>pickable);
+ assert.ok(section.includes('const harvestSeedNote=profile.pickable?"種の追加回収なし（株を残して摘み取り）":"種を1個回収"'));
+});
