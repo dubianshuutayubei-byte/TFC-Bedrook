@@ -295,16 +295,30 @@ export function canHarvestCrop(profile = {}, ageInput = 0) {
 }
 
 
-/** Advance the crop's TFC-inspired expiry meter. One expiry unit is approximately 24 game days. */
+/** Advance the crop's TFC-inspired expiry meter using the growth potential left after actual growth. */
 export function advanceCropLifecycle(expiryInput, elapsedHours, options = {}) {
-  const { growing = false, healthy = true, mature = false, matureElapsedHours = 0, expiryLimit: rawExpiryLimit = 2 } = asRecord(options);
+  const {
+    growing = false, healthy = true, mature = false, matureElapsedHours = 0,
+    expiryLimit: rawExpiryLimit = 2, totalGrowthDelta: rawTotalGrowthDelta,
+    growthDelta: rawGrowthDelta
+  } = asRecord(options);
   const limit = Math.max(0.01, finiteOr(rawExpiryLimit, 2));
   const expiry = clamp(finiteOr(expiryInput, 0), 0, limit);
   const hours = Math.max(0, finiteOr(elapsedHours, 0));
   if (!healthy) return { expiry: limit, expired: true, expiryDelta: limit - expiry };
-  // TFC allocates elapsed growth to expiry whenever conditions prevent growth or the crop is mature.
-  const expiryHours = !growing || mature ? hours : Math.min(hours, Math.max(0, finiteOr(matureElapsedHours, 0)));
-  const expiryDelta = expiryHours / 576;
+
+  // Java TFC calculates one total growth potential, spends the portion that
+  // became real crop growth, then allocates the remainder to expiry.
+  // Keep the old elapsed-hours fallback for older callers and saved test fixtures.
+  let expiryDelta;
+  if (rawTotalGrowthDelta !== undefined) {
+    const totalGrowthDelta = Math.max(0, finiteOr(rawTotalGrowthDelta, 0));
+    const actualGrowthDelta = clamp(finiteOr(rawGrowthDelta, 0), 0, totalGrowthDelta);
+    expiryDelta = totalGrowthDelta - actualGrowthDelta;
+  } else {
+    const expiryHours = !growing || mature ? hours : Math.min(hours, Math.max(0, finiteOr(matureElapsedHours, 0)));
+    expiryDelta = expiryHours / 576;
+  }
   const nextExpiry = Math.min(limit, expiry + expiryDelta);
   return { expiry: nextExpiry, expired: nextExpiry >= limit, expiryDelta };
 }
