@@ -1525,13 +1525,19 @@ function trySpreadFruit(block,profile){
  const fruitBlock=profile.fruitBlock;if(!fruitBlock)return;
  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
  let existing=0;const candidates=[];
+ const soilIds=["tfc:farmland","minecraft:farmland","minecraft:dirt","minecraft:grass_block","minecraft:coarse_dirt"];
  for(const [dx,dz] of dirs){
   const location={x:block.location.x+dx,y:block.location.y,z:block.location.z+dz};
   const target=block.dimension.getBlock(location);
   if(target?.typeId===fruitBlock){existing++;continue;}
-  const below=target?.below();
-  const soilIds=["tfc:farmland","minecraft:farmland","minecraft:dirt","minecraft:grass_block","minecraft:coarse_dirt"];
-  if(target?.isAir&&soilIds.includes(below?.typeId))candidates.push(target);
+  if(target?.isAir!==true)continue;
+  const below=target.below();
+  if(!below||!soilIds.includes(below.typeId))continue;
+  // Spreading crops may only colonize a tile whose own soil and current climate
+  // satisfy the same crop profile as the parent plant.
+  const candidateSoil=readSoil(below);
+  const candidateClimate={temperatureC:temperatureAt(block.dimension,location)};
+  if(evaluateCropGrowth(profile,candidateClimate,candidateSoil).suitable)candidates.push(target);
  }
  if(existing>=2||candidates.length===0||Math.random()>=0.2)return;
  candidates[Math.floor(Math.random()*candidates.length)].setType(fruitBlock);
