@@ -631,3 +631,24 @@ test("pickable harvest regrows from its retained first stage and normal harvest 
   assert.equal(canHarvestCrop(profile,nextReadyAge),true);
  }
 });
+
+
+test("soil elapsed-time conversion uses 1000 game ticks per hour and ignores invalid clock movement",()=>{
+ assert.equal(calculateElapsedSoilHours(0,24000),24);
+ assert.equal(calculateElapsedSoilHours(12000,18000),6);
+ assert.equal(calculateElapsedSoilHours(1000,1000),0);
+ assert.equal(calculateElapsedSoilHours(2000,1000),0);
+ assert.equal(calculateElapsedSoilHours(null,24000),0);
+ assert.equal(calculateElapsedSoilHours("invalid",24000),0);
+});
+
+test("rainfall, evaporation, shade, and irrigation stay bounded over long offline intervals",()=>{
+ const rainy=advanceSoilHydration({hydration:40},24,{rainfallMm:30,evaporationPerHour:0.15,shadeFactor:0.7});
+ assert.equal(rainy.hydration,67.48);
+ const dry=advanceSoilHydration({hydration:40},240,{evaporationPerHour:0.15,shadeFactor:1});
+ assert.equal(dry.hydration,4);
+ const saturated=advanceSoilHydration({hydration:95},24,{rainfallMm:100,evaporationPerHour:0});
+ assert.equal(saturated.hydration,100);
+ const parched=advanceSoilHydration({hydration:5},240,{evaporationPerHour:1});
+ assert.equal(parched.hydration,0);
+});
