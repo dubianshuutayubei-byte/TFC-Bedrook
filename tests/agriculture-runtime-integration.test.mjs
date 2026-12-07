@@ -109,6 +109,16 @@ test("crop runtime repairs malformed persisted clocks instead of freezing crop u
  assert.ok(runtime.indexOf("writeWorldState(cropClockKey,requestedGameTick)",tickStart)<runtime.indexOf("let soil,soilBlock;try{soilBlock=block.below()",tickStart));
 });
 
+test("spreading crop fruit requires a locally suitable soil and climate",()=>{
+ const start=runtime.indexOf("function trySpreadFruit(block,profile)");
+ const end=runtime.indexOf("function removeTwoBlockCropUpperForHarvest",start);
+ const spread=runtime.slice(start,end);
+ assert.match(spread,/const candidateSoil=readSoil\(below\)/);
+ assert.match(spread,/const candidateClimate=\{temperatureC:temperatureAt\(block\.dimension,location\)\}/);
+ assert.match(spread,/evaluateCropGrowth\(profile,candidateClimate,candidateSoil\)\.suitable/);
+ assert.ok(spread.indexOf("target?.isAir!==true")<spread.indexOf("evaluateCropGrowth"));
+ assert.match(spread,/existing>=2\|\|candidates\.length===0/);
+});
 test("crop runtime applies multiple accumulated growth stages in one update and caps at maturity",()=>{
  assert.match(runtime,/nextAge=Math\.min\(3,age\+growth\.stagesAdvanced\)/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<2&&nextAge>=2/);
