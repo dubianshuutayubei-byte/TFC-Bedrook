@@ -112,3 +112,11 @@ test("crop journal replay only creates a two-block upper half in valid crop spac
   assert.ok(journal.indexOf("if(journal.createUpper)")<journal.indexOf("const writes=["));
   assert.ok(journal.indexOf("const writes=[")<journal.indexOf("for(const [stateKey,value] of writes)"));
 });
+
+test("crop journal recovery synchronizes dead condition to lower and upper crop blocks",()=>{
+ const commit=runtime.slice(runtime.indexOf("function applyCropTickJournal"),runtime.indexOf("let agricultureTickSampleCounter"));
+ assert.ok(commit.includes('const condition=journal.expired?"dead":"healthy"'));
+ assert.ok(commit.includes('.withState("tfc:condition",condition)'));
+ assert.ok(commit.includes('block.permutation.getState("tfc:condition")!==condition'));
+ assert.ok(commit.includes('.withState("tfc:part","upper").withState("tfc:condition",condition)'));
+});
