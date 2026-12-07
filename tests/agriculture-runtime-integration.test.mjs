@@ -124,7 +124,7 @@ test("crop harvest revalidates the same crop and live readiness after the async 
 test("crop yield quality accumulates over growth instead of taking the single worst tick",()=>{
  assert.ok(runtime.includes("accumulateCropYieldQuality("));
  assert.ok(runtime.includes('posKey(block,"crop_yield_weight")'));
- assert.ok(runtime.includes("growthDelta,totalGrowthDelta"));
+ assert.ok(runtime.includes("growthDelta,activeGrowthTotalDelta"));
  assert.ok(runtime.includes("quality,weight,progress,lastUpdate:nowGameTick"));
 });
 
