@@ -1,5 +1,6 @@
 import test from "node:test";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
+import { sampleTfcRegionalClimate } from "../packs/behavior_pack/scripts/core/climate-service.mjs";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -35,6 +36,20 @@ test("regional climate is attached to soil only when explicit source values are 
   assert.equal(enriched.nitrogen, 61);
   assert.throws(() => applyRegionalClimateToSoil(base, { averageRainfall: 501, rainfallVariance: 0 }), RangeError);
   assert.throws(() => applyRegionalClimateToSoil(base, { averageRainfall: 200, rainfallVariance: 1.1 }), RangeError);
+});
+test("regional climate sampler output can initialize persistent soil climate without guessed values", () => {
+  const climate = sampleTfcRegionalClimate({
+    x: 4096, z: 8192, seed: 77,
+    temperatureScale: 0, temperatureConstant: 0,
+    rainfallScale: 0, rainfallConstant: 0,
+    isLand: false, noiseEnabled: false
+  });
+  assert.ok(climate.averageRainfall >= 0 && climate.averageRainfall <= 500);
+  assert.ok(climate.rainfallVariance >= -1 && climate.rainfallVariance <= 1);
+  const soil = applyRegionalClimateToSoil(createSoilState({ hydration: 37 }), climate);
+  assert.equal(soil.annualRainfallMm, climate.averageRainfall);
+  assert.equal(soil.rainfallVariance, climate.rainfallVariance);
+  assert.equal(soil.hydration, 37);
 });
 test("crop growth requires climate and hydration but depleted nutrients only slow it", () => {
   const healthy=evaluateCropGrowth(wheat,{temperatureC:20},{hydration:60,nitrogen:100});
