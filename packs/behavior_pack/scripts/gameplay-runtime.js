@@ -1628,11 +1628,16 @@ async function cropInteractUnlocked(player,clicked){
  if(profile.requiresWater&&!nearby.hasWater)failures.push("近くに淡水がない");
  if(profile.supportRequired&&!nearby.hasSupport)failures.push("トレリスがない");
  const canHarvest=canHarvestCrop(profile,age);
+ const harvestBaseYield=profile.pickable?1:cropType==="potato"?2:3;
+ const estimatedHarvestYield=canHarvest?calculateCropYield(harvestBaseYield,quality):0;
+ const harvestSeedNote=profile.pickable?"種の追加回収なし（株を残して摘み取り）":"種を1個回収";
  const body=[
   "段階: "+(stageNames[Math.max(0,Math.min(3,age))]??"不明"),
   "分類: "+({cereal:"穀物",legume:"豆類",vegetable:"野菜",spreading_vegetable:"広がる野菜",pickable_vegetable:"摘み取り野菜",cover:"被覆作物",misc:"その他"})[profile.category],
   "次の成長まで: "+Math.floor(progress)+"%",
   "収穫品質: "+Math.floor(quality*100)+"%",
+  "収穫見込み: "+(canHarvest?estimatedHarvestYield+"個":"未成熟"),
+  "収穫後: "+(canHarvest?harvestSeedNote:"成熟後に表示"),
   "",
   "暦: "+calendar.monthName+" "+calendar.dayOfMonth+"日・"+calendar.season,
   "",
