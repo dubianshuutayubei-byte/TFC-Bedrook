@@ -94,7 +94,7 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
   assert.match(runtime,/const requestedGameTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
   assert.match(runtime,/const nowGameTick=lastUpdate===null\?requestedGameTick:Math\.max\(lastUpdate,requestedGameTick\)/);
   assert.match(runtime,/calculateElapsedSoilHours\(lastUpdate,nowGameTick\)/);
-  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,25\*activeGrowthHours\)/);
+  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
   assert.match(runtime,/soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours/);
   assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
   assert.match(runtime,/\["crop_last_update",world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)\]/);
@@ -159,8 +159,12 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
 });
 
 
-test("crop nutrient return scales with every elapsed growth stage up to maturity",()=>{
- assert.ok(runtime.includes("Math.min(Math.max(0,3-age),growthPoints/100)"));
+test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=>{
+ assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier"));
+ assert.ok(runtime.includes("calculateCropGrowthAllocation(age,progress,growthPoints,3,100)"));
+ assert.ok(runtime.includes("calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
+ assert.ok(runtime.includes("totalGrowthDelta,growthDelta"));
+ assert.ok(!runtime.includes("expiryGrowthPotential"));
 });
 
 
@@ -806,7 +810,7 @@ test("malformed crop numeric state cannot create an invalid crop journal payload
 
 test("crop tick accounts for time spent mature during a long elapsed update",()=>{
  assert.match(runtime,/const remainingGrowthPoints=Math\.max\(0,\(3-age\)\*100-progress\)/);
- assert.match(runtime,/const hoursToMaturity=growing&&evaluation\.growthMultiplier>0\?remainingGrowthPoints\/\(25\*evaluation\.growthMultiplier\):elapsedHours/);
+ assert.match(runtime,/const hoursToMaturity=growing&&evaluation\.growthMultiplier>0\?remainingGrowthPoints\/\(CROP_GROWTH_POINTS_PER_HOUR\*evaluation\.growthMultiplier\):elapsedHours/);
  assert.match(runtime,/const matureElapsedHours=growing\?Math\.max\(0,elapsedHours-hoursToMaturity\):0/);
  assert.match(runtime,/matureElapsedHours\}\)/);
 });
