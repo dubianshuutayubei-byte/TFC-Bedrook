@@ -559,8 +559,8 @@ test("runtime crop profiles and canonical crops.json remain exactly synchronized
 
 test("crop lifecycle allocates only unused total growth potential to expiry",()=>{
  const growing=advanceCropLifecycle(0,24,{healthy:true,totalGrowthDelta:0.08,growthDelta:0.06});
- assert.equal(growing.expiryDelta,0.02);
- assert.equal(growing.expiry,0.02);
+ assert.ok(Math.abs(growing.expiryDelta-0.02)<1e-12);
+ assert.ok(Math.abs(growing.expiry-0.02)<1e-12);
  const blocked=advanceCropLifecycle(0.1,24,{growing:false,healthy:true,totalGrowthDelta:0.04,growthDelta:0});
  assert.equal(blocked.expiryDelta,0.04);
  assert.equal(blocked.expiry,0.14);
