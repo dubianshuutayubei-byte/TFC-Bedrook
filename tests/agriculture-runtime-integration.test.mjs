@@ -813,7 +813,7 @@ test("crop tick accounts for time spent mature during a long elapsed update",()=
  assert.match(runtime,/const remainingGrowthPoints=growthAllocation\.remainingGrowthPoints/);
  assert.match(runtime,/const hoursToMaturity=growing&&evaluation\.growthMultiplier>0\?remainingGrowthPoints\/\(CROP_GROWTH_POINTS_PER_HOUR\*evaluation\.growthMultiplier\):elapsedHours/);
  assert.match(runtime,/const matureElapsedHours=growing\?Math\.max\(0,elapsedHours-hoursToMaturity\):0/);
- assert.match(runtime,/matureElapsedHours\}\)/);
+ assert.match(runtime,/matureElapsedHours,totalGrowthDelta,growthDelta\}\)/);
 });
 
 test("crop yield nutrient quality uses capped actual growth rather than uncapped potential growth",()=>{
