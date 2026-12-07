@@ -2,7 +2,7 @@
 
 ## Implemented behavior
 
-- Soil state now stores `rainfallVariance`, clamped to `[-1, 1]`.
+- Soil state stores `rainfallVariance`, clamped to `[-1, 1]`, and `annualRainfallMm` (nullable, 0–500 mm).\n- `applyRegionalClimateToSoil()` accepts only explicit `averageRainfall` and `rainfallVariance` values from a regional climate source, preserves existing soil fertility/hydration/nutrients, and rejects out-of-range data.
 - The default is `0`, which means no seasonal rainfall swing. This is intentional: a universal non-zero value would invent the same monsoon/dry-season pattern for every biome.
 - Soil hydration applies the existing TFC-shaped seasonal rainfall curve using that soil's variance and the hemisphere phase.
 - Offline elapsed intervals are averaged across the elapsed days; intervals of 96 or more TFC calendar days use the annual mean.
@@ -18,7 +18,7 @@ References:
 
 ## Deferred integration
 
-The Bedrock project's custom terrain/climate generation is intentionally postponed. Until it can provide regional rainfall variance, new farmland remains at the neutral default. Existing biome-family rainfall multipliers remain an approximation and are not a substitute for annual rainfall or regional variance. Do not add a guessed universal variance. When terrain climate data becomes available, pass its measured/generated variance into soil initialization and preserve it in saved soil state.
+The Bedrock project's custom terrain/climate generation is intentionally postponed. Until it can provide regional rainfall variance, new farmland remains at the neutral default. Existing biome-family rainfall multipliers remain an approximation and are not a substitute for annual rainfall or regional variance. Do not add a guessed universal variance. When terrain climate data becomes available, pass its measured/generated `averageRainfall` and `rainfallVariance` through `applyRegionalClimateToSoil()` and preserve them in saved soil state. Annual rainfall is stored for later hydrology/groundwater calibration; it is deliberately not converted into per-rain-event hydration yet because the rainy-day frequency/intensity model has not been established.
 
 ## Validation
 
