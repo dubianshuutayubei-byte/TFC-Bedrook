@@ -557,7 +557,9 @@
     "tfc:water_vessel",
     "tfc:wood_ash",
     "tfc:wool",
-    "tfc:yellow_bell_pepper_seed"
+    "tfc:yellow_bell_pepper_seed",
+    "tfc:red_bell_pepper",
+    "tfc:yellow_bell_pepper"
   ],
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
