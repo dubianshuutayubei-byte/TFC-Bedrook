@@ -870,3 +870,31 @@ test("pickable harvest preview does not promise a seed while normal harvest retu
  assert.ok(pickable>=0&&regular>pickable);
  assert.ok(section.includes('const harvestSeedNote=profile.pickable?"種の追加回収なし（株を残して摘み取り）":"種を1個回収"'));
 });
+
+
+test("harvest reset clears crop-local nutrient history without restoring soil reserves",()=>{
+ const helperStart=runtime.indexOf("function prepareCropHarvestReset(block,nextAge)");
+ const helperEnd=runtime.indexOf("async function cropInteractUnlocked",helperStart);
+ assert.ok(helperStart>=0&&helperEnd>helperStart);
+ const helper=runtime.slice(helperStart,helperEnd);
+ for(const field of ["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update"]){
+  assert.ok(helper.includes('"'+field+'"'),field+" must reset for the next crop cycle");
+ }
+ assert.match(helper,/\["crop_absorbed_nutrients",\{nitrogen:0,phosphorus:0,potassium:0\}\]/);
+ assert.doesNotMatch(helper,/soil_(?:nitrogen|phosphorus|potassium)|writeSoil|writeWorldState\([^)]*soil/);
+ assert.match(runtime,/const rollback=prepareCropHarvestReset\(block,1\)/);
+ assert.match(runtime,/const rollback=prepareCropHarvestReset\(block,0\)/);
+});
+
+test("crop tick persists soil nutrient depletion and crop uptake in one recoverable journal",()=>{
+ const start=runtime.indexOf("function cropTick(block)");
+ const end=runtime.indexOf("function fireTick(block)",start);
+ const tick=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(tick,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
+ assert.match(tick,/soil=nutrientCycle\.soil/);
+ assert.match(tick,/absorbed:nutrientCycle\.absorbed/);
+ assert.match(tick,/soil,absorbed:nutrientCycle\.absorbed/);
+ assert.match(tick,/writeWorldState\(journalKey,update\)/);
+ assert.match(tick,/applyCropTickJournal\(block,update\)/);
+});
