@@ -594,7 +594,7 @@ test("crop growth allocation accounts for persisted progress and maturity remain
  });
 });
 test("crop growth allocation clamps invalid progress and negative growth safely",()=>{
- assert.deepEqual(calculateCropGrowthAllocation(-2,150,-10),{
+ assert.deepEqual(calculateCropGrowthAllocation(-2,-150,-10),{
   remainingGrowthPoints:300,appliedGrowthPoints:0,growthDelta:0
  });
  assert.deepEqual(calculateCropGrowthAllocation(3,100,100,3,100),{
