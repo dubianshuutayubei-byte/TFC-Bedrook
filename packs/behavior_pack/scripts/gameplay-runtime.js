@@ -1545,7 +1545,7 @@ function soilTick(block){
  const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";
  const currentDay=world.getDay()+world.getTimeOfDay()/24000;
  const elapsedDays=elapsedHours/24;
- const seasonalRainfallFactor=calculateTfcAverageSeasonalRainfallFactor(0.25,currentDay-elapsedDays,elapsedDays,isTfcNorthernHemisphere(block.location.z));
+ const seasonalRainfallFactor=calculateTfcAverageSeasonalRainfallFactor(soil.rainfallVariance,currentDay-elapsedDays,elapsedDays,isTfcNorthernHemisphere(block.location.z));
  const rainfallMm=getRainfallMm(weather,0.8*elapsedHours*seasonalRainfallFactor,soil.rainfallMultiplier);
  const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:nearbyWater?0.02:0.15,shadeFactor:0.7});
  if(nearbyWater)next.hydration=Math.min(100,next.hydration+0.5*elapsedHours);
