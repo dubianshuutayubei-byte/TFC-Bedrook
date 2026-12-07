@@ -1,6 +1,7 @@
 // Canonical TFC crop definitions. Generated runtime module mirrored by data/crops.json.
 export const CROP_PROFILES = Object.freeze({
   "wheat": {
+    "category": "cereal",
     "minTemperatureC": -7,
     "maxTemperatureC": 22,
     "minHydration": 15,
@@ -17,6 +18,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:grain"
   },
   "maize": {
+    "category": "cereal",
     "minTemperatureC": -7,
     "maxTemperatureC": 27,
     "minHydration": 50,
@@ -34,6 +36,7 @@ export const CROP_PROFILES = Object.freeze({
     "twoBlock": true
   },
   "potato": {
+    "category": "vegetable",
     "minTemperatureC": -7,
     "maxTemperatureC": 22,
     "minHydration": 35,
@@ -52,6 +55,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:potato"
   },
   "barley": {
+    "category": "cereal",
     "minTemperatureC": -7,
     "maxTemperatureC": 23,
     "minHydration": 10,
@@ -68,6 +72,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:barley"
   },
   "oat": {
+    "category": "cereal",
     "minTemperatureC": -7,
     "maxTemperatureC": 22,
     "minHydration": 25,
@@ -84,6 +89,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:oat"
   },
   "rye": {
+    "category": "cereal",
     "minTemperatureC": -7,
     "maxTemperatureC": 18,
     "minHydration": 15,
@@ -100,6 +106,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:rye"
   },
   "beet": {
+    "category": "vegetable",
     "minTemperatureC": -10,
     "maxTemperatureC": 27,
     "minHydration": 10,
@@ -118,6 +125,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:beet"
   },
   "cabbage": {
+    "category": "vegetable",
     "minTemperatureC": -10,
     "maxTemperatureC": 27,
     "minHydration": 10,
@@ -136,6 +144,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:cabbage"
   },
   "carrot": {
+    "category": "vegetable",
     "minTemperatureC": -10,
     "maxTemperatureC": 27,
     "minHydration": 15,
@@ -154,6 +163,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:carrot"
   },
   "garlic": {
+    "category": "vegetable",
     "minTemperatureC": -3,
     "maxTemperatureC": 22,
     "minHydration": 10,
@@ -172,6 +182,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:garlic"
   },
   "onion": {
+    "category": "vegetable",
     "minTemperatureC": -5,
     "maxTemperatureC": 26,
     "minHydration": 15,
@@ -190,6 +201,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:onion"
   },
   "squash": {
+    "category": "vegetable",
     "minTemperatureC": -7,
     "maxTemperatureC": 25,
     "minHydration": 15,
@@ -208,6 +220,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:squash"
   },
   "lentils": {
+    "category": "legume",
     "minTemperatureC": -5,
     "maxTemperatureC": 25,
     "minHydration": 15,
@@ -225,6 +238,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:lentils"
   },
   "soybean": {
+    "category": "legume",
     "minTemperatureC": -7,
     "maxTemperatureC": 22,
     "minHydration": 25,
@@ -242,6 +256,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:soybean"
   },
   "peanuts": {
+    "category": "legume",
     "minTemperatureC": 11,
     "maxTemperatureC": 31,
     "minHydration": 20,
@@ -259,6 +274,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:peanuts"
   },
   "rice": {
+    "category": "cereal",
     "minTemperatureC": 8,
     "maxTemperatureC": 31,
     "minHydration": 35,
@@ -278,6 +294,7 @@ export const CROP_PROFILES = Object.freeze({
     "requiresWater": true
   },
   "cassava": {
+    "category": "legume",
     "minTemperatureC": 10,
     "maxTemperatureC": 31,
     "minHydration": 45,
@@ -295,6 +312,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:cassava"
   },
   "green_beans": {
+    "category": "legume",
     "minTemperatureC": -2,
     "maxTemperatureC": 25,
     "minHydration": 25,
@@ -314,6 +332,7 @@ export const CROP_PROFILES = Object.freeze({
     "supportRequired": true
   },
   "pumpkin": {
+    "category": "spreading_vegetable",
     "minTemperatureC": -7,
     "maxTemperatureC": 27,
     "minHydration": 20,
@@ -334,6 +353,7 @@ export const CROP_PROFILES = Object.freeze({
     "fruitBlock": "tfc:pumpkin_fruit"
   },
   "melon": {
+    "category": "spreading_vegetable",
     "minTemperatureC": 5,
     "maxTemperatureC": 31,
     "minHydration": 35,
@@ -354,6 +374,7 @@ export const CROP_PROFILES = Object.freeze({
     "fruitBlock": "tfc:melon_fruit"
   },
   "tomato": {
+    "category": "vegetable",
     "minTemperatureC": 2,
     "maxTemperatureC": 31,
     "minHydration": 20,
@@ -374,6 +395,7 @@ export const CROP_PROFILES = Object.freeze({
     "supportRequired": true
   },
   "red_bell_pepper": {
+    "category": "pickable_vegetable",
     "minTemperatureC": 11,
     "maxTemperatureC": 31,
     "minHydration": 30,
@@ -393,6 +415,7 @@ export const CROP_PROFILES = Object.freeze({
     "pickable": true
   },
   "yellow_bell_pepper": {
+    "category": "pickable_vegetable",
     "minTemperatureC": 11,
     "maxTemperatureC": 31,
     "minHydration": 30,
@@ -412,6 +435,7 @@ export const CROP_PROFILES = Object.freeze({
     "pickable": true
   },
   "alfalfa": {
+    "category": "cover",
     "minTemperatureC": -32,
     "maxTemperatureC": 8,
     "minHydration": 40,
@@ -426,6 +450,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:alfalfa"
   },
   "canola": {
+    "category": "cover",
     "minTemperatureC": -30,
     "maxTemperatureC": 6,
     "minHydration": 20,
@@ -440,6 +465,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:canola"
   },
   "radish": {
+    "category": "cover",
     "minTemperatureC": -28,
     "maxTemperatureC": 10,
     "minHydration": 30,
@@ -454,6 +480,7 @@ export const CROP_PROFILES = Object.freeze({
     "harvest": "tfc:radish"
   },
   "sugarcane": {
+    "category": "misc",
     "minTemperatureC": 16,
     "maxTemperatureC": 31,
     "minHydration": 25,
@@ -473,6 +500,7 @@ export const CROP_PROFILES = Object.freeze({
     "twoBlock": true
   },
   "jute": {
+    "category": "misc",
     "minTemperatureC": 2,
     "maxTemperatureC": 25,
     "minHydration": 15,
@@ -491,6 +519,7 @@ export const CROP_PROFILES = Object.freeze({
     "twoBlock": true
   },
   "papyrus": {
+    "category": "misc",
     "minTemperatureC": 11,
     "maxTemperatureC": 31,
     "minHydration": 50,
@@ -530,6 +559,7 @@ export function validateCropProfiles(profiles = CROP_PROFILES) {
       fail("invalid_profile");
       continue;
     }
+    if (!["cereal", "legume", "vegetable", "spreading_vegetable", "pickable_vegetable", "cover", "misc"].includes(profile.category)) fail("invalid_category");
     if (!Number.isFinite(profile.minTemperatureC) || !Number.isFinite(profile.maxTemperatureC)
       || profile.minTemperatureC > profile.maxTemperatureC) fail("invalid_temperature_range");
     if (!Number.isFinite(profile.minHydration) || !Number.isFinite(profile.maxHydration)
