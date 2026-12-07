@@ -556,3 +556,22 @@ test("runtime crop profiles and canonical crops.json remain exactly synchronized
  const canonical=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/crops.json"),"utf8"));
  assert.deepEqual(canonical,CROP_PROFILES);
 });
+
+test("crop lifecycle allocates only unused total growth potential to expiry",()=>{
+ const growing=advanceCropLifecycle(0,24,{healthy:true,totalGrowthDelta:0.08,growthDelta:0.06});
+ assert.equal(growing.expiryDelta,0.02);
+ assert.equal(growing.expiry,0.02);
+ const blocked=advanceCropLifecycle(0.1,24,{growing:false,healthy:true,totalGrowthDelta:0.04,growthDelta:0});
+ assert.equal(blocked.expiryDelta,0.04);
+ assert.equal(blocked.expiry,0.14);
+ const mature=advanceCropLifecycle(0.2,24,{growing:false,healthy:true,mature:true,totalGrowthDelta:0.05,growthDelta:0});
+ assert.equal(mature.expiry,0.25);
+});
+test("unhealthy crops still expire immediately and expiry never exceeds its configured limit",()=>{
+ const dead=advanceCropLifecycle(0.4,1,{healthy:false,totalGrowthDelta:0.01,growthDelta:0});
+ assert.equal(dead.expired,true);
+ assert.equal(dead.expiry,2);
+ const capped=advanceCropLifecycle(1.99,24,{healthy:true,totalGrowthDelta:0.5,growthDelta:0});
+ assert.equal(capped.expiry,2);
+ assert.equal(capped.expired,true);
+});
