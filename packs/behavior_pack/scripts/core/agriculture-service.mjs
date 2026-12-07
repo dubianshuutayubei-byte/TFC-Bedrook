@@ -134,6 +134,24 @@ export function inferSoilTypeFromBlockId(blockId) {
   return SOIL_TYPE_BY_BLOCK[String(blockId ?? "")] ?? "loam";
 }
 
+// Three Bedrock growth stages represent one normalized TFC crop-growth unit.
+export const CROP_GROWTH_POINTS_PER_HOUR = (3 * 100) / 576;
+
+/** Allocate accumulated growth points to the remaining crop lifetime (0..1). */
+export function calculateCropGrowthAllocation(ageInput, progressInput, growthPointsInput, maxStageInput = 3, thresholdInput = 100) {
+  const maxStage = Math.max(0, Math.floor(finiteOr(maxStageInput, 3)));
+  const age = clamp(Math.floor(finiteOr(ageInput, 0)), 0, maxStage);
+  const threshold = Math.max(0.0001, finiteOr(thresholdInput, 100));
+  const progress = clamp(finiteOr(progressInput, 0), 0, threshold);
+  const remainingGrowthPoints = Math.max(0, (maxStage - age) * threshold - progress);
+  const appliedGrowthPoints = Math.min(remainingGrowthPoints, Math.max(0, finiteOr(growthPointsInput, 0)));
+  return {
+    remainingGrowthPoints,
+    appliedGrowthPoints,
+    growthDelta: maxStage > 0 ? appliedGrowthPoints / (maxStage * threshold) : 0
+  };
+}
+
 export function advanceCropGrowthProgress(currentProgress, growthMultiplier, growthPointsPerTick = 25, threshold = 100) {
   if (!Number.isFinite(growthPointsPerTick) || growthPointsPerTick <= 0) throw new RangeError("growthPointsPerTick must be positive");
   if (!Number.isFinite(threshold) || threshold <= 0) throw new RangeError("threshold must be positive");
