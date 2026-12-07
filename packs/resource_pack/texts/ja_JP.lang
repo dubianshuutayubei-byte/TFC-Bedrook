@@ -687,3 +687,5 @@ tile.tfc:plant/orange_leaves.name=オレンジの葉
 tile.tfc:plant/peach_leaves.name=モモの葉
 tile.tfc:plant/plum_leaves.name=スモモの葉
 tile.tfc:plant/red_apple_leaves.name=リンゴの葉
+item.tfc:red_bell_pepper.name=赤パプリカ
+item.tfc:yellow_bell_pepper.name=黄パプリカ
