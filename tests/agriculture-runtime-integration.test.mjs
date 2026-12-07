@@ -841,3 +841,11 @@ test("crop growth progress and hydration consumption stop at maturity during lon
  assert.doesNotMatch(section,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*elapsedHours\)/);
  assert.doesNotMatch(section,/soil\.hydration-2\*evaluation\.growthMultiplier\*elapsedHours/);
 });
+
+test("crop block exposes a persisted healthy/dead condition state",()=>{
+ const block=JSON.parse(readFileSync(new URL("../packs/behavior_pack/blocks/crop.json",import.meta.url),"utf8"))["minecraft:block"];
+ assert.deepEqual(block.description.states["tfc:condition"],["healthy","dead"]);
+ assert.ok(runtime.includes('.withState("tfc:condition","healthy")'));
+ assert.ok(runtime.includes('const condition=journal.expired?"dead":"healthy"'));
+ assert.ok(runtime.includes('.withState("tfc:condition",condition)'));
+});
