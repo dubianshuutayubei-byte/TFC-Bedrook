@@ -1481,7 +1481,7 @@ if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILE
  let cropPlaced=false;
  try{
   top.setType("tfc:crop");cropPlaced=true;
-  top.setPermutation(top.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","lower"));
+  top.setPermutation(top.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","lower").withState("tfc:condition","healthy"));
   const initialCropState=[
    ["crop_progress",0],["crop_quality",1],["crop_yield_weight",0],
    ["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}],
@@ -1736,10 +1736,12 @@ function applyCropTickJournal(block,journal){
  for(const [stateKey,value] of writes)if(!writeWorldStateIfChanged(stateKey,value))return false;
  try{
   const currentAge=Number(block.permutation.getState("tfc:age")??0);
-  if(currentAge!==journal.age)block.setPermutation(block.permutation.withState("tfc:age",journal.age));
+  const condition=journal.expired?"dead":"healthy";
+  const lowerPermutation=block.permutation.withState("tfc:condition",condition);
+  if(currentAge!==journal.age||block.permutation.getState("tfc:condition")!==condition)block.setPermutation(lowerPermutation.withState("tfc:age",journal.age));
   if(upperBlock&&CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=2){
    if(upperBlock.isAir)upperBlock.setType("tfc:crop");
-   upperBlock.setPermutation(upperBlock.permutation.withState("tfc:crop_type",journal.cropType).withState("tfc:part","upper").withState("tfc:age",journal.age));
+   upperBlock.setPermutation(upperBlock.permutation.withState("tfc:crop_type",journal.cropType).withState("tfc:part","upper").withState("tfc:condition",condition).withState("tfc:age",journal.age));
   }
  }catch(error){console.warn("[TFC-Bedrook] crop block-state commit deferred:",error);return false;}
  if(!writeWorldState(key,null))return false;
