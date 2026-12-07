@@ -48,3 +48,8 @@ Spreading berry bushes now check the destination tile's own fruit-plant climate 
 ## Fruit-plant profile consistency audit
 
 The automated service tests now compare the shipped `fruit-plants.json` dataset against the runtime fruit-plant profiles, including all 20 species and all 8 fruit-tree growth durations. A second audit requires every fruit-plant species to have exactly one climate profile, rejects orphan climate entries, and validates temperature and hydration ranges. This prevents seasonal data, runtime behavior, and climate suitability from silently drifting apart.
+
+
+## Fruit plant item/block registration audit
+
+The fruit-plant service test now reads the actual Behavior Pack JSON definitions. For every one of the 20 species it verifies that the configured fruit product resolves to an item with the matching identifier. For all 8 fruit trees it additionally checks the sapling item, block-placer target, sapling block runtime component, and leaves block runtime component. For berry bushes and the banana plant it checks the placed block's `tfc:fruit_plant` component points back to the correct species. This is a registration consistency audit, not a claim that every TFC item or every visual asset is complete.
