@@ -8,7 +8,7 @@ import {
   calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
-  advanceCropGrowthProgress, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
+  advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
 } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
 
 const wheat = {
@@ -574,4 +574,30 @@ test("unhealthy crops still expire immediately and expiry never exceeds its conf
  const capped=advanceCropLifecycle(1.99,24,{healthy:true,totalGrowthDelta:0.5,growthDelta:0});
  assert.equal(capped.expiry,2);
  assert.equal(capped.expired,true);
+});
+
+test("three crop stages map to one TFC growth unit over 24 calendar days",()=>{
+ assert.equal(CROP_GROWTH_POINTS_PER_HOUR,300/576);
+ const fullDayCycle=calculateCropGrowthAllocation(0,0,CROP_GROWTH_POINTS_PER_HOUR*576);
+ assert.equal(fullDayCycle.appliedGrowthPoints,300);
+ assert.equal(fullDayCycle.growthDelta,1);
+});
+test("crop growth allocation accounts for persisted progress and maturity remainder",()=>{
+ assert.deepEqual(calculateCropGrowthAllocation(0,90,60),{
+  remainingGrowthPoints:210,appliedGrowthPoints:60,growthDelta:0.2
+ });
+ assert.deepEqual(calculateCropGrowthAllocation(2,50,100),{
+  remainingGrowthPoints:50,appliedGrowthPoints:50,growthDelta:1/6
+ });
+ assert.deepEqual(calculateCropGrowthAllocation(3,0,100),{
+  remainingGrowthPoints:0,appliedGrowthPoints:0,growthDelta:0
+ });
+});
+test("crop growth allocation clamps invalid progress and negative growth safely",()=>{
+ assert.deepEqual(calculateCropGrowthAllocation(-2,150,-10),{
+  remainingGrowthPoints:300,appliedGrowthPoints:0,growthDelta:0
+ });
+ assert.deepEqual(calculateCropGrowthAllocation(3,100,100,3,100),{
+  remainingGrowthPoints:0,appliedGrowthPoints:0,growthDelta:0
+ });
 });
