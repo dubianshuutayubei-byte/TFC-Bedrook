@@ -43,3 +43,8 @@ This preserves local soil simulation as the primary signal while allowing explic
 ## Berry-bush spread suitability
 
 Spreading berry bushes now check the destination tile's own fruit-plant climate before colonizing it. The check uses the same local temperature, saved soil hydration, regional annual-rainfall fallback, and biome fallback as established fruit plants. A destination with a compatible soil block but unsuitable climate is skipped. The existing spread chance and height cap are unchanged. A runtime integration test guards this condition.
+
+
+## Fruit-plant profile consistency audit
+
+The automated service tests now compare the shipped `fruit-plants.json` dataset against the runtime fruit-plant profiles, including all 20 species and all 8 fruit-tree growth durations. A second audit requires every fruit-plant species to have exactly one climate profile, rejects orphan climate entries, and validates temperature and hydration ranges. This prevents seasonal data, runtime behavior, and climate suitability from silently drifting apart.
