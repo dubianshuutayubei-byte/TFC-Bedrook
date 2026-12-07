@@ -19,7 +19,7 @@ import {
   calculateTfcSunBasedDayTime,
   calculateTfcDailyTemperatureOffset,
   calculateTfcTemperatureAtPosition,
-  calculateTfcInstantRainfall,
+  calculateTfcInstantRainfall,\n  calculateTfcSeasonalRainfallFactor,\n  calculateTfcAverageSeasonalRainfallFactor,
   calculateTfcInstantGroundwater,
   sampleTfcDailyTemperatureRandoms,
   sampleTfcRegionalClimate,
@@ -228,4 +228,26 @@ test("regional climate sampler exposes its approximation and deterministic outpu
  assert.ok(a.averageRainfall>=0&&a.averageRainfall<=500);
  assert.ok(a.rainfallVariance>=-1&&a.rainfallVariance<=1);
  assert.ok(Number.isFinite(a.temperatureC));
+});
+
+
+test("seasonal rainfall follows the TFC 96-day cycle and reverses between hemispheres",()=>{
+ assert.equal(calculateTfcSeasonalRainfallFactor(0.25,0,true),0.75);
+ assert.equal(calculateTfcSeasonalRainfallFactor(0.25,0.5,true),1.25);
+ assert.equal(calculateTfcSeasonalRainfallFactor(0.25,0,false),1.25);
+ assert.equal(calculateTfcSeasonalRainfallFactor(0.25,0.5,false),0.75);
+ assert.equal(calculateTfcSeasonalRainfallFactor(0,0.25,true),1);
+ assert.throws(()=>calculateTfcSeasonalRainfallFactor(1.1,0.5,true),RangeError);
+ assert.throws(()=>calculateTfcSeasonalRainfallFactor(0.2,1.1,true),RangeError);
+});
+
+test("seasonal rainfall interval averages preserve annual mean across full cycles",()=>{
+ assert.equal(calculateTfcAverageSeasonalRainfallFactor(0.25,0,96,true),1);
+ assert.equal(calculateTfcAverageSeasonalRainfallFactor(0.25,0,192,false),1);
+ assert.equal(calculateTfcAverageSeasonalRainfallFactor(0.25,12,0,true),calculateTfcSeasonalRainfallFactor(0.25,12/96,true));
+ const firstHalf=calculateTfcAverageSeasonalRainfallFactor(0.25,0,48,true);
+ const secondHalf=calculateTfcAverageSeasonalRainfallFactor(0.25,48,48,true);
+ assert.ok(firstHalf<1);
+ assert.ok(secondHalf>1);
+ assert.ok(Math.abs((firstHalf+secondHalf)/2-1)<0.02);
 });
