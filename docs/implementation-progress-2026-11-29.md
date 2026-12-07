@@ -1745,3 +1745,10 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - 既存の成長データ削除と同じ `onBreak` コールバックで処理し、破壊後に同じ座標へ植え直しても古い成長状態を引き継がない。
 - ランタイム：`ed5e364`。ドロップ統合テスト：`3611999`。
 - 最新コミットのGitHub Actionsは待機中。
+
+## 農業：29作物のField Guide分類を統合（2026-12-07）
+- 公式TFC Field Guide 1.21系の作物ページを照合し、29種すべてに分類メタデータを追加。
+- 分類は穀物、豆類、野菜、広がる野菜、摘み取り野菜、被覆作物、その他の7区分。
+- 作物状態UIに日本語分類を表示し、分類値をスキーマ検証する回帰テストを追加。
+- 参照： https://terrafirmacraft.github.io/Field-Guide/ja_jp/food/crops.html
+- 分類はプレイヤー向け情報であり、成長・収穫計算の数値には影響させない。
