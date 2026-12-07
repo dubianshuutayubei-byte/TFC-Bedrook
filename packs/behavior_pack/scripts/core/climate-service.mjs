@@ -374,6 +374,7 @@ export function calculateTfcSeasonalRainfallFactor(rainVariance, fractionOfYear,
 export function calculateTfcAverageSeasonalRainfallFactor(rainVariance, startDay, elapsedDays, isNorthernHemisphere) {
   const start = finite(startDay, "startDay");
   const duration = finite(elapsedDays, "elapsedDays");
+  calculateTfcSeasonalRainfallFactor(rainVariance, 0, isNorthernHemisphere);
   if (duration < 0) throw new RangeError("elapsedDays must be >= 0");
   if (duration >= 96) return 1;
   if (duration === 0) {
