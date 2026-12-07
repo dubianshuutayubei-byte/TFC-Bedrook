@@ -1758,3 +1758,9 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - data/crops.jsonへ29種すべてのcategoryを同期。
 - crop-runtime-connectionテストへ、作物ID・分類・種・収穫物・各種挙動フラグのcanonical/mirror一致テストを追加。
 - 既存のitem registrationテストはすでに全29種の種/収穫物IDとitem atlas iconを検査しているため、重複する別監査は作らず、同期漏れを優先修正。
+
+## 農業監査：内部アイテムカタログと全作物実績の照合（2026-12-07）
+- 29種すべてのcrop profileについて、seed/harvest IDがitem-catalog.jsonに存在することを照合。欠落なし。
+- 29種すべてのseed IDがruntimeのTFC_ALL_CROP_SEED_ITEMS（全作物実績トラッカー）に含まれることを照合。欠落なし。
+- tests/crop-item-registration.test.mjsへ、item-catalogとのseed/harvest整合性および全作物実績トラッカーとのseed整合性を検査するテストを追加。
+- 種・収穫物のBehavior Pack登録とitem atlas iconの既存テストに加え、内部カタログと実績トラッカーまで横断監査できるようにした。
