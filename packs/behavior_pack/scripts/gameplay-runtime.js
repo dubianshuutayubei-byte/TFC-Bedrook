@@ -45,7 +45,7 @@ import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
 import { isWaterBlock, sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
 import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
-import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms, adjustTfcAverageTemperatureForElevation } from "./core/climate-service.mjs";
+import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms, adjustTfcAverageTemperatureForElevation, calculateTfcAverageSeasonalRainfallFactor, isTfcNorthernHemisphere } from "./core/climate-service.mjs";
 import { findMatchingAlloys } from "./core/metal-service.mjs";
 import { classifyTemperature, coolItemTemperature } from "./core/heat-service.mjs";
 import { HEATED_METAL_PROFILES } from "./core/metal-vessel-item-bridge.mjs";
@@ -1451,7 +1451,7 @@ function soilTick(block){
   try{const b=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});if(b&&b.typeId==="minecraft:water")nearbyWater=true;}catch{}
  }
  const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";
- const rainfallMm=getRainfallMm(weather,0.8*elapsedHours,soil.rainfallMultiplier);
+ const currentDay=world.getDay()+world.getTimeOfDay()/24000;\n const elapsedDays=elapsedHours/24;\n const seasonalRainfallFactor=calculateTfcAverageSeasonalRainfallFactor(0.25,currentDay-elapsedDays,elapsedDays,isTfcNorthernHemisphere(block.location.z));\n const rainfallMm=getRainfallMm(weather,0.8*elapsedHours*seasonalRainfallFactor,soil.rainfallMultiplier);
  const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:nearbyWater?0.02:0.15,shadeFactor:0.7});
  if(nearbyWater)next.hydration=Math.min(100,next.hydration+0.5*elapsedHours);
  next.lastUpdateGameTick=nowGameTick;
