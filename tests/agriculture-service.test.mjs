@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
+  calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, applyRegionalClimateToSoil, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
   advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
@@ -24,6 +24,17 @@ test("soil state is normalized and includes neutral default regional rainfall va
   assert.equal(createSoilState({rainfallVariance:0.65}).rainfallVariance,0.65);
   assert.equal(createSoilState({rainfallVariance:4}).rainfallVariance,1);
   assert.equal(createSoilState({rainfallVariance:-4}).rainfallVariance,-1);
+});
+test("regional climate is attached to soil only when explicit source values are supplied", () => {
+  const base = createSoilState({ hydration: 42, nitrogen: 61 });
+  assert.equal(base.annualRainfallMm, null);
+  const enriched = applyRegionalClimateToSoil(base, { averageRainfall: 325, rainfallVariance: -0.4 });
+  assert.equal(enriched.annualRainfallMm, 325);
+  assert.equal(enriched.rainfallVariance, -0.4);
+  assert.equal(enriched.hydration, 42);
+  assert.equal(enriched.nitrogen, 61);
+  assert.throws(() => applyRegionalClimateToSoil(base, { averageRainfall: 501, rainfallVariance: 0 }), RangeError);
+  assert.throws(() => applyRegionalClimateToSoil(base, { averageRainfall: 200, rainfallVariance: 1.1 }), RangeError);
 });
 test("crop growth requires climate and hydration but depleted nutrients only slow it", () => {
   const healthy=evaluateCropGrowth(wheat,{temperatureC:20},{hydration:60,nitrogen:100});
