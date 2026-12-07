@@ -58,3 +58,8 @@ The fruit-plant service test now reads the actual Behavior Pack JSON definitions
 ## Crop item and block registration audit
 
 The agriculture test suite already verifies that all 29 crop profiles have valid climate/nutrient fields and that each configured seed and harvest output resolves to a real Behavior Pack item definition. It also checks the canonical `data/crops.json` mirror. A further integration test now verifies that the generic crop block's `tfc:crop_type` state covers exactly the 29 runtime crop IDs, and that spreading crops (pumpkin and melon) resolve to their configured fruit block definitions. This is a repository registration audit; it does not claim that every crop's visuals or in-world balance has been playtested.
+
+
+## Bell pepper harvest item correction
+
+The crop registration audit found that both red and yellow bell pepper crop profiles pointed to the green bell pepper item. The profiles and canonical crop JSON now point to separate red/yellow harvest IDs, and matching food item definitions have been added to the Behavior Pack and item catalogue. A regression test checks that the two varieties produce distinct registered items. The previous shared green-pepper output was a real content mapping defect, not just a missing audit.
