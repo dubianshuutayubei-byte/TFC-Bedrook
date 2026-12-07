@@ -2631,7 +2631,11 @@ function trySpreadBerryBush(block,plantId,profile,state){
    const target=block.dimension.getBlock({x:block.location.x+dx,y:block.location.y,z:block.location.z+dz});
    if(!target?.isAir)continue;
    const soil=target.below();
-   if(soilIds.includes(soil?.typeId))candidates.push(target);
+   if(!soilIds.includes(soil?.typeId))continue;
+   // New berry bushes must meet the same local temperature and hydration
+   // limits as an established plant; suitable soil type alone is insufficient.
+   const candidateClimate=fruitPlantClimate(target,plantId);
+   if(candidateClimate.suitable)candidates.push(target);
   }catch{}
  }
  if(height<profile.maxHeight){
