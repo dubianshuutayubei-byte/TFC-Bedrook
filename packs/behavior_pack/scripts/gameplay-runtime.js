@@ -693,11 +693,7 @@ async function smallVesselUseUnlocked(player){
  const state=readSmallVesselState(vessel,now,temperature);
  if(!writeSmallVesselState(player,vesselSlot,state)){player.sendMessage("§c小型壺の内容を保存できませんでした。");return;}
  const occupied=state.slots.map((slot,index)=>slot?smallVesselSlotLabel(slot,index):null).filter(Boolean);
- const form=new ActionFormData().title("小型食品壺").body("容量: "+state.slots.filter(Boolean).length+" / 4
-食品は壺の中で通常の50%の速度で鮮度が低下します。
-
-"+(occupied.length?occupied.join("
-"):"空です。"))
+ const form=new ActionFormData().title("小型食品壺").body(`容量: ${state.slots.filter(Boolean).length} / 4\n食品は壺の中で通常の50%の速度で鮮度が低下します。\n\n${occupied.length?occupied.join("\n"):"空です。"}`)
   .button("インベントリから収納")
   .button("壺から取り出す")
   .button("閉じる");
