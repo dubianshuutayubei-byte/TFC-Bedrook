@@ -905,3 +905,27 @@ test("crop tick persists soil nutrient depletion and crop uptake in one recovera
  assert.match(tick,/writeWorldState\(journalKey,update\)/);
  assert.match(tick,/applyCropTickJournal\(block,update\)/);
 });
+
+
+test("soil runtime converts world time to elapsed hours and applies weather plus nearby-water moisture",()=>{
+ const start=runtime.indexOf("function soilTick(block){");
+ const end=runtime.indexOf("function evaluateCropNearbyRequirements",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
+ assert.match(section,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
+ assert.match(section,/getRainfallMm\(weather,0\.8\*elapsedHours,soil\.rainfallMultiplier\)/);
+ assert.match(section,/advanceSoilHydration\(soil,elapsedHours/);
+ assert.match(section,/evaporationPerHour:nearbyWater\?0\.02:0\.15/);
+ assert.match(section,/if\(nearbyWater\)next\.hydration=Math\.min\(100,next\.hydration\+0\.5\*elapsedHours\)/);
+ assert.match(section,/next\.lastUpdateGameTick=nowGameTick/);
+ assert.match(section,/if\(!writeWorldState\(soilKey\(block\),next\)\)/);
+});
+
+test("soil clock initializes without retroactive weather simulation and ignores duplicate callbacks",()=>{
+ const start=runtime.indexOf("function soilTick(block){");
+ const end=runtime.indexOf("function evaluateCropNearbyRequirements",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/if\(soil\.lastUpdateGameTick===null\)\{[\s\S]*?writeWorldState\(soilKey\(block\),soil\)[\s\S]*?return;/);
+ assert.match(section,/if\(elapsedHours<=0\)return;/);
+});
