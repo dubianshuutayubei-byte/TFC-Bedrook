@@ -601,3 +601,33 @@ test("crop growth allocation clamps invalid progress and negative growth safely"
   remainingGrowthPoints:0,appliedGrowthPoints:0,growthDelta:0
  });
 });
+
+
+test("blocked crops do not consume soil nutrients, while active regrowth persists uptake across updates",()=>{
+ const profile={nutrientDemand:{nitrogen:96,phosphorus:48,potassium:24}};
+ const initial={hydration:70,nitrogen:80,phosphorus:40,potassium:30};
+ const blocked=advanceCropNutrientCycle(initial,profile,24,0,{nitrogen:0,phosphorus:0,potassium:0});
+ assert.deepEqual(blocked.soil,createSoilState(initial));
+ assert.deepEqual(blocked.absorbed,{nitrogen:0,phosphorus:0,potassium:0});
+ const first=advanceCropNutrientCycle(initial,profile,24,0.125,{nitrogen:0,phosphorus:0,potassium:0});
+ assert.deepEqual(first.consumed,{nitrogen:8,phosphorus:4,potassium:2});
+ assert.deepEqual(first.absorbed,{nitrogen:8,phosphorus:4,potassium:2});
+ assert.equal(first.soil.nitrogen,72);
+ assert.equal(first.soil.phosphorus,36);
+ assert.equal(first.soil.potassium,28);
+ const second=advanceCropNutrientCycle(first.soil,profile,24,0.125,first.absorbed);
+ assert.deepEqual(second.absorbed,{nitrogen:16,phosphorus:8,potassium:4});
+ assert.equal(second.soil.nitrogen,64);
+ assert.equal(second.soil.phosphorus,32);
+ assert.equal(second.soil.potassium,26);
+});
+
+test("pickable harvest regrows from its retained first stage and normal harvest restarts from seedling stage",()=>{
+ for(const [profile,afterHarvest,nextReadyAge] of [
+  [{pickable:true},1,2],
+  [{pickable:false},0,3]
+ ]){
+  assert.equal(canHarvestCrop(profile,afterHarvest),false);
+  assert.equal(canHarvestCrop(profile,nextReadyAge),true);
+ }
+});
