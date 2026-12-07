@@ -243,3 +243,23 @@ test("crop profile validation rejects invalid climate, hydration, nutrient and i
  }
  assert.deepEqual(validateCropProfiles(null), ["invalid_catalogue"]);
 });
+
+test("all 29 crop profiles expose the official Field Guide crop category",()=>{
+ const expected={
+  wheat:"cereal",maize:"cereal",potato:"vegetable",barley:"cereal",oat:"cereal",rye:"cereal",
+  beet:"vegetable",cabbage:"vegetable",carrot:"vegetable",garlic:"vegetable",onion:"vegetable",squash:"vegetable",
+  lentils:"legume",soybean:"legume",peanuts:"legume",rice:"cereal",cassava:"legume",green_beans:"legume",
+  pumpkin:"spreading_vegetable",melon:"spreading_vegetable",tomato:"vegetable",
+  red_bell_pepper:"pickable_vegetable",yellow_bell_pepper:"pickable_vegetable",
+  alfalfa:"cover",canola:"cover",radish:"cover",sugarcane:"misc",jute:"misc",papyrus:"misc"
+ };
+ assert.deepEqual(Object.keys(CROP_PROFILES).sort(),Object.keys(expected).sort());
+ for(const [id,category] of Object.entries(expected))assert.equal(CROP_PROFILES[id].category,category,id);
+ assert.deepEqual(validateCropProfiles(),[]);
+ assert.match(runtime,/分類:.*profile\.category/);
+});
+test("crop profile validator rejects unknown categories",()=>{
+ const profiles=Object.fromEntries(Object.entries(CROP_PROFILES).map(([id,profile])=>[id,{...profile}]));
+ profiles.wheat.category="unknown";
+ assert.ok(validateCropProfiles(profiles).includes("wheat:invalid_category"));
+});
