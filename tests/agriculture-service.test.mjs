@@ -697,3 +697,10 @@ test("crop block exposes every runtime crop profile and all spreading fruit bloc
   assert.equal(fruitBlock.description.identifier,profile.fruitBlock,cropId+" fruit block registration");
  }
 });
+
+
+test("red and yellow bell pepper crops harvest their own distinct registered produce",()=>{
+ assert.equal(CROP_PROFILES.red_bell_pepper.harvest,"tfc:red_bell_pepper");
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.harvest,"tfc:yellow_bell_pepper");
+ assert.notEqual(CROP_PROFILES.red_bell_pepper.harvest,CROP_PROFILES.yellow_bell_pepper.harvest);
+});
