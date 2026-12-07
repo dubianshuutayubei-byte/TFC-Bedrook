@@ -382,6 +382,12 @@
     },
     "tfc_red_apple": {
       "textures": "textures/items/tfc_seed"
+    },
+    "tfc_red_bell_pepper": {
+      "textures": "textures/items/tfc_grain"
+    },
+    "tfc_yellow_bell_pepper": {
+      "textures": "textures/items/tfc_grain"
     }
   }
 }
