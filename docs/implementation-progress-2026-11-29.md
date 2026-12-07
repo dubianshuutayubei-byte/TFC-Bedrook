@@ -93,6 +93,16 @@
 - Bedrock 26.60実機検証：未実施。
 
 
+
+## 農業修正：作物成長時間とTFC暦日スケールの整合（2026-12-07）
+- 公式TFC 1.21.xの `ICalendar` は1時間=1000 calendar ticks、1日=24時間。公式 `CropHelpers.GROWTH_FACTOR` は1成長単位に24 calendar daysを要する基準。
+- 既存Bedrookランタイムは3段階×100ポイントを25ポイント/時間で進めており、理想条件で約12時間成熟する設定だった。これはTFCの24日基準と大きく乖離していた。
+- 3段階を正規化された成長量1.0へ対応させ、成長速度を300ポイント/576時間へ修正。保存済み段階内progressを含めた実成長量を計算し、成熟直前の過剰な養分/収量重み計上も防止。
+- 総成長ポテンシャルは `elapsedHours / 576` と実際のNPK吸収ボーナスから計算し、実成長量との差分だけをexpiryへ割り当てる。成熟・成長停止時のexpiry計算との単位を統一。
+- 単体テストに24日分の成長量、途中progress、成熟境界、異常値を追加。ランタイム統合テストは新しい時間スケールと成長配分を検査。
+- 公式参照：[ICalendar.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/util/calendar/ICalendar.java)、[CropHelpers.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/crop/CropHelpers.java)。
+- 注意：Bedrock側の気候倍率・ランダム係数・NPKモデルは依然近似。今回一致させたのは暦日換算と成長量/expiryの単位構造であり、全条件でJava版と完全同値ではない。
+
 ## 農業修正：成長余剰分から作物期限を進める（2026-12-07）
 - Java TFC 1.21.xの `CropHelpers.growthTickStep` を再確認。作物期限は単純な経過時間ではなく、総成長量から実際の成長へ割り当てた分を差し引いた余剰成長量で進む。
 - Bedrookの農業サービスに `totalGrowthDelta` / `growthDelta` 入力を追加し、余剰分だけexpiryへ加算する経路を実装。旧呼び出し側との互換性のため、未指定時は従来の経過時間近似を維持。
