@@ -959,3 +959,14 @@ test("soil runtime applies hemisphere-aware seasonal rainfall averaged across of
  assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
  assert.match(runtime,/calculateTfcAverageSeasonalRainfallFactor, isTfcNorthernHemisphere/);
 });
+
+
+test("berry bush spreading only selects destinations with suitable local climate",()=>{
+ const start=runtime.indexOf("function trySpreadBerryBush(block,plantId,profile,state){");
+ const end=runtime.indexOf("function fruitPlantTick(block,params={})",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/if\(!soilIds\.includes\(soil\?\.typeId\)\)continue/);
+ assert.match(section,/const candidateClimate=fruitPlantClimate\(target,plantId\)/);
+ assert.match(section,/if\(candidateClimate\.suitable\)candidates\.push\(target\)/);
+});
