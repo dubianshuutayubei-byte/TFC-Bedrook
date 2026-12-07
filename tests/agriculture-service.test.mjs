@@ -682,3 +682,18 @@ test("rainfall, evaporation, shade, and irrigation stay bounded over long offlin
  const parched=advanceSoilHydration({hydration:5},240,{evaporationPerHour:1});
  assert.equal(parched.hydration,0);
 });
+
+
+test("crop block exposes every runtime crop profile and all spreading fruit blocks are registered",()=>{
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+ const readBlock=relative=>JSON.parse(readFileSync(join(root,"packs/behavior_pack/blocks",relative),"utf8"))["minecraft:block"];
+ const cropBlock=readBlock("crop.json");
+ const cropTypes=cropBlock.description.states["tfc:crop_type"];
+ assert.deepEqual([...cropTypes].sort(),Object.keys(CROP_PROFILES).sort());
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  if(profile.spreading!==true)continue;
+  const fruitBlockPath=profile.fruitBlock.replace(/^tfc:/,"")+".json";
+  const fruitBlock=readBlock(fruitBlockPath);
+  assert.equal(fruitBlock.description.identifier,profile.fruitBlock,cropId+" fruit block registration");
+ }
+});
