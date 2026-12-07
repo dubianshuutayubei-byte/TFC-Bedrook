@@ -591,17 +591,15 @@ function prospect(player,centerBlock){
  }
  const summary=summarizeOreSamples(counts);
  const lines=summary.slice(0,5).map(entry=>(PROSPECTING_ORE_LABELS[entry.ore]??entry.ore)+": "+entry.count+"ブロック（"+PROSPECTING_ABUNDANCE[entry.abundance]+"）");
- const body="基準岩石: "+hostRock+"
+ const body=`基準岩石: ${hostRock}
 調査範囲: 25×25×25ブロック
-調査ブロック数: "+samples+"
+調査ブロック数: ${samples}
 
-"+(lines.length?lines.join("
-"):"鉱石は検出されませんでした。")+"
+${lines.length?lines.join("\n"):"鉱石は検出されませんでした。"}
 
-これは周辺ブロックの簡易調査結果です。鉱脈の正確な形状・深度分布は地形/鉱脈生成の接続後に拡張します。";
+これは周辺ブロックの簡易調査結果です。鉱脈の正確な形状・深度分布は地形/鉱脈生成の接続後に拡張します。`;
  const form=new ActionFormData().title("地質調査結果").body(body).button("閉じる");
- void form.show(player).catch(()=>player.sendMessage("§6地質調査結果§r
-"+body));
+ void form.show(player).catch(()=>player.sendMessage("§6地質調査結果§r\n"+body));
 }
 
 const FUELS={
