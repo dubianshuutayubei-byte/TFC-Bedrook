@@ -2509,7 +2509,10 @@ function fruitPlantClimate(block,plantId){
  try{
   const ground=block.below();
   const saved=ground?readWorldState(soilKey(ground),null):null;
+  // Live soil hydration is authoritative. If no soil simulation has been stored
+  // yet, use the regional annual-rainfall climate value before biome fallback.
   if(Number.isFinite(saved?.hydration))hydration=Math.max(0,Math.min(100,saved.hydration));
+  else if(Number.isFinite(saved?.annualRainfallMm))hydration=Math.max(0,Math.min(60,Math.round(saved.annualRainfallMm/10)));
  }catch{}
  const climate=evaluateFruitPlantClimate(plantId,{temperatureC,hydration});
  const habitatSuitable=fruitPlantHabitatSuitable(block,plantId);
