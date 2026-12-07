@@ -380,3 +380,31 @@ test("every fruit plant species has a valid climate profile and no orphan climat
   if(profile.maxHydration!==undefined)assert.ok(Number.isFinite(profile.maxHydration)&&profile.maxHydration>=profile.minHydration&&profile.maxHydration<=100,plantId+" maximum hydration");
  }
 });
+
+
+test("all fruit plant products and placed blocks have matching Bedrock registrations",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const root=new URL("../packs/behavior_pack/",import.meta.url);
+ const readJson=async relative=>JSON.parse(await readFile(new URL(relative,root),"utf8"));
+ for(const [plantId,profile] of Object.entries(FRUIT_PLANT_PROFILES)){
+  const productPath=profile.product.replace(/^tfc:food\//,"");
+  const product=await readJson("items/"+productPath+".json");
+  assert.equal(product["minecraft:item"]?.description?.identifier,profile.product,plantId+" product item identifier");
+  if(profile.kind==="fruit_tree"){
+   const saplingId="tfc:plant/"+plantId+"_sapling";
+   const saplingItem=await readJson("items/plant/"+plantId+"_sapling.json");
+   const saplingBlock=await readJson("blocks/plant_"+plantId+"_sapling.json");
+   const leavesBlock=await readJson("blocks/plant_"+plantId+"_leaves.json");
+   assert.equal(saplingItem["minecraft:item"]?.description?.identifier,saplingId,plantId+" sapling item");
+   assert.equal(saplingItem["minecraft:item"]?.components?.["minecraft:block_placer"]?.block,saplingId,plantId+" sapling placer");
+   assert.equal(saplingBlock["minecraft:block"]?.description?.identifier,saplingId,plantId+" sapling block");
+   assert.equal(saplingBlock["minecraft:block"]?.components?.["tfc:fruit_tree_sapling"]?.treeId,plantId,plantId+" sapling runtime component");
+   assert.equal(leavesBlock["minecraft:block"]?.description?.identifier,"tfc:plant/"+plantId+"_leaves",plantId+" leaves block");
+   assert.equal(leavesBlock["minecraft:block"]?.components?.["tfc:fruit_plant"]?.plantId,plantId,plantId+" leaves runtime component");
+  }else{
+   const blockSuffix=profile.kind==="banana_plant"?"banana_plant":plantId+"_bush";
+   const block=await readJson("blocks/plant_"+blockSuffix+".json");
+   assert.equal(block["minecraft:block"]?.components?.["tfc:fruit_plant"]?.plantId,plantId,plantId+" plant runtime component");
+  }
+ }
+});
