@@ -1630,6 +1630,7 @@ async function cropInteractUnlocked(player,clicked){
  const canHarvest=canHarvestCrop(profile,age);
  const body=[
   "段階: "+(stageNames[Math.max(0,Math.min(3,age))]??"不明"),
+  "分類: "+({cereal:"穀物",legume:"豆類",vegetable:"野菜",spreading_vegetable:"広がる野菜",pickable_vegetable:"摘み取り野菜",cover:"被覆作物",misc:"その他"})[profile.category],
   "次の成長まで: "+Math.floor(progress)+"%",
   "収穫品質: "+Math.floor(quality*100)+"%",
   "",
