@@ -350,6 +350,47 @@ export function calculateTfcInstantRainfall(averageRainfall, rainVariance, fract
   return tfcTriangle(variance * average, average, 1, year + 0.75);
 }
 
+
+/**
+ * Seasonal rainfall factor for the 96-day TFC year.
+ * rainVariance is a normalized regional amplitude in [-1, 1]; the hemisphere
+ * reverses the wet/dry phase. A factor of 1 means annual-average rainfall.
+ */
+export function calculateTfcSeasonalRainfallFactor(rainVariance, fractionOfYear, isNorthernHemisphere) {
+  const variance = finite(rainVariance, "rainVariance");
+  const year = finite(fractionOfYear, "fractionOfYear");
+  if (variance < -1 || variance > 1) throw new RangeError("rainVariance must be within -1..1");
+  if (year < 0 || year > 1) throw new RangeError("fractionOfYear must be within 0..1");
+  if (typeof isNorthernHemisphere !== "boolean") throw new TypeError("isNorthernHemisphere must be boolean");
+  const adjustedVariance = adjustTfcRainVarianceForHemisphere(variance, isNorthernHemisphere);
+  return Math.max(0, calculateTfcInstantRainfall(1, adjustedVariance, year));
+}
+
+/**
+ * Average seasonal rainfall over an elapsed interval, sampling each day at its
+ * midpoint. A complete or longer 96-day cycle averages to 1 and avoids
+ * applying only the current season retroactively to long offline intervals.
+ */
+export function calculateTfcAverageSeasonalRainfallFactor(rainVariance, startDay, elapsedDays, isNorthernHemisphere) {
+  const start = finite(startDay, "startDay");
+  const duration = finite(elapsedDays, "elapsedDays");
+  if (duration < 0) throw new RangeError("elapsedDays must be >= 0");
+  if (duration >= 96) return 1;
+  if (duration === 0) {
+    const fraction = (((start % 96) + 96) % 96) / 96;
+    return calculateTfcSeasonalRainfallFactor(rainVariance, fraction, isNorthernHemisphere);
+  }
+  const samples = Math.min(96, Math.max(1, Math.ceil(duration)));
+  const step = duration / samples;
+  let total = 0;
+  for (let index = 0; index < samples; index++) {
+    const day = start + (index + 0.5) * step;
+    const fraction = (((day % 96) + 96) % 96) / 96;
+    total += calculateTfcSeasonalRainfallFactor(rainVariance, fraction, isNorthernHemisphere);
+  }
+  return total / samples;
+}
+
 /** TFC instant groundwater: base groundwater plus seasonal rainfall, clamped to 0..1000. */
 export function calculateTfcInstantGroundwater(baseGroundwater, averageRainfall, rainVariance, fractionOfYear) {
   const total = finite(baseGroundwater, "baseGroundwater") + calculateTfcInstantRainfall(averageRainfall, rainVariance, fractionOfYear);
