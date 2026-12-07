@@ -93,6 +93,14 @@
 - Bedrock 26.60実機検証：未実施。
 
 
+## 農業修正：成長余剰分から作物期限を進める（2026-12-07）
+- Java TFC 1.21.xの `CropHelpers.growthTickStep` を再確認。作物期限は単純な経過時間ではなく、総成長量から実際の成長へ割り当てた分を差し引いた余剰成長量で進む。
+- Bedrookの農業サービスに `totalGrowthDelta` / `growthDelta` 入力を追加し、余剰分だけexpiryへ加算する経路を実装。旧呼び出し側との互換性のため、未指定時は従来の経過時間近似を維持。
+- ランタイムから総成長ポテンシャルと実成長量を渡すよう接続。最低限の時間ベース成長ポテンシャルも確保し、成長停止中・成熟後に期限が止まる退行を防止。
+- 追加テストで、成長に使われた分の除外、成長停止中/成熟後の期限進行、即時枯死条件、期限上限を検査。
+- Java参照：[CropHelpers.java](https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/crop/CropHelpers.java)
+- 注意：Bedrookの作物成長速度・栄養単位は引き続き近似値。今回の変更は期限の配分方式をJavaの構造へ近づけるもので、完全な数値一致を意味しない。
+
 ## 追加修正：なつき度減衰の公式タイミング
 
 - TFC Java 1.21.xの `tickAnimalData` を確認。なつき度が30%未満の場合、最後の給餌から2日を超えてから減衰を開始する。
