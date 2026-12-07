@@ -827,13 +827,7 @@ async function largeVesselInteractUnlocked(player,block){
  let state=advanceLargeVesselState(createLargeVesselState(readWorldState(key,{})),now,FOOD_DECAY_PROFILES,temperature);
  if(!writeWorldState(key,state)){player.sendMessage("§c大型壺の状態を読み込めませんでした。");return;}
  const occupied=state.slots.map((slot,index)=>slot? vesselSlotLabel(slot,index):null).filter(Boolean);
- const body="容量: "+state.slots.filter(Boolean).length+" / 9 スロット
-状態: "+(state.sealed?"§b封印中":"§e開封中")+"
-
-"+(occupied.length?occupied.join("
-"):"空です。")+"
-
-食品は封印中、通常の50%の速度で鮮度が低下します。";
+ const body="容量: "+state.slots.filter(Boolean).length+" / 9 スロット\n状態: "+(state.sealed?"§b封印中":"§e開封中")+"\n\n"+(occupied.length?occupied.join("\n"):"空です。")+"\n\n食品は封印中、通常の50%の速度で鮮度が低下します。";
  const form=new ActionFormData().title("大型食品壺").body(body)
   .button("手持ちアイテムを収納")
   .button("収納品を取り出す")
@@ -891,15 +885,7 @@ async function shapePottery(player){
   {name:"大型食品壺",amount:5,id:"tfc:unfired_large_vessel"},
   {name:"小型食品壺",amount:5,id:"tfc:unfired_small_vessel"}
  ];
- const form=new ActionFormData().title("粘土成形").body("粘土玉を使って未焼成の陶器を成形します。
-
-土器: 4個
-インゴット鋳型: 8個
-るつぼ: 8個
-大型食品壺: 5個
-小型食品壺: 5個
-
-成形後はPit Kilnで焼成してください。");
+ const form=new ActionFormData().title("粘土成形").body("粘土玉を使って未焼成の陶器を成形します。\n\n土器: 4個\nインゴット鋳型: 8個\nるつぼ: 8個\n大型食品壺: 5個\n小型食品壺: 5個\n\n成形後はPit Kilnで焼成してください。");
  for(const choice of choices)form.button(choice.name+"を成形（粘土玉×"+choice.amount+"）");
  form.button("閉じる");
  let response;try{response=await form.show(player);}catch{return;}
@@ -912,14 +898,7 @@ async function shapePottery(player){
 async function crucibleStation(player,block,state){
  const key=posKey(block,"crucible_charge"),loaded=inspectCrucible(world,block.dimension.id,block.location);
  const amount=loaded.ok?Object.values(loaded.state.components).reduce((sum,n)=>sum+n,0):0;
- const body="§7新方式：個別鋳型・溶融金属の永続保存
-るつぼ内: "+amount.toFixed(1)+" mB
-金属温度: "+Math.floor(loaded.ok?loaded.state.temperatureC:20)+"°C
-設備温度: "+Math.floor(state.temperatureC)+"°C
-
-手持ちの加熱済みインゴットを投入し、焼成済み鋳型へ注湯します。鋳型は1個ずつ状態を保持します。
-
-旧式の投入データは別領域に保存されたままです。";
+ const body="§7新方式：個別鋳型・溶融金属の永続保存\nるつぼ内: "+amount.toFixed(1)+" mB\n金属温度: "+Math.floor(loaded.ok?loaded.state.temperatureC:20)+"°C\n設備温度: "+Math.floor(state.temperatureC)+"°C\n\n手持ちの加熱済みインゴットを投入し、焼成済み鋳型へ注湯します。鋳型は1個ずつ状態を保持します。\n\n旧式の投入データは別領域に保存されたままです。";
  const form=new ActionFormData().title("るつぼ｜溶融・鋳造").body(body)
   .button("手持ちの加熱インゴットを投入")
   .button("手持ちの焼成済み鋳型に注湯")
@@ -982,16 +961,7 @@ async function legacyCrucibleStation(player,block,state){
  const valid=findMatchingAlloys({[firstMetal]:firstAmount,[secondMetal]:secondAmount},{recipes:[{id:bronzeRecipe.alloyId,components:bronzeRecipe.alloyComponents}]}).includes(bronzeRecipe.alloyId);
  const firstRange=bronzeRecipe.alloyComponents[firstMetal],secondRange=bronzeRecipe.alloyComponents[secondMetal];
  const copperOreAmount=Object.entries(copperRecipe.inputs).find(([id])=>id.endsWith("_ore"))?.[1]??0,tinOreAmount=Object.entries(tinRecipe.inputs).find(([id])=>id.endsWith("_ore"))?.[1]??0;
- const body="§7るつぼ温度: "+Math.floor(state.temperatureC)+"°C
-§7燃料残り: "+Math.ceil(state.burnTicks/20)+"秒
-
-投入済み合金材料
-"+(ITEM_LABELS[firstItemId]??firstItemId)+": "+firstAmount+" / "+(ITEM_LABELS[secondItemId]??secondItemId)+": "+secondAmount+"
-配合: "+(total?Math.round(firstAmount/total*100)+"% / "+Math.round(secondAmount/total*100)+"%":"未投入")+"
-青銅判定: "+(valid?"§a配合範囲内":"§e未成立")+"
-必要配合: "+(ITEM_LABELS[firstItemId]??firstMetal)+" "+Math.round(firstRange[0]*100)+"〜"+Math.round(firstRange[1]*100)+"% / "+(ITEM_LABELS[secondItemId]??secondMetal)+" "+Math.round(secondRange[0]*100)+"〜"+Math.round(secondRange[1]*100)+"%
-
-鉱石鋳造・合金配合は登録済み加工レシピを参照します。";
+ const body="§7るつぼ温度: "+Math.floor(state.temperatureC)+"°C\n§7燃料残り: "+Math.ceil(state.burnTicks/20)+"秒\n\n投入済み合金材料\n"+(ITEM_LABELS[firstItemId]??firstItemId)+": "+firstAmount+" / "+(ITEM_LABELS[secondItemId]??secondItemId)+": "+secondAmount+"\n配合: "+(total?Math.round(firstAmount/total*100)+"% / "+Math.round(secondAmount/total*100)+"%":"未投入")+"\n青銅判定: "+(valid?"§a配合範囲内":"§e未成立")+"\n必要配合: "+(ITEM_LABELS[firstItemId]??firstMetal)+" "+Math.round(firstRange[0]*100)+"〜"+Math.round(firstRange[1]*100)+"% / "+(ITEM_LABELS[secondItemId]??secondMetal)+" "+Math.round(secondRange[0]*100)+"〜"+Math.round(secondRange[1]*100)+"%\n\n鉱石鋳造・合金配合は登録済み加工レシピを参照します。";
  const form=new ActionFormData().title("Crucible｜投入・配合・鋳造").body(body)
  .button("銅鉱石×"+copperOreAmount+"を溶融・鋳造")
  .button("錫鉱石×"+tinOreAmount+"を溶融・鋳造")
@@ -1095,16 +1065,9 @@ async function composterStation(player,block){
  const progress=state.rotten?0:state.ready?100:full?Math.min(99,Math.floor(elapsed/readyTicks*100)):0;
  const status=state.rotten?"§c腐敗":state.ready?"§a熟成完了":state.green===16&&state.brown===16?"§e熟成中":"§7素材投入待ち";
  const form=new ActionFormData().title("コンポスター").body(
-  status+"
-緑素材: "+state.green+" / 16
-茶素材: "+state.brown+" / 16
-熟成進捗: "+progress+"%
-必要時間: 約"+Math.ceil(readyTicks/24000)+"日"+
-  (environment.adjacentComposters?"
-隣接コンポスター: "+environment.adjacentComposters+"（熟成速度低下）":"")+
-  "
-
-緑素材・茶素材をそれぞれ最大16単位まで投入します。骨・骨粉・肉類は腐敗の原因になります。"
+  status+"\n緑素材: "+state.green+" / 16\n茶素材: "+state.brown+" / 16\n熟成進捗: "+progress+"%\n必要時間: 約"+Math.ceil(readyTicks/24000)+"日"+
+  (environment.adjacentComposters?"\n隣接コンポスター: "+environment.adjacentComposters+"（熟成速度低下）":"")+
+  "\n\n緑素材・茶素材をそれぞれ最大16単位まで投入します。骨・骨粉・肉類は腐敗の原因になります。"
  ).button("手持ち素材を投入").button("堆肥を取り出す").button("閉じる");
  let response;try{response=await form.show(player);}catch{player.sendMessage("§cコンポスターUIを開けませんでした。");return;}
  if(response.canceled||response.selection===2)return;
@@ -1233,20 +1196,10 @@ async function barrelInteractUnlocked(player,block){
  const itemLine=state.item?(ITEM_LABELS[state.item.id]??state.item.id)+" ×"+state.item.amount+"（"+state.item.traits.join("・")+"）":"なし";
  const outputLine=state.output?(ITEM_LABELS[state.output.id]??state.output.id)+" ×"+state.output.amount:"なし";
  const fluidLine=state.fluidId?state.fluidId+" "+state.fluidAmount+" mB":"なし";
- const brineHint=state.fluidId==="tfc:salt_water"?"
-ブライン生成には酢 "+(state.fluidAmount%9===0?state.fluidAmount/9+" mB":"海水量を9の倍数に調整") +" が必要です。":state.fluidId==="tfc:vinegar"?"
-ブライン生成には海水 "+(state.fluidAmount*9)+" mB が必要です。":"";
- const body="内容物: "+itemLine+"
-液体: "+fluidLine+brineHint+"
-封印: "+(state.sealed?"§b封印中":"§e開封中")+"
-加工結果: "+outputLine+
-  (state.job?"
-
-§e加工中: "+recipe+"
-残り: "+Math.ceil(remaining/1200)+"時間":"")+
-  "
-
-塩漬け・酢漬け・酢中保存は各3時間、ジュート・砂糖・タンニン・パピルス加工は6時間、凝乳は12時間、チーズは24時間が基準です。";
+ const brineHint=state.fluidId==="tfc:salt_water"?"\nブライン生成には酢 "+(state.fluidAmount%9===0?state.fluidAmount/9+" mB":"海水量を9の倍数に調整") +" が必要です。":state.fluidId==="tfc:vinegar"?"\nブライン生成には海水 "+(state.fluidAmount*9)+" mB が必要です。":"";
+ const body="内容物: "+itemLine+"\n液体: "+fluidLine+brineHint+"\n封印: "+(state.sealed?"§b封印中":"§e開封中")+"\n加工結果: "+outputLine+
+  (state.job?"\n\n§e加工中: "+recipe+"\n残り: "+Math.ceil(remaining/1200)+"時間":"")+
+  "\n\n塩漬け・酢漬け・酢中保存は各3時間、ジュート・砂糖・タンニン・パピルス加工は6時間、凝乳は12時間、チーズは24時間が基準です。";
  const form=new ActionFormData().title("TFC 樽").body(body)
   .button("手持ちアイテムを投入")
   .button("液体入り土器を投入")
@@ -1387,11 +1340,7 @@ async function station(player,id,block){
   if(remaining<=0){const completed=completeStationJob(key,block.dimension,block.location);player.sendMessage(completed?"§a保存されていた加工が完了しました。完成品は設備の場所に出ました。":"§e加工時間は終了していますが、完成品をまだ搬出できません。後で再試行します。");return;}
   scheduleStationJob(key,block.dimension,block.location,remaining/50);
   const progress=Math.floor(100*(1-remaining/Math.max(1,existing.endsAt-existing.startedAt)));
-  const form=new ActionFormData().title("設備状態").body("§e加工中: "+existing.recipeId+"
-進捗: "+progress+"%
-残り: "+Math.ceil(remaining/1000)+"秒
-
-開始後に退出しても処理結果は保存されます。").button("閉じる");
+  const form=new ActionFormData().title("設備状態").body("§e加工中: "+existing.recipeId+"\n進捗: "+progress+"%\n残り: "+Math.ceil(remaining/1000)+"秒\n\n開始後に退出しても処理結果は保存されます。").button("閉じる");
   try{await form.show(player);}catch{}return;
  }
  const state=createFireState(readWorldState(posKey(block,"fire"),{}));
@@ -1399,27 +1348,8 @@ async function station(player,id,block){
  if(fuel){if(!take(player,held.typeId,1)){player.sendMessage("§c燃料を取り出せません。");return;}const fuelStateSaved=writeWorldState(posKey(block,"fire"),addFuel(state,fuel));if(!fuelStateSaved){give(player,held.typeId,1);player.sendMessage("§c燃料状態を保存できなかったため、燃料を返却しました。");return;}if(id==="charcoal_forge")recordAchievement(player,"story.forge");player.sendMessage("§a燃料投入: "+Math.round(fuel.duration/20)+"秒分");return;}
  if(id==="crucible"){await crucibleStation(player,block,state);return;}
  const tempLabels={unheated:"未加熱",warming:"暖まり中",hot:"熱い",very_hot:"非常に熱い",faint_red:"かすかな赤熱",dark_red:"暗赤色",bright_red:"明るい赤熱",orange:"橙熱",yellow:"黄色熱",yellow_white:"黄白色",white:"白熱",brilliant_white:"強白熱"};
- const body=recipes.map((r,i)=>{const inputs=Object.entries(r.inputs).map(([itemId,amount])=>(count(player,itemId)>=amount?"§a":"§c")+(ITEM_LABELS[itemId]??itemId)+" ×"+amount+"§r").join("、");const outputs=Object.entries(r.outputs).map(([itemId,amount])=>(ITEM_LABELS[itemId]??itemId)+" ×"+amount).join("、");return(i+1)+". "+r.title+"
-   "+(id==="quern"?"手動回転 3回":id==="drying_rack"||id==="composter"?"所要時間 "+Math.ceil(r.durationTicks/20)+"秒":id==="smokehouse"?"焚き火の煙 / "+Math.ceil(r.durationTicks/20)+"秒":"必要温度 "+r.minimumTemperatureC+"°C / "+Math.ceil(r.durationTicks/20)+"秒")+"
-   材料: "+inputs+"
-   完成品: "+outputs;}).join("
-
-");
- const heldTemperature=Number(held?.getDynamicProperty(ITEM_TEMPERATURE_KEY)??0);const status=id==="smokehouse"?"
-
-隣接する焚き火を燃焼させ、80°C以上の煙を維持してください。":id==="quern"?"
-
-上臼石を材料と一緒に投入し、手動回転で穀物を挽きます。燃料・熱源は不要です。":id==="drying_rack"?"
-
-常温・時間式乾燥です。燃料は必要ありません。":id==="composter"?"
-
-常温で約10日間発酵させます。緑の素材と茶色の素材が必要です。":id==="anvil"?"
-
-手持ち金属温度: "+Math.floor(heldTemperature)+"°C（"+tempLabels[classifyTemperature(heldTemperature)]+"）
-鍛造温度に達した加熱インゴットが必要です。":"
-
-現在温度: "+Math.floor(state.temperatureC)+"°C（"+tempLabels[classifyTemperature(state.temperatureC)]+"）
-燃料残り: "+Math.ceil(state.burnTicks/20)+"秒";
+ const body=recipes.map((r,i)=>{const inputs=Object.entries(r.inputs).map(([itemId,amount])=>(count(player,itemId)>=amount?"§a":"§c")+(ITEM_LABELS[itemId]??itemId)+" ×"+amount+"§r").join("、");const outputs=Object.entries(r.outputs).map(([itemId,amount])=>(ITEM_LABELS[itemId]??itemId)+" ×"+amount).join("、");return(i+1)+". "+r.title+"\n   "+(id==="quern"?"手動回転 3回":id==="drying_rack"||id==="composter"?"所要時間 "+Math.ceil(r.durationTicks/20)+"秒":id==="smokehouse"?"焚き火の煙 / "+Math.ceil(r.durationTicks/20)+"秒":"必要温度 "+r.minimumTemperatureC+"°C / "+Math.ceil(r.durationTicks/20)+"秒")+"\n   材料: "+inputs+"\n   完成品: "+outputs;}).join("\n\n");
+ const heldTemperature=Number(held?.getDynamicProperty(ITEM_TEMPERATURE_KEY)??0);const status=id==="smokehouse"?"\n\n隣接する焚き火を燃焼させ、80°C以上の煙を維持してください。":id==="quern"?"\n\n上臼石を材料と一緒に投入し、手動回転で穀物を挽きます。燃料・熱源は不要です。":id==="drying_rack"?"\n\n常温・時間式乾燥です。燃料は必要ありません。":id==="composter"?"\n\n常温で約10日間発酵させます。緑の素材と茶色の素材が必要です。":id==="anvil"?"\n\n手持ち金属温度: "+Math.floor(heldTemperature)+"°C（"+tempLabels[classifyTemperature(heldTemperature)]+"）\n鍛造温度に達した加熱インゴットが必要です。":"\n\n現在温度: "+Math.floor(state.temperatureC)+"°C（"+tempLabels[classifyTemperature(state.temperatureC)]+"）\n燃料残り: "+Math.ceil(state.burnTicks/20)+"秒";
  const form=new ActionFormData().title(id==="smokehouse"?"燻製設備":id==="anvil"?"金床":id==="drying_rack"?"乾燥棚":id==="composter"?"コンポスター":id==="quern"?"石臼":"加工設備").body(body+status);
  for(const recipe of recipes)form.button(recipe.title);
  if(id==="anvil")form.button("水で冷却");
@@ -1453,9 +1383,7 @@ async function knap(player){
  if(Array.isArray(progress))progress={recipe:"stone_shard",selected:progress};
  if(!progress||!["stone_shard","clay_vessel"].includes(progress.recipe))progress=null;
  if(!progress){
-  const choose=new ActionFormData().title("ナッピング").body("作るものを選んでください。
-
-粘土容器は4か所、石片は3か所を削ります。");
+  const choose=new ActionFormData().title("ナッピング").body("作るものを選んでください。\n\n粘土容器は4か所、石片は3か所を削ります。");
   choose.button("粘土容器（粘土玉×4）");choose.button("石片（火打石×1）");choose.button("閉じる");
   let choice;try{choice=await choose.show(player);}catch{return;}
   if(choice.canceled||choice.selection===undefined||choice.selection>=2)return;
@@ -1463,14 +1391,9 @@ async function knap(player){
  }
  const recipe=progress.recipe,target=recipe==="clay_vessel"?[0,4,20,24]:[0,12,24];
  let selected=[...new Set((Array.isArray(progress.selected)?progress.selected:[]).filter(v=>Number.isInteger(v)&&v>=0&&v<25))];
- const grid=Array.from({length:5},(_,row)=>Array.from({length:5},(_,col)=>{const n=row*5+col;return selected.includes(n)?"[●]":"[ ]";}).join(" ")).join("
-");
+ const grid=Array.from({length:5},(_,row)=>Array.from({length:5},(_,col)=>{const n=row*5+col;return selected.includes(n)?"[●]":"[ ]";}).join(" ")).join("\n");
  const material=recipe==="clay_vessel"?"粘土容器":"石片";
- const form=new ActionFormData().title(material+"のナッピング").body("5×5の枠から不要なマスを選んでください。
-"+grid+"
-
-選択済み: "+selected.length+"/"+target.length+"
-同じ位置を再選択すると解除できます。");
+ const form=new ActionFormData().title(material+"のナッピング").body("5×5の枠から不要なマスを選んでください。\n"+grid+"\n\n選択済み: "+selected.length+"/"+target.length+"\n同じ位置を再選択すると解除できます。");
  for(let i=0;i<25;i++)form.button((selected.includes(i)?"§a● ":"§7○ ")+"位置 "+(i+1));
  form.button("成形するものを変更");form.button("閉じる");
  let response;try{response=await form.show(player);}catch{return;}
@@ -1594,15 +1517,7 @@ if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILE
  player.sendMessage("§a"+(({"tfc:grain":"小麦","tfc:maize":"トウモロコシ","tfc:potato":"ジャガイモ","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:rice":"米","tfc:cassava":"キャッサバ","tfc:green_beans":"インゲン","tfc:pumpkin":"カボチャ","tfc:melon":"メロン","tfc:tomato":"トマト","tfc:red_bell_pepper":"赤パプリカ","tfc:yellow_bell_pepper":"黄パプリカ","tfc:alfalfa":"アルファルファ","tfc:canola":"カノーラ","tfc:radish":"ラディッシュ","tfc:sugarcane":"サトウキビ","tfc:jute":"ジュート","tfc:papyrus":"パピルス"}[cropType]??"作物"))+"を植えました。");
  }return;}
 const fertilizer=FERTILIZER_PROFILES[held?.typeId];if(fertilizer){if(take(player,held.typeId,1)){const nextSoil=applyFertilizer(soil,fertilizer.nutrients);if(!writeWorldState(soilKey(block),nextSoil)){const refunded=give(player,held.typeId,1);player.sendMessage(refunded?"§c土壌保存に失敗したため肥料を返却しました。":"§c土壌保存と肥料返却に失敗しました。管理者に報告してください。");return;}if(["nitrogen","phosphorus","potassium"].every(nutrient=>Number(nextSoil[nutrient]??0)>=100))recordAchievement(player,"world.full_fertilizer");player.sendMessage("§a"+fertilizer.name+"を混ぜました。"+Object.entries(fertilizer.nutrients).map(([name,value])=>name+" +"+value).join(" / ")+"（土壌肥沃度補正後）");}return;}
-const soilNames={loam:"壌土",silt:"シルト",clay:"粘土質"};const fertilityNames={entisol:"エンティソル",andisol:"アンドソル",fluvisol:"フルビソル",alfisol:"アルフィソル",mollisol:"モリソル",podzol:"ポドゾル",aridisol:"アリディソル",oxisol:"オキシソル"};const form=new ActionFormData().title("土壌状態").body("基質: "+(soilNames[soil.soilType]??soil.soilType)+"
-土壌肥沃度: "+(fertilityNames[soil.fertilityClass]??soil.fertilityClass)+"（肥料効果 ×"+({entisol:1,andisol:1.1,fluvisol:1.1,alfisol:1.1,mollisol:1.2,podzol:0.9,aridisol:0.9,oxisol:0.8}[soil.fertilityClass]??1).toFixed(1)+"）
-推定気温: "+temperatureAt(block.dimension,block.location).toFixed(1)+"°C
-水分: "+Math.floor(soil.hydration)+"%
-窒素: "+Math.floor(soil.nitrogen)+"
-リン: "+Math.floor(soil.phosphorus)+"
-カリウム: "+Math.floor(soil.potassium)+"
-
-骨粉・堆肥・木灰・シルバイト粉末を持って操作すると、土壌肥沃度に応じた肥料効果が得られます。").button("閉じる");try{await form.show(player);}catch{}
+const soilNames={loam:"壌土",silt:"シルト",clay:"粘土質"};const fertilityNames={entisol:"エンティソル",andisol:"アンドソル",fluvisol:"フルビソル",alfisol:"アルフィソル",mollisol:"モリソル",podzol:"ポドゾル",aridisol:"アリディソル",oxisol:"オキシソル"};const form=new ActionFormData().title("土壌状態").body("基質: "+(soilNames[soil.soilType]??soil.soilType)+"\n土壌肥沃度: "+(fertilityNames[soil.fertilityClass]??soil.fertilityClass)+"（肥料効果 ×"+({entisol:1,andisol:1.1,fluvisol:1.1,alfisol:1.1,mollisol:1.2,podzol:0.9,aridisol:0.9,oxisol:0.8}[soil.fertilityClass]??1).toFixed(1)+"）\n推定気温: "+temperatureAt(block.dimension,block.location).toFixed(1)+"°C\n水分: "+Math.floor(soil.hydration)+"%\n窒素: "+Math.floor(soil.nitrogen)+"\nリン: "+Math.floor(soil.phosphorus)+"\nカリウム: "+Math.floor(soil.potassium)+"\n\n骨粉・堆肥・木灰・シルバイト粉末を持って操作すると、土壌肥沃度に応じた肥料効果が得られます。").button("閉じる");try{await form.show(player);}catch{}
 }
 function currentTemperatureC(y=63,biomeId="minecraft:plains",z=0){const profile=getBiomeClimateProfile(biomeId);const day=((world.getDay()%96)+96)%96;const randoms=sampleTfcDailyTemperatureRandoms(day,Math.floor(z));return calculateTfcTemperatureAtPosition({averageSeaLevelTemperatureC:profile.meanAnnualTempC,y:Math.floor(y),z:Math.floor(z),dayOfYear:day,fractionOfDay:world.getTimeOfDay()/24000,...randoms});}
 function temperatureAt(dimension,location){let biomeId="minecraft:plains";try{biomeId=dimension.getBiome({x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)}).id;}catch{}return currentTemperatureC(location.y,biomeId,location.z);}
@@ -1746,8 +1661,7 @@ async function cropInteractUnlocked(player,clicked){
   ...requirements,
   "",
   failures.length?"成長を妨げている条件: "+failures.join("、"):"気温・水分の基本条件は適合しています。"
- ].join("
-");
+ ].join("\n");
  const form=new ActionFormData().title(name+"の状態").body(body);
  if(canHarvest)form.button("収穫する");
  form.button("閉じる");
@@ -1989,12 +1903,7 @@ async function nestBoxInteract(player,block){
  const fertilized=eggs.filter(egg=>egg.fertilized);
  const unfertilized=eggs.filter(egg=>!egg.fertilized);
  const progress=fertilized.map(egg=>egg.species+" "+Math.floor(Math.min(100,egg.incubationDays/egg.hatchDays*100))+"%");
- const body="保管中の卵: "+eggs.length+"個
-受精卵: "+fertilized.length+"個
-未受精卵: "+unfertilized.length+"個
-孵化進行度: "+(progress.join(" / ")||"なし")+"
-
-成体のメスが巣箱を見つけると自動で産卵します。近くに成体のオスとメスがいて、両方が十分になつき、前回の給餌から24時間以内なら受精卵になります。";
+ const body="保管中の卵: "+eggs.length+"個\n受精卵: "+fertilized.length+"個\n未受精卵: "+unfertilized.length+"個\n孵化進行度: "+(progress.join(" / ")||"なし")+"\n\n成体のメスが巣箱を見つけると自動で産卵します。近くに成体のオスとメスがいて、両方が十分になつき、前回の給餌から24時間以内なら受精卵になります。";
  const form=new ActionFormData().title("巣箱").body(body).button("未受精卵を1個回収").button("閉じる");
  try{
   const response=await form.show(player);
@@ -2369,28 +2278,11 @@ async function animalInteract(player,entity){
  const held=inv(player)?.getItem(player.selectedSlotIndex);
  if(!held){
   const names=Object.fromEntries(Object.entries(ANIMAL_PROFILES).map(([id,p])=>[id,p.displayName]));
-  const products=profile.dairy?(entity.typeId==="minecraft:goat"?"
-産出: 山羊乳（メスの成体・空き瓶で採取）":entity.typeId==="tfc:yak"?"
-産出: ヤク乳（メスの成体・空き瓶で採取）":"
-産出: 牛乳（メスの成体・空き瓶で採取）"):profile.wooly?"
-産出: 羊毛（TFC式のハサミ操作、"+profile.productCooldownDays+"日間隔）
-再生待ち: "+(state.hasProduced?Math.max(0,profile.productCooldownDays-(currentAnimalDay()-state.lastProductAt)).toFixed(1)+"日":"未採取"):profile.eggSpecies?"
-産出: 卵（巣箱へ自動産卵）
-産卵間隔: "+(profile.eggLayCooldownDays??0)+"日":"";
-  const usesInfo=profile.maxUses>0?"
-繁殖・産出使用回数: "+state.uses+"/"+profile.maxUses+(state.lifeStage==="old"?"（老齢）":state.oldDay>=0?"（老齢化予定: "+state.oldDay+"日）":""):"";
-  const status="性別: "+(state.sex==="female"?"メス":state.sex==="male"?"オス":"未確定")+"
-年齢: "+state.ageDays.toFixed(1)+"日 / 成熟目安: "+(profile.adultAgeDays==null?"未設定":profile.adultAgeDays+"日")+"
-空腹: "+Math.floor(state.hunger)+" / 100
-渇き: "+Math.floor(state.thirst)+" / 100
-健康: "+Math.floor(state.health)+" / 100
-なつき度: "+Math.floor(state.familiarity)+" / 100"+usesInfo+(state.pregnancyDays>0?"
-妊娠: "+Math.floor(state.pregnancyDays)+"日":"")+products;
-  const feedHint=profile.feedItems.length?"給餌可能: "+profile.feedItems.map(id=>ITEM_LABELS[id]??id).join(" / ")+"
-餌を手に持ってもう一度操作してください。":"この種への手動給餌は未対応です。";
-  const form=new ActionFormData().title((names[entity.typeId]??entity.typeId)+"の状態").body(status+"
-
-"+feedHint).button("閉じる");
+  const products=profile.dairy?(entity.typeId==="minecraft:goat"?"\n産出: 山羊乳（メスの成体・空き瓶で採取）":entity.typeId==="tfc:yak"?"\n産出: ヤク乳（メスの成体・空き瓶で採取）":"\n産出: 牛乳（メスの成体・空き瓶で採取）"):profile.wooly?"\n産出: 羊毛（TFC式のハサミ操作、"+profile.productCooldownDays+"日間隔）\n再生待ち: "+(state.hasProduced?Math.max(0,profile.productCooldownDays-(currentAnimalDay()-state.lastProductAt)).toFixed(1)+"日":"未採取"):profile.eggSpecies?"\n産出: 卵（巣箱へ自動産卵）\n産卵間隔: "+(profile.eggLayCooldownDays??0)+"日":"";
+  const usesInfo=profile.maxUses>0?"\n繁殖・産出使用回数: "+state.uses+"/"+profile.maxUses+(state.lifeStage==="old"?"（老齢）":state.oldDay>=0?"（老齢化予定: "+state.oldDay+"日）":""):"";
+  const status="性別: "+(state.sex==="female"?"メス":state.sex==="male"?"オス":"未確定")+"\n年齢: "+state.ageDays.toFixed(1)+"日 / 成熟目安: "+(profile.adultAgeDays==null?"未設定":profile.adultAgeDays+"日")+"\n空腹: "+Math.floor(state.hunger)+" / 100\n渇き: "+Math.floor(state.thirst)+" / 100\n健康: "+Math.floor(state.health)+" / 100\nなつき度: "+Math.floor(state.familiarity)+" / 100"+usesInfo+(state.pregnancyDays>0?"\n妊娠: "+Math.floor(state.pregnancyDays)+"日":"")+products;
+  const feedHint=profile.feedItems.length?"給餌可能: "+profile.feedItems.map(id=>ITEM_LABELS[id]??id).join(" / ")+"\n餌を手に持ってもう一度操作してください。":"この種への手動給餌は未対応です。";
+  const form=new ActionFormData().title((names[entity.typeId]??entity.typeId)+"の状態").body(status+"\n\n"+feedHint).button("閉じる");
   try{await form.show(player);}catch(error){player.sendMessage("§e状態を表示できませんでした。");}
   return;
  }
@@ -2576,10 +2468,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
 });system.beforeEvents.startup.subscribe(event=>{
 event.itemComponentRegistry.registerCustomComponent("tfc:open_knapping",{onUse:a=>{if(a.source?.typeId==="minecraft:player")void knap(a.source);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:prospect",{onUseOn:a=>{if(a.source?.typeId==="minecraft:player")prospect(a.source,a.block);}});
-event.itemComponentRegistry.registerCustomComponent("tfc:small_vessel_use",{onUse:a=>{if(a.source?.typeId==="minecraft:player")void smallVesselUse(a.source);}});event.itemComponentRegistry.registerCustomComponent("tfc:clay_seal",{onUseOn:a=>{const player=a.source,block=a.block;if(player?.typeId!=="minecraft:player"||!block)return;if(block.typeId==="tfc:large_vessel"){sealLargeVesselWithClaySeal(player,block);return;}const container=getBlockInventoryContainer(block);if(!container){player.sendMessage("§cこのブロックは食品を保存できる容器ではありません。");return;}const key=posKey(block,"container_sealed"),sealed=readWorldState(key,false)===true;tickFoodContainerFreshness(container,block.dimension,block.location,system.currentTick,{sealed});if(!writeWorldState(key,!sealed)){player.sendMessage("§c封印状態を保存できませんでした。");return;}trackFoodContainer(block);const nextSealed=!sealed;const title=nextSealed?"食品容器を封印しました":"食品容器を開封しました";const body=(nextSealed?"封印中は食品の腐敗速度が通常の50%になります。":"開封中は通常速度で腐敗します。")+"
-
-"+foodContainerSummary(container);const form=new ActionFormData().title(title).body(body).button("閉じる");void form.show(player).catch(()=>player.sendMessage(title+"
-"+body));}});
+event.itemComponentRegistry.registerCustomComponent("tfc:small_vessel_use",{onUse:a=>{if(a.source?.typeId==="minecraft:player")void smallVesselUse(a.source);}});event.itemComponentRegistry.registerCustomComponent("tfc:clay_seal",{onUseOn:a=>{const player=a.source,block=a.block;if(player?.typeId!=="minecraft:player"||!block)return;if(block.typeId==="tfc:large_vessel"){sealLargeVesselWithClaySeal(player,block);return;}const container=getBlockInventoryContainer(block);if(!container){player.sendMessage("§cこのブロックは食品を保存できる容器ではありません。");return;}const key=posKey(block,"container_sealed"),sealed=readWorldState(key,false)===true;tickFoodContainerFreshness(container,block.dimension,block.location,system.currentTick,{sealed});if(!writeWorldState(key,!sealed)){player.sendMessage("§c封印状態を保存できませんでした。");return;}trackFoodContainer(block);const nextSealed=!sealed;const title=nextSealed?"食品容器を封印しました":"食品容器を開封しました";const body=(nextSealed?"封印中は食品の腐敗速度が通常の50%になります。":"開封中は通常速度で腐敗します。")+"\n\n"+foodContainerSummary(container);const form=new ActionFormData().title(title).body(body).button("閉じる");void form.show(player).catch(()=>player.sendMessage(title+"\n"+body));}});
 event.itemComponentRegistry.registerCustomComponent("tfc:consume_food",{onConsume:(a,p)=>food(a,p.params??{})});
 event.itemComponentRegistry.registerCustomComponent("tfc:fill_water_vessel",{onUseOn:a=>{if(a.source?.typeId==="minecraft:player")fillWaterVessel(a.source,a.block);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:drink_water",{onUse:a=>{if(a.source?.typeId==="minecraft:player")drinkWaterVessel(a.source);}});
