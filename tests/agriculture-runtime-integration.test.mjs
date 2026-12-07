@@ -152,7 +152,7 @@ test("crop runtime advances expiry for immature and mature plants and blocks exp
 test("crop runtime uses accumulated NPK uptake for yield and persists absorption",()=>{
  assert.ok(runtime.includes("advanceCropNutrientCycle("));
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
- assert.ok(runtime.includes("calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,totalGrowthDelta)"));
+ assert.ok(runtime.includes("calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta)"));
  assert.ok(runtime.includes('["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}]'));
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
  assert.ok(!runtime.includes("applyCropNutrientEffects(soil,profile.nutrientEffects"));
@@ -168,9 +168,16 @@ test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=
 });
 
 
+test("crop yield quality excludes post-maturity elapsed time while expiry retains it",()=>{
+ assert.match(runtime,/const totalGrowthDelta=calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/const activeGrowthTotalDelta=calculateCropTotalGrowthDelta\(activeGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle\.totalAvailable,nutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
+ assert.match(runtime,/totalGrowthDelta,growthDelta/);
+});
+
 test("crop yield runtime includes TFC nutrient uptake bonus in total growth delta",()=>{
  assert.match(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle\.totalAvailable,nutrientCycle\.totalRequired,growthDelta,totalGrowthDelta\)/);
+ assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle\.totalAvailable,nutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
 });
 
 
