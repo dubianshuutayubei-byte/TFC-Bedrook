@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FRUIT_PLANT_PROFILES } from "../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs";
+import { FRUIT_PLANT_CLIMATE_PROFILES } from "../packs/behavior_pack/scripts/core/fruit-plant-climate-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, validateFruitPlantState, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "../packs/behavior_pack/scripts/core/fruit-plant-service.mjs";
 
 test("all twenty fruit plants initialize to their exact lifecycle in every TFC month",()=>{
@@ -363,5 +364,19 @@ test("fruit plant JSON data and runtime profiles remain exactly synchronized",as
  for(const [treeId,profile] of trees){
   assert.match(profile.product,/^tfc:food\//,treeId+" fruit product namespace");
   assert.ok(Number.isInteger(profile.growthDays)&&profile.growthDays>0,treeId+" sapling growth duration");
+ }
+});
+
+
+test("every fruit plant species has a valid climate profile and no orphan climate entries",()=>{
+ const plantIds=Object.keys(FRUIT_PLANT_PROFILES).sort();
+ const climateIds=Object.keys(FRUIT_PLANT_CLIMATE_PROFILES).sort();
+ assert.deepEqual(climateIds,plantIds);
+ for(const [plantId,profile] of Object.entries(FRUIT_PLANT_CLIMATE_PROFILES)){
+  assert.ok(Number.isFinite(profile.minTemperatureC),plantId+" minimum temperature");
+  assert.ok(Number.isFinite(profile.maxTemperatureC),plantId+" maximum temperature");
+  assert.ok(profile.minTemperatureC<=profile.maxTemperatureC,plantId+" temperature interval");
+  assert.ok(Number.isFinite(profile.minHydration)&&profile.minHydration>=0&&profile.minHydration<=100,plantId+" minimum hydration");
+  if(profile.maxHydration!==undefined)assert.ok(Number.isFinite(profile.maxHydration)&&profile.maxHydration>=profile.minHydration&&profile.maxHydration<=100,plantId+" maximum hydration");
  }
 });
