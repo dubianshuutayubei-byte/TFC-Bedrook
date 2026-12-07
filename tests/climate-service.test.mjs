@@ -245,9 +245,9 @@ test("seasonal rainfall interval averages preserve annual mean across full cycle
  assert.equal(calculateTfcAverageSeasonalRainfallFactor(0.25,0,96,true),1);
  assert.equal(calculateTfcAverageSeasonalRainfallFactor(0.25,0,192,false),1);
  assert.equal(calculateTfcAverageSeasonalRainfallFactor(0.25,12,0,true),calculateTfcSeasonalRainfallFactor(0.25,12/96,true));
- const firstHalf=calculateTfcAverageSeasonalRainfallFactor(0.25,0,48,true);
- const secondHalf=calculateTfcAverageSeasonalRainfallFactor(0.25,48,48,true);
- assert.ok(firstHalf<1);
- assert.ok(secondHalf>1);
- assert.ok(Math.abs((firstHalf+secondHalf)/2-1)<0.02);
+ const dryQuarter=calculateTfcAverageSeasonalRainfallFactor(0.25,0,24,true);
+ const wetQuarter=calculateTfcAverageSeasonalRainfallFactor(0.25,24,24,true);
+ assert.ok(dryQuarter<1);
+ assert.ok(wetQuarter>1);
+ assert.ok(Math.abs((dryQuarter+wetQuarter)/2-1)<0.02);
 });
