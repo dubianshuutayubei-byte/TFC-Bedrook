@@ -47,3 +47,21 @@ test("the generic wheat seed item remains craftable from vanilla wheat seeds", (
   assert.deepEqual(definition.ingredients, [{ item: "minecraft:wheat_seeds" }]);
   assert.equal(definition.result.item, "tfc:crop_seed");
 });
+
+test("all crop seed and harvest IDs are present in the internal item catalog",()=>{
+ const catalog=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/item-catalog.json"),"utf8"));
+ const ids=new Set(Object.values(catalog.categories).flat().map(id=>id.startsWith("tfc:")?id:"tfc:"+id));
+ for(const [crop,profile] of Object.entries(CROP_PROFILES)){
+  assert.ok(ids.has(profile.seed),crop+" seed missing from item catalog");
+  assert.ok(ids.has(profile.harvest),crop+" harvest missing from item catalog");
+ }
+});
+test("all 29 crop profile seeds are covered by the all-crops achievement tracker",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ const start=runtime.indexOf("const TFC_ALL_CROP_SEED_ITEMS=Object.freeze([");
+ const end=runtime.indexOf("]);",start);
+ assert.ok(start>=0&&end>start);
+ const tracked=new Set([...runtime.slice(start,end).matchAll(/"([^"]+)"/g)].map(match=>match[1]));
+ assert.equal(tracked.size,29);
+ for(const [crop,profile] of Object.entries(CROP_PROFILES))assert.ok(tracked.has(profile.seed),crop+" seed missing from achievement tracker");
+});
