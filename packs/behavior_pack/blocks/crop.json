@@ -47,6 +47,10 @@
         "tfc:part": [
           "lower",
           "upper"
+        ],
+        "tfc:condition": [
+          "healthy",
+          "dead"
         ]
       }
     },
