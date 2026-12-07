@@ -53,3 +53,8 @@ The automated service tests now compare the shipped `fruit-plants.json` dataset 
 ## Fruit plant item/block registration audit
 
 The fruit-plant service test now reads the actual Behavior Pack JSON definitions. For every one of the 20 species it verifies that the configured fruit product resolves to an item with the matching identifier. For all 8 fruit trees it additionally checks the sapling item, block-placer target, sapling block runtime component, and leaves block runtime component. For berry bushes and the banana plant it checks the placed block's `tfc:fruit_plant` component points back to the correct species. This is a registration consistency audit, not a claim that every TFC item or every visual asset is complete.
+
+
+## Crop item and block registration audit
+
+The agriculture test suite already verifies that all 29 crop profiles have valid climate/nutrient fields and that each configured seed and harvest output resolves to a real Behavior Pack item definition. It also checks the canonical `data/crops.json` mirror. A further integration test now verifies that the generic crop block's `tfc:crop_type` state covers exactly the 29 runtime crop IDs, and that spreading crops (pumpkin and melon) resolve to their configured fruit block definitions. This is a repository registration audit; it does not claim that every crop's visuals or in-world balance has been playtested.
