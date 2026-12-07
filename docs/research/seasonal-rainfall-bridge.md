@@ -38,3 +38,8 @@ Fruit bushes and trees now resolve hydration in this order:
 3. Existing biome-family rainfall estimate as a fallback only.
 
 This preserves local soil simulation as the primary signal while allowing explicitly supplied regional rainfall to influence newly planted or not-yet-simulated fruit plants. It does not fabricate annual rainfall values. A runtime integration test guards this precedence.
+
+
+## Berry-bush spread suitability
+
+Spreading berry bushes now check the destination tile's own fruit-plant climate before colonizing it. The check uses the same local temperature, saved soil hydration, regional annual-rainfall fallback, and biome fallback as established fruit plants. A destination with a compatible soil block but unsuitable climate is skipped. The existing spread chance and height cap are unchanged. A runtime integration test guards this condition.
