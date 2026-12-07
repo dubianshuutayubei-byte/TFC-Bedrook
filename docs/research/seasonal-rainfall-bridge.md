@@ -1,0 +1,25 @@
+# Seasonal rainfall bridge (TFC 1.21.x)
+
+## Implemented behavior
+
+- Soil state now stores `rainfallVariance`, clamped to `[-1, 1]`.
+- The default is `0`, which means no seasonal rainfall swing. This is intentional: a universal non-zero value would invent the same monsoon/dry-season pattern for every biome.
+- Soil hydration applies the existing TFC-shaped seasonal rainfall curve using that soil's variance and the hemisphere phase.
+- Offline elapsed intervals are averaged across the elapsed days; intervals of 96 or more TFC calendar days use the annual mean.
+
+## Source alignment
+
+TFC 1.21.x describes annual rainfall as a regional value (0–500 mm) and seasonal variation as dependent on region and longitude. The upstream `AnnotateClimate` generation task derives rainfall variance from distance to the west coast plus noise, fades it near region edges, and clamps it to `[-1, 1]`. The Field Guide also notes that the season and local climate influence precipitation.
+
+References:
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/world/region/AnnotateClimate.java
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/resources/generate_book.py
+- https://github.com/TerraFirmaCraft/Documentation/blob/main/1.21.x/custom.md
+
+## Deferred integration
+
+The Bedrock project's custom terrain/climate generation is intentionally postponed. Until it can provide regional rainfall variance, new farmland remains at the neutral default. Existing biome-family rainfall multipliers remain an approximation and are not a substitute for annual rainfall or regional variance. Do not add a guessed universal variance. When terrain climate data becomes available, pass its measured/generated variance into soil initialization and preserve it in saved soil state.
+
+## Validation
+
+Service tests cover default, explicit, and out-of-range variance normalization. Runtime integration tests assert that soil-specific variance is passed to the seasonal interval calculation. Static and in-game validation are still required; CI status must be checked per commit.
