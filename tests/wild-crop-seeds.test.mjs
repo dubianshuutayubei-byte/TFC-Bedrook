@@ -1,4 +1,6 @@
 import test from "node:test";
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
+import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
@@ -26,4 +28,23 @@ test("seed collection and crop return are described in the field guide",()=>{
 test("firepit ash and wild seed drops share one block-break listener",()=>{
  assert.equal((runtime.match(/playerBreakBlock\.subscribe/g)||[]).length,1);
  assert.match(runtime,/brokenId==="tfc:firepit"/);
+});
+
+test("all 29 crop seeds have at least one renewable survival acquisition path",()=>{
+ const start=runtime.indexOf("const WILD_SEED_DROPS=Object.freeze(");
+ const open=runtime.indexOf("{",start);
+ const end=runtime.indexOf("\\n});",open);
+ assert.ok(start>=0&&open>start&&end>open,"wild seed drop table must exist");
+ const drops=JSON.parse(runtime.slice(open,end)+"}");
+ const wildSeeds=new Set(Object.values(drops).flat());
+ const wildBlocks=new Set(["minecraft:seagrass","minecraft:dead_bush","minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern","minecraft:tall_seagrass"]);
+ assert.deepEqual(Object.keys(drops).sort(),[...wildBlocks].sort(),"wild seed sources must remain explicit vanilla vegetation blocks");
+ const recipeSeeds=new Set();
+ for(const profile of Object.values(CROP_PROFILES)){
+  const seed=profile.seed;
+  const recipePath=join(root,"packs/behavior_pack/recipes",seed.replace("tfc:","")+".json");
+  if(existsSync(recipePath))recipeSeeds.add(seed);
+  assert.ok(wildSeeds.has(seed)||recipeSeeds.has(seed)||existsSync(recipePath),seed+" must be obtainable from wild vegetation or a renewable recipe");
+ }
+ assert.equal(new Set(Object.values(CROP_PROFILES).map(profile=>profile.seed)).size,29);
 });
