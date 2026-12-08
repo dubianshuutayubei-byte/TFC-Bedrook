@@ -721,3 +721,28 @@ test("red and yellow bell pepper crops harvest their own distinct registered pro
  assert.equal(CROP_PROFILES.yellow_bell_pepper.harvest,"tfc:yellow_bell_pepper");
  assert.notEqual(CROP_PROFILES.red_bell_pepper.harvest,CROP_PROFILES.yellow_bell_pepper.harvest);
 });
+
+test("all 29 crop profiles respect their lifetime NPK uptake budgets and keep soil values bounded",()=>{
+ assert.equal(Object.keys(CROP_PROFILES).length,29);
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  const initial=createSoilState({hydration:75,nitrogen:100,phosphorus:100,potassium:100});
+  const result=advanceCropNutrientCycle(initial,profile,576,1);
+  for(const nutrient of ["nitrogen","phosphorus","potassium"]){
+   const demand=profile.nutrientDemand?.[nutrient]??0;
+   assert.ok(result.absorbed[nutrient]>=0&&result.absorbed[nutrient]<=demand,cropId+" "+nutrient+" absorption must not exceed lifetime demand");
+   assert.ok(result.consumed[nutrient]>=0&&result.consumed[nutrient]<=demand,cropId+" "+nutrient+" consumption must stay within demand");
+   assert.ok(result.soil[nutrient]>=0&&result.soil[nutrient]<=100,cropId+" "+nutrient+" soil stock must remain bounded");
+   if(demand===0)assert.equal(result.absorbed[nutrient],0,cropId+" must not absorb an unrequested nutrient");
+  }
+ }
+});
+
+test("all 29 crop profiles leave NPK unchanged while growth is blocked",()=>{
+ const initial=createSoilState({hydration:60,nitrogen:43,phosphorus:57,potassium:69});
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  const result=advanceCropNutrientCycle(initial,profile,576,0,{nitrogen:0,phosphorus:0,potassium:0});
+  assert.deepEqual(result.soil,initial,cropId+" blocked growth must not consume or replenish soil NPK");
+  assert.deepEqual(result.consumed,{nitrogen:0,phosphorus:0,potassium:0},cropId+" blocked growth consumption");
+  assert.deepEqual(result.absorbed,{nitrogen:0,phosphorus:0,potassium:0},cropId+" blocked growth absorption");
+ }
+});
