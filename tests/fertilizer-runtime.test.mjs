@@ -41,3 +41,42 @@ test("fertilizers can be applied directly to crops and update their supporting s
  assert.match(section,/give\(player,held\.typeId,1\)/);
  assert.match(section,/作物に与えました/);
 });
+
+
+test("every canonical fertilizer profile has a valid NPK vector and a registered TFC item",()=>{
+ const ids=new Set();
+ for(const profile of data.fertilizers){
+  assert.ok(profile.id&&!ids.has(profile.id),profile.id+" must be unique");
+  ids.add(profile.id);
+  for(const nutrient of ["nitrogen","phosphorus","potassium"]){
+   const amount=profile.nutrients?.[nutrient];
+   assert.ok(Number.isFinite(amount)&&amount>=0&&amount<=100,profile.id+" "+nutrient+" must be within 0..100");
+  }
+  if(profile.id.startsWith("tfc:")){
+   const file=join(root,"packs/behavior_pack/items",profile.id.slice(4).replaceAll("/","_")+".json");
+   const item=JSON.parse(readFileSync(file,"utf8"))["minecraft:item"];
+   assert.equal(item.description.identifier,profile.id,profile.id+" item registration");
+  }
+ }
+ assert.equal(ids.size,data.fertilizers.length);
+});
+
+test("runtime fertilizer application table stays synchronized with canonical fertilizer data",()=>{
+ for(const profile of data.fertilizers){
+  const nutrientEntries=Object.entries(profile.nutrients).filter(([,value])=>value!==0);
+  const nutrients="{"+nutrientEntries.map(([key,value])=>key+":"+value).join(",")+"}";
+  const expected='"'+profile.id+'":{name:"'+profile.name+'",nutrients:'+nutrients+"}";
+  assert.ok(runtime.includes(expected),profile.id+" runtime profile must match canonical data");
+ }
+});
+
+test("fertilizer application refunds the consumed item when soil persistence fails",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("\\nasync function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ const take=section.indexOf("if(!take(player,held.typeId,1))return");
+ const apply=section.indexOf("const nextSoil=applyFertilizer(soil,fertilizer.nutrients)",take);
+ const save=section.indexOf("writeWorldState(soilKey(soilBlock),nextSoil)",apply);
+ const refund=section.indexOf("give(player,held.typeId,1)",save);
+ assert.ok(take>=0&&apply>take&&save>apply&&refund>save,"failed soil save must refund fertilizer after consumption");
+});
