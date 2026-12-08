@@ -970,3 +970,16 @@ test("berry bush spreading only selects destinations with suitable local climate
  assert.match(section,/const candidateClimate=fruitPlantClimate\(target,plantId\)/);
  assert.match(section,/if\(candidateClimate\.suitable\)candidates\.push\(target\)/);
 });
+
+test("crop planting validates measured space, fresh water and trellis support before consuming a seed",()=>{
+ const start=runtime.indexOf("async function farmlandInteract(player,block){");
+ const end=runtime.indexOf("\\nfunction currentTemperatureC",start);
+ const section=runtime.slice(start,end);
+ const requirements=section.indexOf("evaluateCropNearbyRequirements(block,seedProfile.requiresWater,seedProfile.supportRequired)");
+ const validation=section.indexOf("evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:nearby.hasWater,hasSupport:nearby.hasSupport})");
+ const consume=section.indexOf("if(take(player,seedProfile.seed,1))");
+ assert.ok(start>=0&&end>start);
+ assert.ok(requirements>=0&&validation>requirements&&consume>validation,"all measured planting requirements must be checked before seed consumption");
+ assert.match(section,/const availableSpace=top\?\.isAir\?\(seedProfile\.twoBlock\?\(top\.above\(\)\?\.isAir\?2:1\):1\):0/);
+ assert.match(section,/if\(!planting\.suitable\)\{[\s\S]*?return;\}if\(take\(player,seedProfile\.seed,1\)\)/);
+});
