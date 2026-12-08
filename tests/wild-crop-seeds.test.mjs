@@ -39,12 +39,15 @@ test("all 29 crop seeds have at least one renewable survival acquisition path",(
  const wildSeeds=new Set(Object.values(drops).flat());
  const wildBlocks=new Set(["minecraft:seagrass","minecraft:dead_bush","minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern","minecraft:tall_seagrass"]);
  assert.deepEqual(Object.keys(drops).sort(),[...wildBlocks].sort(),"wild seed sources must remain explicit vanilla vegetation blocks");
- const recipeSeeds=new Set();
  for(const profile of Object.values(CROP_PROFILES)){
   const seed=profile.seed;
   const recipePath=join(root,"packs/behavior_pack/recipes",seed.replace("tfc:","")+".json");
-  if(existsSync(recipePath))recipeSeeds.add(seed);
-  assert.ok(wildSeeds.has(seed)||recipeSeeds.has(seed)||existsSync(recipePath),seed+" must be obtainable from wild vegetation or a renewable recipe");
+  const hasRecipe=existsSync(recipePath);
+  if(hasRecipe){
+   const recipe=JSON.parse(readFileSync(recipePath,"utf8"))["minecraft:recipe_shapeless"];
+   assert.equal(recipe?.result?.item,seed,seed+" acquisition recipe must produce its own seed");
+  }
+  assert.ok(wildSeeds.has(seed)||hasRecipe,seed+" must be obtainable from wild vegetation or a renewable recipe");
  }
  assert.equal(new Set(Object.values(CROP_PROFILES).map(profile=>profile.seed)).size,29);
 });
