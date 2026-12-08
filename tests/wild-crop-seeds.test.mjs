@@ -33,7 +33,7 @@ test("firepit ash and wild seed drops share one block-break listener",()=>{
 test("all 29 crop seeds have at least one renewable survival acquisition path",()=>{
  const start=runtime.indexOf("const WILD_SEED_DROPS=Object.freeze(");
  const open=runtime.indexOf("{",start);
- const end=runtime.indexOf("\\n});",open);
+ const end=runtime.indexOf("\n});",open);
  assert.ok(start>=0&&open>start&&end>open,"wild seed drop table must exist");
  const drops=JSON.parse(runtime.slice(open,end)+"}");
  const wildSeeds=new Set(Object.values(drops).flat());
