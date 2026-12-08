@@ -72,7 +72,7 @@ test("runtime fertilizer application table stays synchronized with canonical fer
 
 test("fertilizer application refunds the consumed item when soil persistence fails",()=>{
  const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
- const end=runtime.indexOf("\\nasync function cropInteract(player,clicked)",start);
+ const end=runtime.indexOf("\nasync function cropInteract(player,clicked)",start);
  const section=runtime.slice(start,end);
  const take=section.indexOf("if(!take(player,held.typeId,1))return");
  const apply=section.indexOf("const nextSoil=applyFertilizer(soil,fertilizer.nutrients)",take);
