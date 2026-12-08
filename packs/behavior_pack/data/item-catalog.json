@@ -563,7 +563,7 @@
   ],
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
-    "registeredItemCount": 282,
+    "registeredItemCount": 284,
     "registeredBlockCount": 388,
     "plannedButUnregistered": [
       "tfc:stone",
@@ -591,7 +591,8 @@
       "樽のジュート繊維・砂糖・浸漬パピルス加工を追加。",
       "果樹8種の苗木アイテム/ブロックは専用定義として登録。苗木アイテムはitems/plant配下のため再帰監査対象。",
       "果樹苗木8種と果実植物用設置アイテムを含む現行のBehavior Pack内アイテム定義数を反映。",
-      "果樹葉ブロック・ベリー/バナナ植栽ブロックを含む現行のBehavior Pack内ブロック定義数を反映。"
+      "果樹葉ブロック・ベリー/バナナ植栽ブロックを含む現行のBehavior Pack内ブロック定義数を反映。",
+      "2026-12-08登録監査: items/plant配下を含む再帰的な実ファイル数に合わせ、登録済みアイテム数を284へ更新。"
     ]
   }
 }
