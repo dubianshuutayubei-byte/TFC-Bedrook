@@ -568,6 +568,26 @@
       "hydration": 0,
       "baseDecayPerHour": 0,
       "cooked": false
+    },
+    {
+      "id": "red_bell_pepper",
+      "displayName": "赤パプリカ",
+      "nutrition": {
+        "vegetables": 12
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.1,
+      "cooked": false
+    },
+    {
+      "id": "yellow_bell_pepper",
+      "displayName": "黄パプリカ",
+      "nutrition": {
+        "vegetables": 12
+      },
+      "hydration": 5,
+      "baseDecayPerHour": 0.1,
+      "cooked": false
     }
   ],
   "notes": [
