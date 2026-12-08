@@ -973,7 +973,7 @@ test("berry bush spreading only selects destinations with suitable local climate
 
 test("crop planting validates measured space, fresh water and trellis support before consuming a seed",()=>{
  const start=runtime.indexOf("async function farmlandInteract(player,block){");
- const end=runtime.indexOf("\\nfunction currentTemperatureC",start);
+ const end=runtime.indexOf("\nfunction currentTemperatureC",start);
  const section=runtime.slice(start,end);
  const requirements=section.indexOf("evaluateCropNearbyRequirements(block,seedProfile.requiresWater,seedProfile.supportRequired)");
  const validation=section.indexOf("evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:nearby.hasWater,hasSupport:nearby.hasSupport})");
