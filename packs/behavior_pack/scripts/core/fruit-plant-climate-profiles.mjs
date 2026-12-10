@@ -115,6 +115,9 @@ export const FRUIT_PLANT_CLIMATE_PROFILES = Object.freeze({
   }
 });
 
+// Freeze nested species records; the catalogue-level freeze is shallow.
+for (const profile of Object.values(FRUIT_PLANT_CLIMATE_PROFILES)) Object.freeze(profile);
+
 export function evaluateFruitPlantClimate(plantId, { temperatureC, hydration }) {
   const profile = FRUIT_PLANT_CLIMATE_PROFILES[String(plantId ?? "")];
   if (!profile || !Number.isFinite(temperatureC) || !Number.isFinite(hydration)) {
