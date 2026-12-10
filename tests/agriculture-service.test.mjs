@@ -144,19 +144,19 @@ test("soil state preserves a bounded regional rainfall multiplier",()=>{
 
 
 
-test("zero-demand crops use the TFC baseline nutrient supply efficiency",()=>{
+test("zero-demand crops use the TFC 30% baseline nutrient supply efficiency",()=>{
  const result=advanceCropNutrientCycle(
   {nitrogen:0,phosphorus:0,potassium:0},
   {nutrientDemand:{},nutrientEffects:{nitrogen:1}},
   1,1,{},
  );
- assert.equal(result.satisfaction,1);
- assert.equal(result.soil.nitrogen,1);
+ assert.equal(result.satisfaction,0);
+ assert.equal(result.soil.nitrogen,0.3);
 });
 test("zero-demand crop yield satisfaction follows the TFC growth rule",()=>{
- assert.equal(calculateCropNutrientSatisfaction(0,0,1,1),1);
+ assert.equal(calculateCropNutrientSatisfaction(0,0,1,1),0);
  assert.equal(calculateCropNutrientSatisfaction(0,0,0,0),1);
- assert.equal(calculateCropYield(3,calculateCropNutrientSatisfaction(0,0,1,1)),3);
+ assert.equal(calculateCropYield(3,calculateCropNutrientSatisfaction(0,0,1,1)),1);
  assert.equal(calculateCropYield(3,calculateCropNutrientSatisfaction(0,0,0,0)),3);
 });
 test("crop harvest yield reflects the weakest nutrient sufficiency",()=>{
@@ -337,24 +337,24 @@ test("legume-style positive nutrient effects replenish soil according to soil gr
 
 
 
-test("official cover crops receive full yield satisfaction without consuming NPK",()=>{
+test("official cover crops use zero nutrient satisfaction and the 30% baseline soil return",()=>{
  for(const cropId of ["alfalfa","canola","radish"]){
   const profile=CROP_PROFILES[cropId];
   const result=advanceCropNutrientCycle({nitrogen:0,phosphorus:0,potassium:0},profile,24,0.5);
   assert.equal(result.totalRequired,0,cropId+" has no nutrient demand");
-  assert.equal(result.satisfaction,1,cropId+" is not penalized for having no demand");
-  assert.equal(calculateCropNutrientSatisfaction(result.totalAvailable,result.totalRequired,0.5,0.5),1,cropId+" yield satisfaction");
-  assert.equal(calculateCropYield(3,result.satisfaction),3,cropId+" baseline harvest");
+  assert.equal(result.satisfaction,0,cropId+" zero-demand production baseline");
+  assert.equal(calculateCropNutrientSatisfaction(result.totalAvailable,result.totalRequired,0.5,0.5),0,cropId+" yield satisfaction");
+  assert.equal(calculateCropYield(3,result.satisfaction),1,cropId+" minimum harvest");
  }
 });
 
-test("zero-demand cover crops retain full TFC nutrient return and yield satisfaction",()=>{
+test("zero-demand cover crops return nutrients at the official 30% baseline efficiency",()=>{
  const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
  const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
- assert.equal(result.satisfaction,1);
- assert.ok(Math.abs(result.soil.nitrogen-20.12)<1e-9);
- assert.ok(Math.abs(result.soil.phosphorus-30.075)<1e-9);
- assert.ok(Math.abs(result.soil.potassium-40.09)<1e-9);
+ assert.equal(result.satisfaction,0);
+ assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
+ assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
+ assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
 });
 
 
@@ -649,23 +649,21 @@ test("crop growth allocation clamps invalid progress and negative growth safely"
 });
 
 
-test("blocked crops do not consume soil nutrients, while active regrowth persists uptake across updates",()=>{
+test("climate-blocked crops still consume nutrients and persist uptake across later growth",()=>{
  const profile={nutrientDemand:{nitrogen:96,phosphorus:48,potassium:24}};
  const initial={hydration:70,nitrogen:80,phosphorus:40,potassium:30};
  const blocked=advanceCropNutrientCycle(initial,profile,24,0,{nitrogen:0,phosphorus:0,potassium:0});
- assert.deepEqual(blocked.soil,createSoilState(initial));
- assert.deepEqual(blocked.absorbed,{nitrogen:0,phosphorus:0,potassium:0});
- const first=advanceCropNutrientCycle(initial,profile,24,0.125,{nitrogen:0,phosphorus:0,potassium:0});
+ assert.deepEqual(blocked.consumed,{nitrogen:8,phosphorus:4,potassium:2});
+ assert.deepEqual(blocked.absorbed,{nitrogen:8,phosphorus:4,potassium:2});
+ assert.equal(blocked.soil.nitrogen,72);
+ assert.equal(blocked.soil.phosphorus,36);
+ assert.equal(blocked.soil.potassium,28);
+ const first=advanceCropNutrientCycle(blocked.soil,profile,24,0.125,blocked.absorbed);
  assert.deepEqual(first.consumed,{nitrogen:8,phosphorus:4,potassium:2});
- assert.deepEqual(first.absorbed,{nitrogen:8,phosphorus:4,potassium:2});
- assert.equal(first.soil.nitrogen,72);
- assert.equal(first.soil.phosphorus,36);
- assert.equal(first.soil.potassium,28);
- const second=advanceCropNutrientCycle(first.soil,profile,24,0.125,first.absorbed);
- assert.deepEqual(second.absorbed,{nitrogen:16,phosphorus:8,potassium:4});
- assert.equal(second.soil.nitrogen,64);
- assert.equal(second.soil.phosphorus,32);
- assert.equal(second.soil.potassium,26);
+ assert.deepEqual(first.absorbed,{nitrogen:16,phosphorus:8,potassium:4});
+ assert.equal(first.soil.nitrogen,64);
+ assert.equal(first.soil.phosphorus,32);
+ assert.equal(first.soil.potassium,26);
 });
 
 test("pickable harvest regrows from its retained first stage and normal harvest restarts from seedling stage",()=>{
@@ -753,13 +751,14 @@ test("all 29 crop profiles respect their lifetime NPK uptake budgets and keep so
  }
 });
 
-test("all 29 crop profiles leave NPK unchanged while growth is blocked",()=>{
+test("all 29 crop profiles consume elapsed-time NPK while growth is blocked, without replenishing soil",()=>{
  const initial=createSoilState({hydration:60,nitrogen:43,phosphorus:57,potassium:69});
  for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
-  const result=advanceCropNutrientCycle(initial,profile,576,0,{nitrogen:0,phosphorus:0,potassium:0});
-  assert.deepEqual(result.soil,initial,cropId+" blocked growth must not consume or replenish soil NPK");
-  assert.deepEqual(result.consumed,{nitrogen:0,phosphorus:0,potassium:0},cropId+" blocked growth consumption");
-  assert.deepEqual(result.absorbed,{nitrogen:0,phosphorus:0,potassium:0},cropId+" blocked growth absorption");
+  const result=advanceCropNutrientCycle(initial,profile,24,0,{nitrogen:0,phosphorus:0,potassium:0});
+  const expected={nitrogen:Math.min(initial.nitrogen,(profile.nutrientDemand?.nitrogen??0)/12),phosphorus:Math.min(initial.phosphorus,(profile.nutrientDemand?.phosphorus??0)/12),potassium:Math.min(initial.potassium,(profile.nutrientDemand?.potassium??0)/12)};
+  assert.deepEqual(result.consumed,expected,cropId+" blocked elapsed-time consumption");
+  assert.deepEqual(result.absorbed,expected,cropId+" blocked accumulated uptake");
+  for(const nutrient of ["nitrogen","phosphorus","potassium"])assert.ok(Math.abs(result.soil[nutrient]-(initial[nutrient]-expected[nutrient]))<1e-9,cropId+" blocked growth must not replenish "+nutrient);
  }
 });
 
