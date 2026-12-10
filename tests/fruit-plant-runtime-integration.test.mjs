@@ -86,6 +86,10 @@ test("spreading berry bushes reproduce naturally without exceeding their species
   assert.ok(runtime.includes("y:block.location.y-y"));
   assert.ok(runtime.includes("height<profile.maxHeight"));
   assert.ok(runtime.includes("if(height<profile.maxHeight)"));
+  const spreadStart=runtime.indexOf("function trySpreadBerryBush(block,plantId,profile,state)");
+  const spreadEnd=runtime.indexOf("\nfunction fruitPlantTick",spreadStart);
+  const spreadSource=runtime.slice(spreadStart,spreadEnd);
+  assert.match(spreadSource,/above\?\.isAir&&fruitPlantClimate\(above,plantId\)\.suitable/,"upward growth must obey the same local climate limits");
   assert.ok(runtime.includes("soilIds.includes(soil?.typeId)"));
   assert.ok(runtime.includes("Math.random()>=0.04"));
   assert.ok(runtime.includes('profile?.kind==="spreading_berry_bush"&&(state.lifecycle==="healthy"||state.lifecycle==="fruiting")'));
