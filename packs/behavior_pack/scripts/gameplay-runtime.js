@@ -6,7 +6,7 @@ import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
+import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
@@ -1848,13 +1848,15 @@ function cropTick(block){
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},soil);
  const growing=evaluation.suitable&&hasWater&&hasSupport&&hasSpace&&age<3;
  const healthy=evaluation.healthy;
- const growthPoints=growing?CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier:0;
+ let cropLightLevel=null;try{cropLightLevel=block.getLightLevel();}catch{}
+ const cropCanGrow=growing&&canCropGrowAtLightLevel(cropLightLevel);
+ const growthPoints=cropCanGrow?CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier:0;
  let progress=readCropNumber(block,"crop_progress",0,0,99.999999);
  const growthAllocation=calculateCropGrowthAllocation(age,progress,growthPoints,3,100);
  const growthDelta=growthAllocation.growthDelta;
  const remainingGrowthPoints=growthAllocation.remainingGrowthPoints;
- const hoursToMaturity=growing&&evaluation.growthMultiplier>0?remainingGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*evaluation.growthMultiplier):elapsedHours;
- const activeGrowthHours=growing?Math.min(elapsedHours,hoursToMaturity):0;
+ const hoursToMaturity=cropCanGrow&&evaluation.growthMultiplier>0?remainingGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*evaluation.growthMultiplier):elapsedHours;
+ const activeGrowthHours=cropCanGrow?Math.min(elapsedHours,hoursToMaturity):0;
  const matureElapsedHours=growing?Math.max(0,elapsedHours-hoursToMaturity):0;
  const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
  const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed);
@@ -1867,7 +1869,7 @@ function cropTick(block){
  let weight=readCropNumber(block,"crop_yield_weight",0,0,1000000);
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=3,matureElapsedHours,totalGrowthDelta,growthDelta});
  let nextAge=age;
- if(!lifecycle.expired&&growing&&age<3){
+ if(!lifecycle.expired&&cropCanGrow&&age<3){
   const accumulated=accumulateCropYieldQuality(quality,weight,calculateCropNutrientSatisfaction(growthNutrientCycle.totalAvailable,growthNutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta),growthDelta);
   quality=accumulated.quality;weight=accumulated.weight;
   const growth=advanceCropGrowthProgress(progress,evaluation.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours);
