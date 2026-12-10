@@ -2536,8 +2536,8 @@ function fruitPlantHabitatSuitable(block,plantId){
  const profile=FRUIT_PLANT_PROFILES[plantId];
  if(profile?.kind!=="waterlogged_berry_bush")return true;
  try{if(block.isWaterlogged===true)return true;}catch{}
- for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
-  try{const adjacent=block.dimension.getBlock({x:block.location.x+dx,y:block.location.y,z:block.location.z+dz});if(["minecraft:water","minecraft:flowing_water"].includes(adjacent?.typeId))return true;}catch{}
+ for(const [dx,dy,dz] of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]]){
+  try{const adjacent=block.dimension.getBlock({x:block.location.x+dx,y:block.location.y+dy,z:block.location.z+dz});if(["minecraft:water","minecraft:flowing_water"].includes(adjacent?.typeId))return true;}catch{}
  }
  return false;
 }
