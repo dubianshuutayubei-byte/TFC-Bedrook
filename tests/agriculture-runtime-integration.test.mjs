@@ -7,7 +7,7 @@ const profiles = readFileSync(new URL("../packs/behavior_pack/scripts/core/crop-
 
 test("fertilizer items are consumed only after a fertilizer profile is matched", () => {
   assert.match(runtime, /const FERTILIZER_PROFILES=Object\.freeze\(/);
-  assert.match(runtime, /"minecraft:bone_meal":\{name:"骨粉",nutrients:\{potassium:10\}\}/);
+  assert.match(runtime, /"minecraft:bone_meal":\{name:"骨粉",nutrients:\{phosphorus:10\}\}/);
   assert.match(runtime, /"tfc:powder\/saltpeter":\{name:"硝石粉末",nutrients:\{nitrogen:10,potassium:40\}\}/);
   assert.match(runtime, /"tfc:compost":\{name:"堆肥",nutrients:\{nitrogen:20,potassium:20\}\}/);
   assert.match(runtime, /"tfc:wood_ash":\{name:"木灰",nutrients:\{phosphorus:10,potassium:20\}\}/);
