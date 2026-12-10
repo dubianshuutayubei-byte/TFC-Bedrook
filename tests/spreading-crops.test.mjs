@@ -20,7 +20,7 @@ test("spreading fruit blocks are registered and return their food produce",()=>{
   const def=read("packs/behavior_pack/blocks/"+block+".json")["minecraft:block"];
   assert.equal(def.description.identifier,"tfc:"+block);
   assert.match(runtime,new RegExp('brokenId==="tfc:'+block+'"'));
-  assert.match(runtime,new RegExp('new ItemStack\\("tfc:'+item+'",1\\)'));
+  assert.match(runtime,new RegExp('spawnBreakDrop\\(player,"tfc:'+item+'",1,event\\.block\\.location\\)'));
  }
 });
 
@@ -38,4 +38,16 @@ test("mature fruit spreading is rate-limited by the crop's long tick interval",(
  const helper=runtime.slice(helperStart,helperEnd);
  assert.match(helper,/Math\.random\(\)>=0\.2/);
  assert.match(helper,/existing>=2/);
+});
+
+test("fruit and crop break drops fall back to inventory when world item spawning fails",()=>{
+ const start=runtime.indexOf("function spawnBreakDrop(player,id,amount,location)");
+ const end=runtime.indexOf("function give(p,id,n=1)",start);
+ const helper=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(helper,/player\.dimension\.spawnItem\(new ItemStack\(id,amount\),location\)/);
+ assert.match(helper,/const delivered=give\(player,id,amount\)/);
+ assert.match(helper,/if\(!delivered\)console\.warn/);
+ assert.match(runtime,/spawnBreakDrop\(player,profile\.harvest,amount,event\.block\.location\)/);
+ assert.match(runtime,/spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
 });
