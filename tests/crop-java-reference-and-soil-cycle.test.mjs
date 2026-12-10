@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
-import { advanceCropNutrientCycle, applySoilCompost, createSoilState, getSoilFertilityMultiplier } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
+import { advanceCropNutrientCycle, applyCropNutrientEffects, applySoilCompost, createSoilState, getSoilFertilityMultiplier } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const javaNutrients={
