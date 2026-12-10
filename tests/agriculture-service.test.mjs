@@ -110,6 +110,24 @@ test("soil fertility classes scale fertilizer effectiveness only",()=>{
   assert.equal(rich.nitrogen,12);
   assert.equal(getSoilFertilityMultiplier({fertilityClass:"entisol"}),1);
 });
+test("all eight TFC soil fertility classes use official fertilizer and crop-recharge multipliers",()=>{
+ const expected={entisol:1,andisol:1.1,fluvisol:1.1,alfisol:1.1,mollisol:1.2,podzol:0.9,aridisol:0.9,oxisol:0.8};
+ for(const [fertilityClass,multiplier] of Object.entries(expected)){
+  assert.equal(getSoilFertilityMultiplier({fertilityClass}),multiplier,fertilityClass);
+ }
+ const baseline=evaluateCropGrowth(wheat,{temperatureC:15},{hydration:50,nitrogen:50,fertilityClass:"entisol"});
+ for(const fertilityClass of Object.keys(expected)){
+  const result=evaluateCropGrowth(wheat,{temperatureC:15},{hydration:50,nitrogen:50,fertilityClass});
+  assert.equal(result.growthMultiplier,baseline.growthMultiplier,"soil class must not directly change crop growth rate");
+ }
+ const enriched=advanceCropNutrientCycle(
+  {nitrogen:20,fertilityClass:"mollisol"},
+  {nutrientDemand:{},nutrientEffects:{nitrogen:1}},
+  0,1
+ );
+ assert.ok(Math.abs(enriched.soil.nitrogen-20.36)<1e-10,"mollisol must apply its 20% multiplier to crop nutrient recharge");
+});
+
 test("crop nutrient effects consume and replenish NPK by crop profile",()=>{
   const wheatSoil=applyCropNutrientEffects({nitrogen:50,phosphorus:50,potassium:50},{nitrogen:-2,phosphorus:1,potassium:1},1);
   assert.deepEqual([wheatSoil.nitrogen,wheatSoil.phosphorus,wheatSoil.potassium],[48,51,51]);
