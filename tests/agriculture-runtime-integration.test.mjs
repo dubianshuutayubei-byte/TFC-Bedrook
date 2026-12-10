@@ -56,15 +56,15 @@ test("breaking either half of a two-block crop resolves the same lower-anchor me
  const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
  const end=runtime.indexOf('\n  }\n  const seeds=',start);
  const section=runtime.slice(start,end);
- assert.match(section,/const cropAnchorY=event\.block\.location\.y-\(part==="upper"\?1:0\)/);
+ assert.match(section,/const cropAnchorY=event\.block\.location\.y\+breakPlan\.anchorYOffset/);
  assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
  assert.match(section,/const cropQuality=Number\(readWorldState\(cropStateKey\("crop_quality"\),1\)\)/);
 });
 test("two-block crop halves are removed together when either half is broken", () => {
   assert.match(runtime, /const permutation=event\.brokenBlockPermutation,cropType=permutation\?\.getState\("tfc:crop_type"\),profile=CROP_PROFILES\[cropType\],age=permutation\?\.getState\("tfc:age"\),part=permutation\?\.getState\("tfc:part"\)\?\?"lower"/);
-  assert.match(runtime, /if\(profile\?\.twoBlock\)\{const otherLocation=/);
- assert.ok(section.includes('harvestAge=counterpart.harvestAge'));
- assert.ok(section.includes('if(counterpart.counterpartMatches)other.setType("minecraft:air")'));
+  assert.match(runtime, /if\(profile\?\.twoBlock\)\{\s*const otherLocation=/);
+ assert.ok(runtime.includes("harvestAge=counterpart.harvestAge"));
+ assert.ok(runtime.includes('if(counterpart.counterpartMatches)other.setType("minecraft:air")'));
  assert.match(section,/resolveTwoBlockCropBreak\(\{part,cropType,age,otherCropType:/);
 });
 
@@ -553,7 +553,7 @@ test("upper half of a two-block crop cannot duplicate harvest drops",()=>{
  const drop=section.indexOf("player.dimension.spawnItem(new ItemStack(profile.harvest,amount)");
  const guard=section.indexOf("if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge))");
  assert.ok(guard>=0&&drop>guard);
- assert.ok(section.includes('if(part==="upper")harvestAge=other.permutation.getState("tfc:age")'));
+ assert.ok(section.includes("harvestAge=counterpart.harvestAge"));
 });
 
 
@@ -635,7 +635,7 @@ test("paired crop cleanup requires the expected upper or lower part, not only a 
  const start=runtime.indexOf("playerBreakBlock.subscribe(event=>{");
  const end=runtime.indexOf("});system.beforeEvents.startup.subscribe",start);
  const section=runtime.slice(start,end);
- assert.match(section,/const expectedPart=part==="upper"\?"lower":"upper"/);
+ assert.match(section,/resolveTwoBlockCropBreak\(\{part,cropType,age\}\)/);
  assert.match(section,/other\.permutation\.getState\("tfc:part"\)===expectedPart/);
 });
 
