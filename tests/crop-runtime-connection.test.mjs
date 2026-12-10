@@ -82,7 +82,7 @@ test("pumpkin and melon fruit blocks have registered produce drops and matching 
   const itemPath=join(root,"packs/behavior_pack/items",produceId.replace("tfc:","")+".json");
   const produce=JSON.parse(readFileSync(itemPath,"utf8"))["minecraft:item"];
   assert.equal(produce.description.identifier,produceId,cropId+" produce item registration");
-  assert.ok(runtime.includes('if(brokenId==="'+fruitId+'")player.dimension.spawnItem(new ItemStack("'+produceId+'",1),event.block.location)'),cropId+" fruit block must drop its produce item");
+  assert.ok(runtime.includes('if(brokenId==="'+fruitId+'")spawnBreakDrop(player,"'+produceId+'",1,event.block.location)'),cropId+" fruit block must drop its produce item");
  }
 });
 
@@ -95,8 +95,8 @@ test("soil and crop runtime clocks never move backwards and failed soil reads do
 test("mature lower crop blocks drop quality-scaled harvests and return their matching seed",()=>{
  assert.ok(runtime.includes('if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge)){'));
  assert.ok(runtime.includes('calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1)'));
- assert.ok(runtime.includes("new ItemStack(profile.harvest,amount)"));
- assert.ok(runtime.includes("if(!pickable)player.dimension.spawnItem(new ItemStack(profile.seed,1),event.block.location)"));
+ assert.ok(runtime.includes("spawnBreakDrop(player,profile.harvest,amount,event.block.location)"));
+ assert.ok(runtime.includes("if(!pickable)spawnBreakDrop(player,profile.seed,1,event.block.location)"));
 });
 
 test("every crop seed and harvest output resolves to an exact registered item definition",()=>{
