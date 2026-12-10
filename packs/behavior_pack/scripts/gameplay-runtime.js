@@ -1785,6 +1785,26 @@ function runSampledAgricultureTick(name,callback){
  try{callback();}catch(error){failed=true;throw error;}finally{recordRuntimeTask(name+"-sample-1-of-64",startedAt,failed);}
 }
 function readCropNumber(block,field,fallback,min,max){const value=readWorldState(posKey(block,field),fallback);return typeof value==="number"&&Number.isFinite(value)?Math.min(max,Math.max(min,value)):fallback;}
+function syncCropConditionState(block,condition){
+ if(!block||block.typeId!=="tfc:crop"||!["healthy","dead"].includes(condition))return false;
+ try{
+  const part=block.permutation.getState("tfc:part");
+  const cropType=block.permutation.getState("tfc:crop_type");
+  const lower=part==="upper"?block.below():block;
+  if(!lower||lower.typeId!=="tfc:crop"||lower.permutation.getState("tfc:part")==="upper")return false;
+  const lowerType=lower.permutation.getState("tfc:crop_type");
+  if(lowerType!==cropType)return false;
+  if(lower.permutation.getState("tfc:condition")!==condition)lower.setPermutation(lower.permutation.withState("tfc:condition",condition));
+  const profile=CROP_PROFILES[lowerType];
+  if(profile?.twoBlock){
+   const upper=lower.above();
+   if(upper?.typeId==="tfc:crop"&&upper.permutation.getState("tfc:part")==="upper"&&upper.permutation.getState("tfc:crop_type")===lowerType&&upper.permutation.getState("tfc:condition")!==condition){
+    upper.setPermutation(upper.permutation.withState("tfc:condition",condition));
+   }
+  }
+  return true;
+ }catch(error){console.warn("[TFC-Bedrook] crop condition state sync deferred:",error);return false;}
+}
 function cropTick(block){
  if(block.permutation.getState("tfc:part")==="upper")return;
  const journalKey=posKey(block,"crop_update_journal");
@@ -1796,7 +1816,7 @@ function cropTick(block){
  }
  const age=block.permutation.getState("tfc:age");
  if(typeof age!=="number")return;
- if(readWorldState(posKey(block,"crop_expired"),false)===true)return;
+ if(readWorldState(posKey(block,"crop_expired"),false)===true){syncCropConditionState(block,"dead");return;}
  const cropType=block.permutation.getState("tfc:crop_type")??"wheat";
  const profile=CROP_PROFILES[cropType]??CROP_PROFILES.wheat;
  const requestedGameTick=world.getDay()*24000+world.getTimeOfDay();
