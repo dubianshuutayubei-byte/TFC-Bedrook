@@ -407,7 +407,7 @@ test("soil hydration shade factor is bounded before evaporation is applied",()=>
 });
 
 
-test("crop nutrient cycle consumes and replenishes nutrients only during active growth",()=>{
+test("crop nutrient cycle consumes over elapsed time but replenishes only during active growth",()=>{
  const profile={nutrientDemand:{nitrogen:100},nutrientEffects:{phosphorus:0.5}};
  const result=advanceCropNutrientCycle({nitrogen:50,phosphorus:20,potassium:10},profile,24,1);
  assert.ok(result.consumed.nitrogen>0);
@@ -415,8 +415,10 @@ test("crop nutrient cycle consumes and replenishes nutrients only during active 
  assert.ok(result.soil.phosphorus>20);
  assert.equal(result.satisfaction,1);
  const dormant=advanceCropNutrientCycle({nitrogen:50,phosphorus:20,potassium:10},profile,24,0);
- assert.equal(dormant.consumed.nitrogen,0);
+ assert.ok(Math.abs(dormant.consumed.nitrogen-(100*24/288))<1e-9);
+ assert.ok(Math.abs(dormant.soil.nitrogen-(50-100*24/288))<1e-9);
  assert.equal(dormant.soil.phosphorus,20);
+ assert.equal(dormant.satisfaction,0);
 });
 
 test("all crop profiles declare finite non-negative NPK demand and finite NPK effects",()=>{
