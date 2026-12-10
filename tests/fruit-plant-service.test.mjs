@@ -121,6 +121,23 @@ test("fruit tree sapling state rejects non-tree plants and invalid time", () => 
   assert.equal(advanceFruitTreeSaplingState(sapling, NaN).reason, "invalid_day");
 });
 
+test("fruit tree sapling advancement rejects corrupted persisted counters without normalizing them", () => {
+  const valid = createFruitTreeSaplingState("cherry", { plantedDay: 12 });
+  const invalidStates = [
+    { ...valid, accumulatedGrowthDays: NaN },
+    { ...valid, accumulatedGrowthDays: valid.growthDays },
+    { ...valid, lastProcessedDay: valid.plantedDay - 1 },
+    { ...valid, status: "mature" },
+    { ...valid, growthDays: valid.growthDays + 1 }
+  ];
+  for (const invalid of invalidStates) {
+    const result = advanceFruitTreeSaplingState(invalid, 20);
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, "invalid_state");
+    assert.equal(result.state, invalid);
+  }
+});
+
 test("all eight official fruit-tree sapling profiles preserve their growth requirements",()=>{
  const trees=Object.entries(FRUIT_PLANT_PROFILES).filter(([,profile])=>profile.kind==="fruit_tree");
  assert.equal(trees.length,8);
