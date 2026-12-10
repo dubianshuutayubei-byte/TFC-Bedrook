@@ -150,10 +150,14 @@ test("all eight fruit tree canopies use harvestable seasonal fruit leaves", () =
     assert.equal(block.description.identifier, "tfc:plant/" + id + "_leaves");
     assert.equal(block.components["tfc:fruit_plant"].plantId, id);
     assert.equal(block.description.states["tfc:lifecycle"].includes("fruiting"), true);
+    assert.deepEqual(block.description.states["tfc:fruit_count"], { values: { min: 0, max: 64 } }, id + " leaf fruit-count state");
+    assert.equal(block.components["minecraft:tick"].looping, true, id + " seasonal leaf tick loops");
     assert.ok(woodMappings.includes('tfc:plant/' + id + '_leaves'), id + " tree canopy mapping missing");
   }
   assert.ok(runtime.includes("function fruitPlantInteract(player,block,params={})"));
   assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),harvestYield)"));
+  assert.ok(runtime.includes('permutation.withState("tfc:lifecycle",state.lifecycle).withState("tfc:fruit_count",state.fruitCount)'));
+  assert.ok(runtime.includes('onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})'));
 });
 
 test("fruit tree structure placement snapshots and restores blocks on partial failure", () => {
