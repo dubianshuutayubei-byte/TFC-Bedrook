@@ -358,13 +358,13 @@ test("zero-demand cover crops return nutrients at the official 30% baseline effi
 });
 
 
-test("zero-demand cover crops receive full nutrient return and yield satisfaction",()=>{
+test("zero-demand cover crops receive the official 30% nutrient return",()=>{
  const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
  const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
- assert.equal(result.satisfaction,1);
- assert.ok(Math.abs(result.soil.nitrogen-20.12)<1e-9);
- assert.ok(Math.abs(result.soil.phosphorus-30.075)<1e-9);
- assert.ok(Math.abs(result.soil.potassium-40.09)<1e-9);
+ assert.equal(result.satisfaction,0);
+ assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
+ assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
+ assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
 });
 
 
@@ -372,7 +372,7 @@ test("crop yield satisfaction follows nutrient availability and growth state",()
  assert.equal(calculateCropNutrientSatisfaction(10,20,0.5),0.5);
  assert.equal(calculateCropNutrientSatisfaction(30,20,0.5),1);
  assert.equal(calculateCropNutrientSatisfaction(0,20,0.5),0);
- assert.equal(calculateCropNutrientSatisfaction(0,0,0.5),1);
+ assert.equal(calculateCropNutrientSatisfaction(0,0,0.5),0);
  assert.equal(calculateCropNutrientSatisfaction(0,0,0),1);
 });
 
