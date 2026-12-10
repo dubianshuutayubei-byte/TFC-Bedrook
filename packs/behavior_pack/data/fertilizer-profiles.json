@@ -6,8 +6,8 @@
       "name": "骨粉",
       "nutrients": {
         "nitrogen": 0,
-        "phosphorus": 10,
-        "potassium": 0
+        "phosphorus": 0,
+        "potassium": 10
       },
       "source": "バニラ素材"
     },
@@ -32,6 +32,16 @@
       "source": "焚き火設備を破壊"
     },
     {
+      "id": "tfc:powder/saltpeter",
+      "name": "硝石粉末",
+      "nutrients": {
+        "nitrogen": 10,
+        "phosphorus": 0,
+        "potassium": 40
+      },
+      "source": "鉱石を粉砕"
+    },
+    {
       "id": "tfc:powder/sylvite",
       "name": "シルバイト粉末",
       "nutrients": {
@@ -43,7 +53,8 @@
     }
   ],
   "notes": [
-    "栄養値はTFC 1.21 Field Guideの肥料表を基準にした。",
+    "栄養値はTFC 1.21.x Field Guideの肥料表を基準にした。",
+    "骨粉はカリウム、硝石粉末は窒素とカリウムを補給する。",
     "肥料効果は土壌肥沃度倍率を適用する。"
   ]
 }
