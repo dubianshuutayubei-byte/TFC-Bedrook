@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, applyRegionalClimateToSoil, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
+  calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canCropGrowAtLightLevel, canHarvestCrop, createSoilState, applyRegionalClimateToSoil, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
   advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions, resolveTwoBlockCropBreak
