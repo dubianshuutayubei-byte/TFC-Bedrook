@@ -22,7 +22,8 @@ test("grass, ferns, water plants and dead bushes can provide crop seeds",()=>{
 
 test("seed collection and crop return are described in the field guide",()=>{
  assert.match(ui,/水稲・パピルス・サトウキビの種は水草/);
- assert.match(ui,/成熟作物を収穫すると対応する種が1つ戻ります/);
+ assert.match(ui,/通常の成熟作物は収穫時に対応する種が1つ戻ります/);
+ assert.match(ui,/赤\\/黄パプリカは実だけを繰り返し収穫するため種は戻りません/);
 });
 
 test("firepit ash and wild seed drops share one block-break listener",()=>{
