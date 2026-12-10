@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 import {
   addCompostInput, advanceComposterState, calculateComposterReadyTicks,
@@ -142,4 +146,20 @@ test("composter maturation does not advance when the world clock moves backwards
  assert.deepEqual(rolledBack,full);
  assert.equal(advanceComposterState(full,{nowTick:739999,averageRainfallMm:250}).ready,false);
  assert.equal(advanceComposterState(full,{nowTick:740000,averageRainfallMm:250}).ready,true);
+});
+
+test("every TFC compost input tier has a real registered Bedrock item",()=>{
+ const ids=[
+  "tfc:alfalfa","tfc:grain","tfc:maize","tfc:barley","tfc:oat","tfc:rye","tfc:rice",
+  "tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion",
+  "tfc:squash","tfc:potato","tfc:lentils","tfc:soybean","tfc:peanuts","tfc:cassava",
+  "tfc:green_beans","tfc:pumpkin","tfc:melon","tfc:tomato","tfc:green_bell_pepper",
+  "tfc:red_bell_pepper","tfc:yellow_bell_pepper","tfc:radish","tfc:sugarcane",
+  "tfc:canola","tfc:wood_ash","tfc:jute","tfc:jute_fiber"
+ ];
+ for(const id of ids){
+  const file=join(root,"packs","behavior_pack","items",id.slice(4).replaceAll("/","_")+".json");
+  const item=JSON.parse(readFileSync(file,"utf8"));
+  assert.equal(item["minecraft:item"].description.identifier,id,id);
+ }
 });
