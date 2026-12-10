@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
-import { applyCropNutrientEffects, applySoilCompost, createSoilState, getSoilFertilityMultiplier } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
+import { advanceCropNutrientCycle, applySoilCompost, createSoilState, getSoilFertilityMultiplier } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const javaNutrients={
@@ -37,22 +37,20 @@ test("Java crop climate ranges remain exact for representative cold, warm and fl
  for(const [crop,expected] of Object.entries(refs))for(const [key,value] of Object.entries(expected))assert.equal(CROP_PROFILES[crop][key],value,crop+" "+key);
 });
 
-test("legume and cover crop rotation can restore nutrients depleted by grain crops",()=>{
+test("legume and cover crop rotation restores soil through the actual crop NPK cycle",()=>{
  let soil=createSoilState({nitrogen:40,phosphorus:40,potassium:40});
- const wheat=CROP_PROFILES.wheat.nutrientEffects;
- const legume=CROP_PROFILES.soybean.nutrientEffects;
- soil=applyCropNutrientEffects(soil,wheat,20);
+ soil=advanceCropNutrientCycle(soil,CROP_PROFILES.wheat,288,1).soil;
  const afterGrain={...soil};
- soil=applyCropNutrientEffects(soil,legume,20);
- assert.ok(soil.nitrogen>afterGrain.nitrogen);
- assert.ok(soil.phosphorus<afterGrain.phosphorus);
- assert.ok(soil.potassium<afterGrain.potassium);
- const cover=CROP_PROFILES.alfalfa.nutrientEffects;
- const beforeCover={...soil};
- soil=applyCropNutrientEffects(soil,cover,20);
- assert.ok(soil.nitrogen>beforeCover.nitrogen);
- assert.ok(soil.phosphorus>beforeCover.phosphorus);
- assert.ok(soil.potassium>beforeCover.potassium);
+ assert.ok(afterGrain.nitrogen<40,"grain crop must consume soil nitrogen");
+ soil=advanceCropNutrientCycle(soil,CROP_PROFILES.soybean,288,1).soil;
+ const afterLegume={...soil};
+ assert.ok(afterLegume.nitrogen>afterGrain.nitrogen,"legume must replenish nitrogen through runtime nutrient effects");
+ assert.ok(afterLegume.phosphorus<afterGrain.phosphorus,"legume still consumes phosphorus");
+ assert.ok(afterLegume.potassium<afterGrain.potassium,"legume still consumes potassium");
+ soil=advanceCropNutrientCycle(soil,CROP_PROFILES.alfalfa,288,1).soil;
+ assert.ok(soil.nitrogen>afterLegume.nitrogen,"cover crop must replenish nitrogen");
+ assert.ok(soil.phosphorus>afterLegume.phosphorus,"cover crop must replenish phosphorus");
+ assert.ok(soil.potassium>afterLegume.potassium,"cover crop must replenish potassium");
 });
 
 test("compost closes the N/K recovery loop while leaving phosphorus unchanged",()=>{
