@@ -80,3 +80,9 @@ test("fertilizer application refunds the consumed item when soil persistence fai
  const refund=section.indexOf("give(player,held.typeId,1)",save);
  assert.ok(take>=0&&apply>take&&save>apply&&refund>save,"failed soil save must refund fertilizer after consumption");
 });
+
+
+test("runtime fertilizer profiles and nested NPK vectors are immutable",()=>{
+ assert.match(runtime,/for\(const profile of Object\.values\(FERTILIZER_PROFILES\)\)\{\s*Object\.freeze\(profile\.nutrients\);\s*Object\.freeze\(profile\);\s*\}/);
+ assert.match(runtime,/const FERTILIZER_PROFILES=Object\.freeze\(/);
+});
