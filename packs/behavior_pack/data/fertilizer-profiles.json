@@ -6,8 +6,8 @@
       "name": "骨粉",
       "nutrients": {
         "nitrogen": 0,
-        "phosphorus": 0,
-        "potassium": 10
+        "phosphorus": 10,
+        "potassium": 0
       },
       "source": "バニラ素材"
     },
@@ -54,7 +54,7 @@
   ],
   "notes": [
     "栄養値はTFC 1.21.x Field Guideの肥料表を基準にした。",
-    "骨粉はカリウム、硝石粉末は窒素とカリウムを補給する。",
+    "骨粉はリン、硝石粉末は窒素とカリウムを補給する。",
     "肥料効果は土壌肥沃度倍率を適用する。"
   ]
 }
