@@ -184,8 +184,9 @@ test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=
 
 test("crop yield quality excludes post-maturity elapsed time while expiry retains it",()=>{
  assert.match(runtime,/const totalGrowthDelta=calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(runtime,/const activeGrowthTotalDelta=calculateCropTotalGrowthDelta\(activeGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle\.totalAvailable,nutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
+ assert.match(runtime,/const growthNutrientCycle=advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/const activeGrowthTotalDelta=calculateCropTotalGrowthDelta\(activeGrowthHours\/576,growthNutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/calculateCropNutrientSatisfaction\(growthNutrientCycle\.totalAvailable,growthNutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
  assert.match(runtime,/totalGrowthDelta,growthDelta/);
 });
 
