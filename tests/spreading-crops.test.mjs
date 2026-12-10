@@ -23,3 +23,19 @@ test("spreading fruit blocks are registered and return their food produce",()=>{
   assert.match(runtime,new RegExp('new ItemStack\\("tfc:'+item+'",1\\)'));
  }
 });
+
+test("mature fruit spreading is rate-limited by the crop's long tick interval",()=>{
+ const block=read("packs/behavior_pack/blocks/crop.json")["minecraft:block"];
+ assert.deepEqual(block.components["minecraft:tick"].interval_range,[12000,24000]);
+ const start=runtime.indexOf("function cropTick(block)");
+ const end=runtime.indexOf("function fireTick(block)",start);
+ const tick=runtime.slice(start,end);
+ const spread=tick.indexOf("trySpreadFruit(block,profile)");
+ assert.ok(spread>tick.indexOf("applyCropTickJournal(block,update)"),"fruit spread only runs after crop state is committed");
+ assert.match(tick,/!lifecycle\.expired&&profile\.spreading&&\(age>=3\|\|nextAge===3\)\)trySpreadFruit\(block,profile\)/);
+ const helperStart=runtime.indexOf("function trySpreadFruit(block,profile)");
+ const helperEnd=runtime.indexOf("function removeTwoBlockCropUpperForHarvest",helperStart);
+ const helper=runtime.slice(helperStart,helperEnd);
+ assert.match(helper,/Math\.random\(\)>=0\.2/);
+ assert.match(helper,/existing>=2/);
+});
