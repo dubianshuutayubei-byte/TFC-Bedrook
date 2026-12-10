@@ -97,3 +97,11 @@ test("runtime fertilizer profiles and nested NPK vectors are immutable",()=>{
  assert.match(runtime,/for\(const profile of Object\.values\(FERTILIZER_PROFILES\)\)\{\s*Object\.freeze\(profile\.nutrients\);\s*Object\.freeze\(profile\);\s*\}/);
  assert.match(runtime,/const FERTILIZER_PROFILES=Object\.freeze\(/);
 });
+
+
+test("soil inspection help lists every registered fertilizer including saltpeter",()=>{
+ assert.ok(runtime.includes("骨粉・堆肥・木灰・硝石粉末・シルバイト粉末を持って操作すると"));
+ for(const id of ["minecraft:bone_meal","tfc:compost","tfc:wood_ash","tfc:powder/saltpeter","tfc:powder/sylvite"]){
+  assert.ok(runtime.includes('"'+id+'"'),id);
+ }
+});
