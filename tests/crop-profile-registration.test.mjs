@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
+import { CROP_PROFILES, validateCropProfiles } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 
 const cropBlock = JSON.parse(readFileSync(new URL("../packs/behavior_pack/blocks/crop.json", import.meta.url), "utf8"));
 const registeredTypes = cropBlock["minecraft:block"].description.states["tfc:crop_type"];
@@ -38,4 +38,37 @@ test("special crop requirements are explicitly declared", () => {
   assert.equal(CROP_PROFILES.sugarcane.twoBlock, true);
   assert.equal(CROP_PROFILES.jute.twoBlock, true);
   assert.equal(CROP_PROFILES.papyrus.twoBlock, true);
+});
+
+test("all 29 crop profiles pass strict nutrient and lifecycle validation", () => {
+  assert.deepEqual(validateCropProfiles(CROP_PROFILES), []);
+  for (const [name, profile] of Object.entries(CROP_PROFILES)) {
+    for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
+      assert.ok(Number.isFinite(profile.nutrientEffects[nutrient] ?? 0), name + " " + nutrient + " effect");
+      assert.ok(Number.isFinite(profile.nutrientDemand[nutrient] ?? 0), name + " " + nutrient + " demand");
+      assert.ok((profile.nutrientDemand[nutrient] ?? 0) >= 0, name + " " + nutrient + " demand is nonnegative");
+    }
+    if (profile.category === "legume") {
+      assert.ok(profile.nutrientEffects.nitrogen > 0, name + " should replenish nitrogen");
+    }
+    if (profile.category === "cover") {
+      assert.ok(["nitrogen", "phosphorus", "potassium"].every(nutrient => profile.nutrientEffects[nutrient] > 0),
+        name + " should improve all soil nutrient reserves");
+    }
+    if (profile.spreading) assert.ok(profile.fruitBlock, name + " spreading fruit block");
+    if (profile.pickable) assert.equal(profile.twoBlock, undefined, name + " pickable crop is single-block");
+  }
+});
+
+test("crop profile validator rejects malformed nutrient effects and lifecycle flags", () => {
+  assert.ok(validateCropProfiles({
+    test_crop: {
+      ...CROP_PROFILES.wheat,
+      nutrientEffects: { nitrogen: Number.NaN },
+      twoBlock: "yes"
+    }
+  }).includes("test_crop:invalid_nutrientEffects_nitrogen"));
+  assert.ok(validateCropProfiles({
+    test_crop: { ...CROP_PROFILES.wheat, twoBlock: "yes" }
+  }).includes("test_crop:invalid_twoBlock"));
 });
