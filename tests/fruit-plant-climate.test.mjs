@@ -13,6 +13,14 @@ test("official TFC 1.21.x climate ranges exist for all twenty fruit plants", () 
   }
 });
 
+test("fruit climate catalogue covers exactly the seasonal fruit plant catalogue", async () => {
+  const { FRUIT_PLANT_PROFILES } = await import("../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs");
+  assert.deepEqual(
+    Object.keys(FRUIT_PLANT_CLIMATE_PROFILES).sort(),
+    Object.keys(FRUIT_PLANT_PROFILES).sort()
+  );
+});
+
 test("fruit climate evaluation rejects cold, hot, dry, and excessively wet conditions", () => {
   assert.equal(evaluateFruitPlantClimate("banana", { temperatureC: 5, hydration: 40 }).suitable, false);
   assert.equal(evaluateFruitPlantClimate("banana", { temperatureC: 20, hydration: 10 }).suitable, false);
