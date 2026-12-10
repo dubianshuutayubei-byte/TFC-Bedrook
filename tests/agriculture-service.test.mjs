@@ -312,6 +312,19 @@ test("crop yield uses TFC's 20-100 percent range and growth-weighted nutrient sa
 });
 
 
+test("TFC crop growth requires light level 12 while dark crops still consume nutrients and accumulate expiry",()=>{
+ assert.equal(canCropGrowAtLightLevel(12),true);
+ assert.equal(canCropGrowAtLightLevel(15),true);
+ for(const level of [0,1,11,undefined,null,NaN,Infinity])assert.equal(canCropGrowAtLightLevel(level),false);
+ const darkGrowth=canCropGrowAtLightLevel(11)?1:0;
+ assert.equal(darkGrowth,0);
+ const darkExpiry=advanceCropLifecycle(0,24,{growing:true,healthy:true,totalGrowthDelta:24/576,growthDelta:darkGrowth});
+ assert.equal(darkExpiry.expiry,24/576);
+ assert.equal(darkExpiry.expired,false);
+ const nutrientCycle=advanceCropNutrientCycle({nitrogen:50},{nutrientDemand:{nitrogen:100},nutrientEffects:{nitrogen:-1}},24,0);
+ assert.ok(nutrientCycle.soil.nitrogen<50,"dark crops continue consuming NPK while alive");
+});
+
 test("crop climate separates active growth from the wider survival band",()=>{
  const marginal=evaluateCropGrowth(wheat,{temperatureC:23},{hydration:60,nitrogen:100});
  assert.equal(marginal.suitable,false);
