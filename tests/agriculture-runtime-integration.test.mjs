@@ -684,7 +684,7 @@ test("crop tick carries the soil weather clock through its nutrient journal",()=
  const end=runtime.indexOf("function fireTick",start);
  const section=runtime.slice(start,end);
  assert.ok(section.includes("soil=readSoil(soilBlock)"));
- assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,activeGrowthHours,growthDelta,absorbed)"));
+ assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed)"));
  assert.ok(section.includes("soil=nutrientCycle.soil"));
  assert.ok(section.includes("version:1,soil,absorbed:nutrientCycle.absorbed"));
  assert.ok(section.includes("if(!applyCropTickJournal(block,update))"));
