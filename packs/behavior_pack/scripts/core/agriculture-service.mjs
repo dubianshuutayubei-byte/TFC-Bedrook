@@ -381,3 +381,9 @@ export function advanceCropLifecycle(expiryInput, elapsedHours, options = {}) {
   const nextExpiry = Math.min(limit, expiry + expiryDelta);
   return { expiry: nextExpiry, expired: nextExpiry >= limit, expiryDelta };
 }
+
+
+/** TFC 1.21.x crops only allocate growth when raw light is at least 12. */
+export function canCropGrowAtLightLevel(lightLevel) {
+  return Number.isFinite(lightLevel) && lightLevel >= 12;
+}
