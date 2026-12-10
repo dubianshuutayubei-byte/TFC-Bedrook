@@ -9,7 +9,7 @@ import {
   calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canHarvestCrop, createSoilState, applyRegionalClimateToSoil, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
-  advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions
+  advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions, resolveTwoBlockCropBreak
 } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
 
 const wheat = {
@@ -760,5 +760,21 @@ test("all 29 crop profiles leave NPK unchanged while growth is blocked",()=>{
   assert.deepEqual(result.soil,initial,cropId+" blocked growth must not consume or replenish soil NPK");
   assert.deepEqual(result.consumed,{nitrogen:0,phosphorus:0,potassium:0},cropId+" blocked growth consumption");
   assert.deepEqual(result.absorbed,{nitrogen:0,phosphorus:0,potassium:0},cropId+" blocked growth absorption");
+ }
+});
+
+
+test("breaking either half of a two-block crop resolves the same anchor and harvest stage",()=>{
+ const lower=resolveTwoBlockCropBreak({part:"lower",cropType:"maize",age:3,otherCropType:"maize",otherPart:"upper",otherAge:3});
+ assert.deepEqual(lower,{anchorYOffset:0,counterpartYOffset:1,expectedOtherPart:"upper",counterpartMatches:true,harvestAge:3});
+ const upper=resolveTwoBlockCropBreak({part:"upper",cropType:"maize",age:3,otherCropType:"maize",otherPart:"lower",otherAge:2});
+ assert.deepEqual(upper,{anchorYOffset:-1,counterpartYOffset:-1,expectedOtherPart:"lower",counterpartMatches:true,harvestAge:2});
+});
+
+test("two-block crop break never removes an unrelated or malformed neighboring block",()=>{
+ for(const neighbor of [{otherCropType:"wheat",otherPart:"upper"},{otherCropType:"maize",otherPart:"lower"},{otherCropType:null,otherPart:null}]){
+  const plan=resolveTwoBlockCropBreak({part:"lower",cropType:"maize",age:3,...neighbor});
+  assert.equal(plan.counterpartMatches,false);
+  assert.equal(plan.harvestAge,3);
  }
 });
