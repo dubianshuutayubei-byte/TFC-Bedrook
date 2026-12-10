@@ -103,7 +103,7 @@ export function createFruitTreeSaplingState(treeId, { plantedDay = 0 } = {}) {
  * FruitTreeSaplingBlock's delayed climate validation before tree creation.
  */
 export function advanceFruitTreeSaplingState(state, currentDay, { climateSuitable = true } = {}) {
-  if (!state || state.version !== 1 || !FRUIT_PLANT_PROFILES[state.treeId] || FRUIT_PLANT_PROFILES[state.treeId].kind !== "fruit_tree") {
+  if (!validateFruitTreeSaplingState(state)) {
     return { ok: false, state, reason: "invalid_state" };
   }
   const day = Number(currentDay);
