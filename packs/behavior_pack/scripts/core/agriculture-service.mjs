@@ -326,6 +326,23 @@ export function calculateElapsedSoilHours(previousGameTick, currentGameTick) {
   return Math.max(0, current - Math.max(0, previous)) / 1000;
 }
 
+/** Resolve the surviving half of a two-block crop when either half is broken. */
+export function resolveTwoBlockCropBreak({ part = "lower", cropType = "", age = 0, otherCropType = null, otherPart = null, otherAge = 0 } = {}) {
+  const normalizedPart = part === "upper" ? "upper" : "lower";
+  const expectedOtherPart = normalizedPart === "upper" ? "lower" : "upper";
+  const matches = typeof cropType === "string" && cropType.length > 0
+    && otherCropType === cropType && otherPart === expectedOtherPart;
+  const ownAge = Math.max(0, Math.floor(finiteOr(age, 0)));
+  const counterpartAge = Math.max(0, Math.floor(finiteOr(otherAge, ownAge)));
+  return {
+    anchorYOffset: normalizedPart === "upper" ? -1 : 0,
+    counterpartYOffset: normalizedPart === "upper" ? -1 : 1,
+    expectedOtherPart,
+    counterpartMatches: matches,
+    harvestAge: normalizedPart === "upper" && matches ? counterpartAge : ownAge
+  };
+}
+
 /** A crop can only be harvested while its current growth stage is ready. */
 export function canHarvestCrop(profile = {}, ageInput = 0) {
   profile = asRecord(profile);
