@@ -13,6 +13,26 @@ test("official TFC 1.21.x climate ranges exist for all twenty fruit plants", () 
   }
 });
 
+test("all twenty fruit plant climate ranges match the TFC 1.21.x generated data",()=>{
+ const expected={
+  banana:[9.8,41.2,25,null],cranberry:[-15.4,9.8,25,null],
+  blackberry:[-6.4,20.6,17,null],raspberry:[-11.8,15.2,15,95],
+  blueberry:[-10,9.8,12,90],elderberry:[-6.4,17,9,85],
+  snowberry:[-11.8,6.2,17,null],bunchberry:[-15.4,2.6,25,null],
+  gooseberry:[-8.2,13.4,17,null],cloudberry:[-15.4,8,5,80],
+  strawberry:[-2.8,18.8,11,90],wintergreen_berry:[-10,8,7,85],
+  cherry:[-6.4,15.2,7,80],green_apple:[-11.8,11.6,10,75],
+  lemon:[6.2,26,19,95],olive:[0.8,24.2,22,95],
+  orange:[8,41.2,27,null],peach:[-4.6,17,15,95],
+  plum:[-8.2,13.4,9,75],red_apple:[-11.8,11.6,16,75]
+ };
+ assert.deepEqual(Object.keys(FRUIT_PLANT_CLIMATE_PROFILES).sort(),Object.keys(expected).sort());
+ for(const [id,[minT,maxT,minH,maxH]] of Object.entries(expected)){
+  const profile=FRUIT_PLANT_CLIMATE_PROFILES[id];
+  assert.deepEqual([profile.minTemperatureC,profile.maxTemperatureC,profile.minHydration,profile.maxHydration??null],[minT,maxT,minH,maxH],id);
+ }
+});
+
 test("fruit climate catalogue covers exactly the seasonal fruit plant catalogue", async () => {
   const { FRUIT_PLANT_PROFILES } = await import("../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs");
   assert.deepEqual(
