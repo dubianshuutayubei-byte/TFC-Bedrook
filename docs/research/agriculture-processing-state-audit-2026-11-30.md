@@ -152,3 +152,11 @@ Node.jsテストとCIで静的・サービスレベルの整合性を確認す�
 - コンポスターは完成した堆肥を通常アイテムとして出力し、土壌・作物への肥料使用経路は既存の肥料プロファイル → applyFertilizer → soil Dynamic Property 保存で接続済み。保存失敗時は消費アイテム返却を試みる。
 - 土壌の日次NPK減耗は公式TFC参照で裏付けられる規則が確認できないため追加しない。NPKは作物の養分サイクルと肥料使用で変化し、土壌水分は降雨・蒸発・近隣水源で変化する。
 - Bedrock 26.60実機のUI・コンポスター出力確認は未実施。
+
+
+## 作物の光量条件をTFC 1.21.xへ一致（2026-12-10）
+- 公式 `CropHelpers.lightValid` / `ICropBlock.getGrowthLimit` を確認。作物は光量12以上でのみ実成長を進める。
+- Bedrockランタイムのcrop tickに `Block.getLightLevel()` を接続し、12未満または取得不能の場合は実成長を停止する。
+- TFCの挙動に合わせ、暗所でも作物が生存し気候条件を満たしている限り、養分消費と総成長ポテンシャルからの腐敗・寿命進行は継続する。暗所で養分が勝手に回復したり、成長した扱いになったりしない。
+- しきい値境界12、暗所の成長停止、暗所でのNPK消費・expiry進行を回帰テストに追加。
+- 参照：TFC 1.21.x `CropHelpers.java` の `lightValid`、`ICropBlock.java` の `getGrowthLimit`。Bedrock 26.60実機での `getLightLevel()` 値の対応確認は未実施。
