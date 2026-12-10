@@ -9,12 +9,12 @@ test("dormant or climate-blocked crops still absorb NPK while time passes", () =
     nutrientEffects: { nitrogen: 0.8, phosphorus: 0, potassium: 0 }
   };
   const result = advanceCropNutrientCycle(soil, profile, 96, 0, {});
-  assert.deepEqual(result.consumed, { nitrogen: 33.333333333333336, phosphorus: 16.666666666666668, potassium: 13.333333333333334 });
-  assert.deepEqual(result.absorbed, result.consumed);
-  assert.deepEqual(
-    [result.soil.nitrogen, result.soil.phosphorus, result.soil.potassium],
-    [26.666666666666664, 28.333333333333332, 16.666666666666668]
-  );
+  const expected = { nitrogen: 100 * 96 / 288, phosphorus: 50 * 96 / 288, potassium: 40 * 96 / 288 };
+  for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
+    assert.ok(Math.abs(result.consumed[nutrient] - expected[nutrient]) < 1e-9);
+    assert.ok(Math.abs(result.absorbed[nutrient] - expected[nutrient]) < 1e-9);
+    assert.ok(Math.abs(result.soil[nutrient] - (soil[nutrient] - expected[nutrient])) < 1e-9);
+  }
 });
 
 test("actively growing crops continue to absorb nutrients on the elapsed-time budget", () => {
