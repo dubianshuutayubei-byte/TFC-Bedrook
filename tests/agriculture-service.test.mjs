@@ -236,6 +236,22 @@ test("every two-block crop profile requires two clear planting spaces",()=>{
  }
 });
 
+test("water-dependent and trellis-dependent crop requirements match the crop catalogue",()=>{
+ const waterCrops=Object.entries(CROP_PROFILES).filter(([,profile])=>profile.requiresWater===true).map(([id])=>id).sort();
+ const supportCrops=Object.entries(CROP_PROFILES).filter(([,profile])=>profile.supportRequired===true).map(([id])=>id).sort();
+ assert.deepEqual(waterCrops,["rice"]);
+ assert.deepEqual(supportCrops,["green_beans","tomato"]);
+ for(const cropId of supportCrops){
+  assert.equal(CROP_PROFILES[cropId].twoBlock,true,cropId+" trellis crop must use a two-block growth space");
+ }
+ assert.equal(evaluateCropPlantingConditions(CROP_PROFILES.rice,{availableSpace:1,hasFreshWater:false}).failures.includes("fresh_water_required"),true);
+ assert.equal(evaluateCropPlantingConditions(CROP_PROFILES.rice,{availableSpace:1,hasFreshWater:true}).suitable,true);
+ for(const cropId of supportCrops){
+  assert.equal(evaluateCropPlantingConditions(CROP_PROFILES[cropId],{availableSpace:2,hasSupport:false}).failures.includes("support_required"),true,cropId+" must reject missing trellis");
+  assert.equal(evaluateCropPlantingConditions(CROP_PROFILES[cropId],{availableSpace:2,hasSupport:true}).suitable,true,cropId+" must accept adjacent trellis");
+ }
+});
+
 test("soil elapsed time uses the in-game clock and safely handles first update or clock rollback",()=>{
  assert.equal(calculateElapsedSoilHours(null,5000),0);
  assert.equal(calculateElapsedSoilHours(1000,3500),2.5);
