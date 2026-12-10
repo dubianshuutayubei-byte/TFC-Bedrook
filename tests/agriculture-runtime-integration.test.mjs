@@ -36,7 +36,7 @@ test("breaking the upper half of a mature two-block crop uses the lower half mat
  const end=runtime.indexOf('\n  }\n  const seeds=',start);
  const section=runtime.slice(start,end);
  assert.match(section,/let harvestAge=age/);
- assert.match(section,/if\(part==="upper"\)harvestAge=other\.permutation\.getState\("tfc:age"\)/);
+ assert.match(section,/counterpart\.counterpartMatches/);
  assert.match(section,/if\(profile&&!cropExpired&&canHarvestCrop\(profile,harvestAge\)\)/);
  assert.doesNotMatch(section,/part!=="upper"&&!cropExpired/);
 });
@@ -63,8 +63,9 @@ test("breaking either half of a two-block crop resolves the same lower-anchor me
 test("two-block crop halves are removed together when either half is broken", () => {
   assert.match(runtime, /const permutation=event\.brokenBlockPermutation,cropType=permutation\?\.getState\("tfc:crop_type"\),profile=CROP_PROFILES\[cropType\],age=permutation\?\.getState\("tfc:age"\),part=permutation\?\.getState\("tfc:part"\)\?\?"lower"/);
   assert.match(runtime, /if\(profile\?\.twoBlock\)\{const otherLocation=/);
-  assert.ok(runtime.includes('if(other?.typeId==="tfc:crop"&&other.permutation.getState("tfc:crop_type")===cropType&&other.permutation.getState("tfc:part")===expectedPart){if(part==="upper")harvestAge=other.permutation.getState("tfc:age");other.setType("minecraft:air");}'));
-  assert.match(runtime, /const expectedPart=part==="upper"\?"lower":"upper"/);
+ assert.ok(section.includes('harvestAge=counterpart.harvestAge'));
+ assert.ok(section.includes('if(counterpart.counterpartMatches)other.setType("minecraft:air")'));
+ assert.match(section,/resolveTwoBlockCropBreak\(\{part,cropType,age,otherCropType:/);
 });
 
 test("crop harvest UI rechecks maturity after the form closes", () => {
@@ -539,8 +540,8 @@ test("two-block crop removal always anchors metadata cleanup at the lower half",
  const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
  const end=runtime.indexOf("const seeds=WILD_SEED_DROPS[brokenId]",start);
  const section=runtime.slice(start,end);
- assert.ok(section.includes('const cropAnchorY=event.block.location.y-(part==="upper"?1:0)'));
- assert.ok(section.includes('y:event.block.location.y+(part==="upper"?-1:1)'));
+ assert.ok(section.includes('const cropAnchorY=event.block.location.y+breakPlan.anchorYOffset'));
+ assert.ok(section.includes('y:event.block.location.y+breakPlan.counterpartYOffset'));
  assert.ok(section.includes('if(profile?.twoBlock){'));
  assert.ok(section.includes('if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge))'));
 });
