@@ -2681,7 +2681,10 @@ function trySpreadBerryBush(block,plantId,profile,state){
   }catch{}
  }
  if(height<profile.maxHeight){
-  try{const above=block.dimension.getBlock({x:block.location.x,y:block.location.y+1,z:block.location.z});if(above?.isAir)candidates.push(above);}catch{}
+  try{
+   const above=block.dimension.getBlock({x:block.location.x,y:block.location.y+1,z:block.location.z});
+   if(above?.isAir&&fruitPlantClimate(above,plantId).suitable)candidates.push(above);
+  }catch{}
  }
  if(candidates.length===0||Math.random()>=0.04)return false;
  try{candidates[Math.floor(Math.random()*candidates.length)].setType(bushId);return true;}
