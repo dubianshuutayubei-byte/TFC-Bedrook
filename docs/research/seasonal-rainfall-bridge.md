@@ -74,6 +74,12 @@ The crop block registration audit also checks the shared lifecycle state contrac
 This is a repository-level schema and profile consistency check. It does not replace an in-world test of upper-half placement, removal, or visual rendering.
 
 
+
+## Crop water and trellis requirements
+
+The crop catalogue currently declares rice as the freshwater-dependent crop and green beans plus tomato as trellis-dependent crops. The latter two also require a two-block planting space. The agriculture service tests now lock these declarations to their planting-condition outcomes: missing water or support rejects planting, while satisfying the relevant environmental condition permits it. Runtime block-neighborhood detection remains an in-game integration concern and is not represented as a pure service test.
+
+
 ## Bell pepper harvest item correction
 
 The crop registration audit found that both red and yellow bell pepper crop profiles pointed to the green bell pepper item. The profiles and canonical crop JSON now point to separate red/yellow harvest IDs, and matching food item definitions have been added to the Behavior Pack and item catalogue. A regression test checks that the two varieties produce distinct registered items. The previous shared green-pepper output was a real content mapping defect, not just a missing audit.
