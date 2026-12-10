@@ -337,6 +337,15 @@ const ANIMAL_PROFILES={
 const inv=p=>p.getComponent("minecraft:inventory")?.container;
 function count(p,id){const c=inv(p);if(!c)return 0;let n=0;for(let i=0;i<c.size;i++){const s=c.getItem(i);if(s?.typeId===id)n+=s.amount;}return n;}
 function take(p,id,n){const c=inv(p);if(!c||count(p,id)<n)return false;for(let i=0;i<c.size&&n>0;i++){const s=c.getItem(i);if(!s||s.typeId!==id)continue;const k=Math.min(n,s.amount);if(k===s.amount)c.setItem(i,undefined);else{s.amount-=k;c.setItem(i,s);}n-=k;}return n===0;}
+function spawnBreakDrop(player,id,amount,location){
+ try{
+  const entity=player.dimension.spawnItem(new ItemStack(id,amount),location);
+  if(entity)return true;
+ }catch(error){console.warn("[TFC-Bedrook] block-break drop spawn failed; trying inventory fallback:",id,error);}
+ const delivered=give(player,id,amount);
+ if(!delivered)console.warn("[TFC-Bedrook] block-break drop could not be delivered:",id,amount);
+ return delivered;
+}
 function give(p,id,n=1){
  const c=inv(p);if(!c)return false;
  const before=count(p,id);
@@ -2443,8 +2452,8 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
   const oreDrop=TFC_ORE_BLOCK_DROPS[brokenId];
   if(oreDrop){const amount=oreDrop.minCount+Math.floor(Math.random()*(oreDrop.maxCount-oreDrop.minCount+1));const dropped=player.dimension.spawnItem(new ItemStack(oreDrop.itemId,amount),event.block.location);}
   if(brokenId==="tfc:firepit")player.dimension.spawnItem(new ItemStack("tfc:wood_ash",1),event.block.location);
-  if(brokenId==="tfc:pumpkin_fruit")player.dimension.spawnItem(new ItemStack("tfc:pumpkin",1),event.block.location);
-  if(brokenId==="tfc:melon_fruit")player.dimension.spawnItem(new ItemStack("tfc:melon",1),event.block.location);
+  if(brokenId==="tfc:pumpkin_fruit")spawnBreakDrop(player,"tfc:pumpkin",1,event.block.location);
+  if(brokenId==="tfc:melon_fruit")spawnBreakDrop(player,"tfc:melon",1,event.block.location);
   if(brokenId==="tfc:crop"){
    const permutation=event.brokenBlockPermutation,cropType=permutation?.getState("tfc:crop_type"),profile=CROP_PROFILES[cropType],age=permutation?.getState("tfc:age"),part=permutation?.getState("tfc:part")??"lower";
    let harvestAge=age;
@@ -2471,8 +2480,8 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
     const quality=cropQuality;
     const pickable=profile.pickable===true;
     const amount=calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
-    player.dimension.spawnItem(new ItemStack(profile.harvest,amount),event.block.location);
-    if(!pickable)player.dimension.spawnItem(new ItemStack(profile.seed,1),event.block.location);
+    spawnBreakDrop(player,profile.harvest,amount,event.block.location);
+    if(!pickable)spawnBreakDrop(player,profile.seed,1,event.block.location);
    }
   }
   const seeds=WILD_SEED_DROPS[brokenId];
