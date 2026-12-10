@@ -62,10 +62,13 @@ test("breaking either half of a two-block crop resolves the same lower-anchor me
 });
 test("two-block crop halves are removed together when either half is broken", () => {
   assert.match(runtime, /const permutation=event\.brokenBlockPermutation,cropType=permutation\?\.getState\("tfc:crop_type"\),profile=CROP_PROFILES\[cropType\],age=permutation\?\.getState\("tfc:age"\),part=permutation\?\.getState\("tfc:part"\)\?\?"lower"/);
-  assert.match(runtime, /if\(profile\?\.twoBlock\)\{\s*const otherLocation=/);
- assert.ok(runtime.includes("harvestAge=counterpart.harvestAge"));
- assert.ok(runtime.includes('if(counterpart.counterpartMatches)other.setType("minecraft:air")'));
- assert.match(section,/resolveTwoBlockCropBreak\(\{part,cropType,age,otherCropType:/);
+  const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+  const end=runtime.indexOf("\\n  }\\n  const seeds=",start);
+  const section=runtime.slice(start,end);
+  assert.match(section, /if\(profile\?\.twoBlock\)\{\s*const otherLocation=/);
+  assert.ok(section.includes("harvestAge=counterpart.harvestAge"));
+  assert.ok(section.includes('if(counterpart.counterpartMatches)other.setType("minecraft:air")'));
+  assert.match(section,/resolveTwoBlockCropBreak\(\{part,cropType,age,otherCropType:/);
 });
 
 test("crop harvest UI rechecks maturity after the form closes", () => {
@@ -636,7 +639,8 @@ test("paired crop cleanup requires the expected upper or lower part, not only a 
  const end=runtime.indexOf("});system.beforeEvents.startup.subscribe",start);
  const section=runtime.slice(start,end);
  assert.match(section,/resolveTwoBlockCropBreak\(\{part,cropType,age\}\)/);
- assert.match(section,/other\.permutation\.getState\("tfc:part"\)===expectedPart/);
+ assert.match(section,/otherPart:other\?\.typeId==="tfc:crop"\?other\.permutation\.getState\("tfc:part"\):null/);
+ assert.match(section,/if\(counterpart\.counterpartMatches\)other\.setType\("minecraft:air"\)/);
 });
 
 
