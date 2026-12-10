@@ -191,9 +191,10 @@ export function advanceCropGrowthProgress(currentProgress, growthMultiplier, gro
  * time-scale approximation of TFC's 1/(12 calendar days) consumption constant.
  */
 /**
- * TFC yield satisfaction is based on nutrient availability, not merely the
- * fraction consumed during this update. The growth ratio is supplied by the
- * caller; Bedrook currently approximates totalGrowthDelta with actual growth.
+ * TFC yield satisfaction combines available NPK with the total-growth /
+ * actual-growth ratio. The runtime supplies totalGrowthDelta from elapsed
+ * baseline growth plus the nutrient-uptake bonus, using the active-growth
+ * window for harvest quality so time after maturity is excluded.
  */
 /** Estimate TFC's total growth delta: baseline growth plus nutrient-uptake bonus. */
 export function calculateCropTotalGrowthDelta(baseGrowthDelta, totalConsumed, nutrientsForGrowth) {
