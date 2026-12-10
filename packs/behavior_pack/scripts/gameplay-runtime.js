@@ -245,7 +245,7 @@ const WILD_SEED_DROPS=Object.freeze({
  "minecraft:tall_seagrass":["tfc:rice_seed","tfc:sugarcane_seed","tfc:papyrus_seed"]
 });
 const FERTILIZER_PROFILES=Object.freeze({
- "minecraft:bone_meal":{name:"骨粉",nutrients:{potassium:10}},
+ "minecraft:bone_meal":{name:"骨粉",nutrients:{phosphorus:10}},
  "tfc:compost":{name:"堆肥",nutrients:{nitrogen:20,potassium:20}},
  "tfc:wood_ash":{name:"木灰",nutrients:{phosphorus:10,potassium:20}},
  "tfc:powder/saltpeter":{name:"硝石粉末",nutrients:{nitrogen:10,potassium:40}},
