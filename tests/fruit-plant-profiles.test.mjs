@@ -44,6 +44,21 @@ test("all fruit plant products reference canonical TFC food item IDs", () => {
 });
 
 
+test("fruit plant profiles and monthly lifecycle arrays are immutable", () => {
+  assert.equal(Object.isFrozen(FRUIT_PLANT_PROFILES), true);
+  for (const profile of Object.values(FRUIT_PLANT_PROFILES)) {
+    assert.equal(Object.isFrozen(profile), true);
+    assert.equal(Object.isFrozen(profile.lifecycle), true);
+  }
+  assert.throws(() => { FRUIT_PLANT_PROFILES.cherry.lifecycle[5] = "dormant"; }, TypeError);
+});
+
+test("fruit product IDs must match the plant's canonical food ID", () => {
+  assert.deepEqual(validateFruitPlantProfiles({
+    cranberry: { ...source.cranberry, product: "tfc:food/banana" }
+  }), ["cranberry:invalid_product"]);
+});
+
 test("banana harvest yield is canonical and invalid yields are rejected", () => {
   assert.equal(source.banana.harvestYield, 3);
   assert.deepEqual(validateFruitPlantProfiles({
