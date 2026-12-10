@@ -550,6 +550,12 @@ for (const profile of Object.values(CROP_PROFILES)) {
 
 const CROP_NUTRIENTS = Object.freeze(["nitrogen", "phosphorus", "potassium"]);
 
+// Freeze nested profile records too: Object.freeze on the catalogue alone is shallow.
+for (const profile of Object.values(CROP_PROFILES)) {
+  if (profile.nutrientDemand && typeof profile.nutrientDemand === "object") Object.freeze(profile.nutrientDemand);
+  if (profile.nutrientEffects && typeof profile.nutrientEffects === "object") Object.freeze(profile.nutrientEffects);
+  Object.freeze(profile);
+}
 export function validateCropProfiles(profiles = CROP_PROFILES) {
   const errors = [];
   if (!profiles || typeof profiles !== "object" || Array.isArray(profiles)) return ["invalid_catalogue"];
