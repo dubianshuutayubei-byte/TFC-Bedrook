@@ -173,3 +173,11 @@
 - 旧来の直接 `spawnItem` を前提としたテストを、共通ドロップ関数の仕様に合わせて更新。
 - 2026-12-10 のコミット `a0af0688` でNode.js 22フル検証・パックビルド、およびNode.js 24互換性チェックが成功。CodeQLは別途実行中。
 - Minecraft Bedrock実機でのアイテム生成失敗時のフォールバック挙動は未確認。
+
+
+## 2026-12-10 追記：ベリー低木の垂直繁殖に気候条件を適用
+
+- 既存の横方向繁殖では配置先の温度・水分条件を fruitPlantClimate で検査していたが、上方向繁殖は空気ブロックのみを確認して配置していた。
+- 上方向の候補にも同じ fruitPlantClimate(above, plantId).suitable 判定を追加し、種ごとの気候範囲に適合しない位置へ繁殖しないよう統一。
+- tests/fruit-plant-runtime-integration.test.mjs に垂直繁殖の気候ゲートを検査する回帰テストを追加。
+- コード・テストのGitHub反映まで。Nodeテスト、CI、Bedrock実機での繁殖確認は別途必要。
