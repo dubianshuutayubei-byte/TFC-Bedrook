@@ -52,3 +52,13 @@ test("leather guide button and page stay aligned before troubleshooting", () => 
   assert.ok(source.indexOf('.button("皮素材・革加工")') < source.indexOf('.button("実装状況・トラブル対応")'));
   assert.ok(source.indexOf('["皮素材・革加工",') < source.indexOf('["実装状況・トラブル対応",'));
 });
+
+test("agriculture guide distinguishes repeat-harvest peppers and documents seasonal fruit plants", () => {
+  assert.match(source, /通常の成熟作物は収穫時に対応する種が1つ戻りますが、赤\/黄パプリカは実だけを繰り返し収穫するため種は戻りません/);
+  for (const name of ["クランベリー","バナナ","ブラックベリー","ラズベリー","ブルーベリー","エルダーベリー","スノーベリー","バンチベリー","グーズベリー","クラウドベリー","イチゴ","ウィンターグリーンベリー","サクランボ","青リンゴ","レモン","オリーブ","オレンジ","モモ","スモモ","赤リンゴ"]) {
+    assert.ok(source.includes(name), name + " fruit guide entry");
+  }
+  assert.match(source, /種類ごとの適温・水分条件/);
+  assert.match(source, /季節外や気候不適合では結実しません/);
+  assert.match(source, /樹形・葉テクスチャ・果実の見た目は近似実装/);
+});
