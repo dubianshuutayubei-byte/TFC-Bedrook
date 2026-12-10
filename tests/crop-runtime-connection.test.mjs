@@ -19,6 +19,14 @@ test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
   assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
 });
 
+test("declared Bedrock Script API version supports crop light sampling",()=>{
+ const manifest=JSON.parse(readFileSync(join(root,"packs/behavior_pack/manifest.json"),"utf8"));
+ const dependency=manifest.dependencies.find(entry=>entry.module_name==="@minecraft/server");
+ assert.ok(dependency,"@minecraft/server dependency exists");
+ const [major,minor]=dependency.version.split(".").map(Number);
+ assert.ok(major>2||(major===2&&minor>=3),"Block.getLightLevel requires @minecraft/server 2.3.0 or newer");
+});
+
 test("crop profiles use TFC Field Guide temperature and hydration ranges",()=>{
  assert.equal(CROP_PROFILES.wheat.minTemperatureC,-7);
  assert.equal(CROP_PROFILES.wheat.maxTemperatureC,22);
