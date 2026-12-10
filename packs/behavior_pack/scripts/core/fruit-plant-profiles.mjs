@@ -375,6 +375,13 @@ export const FRUIT_PLANT_PROFILES = Object.freeze({
     ]
   }
 });
+
+// Keep lifecycle arrays immutable; shallow-freezing the catalogue alone still
+// allowed consumers to alter the seasonal harvest calendar at runtime.
+for (const profile of Object.values(FRUIT_PLANT_PROFILES)) {
+  if (Array.isArray(profile.lifecycle)) Object.freeze(profile.lifecycle);
+  Object.freeze(profile);
+}
 export const FRUIT_PLANT_LIFECYCLES = Object.freeze(["dormant","healthy","flowering","fruiting"]);
 
 export function getFruitPlantLifecycle(plantId, monthIndex) {
@@ -394,7 +401,7 @@ export function validateFruitPlantProfiles(profiles = FRUIT_PLANT_PROFILES) {
   for (const [id, profile] of Object.entries(profiles ?? {})) {
     if (!profile || typeof profile !== "object") { errors.push(id + ":invalid_profile"); continue; }
     if (!["waterlogged_berry_bush","banana_plant","spreading_berry_bush","stationary_berry_bush","fruit_tree"].includes(profile.kind)) errors.push(id + ":invalid_kind");
-    if (typeof profile.product !== "string" || !profile.product.startsWith("tfc:")) errors.push(id + ":invalid_product");
+    if (profile.product !== "tfc:food/" + id) errors.push(id + ":invalid_product");
     if (!Array.isArray(profile.lifecycle) || profile.lifecycle.length !== 12 || profile.lifecycle.some(stage => !FRUIT_PLANT_LIFECYCLES.includes(stage))) errors.push(id + ":invalid_lifecycle");
     if (profile.harvestYield !== undefined && (!Number.isInteger(profile.harvestYield) || profile.harvestYield < 1 || profile.harvestYield > 64)) errors.push(id + ":invalid_harvest_yield");
     if (profile.kind === "banana_plant" && !Number.isInteger(profile.harvestYield)) errors.push(id + ":missing_harvest_yield");
