@@ -285,7 +285,7 @@ test("crop harvest aborts before mutation when any saved crop metadata cannot be
  assert.match(helper,/const before=new Map\(\);/);
  assert.match(helper,/for\(const kind of keys\)/);
  assert.match(helper,/world\.getDynamicProperty\(key\)/);
- assert.match(helper,/catch\(error\)\{console\.warn\([^;]*;return null;\}/);
+ assert.match(helper,/catch\(error\)\{console\.warn\(/);\n assert.match(helper,/harvest aborted:[^\\n]*return null;/);
  const snapshot=helper.indexOf("world.getDynamicProperty(key)");
  const firstWrite=helper.indexOf("writeWorldState(");
  assert.ok(snapshot>=0&&firstWrite>snapshot,"all prior metadata must be readable before the first reset write");
