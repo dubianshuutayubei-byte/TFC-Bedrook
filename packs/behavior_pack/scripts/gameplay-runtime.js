@@ -1651,12 +1651,15 @@ async function cropInteractUnlocked(player,clicked){
  const stageNames=["発芽前","成長初期","成長中","成熟"];
  const name=({wheat:"小麦",maize:"トウモロコシ",potato:"ジャガイモ",barley:"大麦",oat:"オーツ麦",rye:"ライ麦",beet:"ビーツ",cabbage:"キャベツ",carrot:"ニンジン",garlic:"ニンニク",onion:"タマネギ",squash:"カボチャ",lentils:"レンズ豆",soybean:"大豆",peanuts:"落花生",rice:"米",cassava:"キャッサバ",green_beans:"インゲン",pumpkin:"カボチャ",melon:"メロン",tomato:"トマト",red_bell_pepper:"赤パプリカ",yellow_bell_pepper:"黄パプリカ",alfalfa:"アルファルファ",canola:"カノーラ",radish:"ラディッシュ",sugarcane:"サトウキビ",jute:"ジュート",papyrus:"パピルス"})[cropType]??cropType;
  const requirements=[];
+ let cropStatusLightLevel=null;try{cropStatusLightLevel=block.getLightLevel();}catch{}
+ requirements.push("光量: 12以上");
  requirements.push("気温: "+profile.minTemperatureC+"〜"+profile.maxTemperatureC+"°C");
  requirements.push("土壌水分: "+profile.minHydration+"〜"+profile.maxHydration+"%");
  if(profile.requiresWater)requirements.push("近くに淡水が必要");
  if(profile.supportRequired)requirements.push("隣接するトレリスが必要");
  if(profile.twoBlock)requirements.push("高さ2ブロック必要");
  const failures=[];
+ if(!canCropGrowAtLightLevel(cropStatusLightLevel))failures.push("光量が不足しています（12以上必要）");
  if(temperature<profile.minTemperatureC||temperature>profile.maxTemperatureC)failures.push("気温が適正範囲外");
  if(soil.hydration<profile.minHydration||soil.hydration>profile.maxHydration)failures.push("土壌水分が適正範囲外");
  const nearby=evaluateCropNearbyRequirements(block.below(),profile.requiresWater,profile.supportRequired);
