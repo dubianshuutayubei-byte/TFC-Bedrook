@@ -48,7 +48,7 @@ test("expired crops are cleanup-only and never produce harvest or seed drops",()
  assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
  assert.match(section,/if\(profile&&!cropExpired&&canHarvestCrop\(profile,harvestAge\)\)/);
  assert.ok(section.indexOf("const cropExpired=")<section.indexOf("for(const kind of cropStateKinds)"));
- assert.match(section,/if\(!pickable\)player\.dimension\.spawnItem\(new ItemStack\(profile\.seed,1\)/);
+ assert.match(section,/if\(!pickable\)spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
  const interaction=runtime.slice(runtime.indexOf("async function cropInteractUnlocked"),runtime.indexOf("\nfunction cropTick",runtime.indexOf("async function cropInteractUnlocked")));
  assert.match(interaction,/if\(readWorldState\(posKey\(block,"crop_expired"\),false\)===true\)\{player\.sendMessage\("§cこの作物は枯死しています。ブロックを破壊して片付けてください。"/);
 });
@@ -315,7 +315,7 @@ test("crop harvest output delivery is preflighted and rolled back before crop st
 
 test("breaking a pickable crop returns fruit without incorrectly dropping its seed",()=>{
  assert.ok(runtime.includes("const pickable=profile.pickable===true;"));
- assert.ok(runtime.includes("if(!pickable)player.dimension.spawnItem(new ItemStack(profile.seed,1),event.block.location)"));
+ assert.ok(runtime.includes("if(!pickable)spawnBreakDrop(player,profile.seed,1,event.block.location)"));
 });
 
 
@@ -553,7 +553,7 @@ test("upper half of a two-block crop cannot duplicate harvest drops",()=>{
  const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
  const end=runtime.indexOf("const seeds=WILD_SEED_DROPS[brokenId]",start);
  const section=runtime.slice(start,end);
- const drop=section.indexOf("player.dimension.spawnItem(new ItemStack(profile.harvest,amount)");
+ const drop=section.indexOf("spawnBreakDrop(player,profile.harvest,amount,event.block.location)");
  const guard=section.indexOf("if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge))");
  assert.ok(guard>=0&&drop>guard);
  assert.ok(section.includes("harvestAge=counterpart.harvestAge"));
