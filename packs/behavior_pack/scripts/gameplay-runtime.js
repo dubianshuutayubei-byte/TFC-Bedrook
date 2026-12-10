@@ -1579,7 +1579,12 @@ function removeTwoBlockCropUpperForHarvest(block,cropType){
 
 function prepareCropHarvestReset(block,nextAge){
  const keys=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"];
- const before=new Map(keys.map(kind=>{const key=posKey(block,kind);try{return [kind,world.getDynamicProperty(key)];}catch{return [kind,undefined];}}));
+ const before=new Map();
+ for(const kind of keys){
+  const key=posKey(block,kind);
+  try{before.set(kind,world.getDynamicProperty(key));}
+  catch(error){console.warn("[TFC-Bedrook] crop harvest metadata snapshot failed; harvest aborted:",key,error);return null;}
+ }
  const previousAge=Number(block.permutation.getState("tfc:age")??0);
  const reset=[
   ["crop_progress",0],["crop_quality",1],["crop_yield_weight",0],
