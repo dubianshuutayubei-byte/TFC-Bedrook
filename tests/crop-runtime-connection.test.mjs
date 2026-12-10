@@ -276,3 +276,18 @@ test("generated crop data mirrors canonical profile categories and item referenc
   }
  }
 });
+
+test("crop harvest aborts before mutation when any saved crop metadata cannot be snapshotted",()=>{
+ const start=runtime.indexOf("function prepareCropHarvestReset(block,nextAge){");
+ const end=runtime.indexOf("async function cropInteractUnlocked",start);
+ const helper=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(helper,/const before=new Map\(\);/);
+ assert.match(helper,/for\(const kind of keys\)/);
+ assert.match(helper,/world\.getDynamicProperty\(key\)/);
+ assert.match(helper,/catch\(error\)\{console\.warn\([^;]*;return null;\}/);
+ const snapshot=helper.indexOf("world.getDynamicProperty(key)");
+ const firstWrite=helper.indexOf("writeWorldState(");
+ assert.ok(snapshot>=0&&firstWrite>snapshot,"all prior metadata must be readable before the first reset write");
+ assert.doesNotMatch(helper,/catch\{return \[kind,undefined\]\}/);
+});
