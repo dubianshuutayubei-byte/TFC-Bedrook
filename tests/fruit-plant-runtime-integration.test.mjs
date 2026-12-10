@@ -116,6 +116,10 @@ test("cranberry and banana have placeable plant blocks, lifecycle states and har
   }
   assert.ok(runtime.includes("function fruitPlantHabitatSuitable(block,plantId)"));
   assert.ok(runtime.includes('profile?.kind!=="waterlogged_berry_bush"'));
+  const habitatStart=runtime.indexOf("function fruitPlantHabitatSuitable(block,plantId)");
+  const habitatEnd=runtime.indexOf("\\nfunction fruitPlantClimate",habitatStart);
+  const habitatSource=runtime.slice(habitatStart,habitatEnd);
+  assert.match(habitatSource,/\[\[1,0,0\],\[-1,0,0\],\[0,0,1\],\[0,0,-1\],\[0,1,0\],\[0,-1,0\]\]/,"cranberry habitat must inspect all six adjacent block faces");
   assert.ok(runtime.includes('["minecraft:water","minecraft:flowing_water"].includes(adjacent?.typeId)'));
   assert.ok(runtime.includes('"requires_waterlogged_habitat"'));
   assert.ok(runtime.includes('"tfc:plant/banana_plant"'));
