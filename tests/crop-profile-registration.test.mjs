@@ -72,3 +72,14 @@ test("crop profile validator rejects malformed nutrient effects and lifecycle fl
     test_crop: { ...CROP_PROFILES.wheat, twoBlock: "yes" }
   }).includes("test_crop:invalid_twoBlock"));
 });
+
+
+test("crop profile catalogue and nested nutrient records are immutable", () => {
+  assert.equal(Object.isFrozen(CROP_PROFILES), true);
+  for (const profile of Object.values(CROP_PROFILES)) {
+    assert.equal(Object.isFrozen(profile), true);
+    assert.equal(Object.isFrozen(profile.nutrientDemand), true);
+    assert.equal(Object.isFrozen(profile.nutrientEffects), true);
+  }
+  assert.throws(() => { CROP_PROFILES.wheat.nutrientDemand.nitrogen = 1; }, TypeError);
+});
