@@ -14,7 +14,7 @@ test("bone meal, compost and wood ash are connected as fertilizers",()=>{
 });
 test("bone meal and saltpeter match official TFC 1.21.x NPK values",()=>{
  const bone=data.fertilizers.find(x=>x.id==="minecraft:bone_meal");
- assert.deepEqual(bone.nutrients,{nitrogen:0,phosphorus:0,potassium:10});
+ assert.deepEqual(bone.nutrients,{nitrogen:0,phosphorus:10,potassium:0});
  const saltpeter=data.fertilizers.find(x=>x.id==="tfc:powder/saltpeter");
  assert.deepEqual(saltpeter.nutrients,{nitrogen:10,phosphorus:0,potassium:40});
  const catalog=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/item-catalog.json"),"utf8"));
