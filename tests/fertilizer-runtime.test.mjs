@@ -7,11 +7,22 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 const data=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/fertilizer-profiles.json"),"utf8"));
 test("bone meal, compost and wood ash are connected as fertilizers",()=>{
- for(const id of ["minecraft:bone_meal","tfc:compost","tfc:wood_ash"])assert.ok(runtime.includes('"'+id+'"'));
+ for(const id of ["minecraft:bone_meal","tfc:compost","tfc:wood_ash","tfc:powder/saltpeter"])assert.ok(runtime.includes('"'+id+'"'));
  assert.match(runtime,/applyFertilizer\(soil,fertilizer\.nutrients\)/);
  assert.equal(data.fertilizers.find(x=>x.id==="tfc:wood_ash").nutrients.phosphorus,10);
  assert.equal(data.fertilizers.find(x=>x.id==="tfc:wood_ash").nutrients.potassium,20);
 });
+test("bone meal and saltpeter match official TFC 1.21.x NPK values",()=>{
+ const bone=data.fertilizers.find(x=>x.id==="minecraft:bone_meal");
+ assert.deepEqual(bone.nutrients,{nitrogen:0,phosphorus:0,potassium:10});
+ const saltpeter=data.fertilizers.find(x=>x.id==="tfc:powder/saltpeter");
+ assert.deepEqual(saltpeter.nutrients,{nitrogen:10,phosphorus:0,potassium:40});
+ const catalog=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/item-catalog.json"),"utf8"));
+ assert.ok(Object.values(catalog.categories).flat().includes("tfc:powder/saltpeter"));
+ const item=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items/powder_saltpeter.json"),"utf8"));
+ assert.equal(item["minecraft:item"].description.identifier,"tfc:powder/saltpeter");
+});
+
 test("breaking a firepit produces wood ash",()=>{
  assert.match(runtime,/playerBreakBlock\.subscribe/);
  assert.match(runtime,/brokenId==="tfc:firepit"/);
