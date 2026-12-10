@@ -207,7 +207,7 @@ export function calculateCropNutrientSatisfaction(totalAvailable, totalRequired,
   const growth = Math.max(0, finiteOr(growthDelta, 0));
   const required = Math.max(0, finiteOr(totalRequired, 0));
   if (growth <= 0) return 1;
-  if (required <= 0) return 1;
+  if (required <= 0) return 0;
   const available = Math.max(0, finiteOr(totalAvailable, 0));
   const growthRatio = Math.max(0, finiteOr(totalGrowthDelta, growth)) / growth;
   return clamp(growthRatio * available / required, 0, 1);
@@ -230,9 +230,9 @@ export function advanceCropNutrientCycle(soilInput, profileInput = {}, elapsedHo
   for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
     const capacity = Math.max(0, finiteOr(demand[nutrient], 0));
     const already = Math.min(capacity, Math.max(0, finiteOr(absorbedState[nutrient], 0)));
-    // Nutrient uptake occurs during active crop growth, not passive calendar time.
-    // Dormant or climate-blocked crops must not drain soil reserves.
-    const need = growth > 0 ? Math.min(Math.max(0, capacity - already), capacity * hours / 288) : 0;
+    // TFC CropHelpers consumes nutrients while the crop exists, even when
+    // climate or hydration prevents growth. Only nutrient production is growth-gated.
+    const need = Math.min(Math.max(0, capacity - already), capacity * hours / 288);
     const stock = soil[nutrient];
     const taken = Math.min(stock, need);
     soil[nutrient] = clamp(stock - taken, 0, 100);
@@ -244,7 +244,7 @@ export function advanceCropNutrientCycle(soilInput, profileInput = {}, elapsedHo
     totalRequired += need;
     totalAvailable += Math.min(stock, capacity);
   }
-  const satisfaction = growth <= 0 ? 0 : totalRequired > 0 ? clamp(totalConsumed / totalRequired, 0, 1) : 1;
+  const satisfaction = growth <= 0 || totalRequired <= 0 ? 0 : clamp(totalConsumed / totalRequired, 0, 1);
   // Positive profile effects replenish soil; negative effects are represented by demand/uptake above.
   for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
     const supplyEfficiency = 0.3 + 0.7 * satisfaction;
