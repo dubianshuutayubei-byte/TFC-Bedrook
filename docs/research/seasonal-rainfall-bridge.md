@@ -83,3 +83,8 @@ The crop catalogue currently declares rice as the freshwater-dependent crop and 
 ## Bell pepper harvest item correction
 
 The crop registration audit found that both red and yellow bell pepper crop profiles pointed to the green bell pepper item. The profiles and canonical crop JSON now point to separate red/yellow harvest IDs, and matching food item definitions have been added to the Behavior Pack and item catalogue. A regression test checks that the two varieties produce distinct registered items. The previous shared green-pepper output was a real content mapping defect, not just a missing audit.
+
+
+## Two-block crop break resolution
+
+The agriculture service now owns the pure break-resolution contract for two-block crops. It normalizes the anchor position, expected counterpart part, counterpart match, and harvest stage for either lower-half or upper-half breaks. Runtime cleanup uses this result so the crop anchor and harvest age are derived consistently. Automated tests cover both break directions and reject unrelated or malformed neighboring blocks. Actual block removal remains subject to Bedrock in-game integration testing.
