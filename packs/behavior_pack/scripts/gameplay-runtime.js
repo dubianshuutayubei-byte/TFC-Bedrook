@@ -250,6 +250,10 @@ const FERTILIZER_PROFILES=Object.freeze({
  "tfc:wood_ash":{name:"木灰",nutrients:{phosphorus:10,potassium:20}},
  "tfc:powder/sylvite":{name:"シルバイト粉末",nutrients:{potassium:50}}
 });
+for(const profile of Object.values(FERTILIZER_PROFILES)){
+ Object.freeze(profile.nutrients);
+ Object.freeze(profile);
+}
 const WEATHER_BY_DIMENSION=new Map([["overworld","clear"]]);
 const ANIMAL_PROFILES={
  "tfc:deer":{speciesId:"deer",displayName:"シカ",adultAgeDays:30,requiredFamiliarity:30,breedingCooldownDays:1,gestationDays:210,customBreeding:true,feedItems:["minecraft:wheat","minecraft:wheat_seeds"],grazeBlocks:["minecraft:grass_block","minecraft:short_grass","minecraft:tall_grass"],kind:"terrestrial",domestic:false},
