@@ -68,3 +68,12 @@ test("fruit plant climate rejects hydration outside the physical 0..100 scale", 
     );
   }
 });
+
+
+test("fruit climate profiles and nested species records are immutable", () => {
+  assert.equal(Object.isFrozen(FRUIT_PLANT_CLIMATE_PROFILES), true);
+  for (const profile of Object.values(FRUIT_PLANT_CLIMATE_PROFILES)) {
+    assert.equal(Object.isFrozen(profile), true);
+  }
+  assert.throws(() => { FRUIT_PLANT_CLIMATE_PROFILES.cherry.minTemperatureC = -100; }, TypeError);
+});
