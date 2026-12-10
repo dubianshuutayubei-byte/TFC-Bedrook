@@ -6,7 +6,7 @@ import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop } from "./core/agriculture-service.mjs";
+import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
@@ -2448,8 +2448,15 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
   if(brokenId==="tfc:crop"){
    const permutation=event.brokenBlockPermutation,cropType=permutation?.getState("tfc:crop_type"),profile=CROP_PROFILES[cropType],age=permutation?.getState("tfc:age"),part=permutation?.getState("tfc:part")??"lower";
    let harvestAge=age;
-   if(profile?.twoBlock){const otherLocation={x:event.block.location.x,y:event.block.location.y+(part==="upper"?-1:1),z:event.block.location.z};const other=player.dimension.getBlock(otherLocation);const expectedPart=part==="upper"?"lower":"upper";if(other?.typeId==="tfc:crop"&&other.permutation.getState("tfc:crop_type")===cropType&&other.permutation.getState("tfc:part")===expectedPart){if(part==="upper")harvestAge=other.permutation.getState("tfc:age");other.setType("minecraft:air");}}
-   const cropAnchorY=event.block.location.y-(part==="upper"?1:0);
+   const breakPlan=resolveTwoBlockCropBreak({part,cropType,age});
+   if(profile?.twoBlock){
+    const otherLocation={x:event.block.location.x,y:event.block.location.y+breakPlan.counterpartYOffset,z:event.block.location.z};
+    const other=player.dimension.getBlock(otherLocation);
+    const counterpart=resolveTwoBlockCropBreak({part,cropType,age,otherCropType:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:crop_type"):null,otherPart:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:part"):null,otherAge:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:age"):age});
+    harvestAge=counterpart.harvestAge;
+    if(counterpart.counterpartMatches)other.setType("minecraft:air");
+   }
+   const cropAnchorY=event.block.location.y+breakPlan.anchorYOffset;
    const cropAnchor={x:event.block.location.x,y:cropAnchorY,z:event.block.location.z};
    const cropStateKey=(kind)=>"tfc:"+kind+":"+player.dimension.id+":"+Math.floor(cropAnchor.x)+","+Math.floor(cropAnchor.y)+","+Math.floor(cropAnchor.z);
    const cropExpired=readWorldState(cropStateKey("crop_expired"),false)===true;
