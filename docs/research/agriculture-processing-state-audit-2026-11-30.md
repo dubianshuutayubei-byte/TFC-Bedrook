@@ -125,3 +125,14 @@ Node.jsテストとCIで静的・サービスレベルの整合性を確認す�
 - プレイヤーインベントリの clone/setItem によるスナップショット復元は、同一実行内の失敗補償には使える可能性があるが、インベントリ・ワールド動的プロパティ・ブロック状態の複数保存領域をまたぐ永続的な原子コミットを意味しない。
 - したがって、現時点では収穫配送本体を変更しない。次の実装候補は、(1) 同一実行内の全出力事前検証、(2) 失敗時のインベントリスナップショット復元、(3) 収穫ジャーナルの各中断点を模した障害注入テスト。ただし、この段階の保証範囲は「同一実行内のAPI失敗補償」であり、アプリ/ワールド強制終了をまたぐ完全な exactly-once 配送とは明確に区別する。
 - 公式参照: [ItemStack](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/itemstack?view=minecraft-bedrock-stable)、[Container](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/container?view=minecraft-bedrock-stable)。
+
+
+## Crop NPK elapsed-time behavior aligned to official TFC CropHelpers (2026-12-10)
+- 再監査で、サービス層が養分消費を `growthDelta > 0` の場合に限定していたこと、ランタイムも `activeGrowthHours` のみを渡していたことを確認。
+- 既存の公式ソース照合メモにある通り、TFC 1.21.x `CropHelpers.growthTickStep` は作物が存在している間、成長が止まっていても経過時間に応じて養分を消費する。
+- `advanceCropNutrientCycle` は経過時間分の要求養分を常に消費し、正の養分生産だけを実際の成長量に連動させるよう修正。
+- ランタイムは養分サイクルへ `activeGrowthHours` ではなく `elapsedHours` を渡す。水分消費・成長進捗は従来どおり成長中の時間だけで計算する。
+- さらに、TFCの収穫満足度と土壌養分生産効率を分離して再確認。成長量が正で必要養分量が0の場合、収穫満足度は0、土壌養分生産効率は基本30%。成長量が0の場合の収穫満足度は1。
+- 既存の「休眠・気候不適合中は養分を消費しない」「養分要求ゼロ作物は満足度100%」というテスト期待値を、公式照合メモに合わせて更新。
+- 回帰テストは29作物全件、休眠中の時間経過、休眠から成長再開した際の累積吸収、ゼロ要求作物の30%生産効率を対象とする。
+- Bedrock実機での長時間経過・ワールド再読み込み挙動は引き続き未確認。
