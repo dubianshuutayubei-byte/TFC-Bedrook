@@ -196,3 +196,10 @@
 - 8種すべての果樹葉ブロックについて、季節 lifecycle、0..64 の fruit_count、ループtick、種別に対応する fruit_plant ID を回帰テストで検査するよう強化。
 - 共通ランタイムの `syncFruitPlantBlock` が lifecycle と fruit_count をブロック状態へ反映し、`fruitPlantInteract` が同じ葉ブロックから季節条件に応じて収穫する接続もテスト対象に追加。
 - これは既存実装の接続漏れを防ぐテスト強化であり、葉上の果実専用モデル・専用テクスチャを追加したものではない。葉・果実の見た目は引き続き近似表現。
+
+
+## 2026-12-10 追記：果樹苗木の保存状態を fail-closed 化
+
+- `advanceFruitTreeSaplingState` の入口で `validateFruitTreeSaplingState` を必ず実行するよう変更。不正な growthDays、accumulatedGrowthDays、status、plantedDay / lastProcessedDay の組み合わせを、成長計算で補正・継続せず `invalid_state` で拒否する。
+- NaN の成長カウンターや成熟日数の矛盾など5種類の破損状態を回帰テストに追加。失敗時に元 state オブジェクトが変更されないことも確認。
+- これは保存データの堅牢性向上。Minecraft実機での苗木成長・樹木化テストは別途必要。
