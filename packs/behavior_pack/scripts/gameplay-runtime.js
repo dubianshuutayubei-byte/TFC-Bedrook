@@ -1617,6 +1617,7 @@ async function cropInteractUnlocked(player,clicked){
    player.sendMessage(refunded?"§c作物状態の保存に失敗したため腐敗堆肥を返却しました。":"§c作物状態の保存と腐敗堆肥の返却に失敗しました。管理者に報告してください。");
    return;
   }
+  syncCropConditionState(block,"dead");
   recordAchievement(player,"world.rotten_compost");
   player.sendMessage("§c腐敗堆肥の影響で作物が枯死しました。");
   return;
