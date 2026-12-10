@@ -27,8 +27,8 @@ test("crop growth consumes hydration and applies each crop's NPK effects", () =>
 });
 
 test("pumpkin and melon fruit blocks produce their harvest items when broken", () => {
-  assert.match(runtime, /if\(brokenId==="tfc:pumpkin_fruit"\)player\.dimension\.spawnItem\(new ItemStack\("tfc:pumpkin",1\)/);
-  assert.match(runtime, /if\(brokenId==="tfc:melon_fruit"\)player\.dimension\.spawnItem\(new ItemStack\("tfc:melon",1\)/);
+  assert.match(runtime, /if\(brokenId==="tfc:pumpkin_fruit"\)spawnBreakDrop\(player,"tfc:pumpkin",1,event\.block\.location\)/);
+  assert.match(runtime, /if\(brokenId==="tfc:melon_fruit"\)spawnBreakDrop\(player,"tfc:melon",1,event\.block\.location\)/);
 });
 
 test("breaking the upper half of a mature two-block crop uses the lower half maturity for drops",()=>{
