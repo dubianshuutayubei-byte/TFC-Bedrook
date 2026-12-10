@@ -988,3 +988,14 @@ test("crop planting validates measured space, fresh water and trellis support be
  assert.match(section,/const availableSpace=top\?\.isAir\?\(seedProfile\.twoBlock\?\(top\.above\(\)\?\.isAir\?2:1\):1\):0/);
  assert.match(section,/if\(!planting\.suitable\)\{[\s\S]*?return;\}if\(take\(player,seedProfile\.seed,1\)\)/);
 });
+
+
+test("rotten compost dead flag synchronizes crop and matching upper-half condition, with tick retry", () => {
+ assert.match(runtime,/function syncCropConditionState\(block,condition\)/);
+ assert.match(runtime,/syncCropConditionState\(block,"dead"\);\s*recordAchievement\(player,"world\.rotten_compost"\)/);
+ const start=runtime.indexOf("function cropTick(block){");
+ const end=runtime.indexOf("function fireTick(block)",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/if\(readWorldState\(posKey\(block,"crop_expired"\),false\)===true\)\{syncCropConditionState\(block,"dead"\);return;\}/);
+ assert.match(runtime,/upper\.permutation\.withState\("tfc:condition",condition\)/);
+});
