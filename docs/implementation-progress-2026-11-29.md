@@ -1797,9 +1797,12 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 
 
 ## 農業肥料：TFC 1.21.x公式NPK値との再照合（2026-12-10）
-- 公式Field Guideの肥料一覧と生成済みデータを再照合し、公式Field Guideと生成済み bone_meal.json の双方を確認し、骨粉はリンを0.1補給する既存実装が正しいことを確認。ドキュメントのカスタムデータ例にあるカリウム表記とは食い違うため、Field Guideと生成済みデータを優先する。
+- 公式Field Guideの肥料一覧と生成済み bone_meal.json の双方を確認し、骨粉はリンを0.1補給する既存実装が正しいことを再確認。ドキュメントのカスタムデータ例にあるカリウム表記とは食い違うため、Field Guideと生成済みデータを優先する。
 - 既にアイテム登録・カタログ登録済みだった硝石粉末（tfc:powder/saltpeter）を肥料として接続。窒素0.1、カリウム0.4を補給する。
 - 既存の堆肥（N0.2/K0.2）、木灰（P0.1/K0.2）、シルバイト（K0.5）は公式Field Guide値と一致することを確認。
 - 内部NPKスケール（0〜100）では公式値を×100して保持。ランタイム肥料表・正規JSON・アイテム登録・カタログ登録の一致テストを追加。
 - 参照：TFC 1.21.x Field Guide生成元 resources/generate_book.py（Fertilizers entry）、公式肥料データ。
 - Minecraft Bedrock 26.60実機での使用確認は未実施。
+
+- 同じ監査で8種類の土壌肥沃度倍率（Entisol 1.0、Andisol/Fluvisol/Alfisol 1.1、Mollisol 1.2、Podzol/Aridisol 0.9、Oxisol 0.8）がField Guide記載と一致することを確認。倍率は肥料と作物による養分再供給へ適用し、同じNPK量なら土壌クラスだけで作物成長速度が変わらないことを回帰テストで固定。
+- 土壌クラス自体の割当ては現在BedrockバイオームIDからの近似推定。TFC地形・土壌生成が最後の工程のため、正確な地理分布への接続は地形実装時に行う。
