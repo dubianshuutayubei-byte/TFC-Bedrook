@@ -105,11 +105,31 @@ test("soil and crop runtime clocks never move backwards and failed soil reads do
  assert.ok(runtime.indexOf("let soil,soilBlock;try{soilBlock=block.below();if(!soilBlock)return;soil=readSoil(soilBlock);}catch{return;}")<runtime.indexOf("writeWorldState(journalKey,update)"));
 });
 
-test("mature lower crop blocks drop quality-scaled harvests and return their matching seed",()=>{
- assert.ok(runtime.includes('if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge)){'));
- assert.ok(runtime.includes('calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1)'));
- assert.ok(runtime.includes("spawnBreakDrop(player,profile.harvest,amount,event.block.location)"));
- assert.ok(runtime.includes("if(!pickable)spawnBreakDrop(player,profile.seed,1,event.block.location)"));
+test("crop breaking returns seed at every living stage and quality-scales mature produce",()=>{
+ const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const end=runtime.indexOf('\n  }\n  const seeds=',start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes("if(canHarvestCrop(profile,harvestAge))"));
+ assert.ok(section.includes('calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1)'));
+ assert.ok(section.includes("spawnBreakDrop(player,profile.harvest,amount,event.block.location)"));
+ assert.ok(section.includes("spawnBreakDrop(player,profile.seed,1,event.block.location)"));
+ assert.ok(section.indexOf("spawnBreakDrop(player,profile.seed,1,event.block.location)")>section.indexOf("if(canHarvestCrop(profile,harvestAge))"));
+});
+test("dead crop breaking returns one seed when immature and one to three when mature",()=>{
+ const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const end=runtime.indexOf('\n  }\n  const seeds=',start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes("if(cropExpired)"));
+ assert.ok(section.includes("const seedCount=harvestAge>=3?1+Math.floor(Math.random()*3):1"));
+ assert.ok(section.includes("spawnBreakDrop(player,profile.seed,seedCount,event.block.location)"));
+ assert.ok(section.indexOf("if(cropExpired)")<section.indexOf("for(const kind of cropStateKinds)"));
+});
+test("living spreading crops drop seed while fruit blocks provide the produce",()=>{
+ const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const end=runtime.indexOf('\n  }\n  const seeds=',start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes("}else if(profile.spreading){"));
+ assert.ok(section.includes("spawnBreakDrop(player,profile.seed,1,event.block.location)"));
 });
 
 test("every crop seed and harvest output resolves to an exact registered item definition",()=>{
