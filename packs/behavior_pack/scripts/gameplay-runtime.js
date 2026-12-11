@@ -8,6 +8,7 @@ import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, a
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
 import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
+import { evaluateCropSeason, getCropSeasonFromMonthIndex } from "./core/crop-season-cycle-service.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
@@ -1500,7 +1501,7 @@ function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport){
 }
 async function farmlandInteract(player,block){if(!player||!block)return;if(!recoverPendingCropJournalAboveSoil(block)){player.sendMessage("§e作物データの復旧中です。少し待ってからもう一度操作してください。");return;}const held=inv(player)?.getItem(player.selectedSlotIndex);const soil=readSoil(block);
 const seedProfile=Object.values(CROP_PROFILES).find(profile=>profile.seed===held?.typeId);
-if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const top=block.above();const availableSpace=top?.isAir?(seedProfile.twoBlock?(top.above()?.isAir?2:1):1):0;const nearby=evaluateCropNearbyRequirements(block,seedProfile.requiresWater,seedProfile.supportRequired);const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:nearby.hasWater,hasSupport:nearby.hasSupport});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):reason==="fresh_water_required"?"§cこの作物には近くの淡水が必要です。":"§cこの作物には隣接する支柱（TFCトレリス）が必要です。");return;}if(take(player,seedProfile.seed,1)){
+if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const top=block.above();const availableSpace=top?.isAir?(seedProfile.twoBlock?(top.above()?.isAir?2:1):1):0;const nearby=evaluateCropNearbyRequirements(block,seedProfile.requiresWater,seedProfile.supportRequired);const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);const seasonEvaluation=evaluateCropSeason(seedProfile,season);if(!seasonEvaluation.canPlant){player.sendMessage("§cこの作物は現在の季節には植え付けできません。");return;}const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:nearby.hasWater,hasSupport:nearby.hasSupport});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):reason==="fresh_water_required"?"§cこの作物には近くの淡水が必要です。":"§cこの作物には隣接する支柱（TFCトレリス）が必要です。");return;}if(take(player,seedProfile.seed,1)){
  let cropPlaced=false;
  try{
   top.setType("tfc:crop");cropPlaced=true;
@@ -1648,11 +1649,14 @@ async function cropInteractUnlocked(player,clicked){
  const temperature=temperatureAt(block.dimension,block.location);
  const calendar=getTfcCalendarDate(((world.getDay()%96)+96)%96);
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperature},soil);
+ const season=getCropSeasonFromMonthIndex(calendar.monthIndex);
+ const seasonEvaluation=evaluateCropSeason(profile,season);
  const stageNames=["発芽前","成長初期","成長中","成熟"];
  const name=({wheat:"小麦",maize:"トウモロコシ",potato:"ジャガイモ",barley:"大麦",oat:"オーツ麦",rye:"ライ麦",beet:"ビーツ",cabbage:"キャベツ",carrot:"ニンジン",garlic:"ニンニク",onion:"タマネギ",squash:"カボチャ",lentils:"レンズ豆",soybean:"大豆",peanuts:"落花生",rice:"米",cassava:"キャッサバ",green_beans:"インゲン",pumpkin:"カボチャ",melon:"メロン",tomato:"トマト",red_bell_pepper:"赤パプリカ",yellow_bell_pepper:"黄パプリカ",alfalfa:"アルファルファ",canola:"カノーラ",radish:"ラディッシュ",sugarcane:"サトウキビ",jute:"ジュート",papyrus:"パピルス"})[cropType]??cropType;
  const requirements=[];
  let cropStatusLightLevel=null;try{cropStatusLightLevel=block.getLightLevel();}catch{}
  requirements.push("光量: 12以上");
+ requirements.push("季節: "+season+"（"+(seasonEvaluation.canGrow?"成長可能":"成長休止")+" / "+(seasonEvaluation.canHarvest?"収穫可能":"収穫不可")+"）");
  requirements.push("気温: "+profile.minTemperatureC+"〜"+profile.maxTemperatureC+"°C");
  requirements.push("土壌水分: "+profile.minHydration+"〜"+profile.maxHydration+"%");
  if(profile.requiresWater)requirements.push("近くに淡水が必要");
@@ -1660,12 +1664,14 @@ async function cropInteractUnlocked(player,clicked){
  if(profile.twoBlock)requirements.push("高さ2ブロック必要");
  const failures=[];
  if(!canCropGrowAtLightLevel(cropStatusLightLevel))failures.push("光量が不足しています（12以上必要）");
+ if(!seasonEvaluation.canGrow)failures.push("現在の季節は成長休止期間です");
+ if(!seasonEvaluation.canHarvest&&age>=3)failures.push("現在の季節は収穫期間外です");
  if(temperature<profile.minTemperatureC||temperature>profile.maxTemperatureC)failures.push("気温が適正範囲外");
  if(soil.hydration<profile.minHydration||soil.hydration>profile.maxHydration)failures.push("土壌水分が適正範囲外");
  const nearby=evaluateCropNearbyRequirements(block.below(),profile.requiresWater,profile.supportRequired);
  if(profile.requiresWater&&!nearby.hasWater)failures.push("近くに淡水がない");
  if(profile.supportRequired&&!nearby.hasSupport)failures.push("トレリスがない");
- const canHarvest=canHarvestCrop(profile,age);
+ const canHarvest=canHarvestCrop(profile,age)&&seasonEvaluation.canHarvest;
  const harvestBaseYield=profile.pickable?1:cropType==="potato"?2:3;
  const estimatedHarvestYield=canHarvest?calculateCropYield(harvestBaseYield,quality):0;
  const harvestSeedNote=profile.pickable?"種の追加回収なし（株を残して摘み取り）":"種を1個回収";
@@ -1849,7 +1855,9 @@ function cropTick(block){
  const upperBlock=profile.twoBlock&&age<2?block.above():null;
  const hasSpace=!profile.twoBlock||age>=2||upperBlock?.isAir===true;
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},soil);
- const growing=evaluation.suitable&&hasWater&&hasSupport&&hasSpace&&age<3;
+ const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);
+ const seasonEvaluation=evaluateCropSeason(profile,season);
+ const growing=evaluation.suitable&&seasonEvaluation.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3;
  const healthy=evaluation.healthy;
  let cropLightLevel=null;try{cropLightLevel=block.getLightLevel();}catch{}
  const cropCanGrow=growing&&canCropGrowAtLightLevel(cropLightLevel);
