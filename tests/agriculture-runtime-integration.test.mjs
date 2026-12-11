@@ -74,7 +74,7 @@ test("two-block crop halves are removed together when either half is broken", ()
 
 test("crop harvest UI rechecks maturity after the form closes", () => {
   assert.match(runtime, /const currentAge=Number\(block\.permutation\.getState\("tfc:age"\)\?\?0\)/);
-  assert.match(runtime, /if\(!canHarvestCrop\(profile,currentAge\)\)/);
+  assert.match(runtime, /if\(!canHarvestCrop\(profile,currentAge\)\|\|!currentSeasonEvaluation\.canHarvest\)/);
 });
 
 test("soil runtime scales rain, evaporation and irrigation by elapsed in-game time",()=>{
@@ -184,7 +184,7 @@ test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=
 
 
 test("crop yield quality excludes post-maturity elapsed time while expiry retains it",()=>{
- assert.match(runtime,/const totalGrowthDelta=calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/const totalGrowthDelta=calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(runtime,/const growthNutrientCycle=advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
  assert.match(runtime,/const activeGrowthTotalDelta=calculateCropTotalGrowthDelta\(activeGrowthHours\/576,growthNutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(runtime,/calculateCropNutrientSatisfaction\(growthNutrientCycle\.totalAvailable,growthNutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
@@ -192,7 +192,7 @@ test("crop yield quality excludes post-maturity elapsed time while expiry retain
 });
 
 test("crop yield runtime includes TFC nutrient uptake bonus in total growth delta",()=>{
- assert.match(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(runtime,/calculateCropNutrientSatisfaction\(growthNutrientCycle\.totalAvailable,growthNutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
 });
 
@@ -842,7 +842,7 @@ test("crop tick accounts for time spent mature during a long elapsed update",()=
 
 test("crop yield nutrient quality uses capped actual growth rather than uncapped potential growth",()=>{
  assert.match(runtime,/const growthDelta=growthAllocation\.growthDelta/);
- assert.match(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.doesNotMatch(runtime,/calculateCropTotalGrowthDelta\(growthPoints\/100,/);
 });
 
