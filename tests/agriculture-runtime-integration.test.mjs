@@ -315,9 +315,13 @@ test("crop harvest output delivery is preflighted and rolled back before crop st
  assert.ok(normalBranch.indexOf("prepareCropHarvestReset(block,0)")<normalBranch.indexOf("giveCropOutputs"));
 });
 
-test("breaking a pickable crop returns fruit without incorrectly dropping its seed",()=>{
- assert.ok(runtime.includes("const pickable=profile.pickable===true;"));
- assert.ok(runtime.includes("if(!pickable)spawnBreakDrop(player,profile.seed,1,event.block.location)"));
+test("breaking a pickable crop returns its seed as well as any stage-appropriate produce",()=>{
+ const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const end=runtime.indexOf('\n  }\n  const seeds=',start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes("const pickable=profile.pickable===true;"));
+ assert.ok(section.includes("spawnBreakDrop(player,profile.seed,1,event.block.location)"));
+ assert.ok(!section.includes("if(!pickable)spawnBreakDrop"));
 });
 
 
