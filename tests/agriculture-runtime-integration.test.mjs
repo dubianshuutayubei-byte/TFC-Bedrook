@@ -132,7 +132,7 @@ test("crop runtime applies multiple accumulated growth stages in one update and 
 
 test("crop harvest revalidates the same crop and live readiness after the async UI",()=>{
  assert.ok(runtime.includes('block.typeId!=="tfc:crop"'));
- assert.ok(runtime.includes("if(!canHarvestCrop(profile,currentAge))"));
+ assert.ok(runtime.includes("if(!canHarvestCrop(profile,currentAge)||!currentSeasonEvaluation.canHarvest)"));
  assert.ok(runtime.includes("const canHarvest=canHarvestCrop(profile,age)"));
 });
 
