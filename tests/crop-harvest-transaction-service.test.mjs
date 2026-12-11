@@ -40,6 +40,7 @@ test("recovery advances safely after crop reset and does not replay completed tr
 test("journal validation rejects altered output plans and coerced timestamps", () => {
   const journal = createCropHarvestJournal(input);
   assert.equal(validateCropHarvestJournal({ ...journal, outputs: [{ id: "tfc:wheat", amount: 99 }, { id: "tfc:wheat_seeds", amount: 1 }] }), false);
+  assert.equal(validateCropHarvestJournal({ ...journal, outputFingerprint: "tampered" }), false);
   assert.equal(validateCropHarvestJournal({ ...journal, outputs: [{ id: "tfc:wheat", amount: 3, injected: true }, { id: "tfc:wheat_seeds", amount: 1 }] }), false);
   assert.equal(validateCropHarvestJournal({ ...journal, createdAt: "100" }), false);
   assert.equal(validateCropHarvestJournal({ ...journal, updatedAt: "100" }), false);
