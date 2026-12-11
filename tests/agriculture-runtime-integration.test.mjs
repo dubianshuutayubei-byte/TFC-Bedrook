@@ -1003,3 +1003,14 @@ test("rotten compost dead flag synchronizes crop and matching upper-half conditi
  assert.match(section,/if\(readWorldState\(posKey\(block,"crop_expired"\),false\)===true\)\{syncCropConditionState\(block,"dead"\);return;\}/);
  assert.match(runtime,/upper\.permutation\.withState\("tfc:condition",condition\)/);
 });
+
+test("async harvest revalidates the live crop season after the player confirms",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ const form=section.indexOf("await form.show(player)");
+ const liveCalendar=section.indexOf("getTfcCalendarDate(((world.getDay()%96)+96)%96)",form);
+ const guard=section.indexOf("!currentSeasonEvaluation.canHarvest",form);
+ const output=section.indexOf("giveCropOutputs(player,",form);
+ assert.ok(form>=0&&liveCalendar>form&&guard>liveCalendar&&output>guard);
+});
