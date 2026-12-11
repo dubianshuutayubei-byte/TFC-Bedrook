@@ -8,7 +8,7 @@ import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, a
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
 import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
-import { evaluateCropSeason, getCropSeasonFromMonthIndex } from "./core/crop-season-cycle-service.mjs";
+import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
@@ -2534,7 +2534,8 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    }
   }
   const seeds=WILD_SEED_DROPS[brokenId];
-  if(seeds&&Math.random()<0.12){const seed=seeds[Math.floor(Math.random()*seeds.length)];const droppedSeed=player.dimension.spawnItem(new ItemStack(seed,1),event.block.location);if(droppedSeed)recordAchievement(player,"world.seeds");player.sendMessage("§a野生の種を見つけました: "+seed);}
+  const wildCropMonth=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
+  if(seeds&&isWildCropMatureInMonthIndex(wildCropMonth)&&Math.random()<0.12){const seed=seeds[Math.floor(Math.random()*seeds.length)];const droppedSeed=player.dimension.spawnItem(new ItemStack(seed,1),event.block.location);if(droppedSeed)recordAchievement(player,"world.seeds");player.sendMessage("§a野生の種を見つけました: "+seed);}
  }catch(error){console.warn("[TFC-Bedrook] block-break drops failed:",error);}
 });system.beforeEvents.startup.subscribe(event=>{
 event.itemComponentRegistry.registerCustomComponent("tfc:open_knapping",{onUse:a=>{if(a.source?.typeId==="minecraft:player")void knap(a.source);}});
