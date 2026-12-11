@@ -74,6 +74,30 @@ test("crop profile validator rejects malformed nutrient effects and lifecycle fl
 });
 
 
+test("crop catalogue validation rejects invalid ids and duplicate seed or fruit references", () => {
+  assert.ok(validateCropProfiles({
+    "Invalid Crop": { ...CROP_PROFILES.wheat }
+  }).includes("Invalid Crop:invalid_crop_id"));
+
+  const duplicateSeed = {
+    wheat: { ...CROP_PROFILES.wheat },
+    copied_wheat: { ...CROP_PROFILES.barley, seed: CROP_PROFILES.wheat.seed }
+  };
+  assert.ok(validateCropProfiles(duplicateSeed).some(error => error.startsWith("copied_wheat:duplicate_seed_wheat")));
+
+  const duplicateFruit = {
+    pumpkin: { ...CROP_PROFILES.pumpkin },
+    melon: { ...CROP_PROFILES.melon, fruitBlock: CROP_PROFILES.pumpkin.fruitBlock }
+  };
+  assert.ok(validateCropProfiles(duplicateFruit).includes("melon:duplicate_fruitBlock_pumpkin"));
+  assert.ok(validateCropProfiles({
+    pumpkin: { ...CROP_PROFILES.pumpkin, category: "vegetable" }
+  }).includes("pumpkin:spreading_category_mismatch"));
+  assert.ok(validateCropProfiles({
+    red_bell_pepper: { ...CROP_PROFILES.red_bell_pepper, category: "vegetable" }
+  }).includes("red_bell_pepper:pickable_category_mismatch"));
+});
+
 test("crop profile catalogue and nested nutrient records are immutable", () => {
   assert.equal(Object.isFrozen(CROP_PROFILES), true);
   for (const profile of Object.values(CROP_PROFILES)) {
