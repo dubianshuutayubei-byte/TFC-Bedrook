@@ -305,3 +305,12 @@ test("crop harvest aborts before mutation when any saved crop metadata cannot be
  assert.ok(snapshot>=0&&firstWrite>snapshot,"all prior metadata must be readable before the first reset write");
  assert.doesNotMatch(helper,/catch\{return \[kind,undefined\]\}/);
 });
+
+test("TFC crop seasonal rules are connected to planting, growth, and harvest runtime paths",()=>{
+ assert.match(runtime,/import \{ evaluateCropSeason, getCropSeasonFromMonthIndex \} from "\.\/core\/crop-season-cycle-service\.mjs"/);
+ assert.match(runtime,/const season=getCropSeasonFromMonthIndex\(getTfcCalendarDate\(world\.getDay\(\)\)\.monthIndex\);const seasonEvaluation=evaluateCropSeason\(seedProfile,season\);if\(!seasonEvaluation\.canPlant\)/);
+ assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
+ assert.match(runtime,/const canHarvest=canHarvestCrop\(profile,age\)&&seasonEvaluation\.canHarvest/);
+ assert.match(runtime,/現在の季節は成長休止期間です/);
+ assert.match(runtime,/現在の季節は収穫期間外です/);
+});
