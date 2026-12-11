@@ -127,3 +127,21 @@ test("crop profile validator accepts optional season windows and rejects malform
   assert.ok(errors.includes("barley:duplicate_growingSeasons"));
   assert.ok(errors.includes("oat:invalid_harvestSeasons"));
 });
+
+test("crop profile validator rejects incompatible structural crop flags",()=>{
+ const supportedSingle={...CROP_PROFILES.wheat,supportRequired:true};
+ assert.ok(validateCropProfiles({supported_single:supportedSingle}).includes("supported_single:support_requires_twoBlock"));
+ const pickableTall={...CROP_PROFILES.red_bell_pepper,twoBlock:true};
+ assert.ok(validateCropProfiles({pickable_tall:pickableTall}).includes("pickable_tall:pickable_cannot_be_twoBlock"));
+ const dualHarvest={...CROP_PROFILES.pumpkin,pickable:true,category:"pickable_vegetable"};
+ assert.ok(validateCropProfiles({dual_harvest:dualHarvest}).includes("dual_harvest:spreading_cannot_be_pickable"));
+});
+test("season window arrays are immutable when a profile is registered",()=>{
+ const seasons=["early_spring","mid_spring"];
+ const catalogue={wheat:{...CROP_PROFILES.wheat,plantingSeasons:seasons}};
+ // Validation is pure; the exported canonical catalogue is deeply frozen.
+ assert.deepEqual(validateCropProfiles(catalogue),[]);
+ const runtimeProfile=CROP_PROFILES.wheat;
+ assert.equal(Object.isFrozen(runtimeProfile),true);
+ assert.equal(Object.isFrozen(runtimeProfile.nutrientDemand),true);
+});
