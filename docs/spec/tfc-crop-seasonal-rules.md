@@ -24,13 +24,13 @@ This corresponds to the TFC calendar: Spring is March–May, Summer June–Augus
 ## Runtime behavior
 
 - Planting checks the optional `plantingSeasons` profile field before consuming a seed.
-- Crop growth checks the optional `growingSeasons` field.
-- Harvest checks the optional `harvestSeasons` field.
+- Crop growth checks the optional `growingSeasons` field. When the current season is outside that window, growth points, nutrient uptake, and growth-derived expiry potential are paused; normal climate, hydration, and light checks resume in an allowed season.
+- Harvest checks the optional `harvestSeasons` field both when the status form is opened and again after the asynchronous form closes, before any crop reset or output delivery.
 - Missing season lists remain unrestricted. This is intentional: existing crop profiles continue to use their climate, hydration, light, water, support, and nutrient requirements until a per-crop seasonal window is confirmed from the 1.21 Field Guide or source data.
 - Non-empty season lists must contain unique values from the twelve supported season slots. The crop profile validator rejects malformed or duplicate values.
 
 ## Scope and verification
 
-The integration is deterministic and uses the existing TFC calendar date. It does not add a new timer or per-block polling loop. Bedrock in-world behavior still requires a device test; GitHub Actions did not report a run for the latest commit when checked.
+The integration is deterministic and uses the existing TFC calendar date. It does not add a new timer or per-block polling loop. Bedrock in-world behavior still requires a device test. The CI suite must be checked against the latest pushed commit before treating the change as verified.
 
 Reference: TFC 1.21 Field Guide, Core Mechanics → Calendar and Climate.
