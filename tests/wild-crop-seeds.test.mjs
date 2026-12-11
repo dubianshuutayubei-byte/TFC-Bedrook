@@ -1,5 +1,6 @@
 import test from "node:test";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
+import { isWildCropMatureInMonthIndex } from "../packs/behavior_pack/scripts/core/crop-season-cycle-service.mjs";
 import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -51,4 +52,11 @@ test("all 29 crop seeds have at least one renewable survival acquisition path",(
   assert.ok(wildSeeds.has(seed)||hasRecipe,seed+" must be obtainable from wild vegetation or a renewable recipe");
  }
  assert.equal(new Set(Object.values(CROP_PROFILES).map(profile=>profile.seed)).size,29);
+});
+
+test("wild crop seed availability follows the official June through October maturity window",()=>{
+ for(const month of [5,6,7,8,9])assert.equal(isWildCropMatureInMonthIndex(month),true);
+ for(const month of [0,1,2,3,4,10,11])assert.equal(isWildCropMatureInMonthIndex(month),false);
+ for(const month of [-1,12,1.5,NaN,"5"])assert.equal(isWildCropMatureInMonthIndex(month),false);
+ assert.match(runtime,/isWildCropMatureInMonthIndex\(wildCropMonth\)/);
 });
