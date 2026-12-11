@@ -763,12 +763,14 @@ test("crop block exposes valid lifecycle, health, and vertical-part states",()=>
  }
 });
 
-test("red and yellow bell pepper crops harvest their own distinct registered produce",()=>{
- assert.equal(CROP_PROFILES.red_bell_pepper.harvest,"tfc:red_bell_pepper");
- assert.equal(CROP_PROFILES.yellow_bell_pepper.harvest,"tfc:yellow_bell_pepper");
- assert.notEqual(CROP_PROFILES.red_bell_pepper.harvest,CROP_PROFILES.yellow_bell_pepper.harvest);
+test("red and yellow bell pepper crops yield green bell peppers while retaining distinct seeds",()=>{
+ assert.equal(CROP_PROFILES.red_bell_pepper.harvest,"tfc:green_bell_pepper");
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.harvest,"tfc:green_bell_pepper");
+ assert.equal(CROP_PROFILES.red_bell_pepper.seed,"tfc:red_bell_pepper_seed");
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.seed,"tfc:yellow_bell_pepper_seed");
+ assert.equal(CROP_PROFILES.red_bell_pepper.pickable,true);
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.pickable,true);
 });
-
 test("all 29 crop profiles respect their lifetime NPK uptake budgets and keep soil values bounded",()=>{
  assert.equal(Object.keys(CROP_PROFILES).length,29);
  for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
