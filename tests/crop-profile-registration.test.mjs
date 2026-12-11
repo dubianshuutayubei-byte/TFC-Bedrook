@@ -107,3 +107,23 @@ test("crop profile catalogue and nested nutrient records are immutable", () => {
   }
   assert.throws(() => { CROP_PROFILES.wheat.nutrientDemand.nitrogen = 1; }, TypeError);
 });
+
+test("crop profile validator accepts optional season windows and rejects malformed or duplicate seasons", () => {
+  const clone = () => Object.fromEntries(Object.entries(CROP_PROFILES).map(([id, profile]) => [
+    id, { ...profile, nutrientDemand: { ...profile.nutrientDemand }, nutrientEffects: { ...profile.nutrientEffects } }
+  ]));
+  const valid = clone();
+  valid.wheat.plantingSeasons = ["early_spring", "mid_spring"];
+  valid.wheat.growingSeasons = ["early_spring", "mid_spring", "late_spring"];
+  valid.wheat.harvestSeasons = ["late_summer", "early_autumn"];
+  assert.deepEqual(validateCropProfiles(valid), []);
+
+  const invalid = clone();
+  invalid.wheat.plantingSeasons = ["spring"];
+  invalid.barley.growingSeasons = ["mid_spring", "mid_spring"];
+  invalid.oat.harvestSeasons = "late_summer";
+  const errors = validateCropProfiles(invalid);
+  assert.ok(errors.includes("wheat:invalid_plantingSeasons"));
+  assert.ok(errors.includes("barley:duplicate_growingSeasons"));
+  assert.ok(errors.includes("oat:invalid_harvestSeasons"));
+});
