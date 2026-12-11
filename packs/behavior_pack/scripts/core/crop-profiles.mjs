@@ -552,8 +552,11 @@ const CROP_NUTRIENTS = Object.freeze(["nitrogen", "phosphorus", "potassium"]);
 export function validateCropProfiles(profiles = CROP_PROFILES) {
   const errors = [];
   if (!profiles || typeof profiles !== "object" || Array.isArray(profiles)) return ["invalid_catalogue"];
+  const seenSeeds = new Map();
+  const seenFruitBlocks = new Map();
   for (const [id, profile] of Object.entries(profiles)) {
     const fail = reason => errors.push(id + ":" + reason);
+    if (!/^[a-z0-9_]+$/.test(id)) fail("invalid_crop_id");
     if (!profile || typeof profile !== "object" || Array.isArray(profile)) {
       fail("invalid_profile");
       continue;
@@ -578,11 +581,23 @@ export function validateCropProfiles(profiles = CROP_PROFILES) {
     for (const field of ["seed", "harvest"]) {
       if (typeof profile[field] !== "string" || !/^tfc:[a-z0-9_]+$/.test(profile[field])) fail("invalid_" + field);
     }
+    if (typeof profile.seed === "string" && /^tfc:[a-z0-9_]+$/.test(profile.seed)) {
+      const previous = seenSeeds.get(profile.seed);
+      if (previous) fail("duplicate_seed_" + previous);
+      else seenSeeds.set(profile.seed, id);
+    }
     for (const field of ["twoBlock", "supportRequired", "requiresWater", "spreading", "pickable"]) {
       if (profile[field] !== undefined && typeof profile[field] !== "boolean") fail("invalid_" + field);
     }
     if (profile.spreading === true && (typeof profile.fruitBlock !== "string" || !/^tfc:[a-z0-9_]+$/.test(profile.fruitBlock))) fail("invalid_fruitBlock");
+    if (profile.spreading === true && typeof profile.fruitBlock === "string" && /^tfc:[a-z0-9_]+$/.test(profile.fruitBlock)) {
+      const previous = seenFruitBlocks.get(profile.fruitBlock);
+      if (previous) fail("duplicate_fruitBlock_" + previous);
+      else seenFruitBlocks.set(profile.fruitBlock, id);
+    }
     if (profile.spreading !== true && profile.fruitBlock !== undefined) fail("unexpected_fruitBlock");
+    if (profile.spreading === true && profile.category !== "spreading_vegetable") fail("spreading_category_mismatch");
+    if (profile.pickable === true && profile.category !== "pickable_vegetable") fail("pickable_category_mismatch");
   }
   return errors;
 }
