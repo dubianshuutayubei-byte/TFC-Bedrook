@@ -2697,7 +2697,7 @@ function trySpreadBerryBush(block,plantId,profile,state){
    if(above?.isAir&&fruitPlantClimate(above,plantId).suitable)candidates.push(above);
   }catch{}
  }
- if(candidates.length===0||Math.random()>=0.04)return false;
+ if(candidates.length===0||Math.random()>=0.001)return false;
  try{candidates[Math.floor(Math.random()*candidates.length)].setType(bushId);return true;}
  catch(error){console.warn("[TFC-Bedrook] berry bush spread deferred:",plantId,error);return false;}
 }
