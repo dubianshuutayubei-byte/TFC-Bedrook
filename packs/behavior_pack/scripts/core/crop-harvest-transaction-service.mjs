@@ -18,7 +18,7 @@ export function createCropHarvestJournal(input = {}) {
   if (new Set(outputs.map((entry) => entry.id)).size !== outputs.length) throw new TypeError("Combine duplicate output ids before creating a journal.");
   const createdAt = Number(input.createdAt ?? 0);
   if (!Number.isFinite(createdAt) || createdAt < 0) throw new RangeError("createdAt must be a non-negative finite number.");
-  return { version: 1, transactionId, cropKey, playerId, outputs, phase: "prepared", createdAt, updatedAt: createdAt, recoveryRequired: false };
+  return { version: 1, transactionId, cropKey, playerId, outputs, outputFingerprint: JSON.stringify(outputs), phase: "prepared", createdAt, updatedAt: createdAt, recoveryRequired: false };
 }
 
 export function validateCropHarvestJournal(journal) {
@@ -30,6 +30,7 @@ export function validateCropHarvestJournal(journal) {
       && typeof journal.createdAt === "number" && Number.isFinite(journal.createdAt)
       && normalized.createdAt === journal.createdAt
       && JSON.stringify(normalized.outputs) === JSON.stringify(journal.outputs)
+      && typeof journal.outputFingerprint === "string" && journal.outputFingerprint === JSON.stringify(normalized.outputs)
       && typeof journal.updatedAt === "number" && Number.isFinite(journal.updatedAt)
       && journal.updatedAt >= journal.createdAt && typeof journal.recoveryRequired === "boolean";
   } catch { return false; }
