@@ -75,3 +75,10 @@ test("all crop climate and hydration ranges are ordered and remain within soil l
   assert.ok(crop.minHydration>=0&&crop.maxHydration<=100&&crop.minHydration<=crop.maxHydration,id+" hydration bounds");
  }
 });
+
+test("red and yellow bell pepper plants both yield green bell peppers when picked",()=>{
+ assert.equal(CROP_PROFILES.red_bell_pepper.harvest,"tfc:green_bell_pepper");
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.harvest,"tfc:green_bell_pepper");
+ assert.equal(CROP_PROFILES.red_bell_pepper.pickable,true);
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.pickable,true);
+});
