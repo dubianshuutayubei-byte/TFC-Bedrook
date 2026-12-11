@@ -65,3 +65,11 @@ test("all 29 crop profile seeds are covered by the all-crops achievement tracker
  assert.equal(tracked.size,29);
  for(const [crop,profile] of Object.entries(CROP_PROFILES))assert.ok(tracked.has(profile.seed),crop+" seed missing from achievement tracker");
 });
+
+test("pickable bell pepper crops deliver the Field Guide green bell pepper item",()=>{
+ assert.ok(items.has("tfc:green_bell_pepper"));
+ assert.equal(CROP_PROFILES.red_bell_pepper.harvest,"tfc:green_bell_pepper");
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.harvest,"tfc:green_bell_pepper");
+ assert.equal(CROP_PROFILES.red_bell_pepper.seed,"tfc:red_bell_pepper_seed");
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.seed,"tfc:yellow_bell_pepper_seed");
+});
