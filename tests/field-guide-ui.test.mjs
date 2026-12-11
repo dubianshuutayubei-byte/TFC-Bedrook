@@ -54,7 +54,7 @@ test("leather guide button and page stay aligned before troubleshooting", () => 
 });
 
 test("agriculture guide distinguishes repeat-harvest peppers and documents seasonal fruit plants", () => {
-  assert.match(source, /赤\\/黄パプリカは実を摘み取るとピーマンを得られ、株を残して繰り返し収穫できます/);
+  assert.ok(source.includes("赤/黄パプリカは実を摘み取るとピーマンを得られ、株を残して繰り返し収穫できます"));
   for (const name of ["クランベリー","バナナ","ブラックベリー","ラズベリー","ブルーベリー","エルダーベリー","スノーベリー","バンチベリー","グーズベリー","クラウドベリー","イチゴ","ウィンターグリーンベリー","サクランボ","青リンゴ","レモン","オリーブ","オレンジ","モモ","スモモ","赤リンゴ"]) {
     assert.ok(source.includes(name), name + " fruit guide entry");
   }
