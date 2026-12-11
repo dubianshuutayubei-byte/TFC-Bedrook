@@ -203,3 +203,10 @@
 - `advanceFruitTreeSaplingState` の入口で `validateFruitTreeSaplingState` を必ず実行するよう変更。不正な growthDays、accumulatedGrowthDays、status、plantedDay / lastProcessedDay の組み合わせを、成長計算で補正・継続せず `invalid_state` で拒否する。
 - NaN の成長カウンターや成熟日数の矛盾など5種類の破損状態を回帰テストに追加。失敗時に元 state オブジェクトが変更されないことも確認。
 - これは保存データの堅牢性向上。Minecraft実機での苗木成長・樹木化テストは別途必要。
+
+
+## 2026-12-11追記：ベリー低木の繁殖速度調整
+- 公式TFC 1.21.xのサーバー設定にある植物拡散率の既定値0.001を参照し、Bedrock版の背の高いベリー低木の1回のtickあたりの繁殖抽選率を0.04から0.001へ変更。
+- 既存の隣接空間・土壌・気候・最大高さチェックは維持。繁殖頻度だけを調整し、過剰な低木増殖とtickごとのブロック配置負荷を抑える。
+- 回帰テストを新しい確率へ更新。CIおよびBedrock実機での長期繁殖速度はこの変更後に検証する。
+- 参照：TerraFirmaCraft 1.21.x ServerConfig.java の plantSpreadChance 既定値。
