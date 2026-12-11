@@ -549,6 +549,7 @@ for (const profile of Object.values(CROP_PROFILES)) {
 }
 
 const CROP_NUTRIENTS = Object.freeze(["nitrogen", "phosphorus", "potassium"]);
+const CROP_SEASONS = Object.freeze(["early_spring","mid_spring","late_spring","early_summer","mid_summer","late_summer","early_autumn","mid_autumn","late_autumn","early_winter","mid_winter","late_winter"]);
 export function validateCropProfiles(profiles = CROP_PROFILES) {
   const errors = [];
   if (!profiles || typeof profiles !== "object" || Array.isArray(profiles)) return ["invalid_catalogue"];
@@ -567,6 +568,13 @@ export function validateCropProfiles(profiles = CROP_PROFILES) {
     if (!Number.isFinite(profile.minHydration) || !Number.isFinite(profile.maxHydration)
       || profile.minHydration < 0 || profile.maxHydration > 100
       || profile.minHydration > profile.maxHydration) fail("invalid_hydration_range");
+    for (const field of ["plantingSeasons", "growingSeasons", "harvestSeasons"]) {
+      const seasons = profile[field];
+      if (seasons !== undefined) {
+        if (!Array.isArray(seasons) || seasons.length === 0 || seasons.some(season => !CROP_SEASONS.includes(season))) fail("invalid_" + field);
+        else if (new Set(seasons).size !== seasons.length) fail("duplicate_" + field);
+      }
+    }
     for (const field of ["nutrientDemand", "nutrientEffects"]) {
       const values = profile[field];
       if (!values || typeof values !== "object" || Array.isArray(values)) {
