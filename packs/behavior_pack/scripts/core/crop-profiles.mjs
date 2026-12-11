@@ -431,7 +431,7 @@ export const CROP_PROFILES = Object.freeze({
       "potassium": -0.5
     },
     "seed": "tfc:yellow_bell_pepper_seed",
-    "harvest": "tfc:yellow_bell_pepper",
+    "harvest": "tfc:green_bell_pepper",
     "pickable": true
   },
   "alfalfa": {
