@@ -2540,13 +2540,24 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
     const key=cropStateKey(kind);
     try{world.setDynamicProperty(key,undefined);}catch(error){console.warn("[TFC-Bedrook] crop metadata cleanup deferred:",key,error);}
    }
-   if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge)){
-    
-    const quality=cropQuality;
-    const pickable=profile.pickable===true;
-    const amount=calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
-    spawnBreakDrop(player,profile.harvest,amount,event.block.location);
-    if(!pickable)spawnBreakDrop(player,profile.seed,1,event.block.location);
+   if(profile){
+    if(cropExpired){
+     // TFC dead crops always return seed; mature dead crops yield 1-3 seeds.
+     const seedCount=harvestAge>=3?1+Math.floor(Math.random()*3):1;
+     spawnBreakDrop(player,profile.seed,seedCount,event.block.location);
+    }else if(profile.spreading){
+     // Spreading plants drop seeds; their separate fruit blocks provide the food.
+     spawnBreakDrop(player,profile.seed,1,event.block.location);
+    }else{
+     if(canHarvestCrop(profile,harvestAge)){
+      const quality=cropQuality;
+      const pickable=profile.pickable===true;
+      const amount=calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
+      spawnBreakDrop(player,profile.harvest,amount,event.block.location);
+     }
+     // Seeds are a baseline drop even when the crop is immature or pickable.
+     spawnBreakDrop(player,profile.seed,1,event.block.location);
+    }
    }
   }
   const seeds=WILD_SEED_DROPS[brokenId];
