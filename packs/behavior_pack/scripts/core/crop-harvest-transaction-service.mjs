@@ -31,7 +31,6 @@ export function validateCropHarvestJournal(journal) {
       && normalized.createdAt === journal.createdAt
       && JSON.stringify(normalized.outputs) === JSON.stringify(journal.outputs)
       && typeof journal.outputFingerprint === "string" && journal.outputFingerprint === JSON.stringify(normalized.outputs)
-      && typeof journal.outputFingerprint === "string" && journal.outputFingerprint === JSON.stringify(normalized.outputs)
       && typeof journal.updatedAt === "number" && Number.isFinite(journal.updatedAt)
       && journal.updatedAt >= journal.createdAt && typeof journal.recoveryRequired === "boolean";
   } catch { return false; }
