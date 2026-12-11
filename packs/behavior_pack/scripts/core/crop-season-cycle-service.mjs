@@ -63,6 +63,24 @@ export function advanceSeason(season, steps = 1) {
   return SEASONS[next];
 }
 
+/**
+ * Map TFC's 12 eight-day calendar months to the crop season slots.
+ * Months 1-2 are winter, 3-5 spring, 6-8 summer, 9-11 autumn,
+ * and month 12 is the final winter segment.
+ */
+const TFC_MONTH_TO_CROP_SEASON = Object.freeze([
+  "early_winter", "mid_winter",
+  "early_spring", "mid_spring", "late_spring",
+  "early_summer", "mid_summer", "late_summer",
+  "early_autumn", "mid_autumn", "late_autumn",
+  "late_winter"
+]);
+
+export function getCropSeasonFromMonthIndex(monthIndex) {
+  if (!Number.isInteger(monthIndex) || monthIndex < 0 || monthIndex >= TFC_MONTH_TO_CROP_SEASON.length) return null;
+  return TFC_MONTH_TO_CROP_SEASON[monthIndex];
+}
+
 export function getSeasonOrder() {
   return [...SEASONS];
 }
