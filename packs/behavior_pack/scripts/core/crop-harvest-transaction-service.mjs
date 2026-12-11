@@ -26,7 +26,11 @@ export function validateCropHarvestJournal(journal) {
   try {
     const normalized = createCropHarvestJournal(journal);
     return normalized.transactionId === journal.transactionId && normalized.cropKey === journal.cropKey
-      && normalized.playerId === journal.playerId && Number.isFinite(journal.updatedAt)
+      && normalized.playerId === journal.playerId
+      && typeof journal.createdAt === "number" && Number.isFinite(journal.createdAt)
+      && normalized.createdAt === journal.createdAt
+      && JSON.stringify(normalized.outputs) === JSON.stringify(journal.outputs)
+      && typeof journal.updatedAt === "number" && Number.isFinite(journal.updatedAt)
       && journal.updatedAt >= journal.createdAt && typeof journal.recoveryRequired === "boolean";
   } catch { return false; }
 }
