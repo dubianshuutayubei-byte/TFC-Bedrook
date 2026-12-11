@@ -91,7 +91,7 @@ test("spreading berry bushes reproduce naturally without exceeding their species
   const spreadSource=runtime.slice(spreadStart,spreadEnd);
   assert.match(spreadSource,/above\?\.isAir&&fruitPlantClimate\(above,plantId\)\.suitable/,"upward growth must obey the same local climate limits");
   assert.ok(runtime.includes("soilIds.includes(soil?.typeId)"));
-  assert.ok(runtime.includes("Math.random()>=0.04"));
+  assert.ok(runtime.includes("Math.random()>=0.001"));
   assert.ok(runtime.includes('profile?.kind==="spreading_berry_bush"&&(state.lifecycle==="healthy"||state.lifecycle==="fruiting")'));
   for (const [id, height] of [["blackberry",4],["raspberry",3],["blueberry",2],["elderberry",3]]) {
     const profilePath = new URL("packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs", root);
