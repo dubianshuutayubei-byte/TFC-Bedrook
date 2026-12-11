@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { advanceSeason, canPlantInSeason, evaluateCropSeason, getSeasonOrder } from "../packs/behavior_pack/scripts/core/crop-season-cycle-service.mjs";
+import { advanceSeason, canPlantInSeason, evaluateCropSeason, getCropSeasonFromMonthIndex, getSeasonOrder } from "../packs/behavior_pack/scripts/core/crop-season-cycle-service.mjs";
 
 test("season order is a complete twelve-part annual cycle", () => {
   const seasons = getSeasonOrder();
@@ -49,4 +49,15 @@ test("invalid season input is rejected explicitly", () => {
     valid: false, canPlant: false, canGrow: false, canHarvest: false, reason: "invalid_season"
   });
   assert.equal(advanceSeason("spring"), null);
+});
+
+test("TFC calendar month indices map to the twelve crop season segments", () => {
+  assert.deepEqual(Array.from({ length: 12 }, (_, index) => getCropSeasonFromMonthIndex(index)), [
+    "early_winter", "mid_winter", "early_spring", "mid_spring", "late_spring",
+    "early_summer", "mid_summer", "late_summer", "early_autumn", "mid_autumn",
+    "late_autumn", "late_winter"
+  ]);
+  assert.equal(getCropSeasonFromMonthIndex(-1), null);
+  assert.equal(getCropSeasonFromMonthIndex(12), null);
+  assert.equal(getCropSeasonFromMonthIndex(1.5), null);
 });
