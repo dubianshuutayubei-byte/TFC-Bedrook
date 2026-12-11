@@ -12,7 +12,7 @@ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runti
 test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
   assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},soil\)/);
   assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
-  assert.match(runtime,/const growing=evaluation\.suitable&&hasWater&&hasSupport&&hasSpace&&age<3/);
+  assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
   assert.match(runtime,/block\.getLightLevel\(\)/);
   assert.match(runtime,/cropCanGrow=growing&&canCropGrowAtLightLevel\(cropLightLevel\)/);
   assert.match(runtime,/if\(!lifecycle\.expired&&cropCanGrow&&age<3\)/);
