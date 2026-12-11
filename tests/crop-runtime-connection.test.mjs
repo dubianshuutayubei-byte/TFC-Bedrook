@@ -336,3 +336,16 @@ test("harvest rechecks the live TFC season after the asynchronous status form cl
  const reset=section.indexOf("prepareCropHarvestReset(block,",form);
  assert.ok(form>=0&&currentSeason>form&&guard>currentSeason&&reset>guard);
 });
+
+test("rice requires a single block of fresh water and remains waterlogged through crop growth",()=>{
+ const cropBlock=JSON.parse(readFileSync(join(root,"packs/behavior_pack/blocks/crop.json"),"utf8"))["minecraft:block"];
+ const liquidRules=cropBlock.components["minecraft:liquid_detection"]?.detection_rules??[];
+ assert.ok(liquidRules.some(rule=>rule.liquid_type==="water"&&rule.can_contain_liquid===true),"crop blocks must support waterlogging");
+ assert.match(runtime,/function isFreshWaterBlock\(block\)/);
+ assert.match(runtime,/function isFreshWaterloggedCrop\(block\)/);
+ assert.match(runtime,/block\.isWaterlogged!==true/);
+ assert.match(runtime,/const hasWater=profile\.requiresWater&&cropType==="rice"\?isFreshWaterloggedCrop\(block\):nearby\.hasWater/);
+ assert.match(runtime,/const hasRiceWater=isRice&&isFreshWaterBlock\(top\)&&top\.above\(\)\?\.isAir===true/);
+ assert.match(runtime,/if\(isRice\)top\.setWaterlogged\(true\)/);
+ assert.match(runtime,/top\.setType\(isRice\?plantingWaterBlockId:"minecraft:air"\)/);
+});
