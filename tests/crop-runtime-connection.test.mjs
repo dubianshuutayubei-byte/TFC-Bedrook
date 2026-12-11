@@ -307,7 +307,7 @@ test("crop harvest aborts before mutation when any saved crop metadata cannot be
 });
 
 test("TFC crop seasonal rules are connected to planting, growth, and harvest runtime paths",()=>{
- assert.match(runtime,/import \\{ evaluateCropSeason, getCropSeasonFromMonthIndex(?:, isWildCropMatureInMonthIndex)? \\} from "\\.\\/core\\/crop-season-cycle-service\\.mjs"/);
+ assert.ok(runtime.includes('import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs"') || runtime.includes('import { evaluateCropSeason, getCropSeasonFromMonthIndex } from "./core/crop-season-cycle-service.mjs"'));
  assert.match(runtime,/const season=getCropSeasonFromMonthIndex\(getTfcCalendarDate\(world\.getDay\(\)\)\.monthIndex\);const seasonEvaluation=evaluateCropSeason\(seedProfile,season\);if\(!seasonEvaluation\.canPlant\)/);
  assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
  assert.match(runtime,/const canHarvest=canHarvestCrop\(profile,age\)&&seasonEvaluation\.canHarvest/);
