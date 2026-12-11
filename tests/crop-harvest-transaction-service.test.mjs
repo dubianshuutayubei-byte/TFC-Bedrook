@@ -37,6 +37,15 @@ test("recovery advances safely after crop reset and does not replay completed tr
   assert.deepEqual(getCropHarvestRecoveryAction(journal), { action: "none", reason: "already_completed" });
 });
 
+test("journal validation rejects altered output plans and coerced timestamps", () => {
+  const journal = createCropHarvestJournal(input);
+  assert.equal(validateCropHarvestJournal({ ...journal, outputs: [{ id: "tfc:wheat", amount: 99 }, { id: "tfc:wheat_seeds", amount: 1 }] }), false);
+  assert.equal(validateCropHarvestJournal({ ...journal, outputs: [{ id: "tfc:wheat", amount: 3, injected: true }, { id: "tfc:wheat_seeds", amount: 1 }] }), false);
+  assert.equal(validateCropHarvestJournal({ ...journal, createdAt: "100" }), false);
+  assert.equal(validateCropHarvestJournal({ ...journal, updatedAt: "100" }), false);
+  assert.equal(validateCropHarvestJournal({ ...journal, updatedAt: 99 }), false);
+});
+
 test("recovery flags preserve the journal and reject malformed state", () => {
   const journal = createCropHarvestJournal(input);
   const flagged = markCropHarvestJournalForRecovery(journal);
