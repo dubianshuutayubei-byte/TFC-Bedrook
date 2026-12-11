@@ -325,3 +325,14 @@ test("seasonal dormancy pauses crop growth, nutrient uptake, and expiry potentia
  assert.match(section,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(section,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
 });
+
+test("harvest rechecks the live TFC season after the asynchronous status form closes",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ const form=section.indexOf("await form.show(player)");
+ const currentSeason=section.indexOf("const currentSeason=getCropSeasonFromMonthIndex(currentCalendar.monthIndex)",form);
+ const guard=section.indexOf("!currentSeasonEvaluation.canHarvest",form);
+ const reset=section.indexOf("prepareCropHarvestReset(block,",form);
+ assert.ok(form>=0&&currentSeason>form&&guard>currentSeason&&reset>guard);
+});
