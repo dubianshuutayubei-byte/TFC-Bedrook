@@ -1706,7 +1706,10 @@ async function cropInteractUnlocked(player,clicked){
  try{soilBlock=block.below();if(!soilBlock||!recoverPendingCropJournalAboveSoil(soilBlock)){player.sendMessage("§e作物データの復旧中です。収穫を中止しました。");return;}}catch{player.sendMessage("§e作物データを確認できないため、収穫を中止しました。");return;}
  if(readWorldState(posKey(block,"crop_expired"),false)===true){player.sendMessage("§e収穫前に作物が枯死しました。");return;}
  const currentAge=Number(block.permutation.getState("tfc:age")??0);
- if(!canHarvestCrop(profile,currentAge)){player.sendMessage("§e収穫前に作物の状態が変化しました。");return;}
+ const currentCalendar=getTfcCalendarDate(((world.getDay()%96)+96)%96);
+ const currentSeason=getCropSeasonFromMonthIndex(currentCalendar.monthIndex);
+ const currentSeasonEvaluation=evaluateCropSeason(profile,currentSeason);
+ if(!canHarvestCrop(profile,currentAge)||!currentSeasonEvaluation.canHarvest){player.sendMessage("§e収穫前に作物の状態または季節が変化しました。");return;}
  const currentQuality=Math.max(0,Math.min(1,Number(readWorldState(posKey(block,"crop_quality"),1))||0));
  if(profile.pickable){
   const yieldCount=calculateCropYield(1,currentQuality);
