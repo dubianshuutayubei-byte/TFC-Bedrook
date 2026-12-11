@@ -81,6 +81,11 @@ export function getCropSeasonFromMonthIndex(monthIndex) {
   return TFC_MONTH_TO_CROP_SEASON[monthIndex];
 }
 
+/** TFC wild crops are mature only from June through October (month indices 5-9). */
+export function isWildCropMatureInMonthIndex(monthIndex) {
+  return Number.isInteger(monthIndex) && monthIndex >= 5 && monthIndex <= 9;
+}
+
 export function getSeasonOrder() {
   return [...SEASONS];
 }
