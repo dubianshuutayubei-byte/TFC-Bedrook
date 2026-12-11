@@ -985,11 +985,11 @@ test("crop planting validates measured space, fresh water and trellis support be
  const end=runtime.indexOf("\nfunction currentTemperatureC",start);
  const section=runtime.slice(start,end);
  const requirements=section.indexOf("evaluateCropNearbyRequirements(block,seedProfile.requiresWater,seedProfile.supportRequired)");
- const validation=section.indexOf("evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:nearby.hasWater,hasSupport:nearby.hasSupport})");
+ const validation=section.indexOf("evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:isRice?hasRiceWater:nearby.hasWater,hasSupport:nearby.hasSupport})");
  const consume=section.indexOf("if(take(player,seedProfile.seed,1))");
  assert.ok(start>=0&&end>start);
  assert.ok(requirements>=0&&validation>requirements&&consume>validation,"all measured planting requirements must be checked before seed consumption");
- assert.match(section,/const availableSpace=top\?\.isAir\?\(seedProfile\.twoBlock\?\(top\.above\(\)\?\.isAir\?2:1\):1\):0/);
+ assert.match(section,/const availableSpace=isRice\?\(hasRiceWater\?1:0\):top\?\.isAir\?\(seedProfile\.twoBlock\?\(top\.above\(\)\?\.isAir\?2:1\):1\):0/);
  assert.match(section,/if\(!planting\.suitable\)\{[\s\S]*?return;\}if\(take\(player,seedProfile\.seed,1\)\)/);
 });
 
