@@ -77,7 +77,16 @@
         ],
         "looping": true
       },
-      "minecraft:display_name": "tile.tfc:crop.name"
+      "minecraft:display_name": "tile.tfc:crop.name",
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "can_contain_liquid": true,
+            "on_liquid_touches": "blocking"
+          }
+        ]
+      }
     }
   }
 }
