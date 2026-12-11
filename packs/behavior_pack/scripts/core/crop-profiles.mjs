@@ -545,6 +545,9 @@ export const CROP_PROFILES = Object.freeze({
 for (const profile of Object.values(CROP_PROFILES)) {
   if (profile.nutrientDemand && typeof profile.nutrientDemand === "object") Object.freeze(profile.nutrientDemand);
   if (profile.nutrientEffects && typeof profile.nutrientEffects === "object") Object.freeze(profile.nutrientEffects);
+  for (const field of ["plantingSeasons", "growingSeasons", "harvestSeasons"]) {
+    if (Array.isArray(profile[field])) Object.freeze(profile[field]);
+  }
   Object.freeze(profile);
 }
 
@@ -606,6 +609,9 @@ export function validateCropProfiles(profiles = CROP_PROFILES) {
     if (profile.spreading !== true && profile.fruitBlock !== undefined) fail("unexpected_fruitBlock");
     if (profile.spreading === true && profile.category !== "spreading_vegetable") fail("spreading_category_mismatch");
     if (profile.pickable === true && profile.category !== "pickable_vegetable") fail("pickable_category_mismatch");
+    if (profile.supportRequired === true && profile.twoBlock !== true) fail("support_requires_twoBlock");
+    if (profile.pickable === true && profile.twoBlock === true) fail("pickable_cannot_be_twoBlock");
+    if (profile.spreading === true && profile.pickable === true) fail("spreading_cannot_be_pickable");
   }
   return errors;
 }
