@@ -296,6 +296,13 @@ export function accumulateCropYieldQuality(previousQuality, previousWeight, nutr
   return { quality: totalQuality / totalWeight, weight: totalWeight };
 }
 
+/** TFC pickable crops yield floor(lerp(yield, 1, 5) + random(0, 1)). */
+export function calculatePickableCropYield(nutrientYield, randomValue = Math.random()) {
+  const quality = clamp(finiteOr(nutrientYield, 1), 0, 1);
+  const randomBonus = clamp(Math.floor(finiteOr(randomValue, 0) * 2), 0, 1);
+  return Math.floor(1 + 4 * quality + randomBonus);
+}
+
 /** TFC's crop yield factor interpolates from 20% to 100% based on accumulated nutrient satisfaction. */
 export function calculateCropYield(baseYield, nutrientFactor) {
   const base = Math.max(1, Math.floor(finiteOr(baseYield, 1)));
