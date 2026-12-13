@@ -157,3 +157,10 @@ test("milk production journal makes interrupted delivery at-most-once and recove
 test("milk bottle refund failures are surfaced instead of silently ignored",()=>{
  assert.match(runtime,/milk bottle refund failed/);
 });
+
+
+test("nest-box runtime consumes a fertilized egg only after its hatchling is safely initialized",()=>{
+ assert.match(runtime,/takeHatchedNestBoxEgg\(state,egg\.id\)/);
+ assert.match(runtime,/if\(!consumed\.egg\)throw new Error\("hatched egg could not be committed from nest state"\)/);
+ assert.match(runtime,/import \{ addNestBoxEgg, advanceNestBoxIncubation, takeNestBoxEgg, takeHatchedNestBoxEgg \} from "\.\/core\/nest-box-service\.mjs"/);
+});
