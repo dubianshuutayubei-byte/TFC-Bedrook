@@ -93,7 +93,7 @@ test("soil runtime resets malformed persisted clocks without simulating from wor
  assert.match(runtime,/const validSoilClock=rawSoilClock==null\|\|\(typeof rawSoilClock==="number"&&Number\.isFinite\(rawSoilClock\)&&rawSoilClock>=0\)/);
  assert.match(runtime,/if\(!validSoilClock\)soil\.lastUpdateGameTick=null/);
  const start=runtime.indexOf("function soilTick(block)");
- assert.ok(runtime.indexOf("if(soil.lastUpdateGameTick===null)",start)<runtime.indexOf("for(const offset of SOIL_WATER_SCAN_OFFSETS)",start));
+ assert.ok(runtime.indexOf("if(soil.lastUpdateGameTick===null)",start)<runtime.indexOf("const nearbyWater=hasTfcHydratingWaterSource(block)",start));
 });
 
 test("crop growth, soil water use and nutrient effects are scaled by elapsed in-game hours",()=>{
@@ -672,11 +672,16 @@ test("crop nutrient demand totals are precomputed once instead of reduced on eve
 });
 
 
-test("agriculture neighborhood scans reuse fixed offset tables without changing scan ranges",()=>{
- assert.match(runtime,/const SOIL_WATER_SCAN_OFFSETS=Object\.freeze\(Array\.from\(\{length:25\}/);
+test("agriculture neighborhood scans reuse fixed offset tables and TFC water-source range",()=>{
+ assert.match(runtime,/const SOIL_WATER_SCAN_OFFSETS=TFC_FARMLAND_WATER_SCAN_OFFSETS/);
  assert.match(runtime,/const CROP_WATER_SCAN_OFFSETS=Object\.freeze\(/);
  assert.match(runtime,/const CROP_SUPPORT_SCAN_OFFSETS=Object\.freeze\(/);
- assert.match(runtime,/for\(const offset of SOIL_WATER_SCAN_OFFSETS\)/);
+ const waterStart=runtime.indexOf("function hasTfcHydratingWaterSource(block){");
+ const waterEnd=runtime.indexOf("function effectiveFarmlandHydration",waterStart);
+ const waterSection=runtime.slice(waterStart,waterEnd);
+ assert.ok(waterStart>=0&&waterEnd>waterStart);
+ assert.match(waterSection,/for\(const offset of SOIL_WATER_SCAN_OFFSETS\)/);
+ assert.match(waterSection,/isFreshWaterBlock\(nearby\)/);
  assert.match(runtime,/for\(const offset of CROP_WATER_SCAN_OFFSETS\)/);
  assert.match(runtime,/const isSupportOffset=offset\.y>=0&&\(offset\.y<=1\)/);
  assert.doesNotMatch(runtime,/for\(const dy of \[0,-1,1\]\)/);
