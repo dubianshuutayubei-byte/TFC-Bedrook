@@ -64,7 +64,7 @@ test("all 63 official fauna profiles resolve to a registered runtime animal prof
  const start=runtime.indexOf("const ANIMAL_PROFILES={");
  const end=runtime.indexOf("\n};",start);
  assert.ok(start>=0&&end>start,"ANIMAL_PROFILES table must exist");
- const keys=[...runtime.slice(start,end).matchAll(/^\\s*\"([^\"]+)\":\\{/gm)].map(match=>match[1]);
+ const keys=[...runtime.slice(start,end).matchAll(/^[ ]*\"([^\"]+)\":\\{/gm)].map(match=>match[1]);
  const normalize=key=>key.replace(/^(?:tfc|minecraft):/,"").replace(/^tropicalfish$/,"tropical_fish");
  const runtimeSpecies=new Set(keys.map(normalize));
  const missing=db.species.map(profile=>profile.id).filter(id=>!runtimeSpecies.has(id));
@@ -75,7 +75,7 @@ test("every custom entity used by an official fauna runtime profile has entity a
  const start=runtime.indexOf("const ANIMAL_PROFILES={");
  const end=runtime.indexOf("\n};",start);
  const officialIds=new Set(db.species.map(profile=>profile.id));
- const customIds=[...runtime.slice(start,end).matchAll(/^\\s*\"tfc:([^\"]+)\":\\{/gm)].map(match=>match[1]).filter(id=>officialIds.has(id));
+ const customIds=[...runtime.slice(start,end).matchAll(/^[ ]*\"tfc:([^\"]+)\":\\{/gm)].map(match=>match[1]).filter(id=>officialIds.has(id));
  const missingEntities=customIds.filter(id=>!existsSync(join(root,"packs/behavior_pack/entities",id+".json")));
  const missingSpawnRules=customIds.filter(id=>!existsSync(join(root,"packs/behavior_pack/spawn_rules",id+".json")));
  assert.deepEqual(missingEntities,[],"custom fauna entity files missing: "+missingEntities.join(", "));
