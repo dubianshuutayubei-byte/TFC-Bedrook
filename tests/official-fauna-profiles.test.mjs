@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const db=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-fauna-profiles.json"),"utf8"));
 const roster=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/fauna-roster.json"),"utf8"));
+const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 test("legacy official fauna climate database remains a 63-species subset of the 78-species target",()=>{
  assert.equal(db.species.length,63);
  assert.ok(db.species.every(x=>roster.species.some(y=>y.id===x.id)));
@@ -56,4 +57,27 @@ test("official terrestrial placement does not silently accept a water spawn poin
  const result=evaluateFaunaSpawn(deer,{inWater:true,onGround:false,temperatureC:5,rainfall:250,forestType:"edge"},()=>0);
  assert.equal(result.suitable,false);
  assert.ok(result.failures.includes("not_on_ground"));
+});
+
+
+test("all 63 official fauna profiles resolve to a registered runtime animal profile",()=>{
+ const start=runtime.indexOf("const ANIMAL_PROFILES={");
+ const end=runtime.indexOf("\n};",start);
+ assert.ok(start>=0&&end>start,"ANIMAL_PROFILES table must exist");
+ const keys=[...runtime.slice(start,end).matchAll(/^\\s*\"([^\"]+)\":\\{/gm)].map(match=>match[1]);
+ const normalize=key=>key.replace(/^(?:tfc|minecraft):/,"").replace(/^tropicalfish$/,"tropical_fish");
+ const runtimeSpecies=new Set(keys.map(normalize));
+ const missing=db.species.map(profile=>profile.id).filter(id=>!runtimeSpecies.has(id));
+ assert.deepEqual(missing,[],"official fauna missing runtime profiles: "+missing.join(", "));
+});
+
+test("every custom entity used by an official fauna runtime profile has entity and natural-spawn definitions",()=>{
+ const start=runtime.indexOf("const ANIMAL_PROFILES={");
+ const end=runtime.indexOf("\n};",start);
+ const officialIds=new Set(db.species.map(profile=>profile.id));
+ const customIds=[...runtime.slice(start,end).matchAll(/^\\s*\"tfc:([^\"]+)\":\\{/gm)].map(match=>match[1]).filter(id=>officialIds.has(id));
+ const missingEntities=customIds.filter(id=>!existsSync(join(root,"packs/behavior_pack/entities",id+".json")));
+ const missingSpawnRules=customIds.filter(id=>!existsSync(join(root,"packs/behavior_pack/spawn_rules",id+".json")));
+ assert.deepEqual(missingEntities,[],"custom fauna entity files missing: "+missingEntities.join(", "));
+ assert.deepEqual(missingSpawnRules,[],"custom fauna spawn rules missing: "+missingSpawnRules.join(", "));
 });
