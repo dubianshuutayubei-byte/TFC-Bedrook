@@ -1028,6 +1028,8 @@ test("async harvest revalidates the live crop season after the player confirms",
 
 test("crop growth, spreading, and status use TFC effective farmland hydration",()=>{
  assert.match(runtime,/function effectiveFarmlandHydration\(block,soil\)/);
+ assert.match(runtime,/function effectiveCropHydration\(cropBlock,soilBlock,soil\)/);
+ assert.match(runtime,/if\(cropBlock\?\.typeId==="tfc:crop"&&isFreshWaterloggedCrop\(cropBlock\)\)return 100/);
  assert.match(runtime,/return calculateFarmlandHydration\(soil\.hydration,hasWater\)/);
  assert.match(runtime,/const cropSoil=\{\.\.\.candidateSoil,hydration:effectiveFarmlandHydration\(below,candidateSoil\)\}/);
  assert.match(runtime,/const cropHydration=effectiveFarmlandHydration\(soilBlock,soil\)/);
