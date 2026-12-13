@@ -1033,7 +1033,8 @@ test("crop growth, spreading, and status use TFC effective farmland hydration",(
  assert.match(runtime,/function effectiveFarmlandHydration\(block,soil\)/);
  assert.match(runtime,/function effectiveCropHydration\(cropBlock,soilBlock,soil\)/);
  assert.match(runtime,/if\(cropBlock\?\.typeId==="tfc:crop"&&isFreshWaterloggedCrop\(cropBlock\)\)return 100/);
- assert.match(runtime,/return calculateFarmlandHydration\(soil\.hydration,hasWater\)/);
+ assert.match(runtime,/const substrateBlockId=block\.below\(\)\?\.typeId/);
+  assert.match(runtime,/return calculateFarmlandHydration\(soil\.hydration,hasWater,getSoilHydrationMultiplier\(substrateBlockId\)\)/);
  assert.match(runtime,/const cropSoil=\{\.\.\.candidateSoil,hydration:effectiveFarmlandHydration\(below,candidateSoil\)\}/);
  assert.match(runtime,/const cropHydration=effectiveFarmlandHydration\(soilBlock,soil\)/);
  assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},\{\.\.\.soil,hydration:cropHydration\}\)/);
