@@ -112,7 +112,7 @@ test("crop breaking returns seed at every living stage and quality-scales mature
  const section=runtime.slice(start,end);
  assert.ok(section.includes("if(canHarvestCrop(profile,harvestAge))"));
  assert.ok(section.includes('calculateStandardCropYield(Number.isFinite(quality)?quality:1)'));
- assert.ok(section.includes("spawnBreakDrop(player,profile.harvest,amount,event.block.location)"));
+ assert.ok(section.includes("spawnBreakDrop(player,harvestItem,amount,event.block.location)"));
  assert.ok(section.includes("spawnBreakDrop(player,profile.seed,1,event.block.location)"));
  assert.match(section,/if\(canHarvestCrop\(profile,harvestAge\)\)\{[\s\S]*?spawnBreakDrop\(player,profile\.harvest,amount,event\.block\.location\)[\s\S]*?spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
 });
@@ -227,7 +227,7 @@ test("crop harvest reports success only after output delivery is complete",()=>{
  const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
  const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
  const section=runtime.slice(start,end);
- const pickable=section.indexOf("const delivery= giveCropOutputs(player,[[profile.harvest,yieldCount]])");
+ const pickable=section.indexOf("const delivery= giveCropOutputs(player,[[harvestItem,yieldCount]])");
  const pickableSuccess=section.indexOf("実を収穫しました。株は残り、再び成長します。");
  const normal=section.indexOf("const delivery=giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])");
  const normalSuccess=section.indexOf("収穫しました。収穫量補正:");
