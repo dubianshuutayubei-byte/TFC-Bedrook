@@ -21,6 +21,8 @@ test("soil state is normalized and includes neutral default regional rainfall va
   const soil=createSoilState({hydration:200});
   assert.equal(soil.hydration,100);
   assert.equal(soil.fertilityClass,"entisol");
+  assert.equal(soil.waterSourcePresent,null);
+  assert.equal(createSoilState({waterSourcePresent:true}).waterSourcePresent,true);
   assert.equal(soil.rainfallVariance,0);
   assert.equal(createSoilState({rainfallVariance:0.65}).rainfallVariance,0.65);
   assert.equal(createSoilState({rainfallVariance:4}).rainfallVariance,1);
