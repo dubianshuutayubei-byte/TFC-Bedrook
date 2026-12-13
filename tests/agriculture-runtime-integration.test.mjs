@@ -269,7 +269,7 @@ test("crop harvest revalidates expiry and uses current quality after the async f
  assert.ok(start>=0&&end>start);
  assert.ok(section.indexOf("await form.show(player)")<section.indexOf('readWorldState(posKey(block,"crop_expired"),false)===true',section.indexOf("await form.show(player)")));
  assert.match(section,/const currentQuality=Math\.max\(0,Math\.min\(1,Number\(readWorldState\(posKey\(block,"crop_quality"\),1\)\)\|\|0\)\)/);
- assert.match(section,/calculateCropYield\(cropType==="potato"\?2:3,currentQuality\)/);
+ assert.match(section,/calculateStandardCropYield\(currentQuality\)/);
 });
 
 
@@ -303,7 +303,7 @@ test("crop harvest output delivery is preflighted and rolled back before crop st
  const harvest=runtime.slice(harvestStart,harvestEnd);
  assert.ok(harvestStart>=0&&harvestEnd>harvestStart);
  assert.match(harvest,/const rollback=prepareCropHarvestReset\(block,1\)/);
- assert.match(harvest,/const delivery= giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\]\]\)/);
+ assert.match(harvest,/const delivery= giveCropOutputs\(player,\[\[harvestItem,yieldCount\]\]\)/);
  assert.match(harvest,/if\(delivery!==true\)/);
  assert.match(harvest,/delivery===false\).*rollback\(\)/s);
  assert.match(harvest,/const rollback=prepareCropHarvestReset\(block,0\)/);
@@ -539,7 +539,7 @@ test("failed crop output delivery rolls back harvest state and does not consume 
  const start=runtime.indexOf("async function cropInteractUnlocked");
  const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
  const section=runtime.slice(start,end);
- assert.ok(section.includes("const delivery= giveCropOutputs(player,[[profile.harvest,yieldCount]])"));
+ assert.ok(section.includes("const delivery= giveCropOutputs(player,[[harvestItem,yieldCount]])"));
  assert.ok(section.includes("if(delivery!==true)"));
  assert.ok(section.includes("delivery===false"));
  assert.ok(section.includes("const delivery=giveCropOutputs(player,[[profile.harvest,yieldCount],[profile.seed,1]])"));
@@ -885,11 +885,11 @@ test("crop status preview uses the same quality-scaled yield bases as actual har
  const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
  const section=runtime.slice(start,end);
  assert.ok(section.includes("const harvestBaseYield=profile.pickable?1:cropType===\"potato\"?2:3;"));
- assert.ok(section.includes("const estimatedHarvestYield=canHarvest?calculateCropYield(harvestBaseYield,quality):0;"));
+ assert.ok(section.includes("const estimatedHarvestYield=canHarvest?(profile.pickable?calculatePickableCropYield(quality,0.5):calculateStandardCropYield(quality,0.5)):0;"));
  assert.ok(section.includes('"収穫見込み: "+(canHarvest?estimatedHarvestYield+"個":"未成熟")'));
  assert.ok(section.includes('"収穫後: "+(canHarvest?harvestSeedNote:"成熟後に表示")'));
- assert.ok(section.includes('const yieldCount=calculateCropYield(1,currentQuality)'));
- assert.ok(section.includes('const yieldCount=calculateCropYield(cropType==="potato"?2:3,currentQuality)'));
+ assert.ok(section.includes('const yieldCount=calculatePickableCropYield(currentQuality)'));
+ assert.ok(section.includes('const yieldCount=calculateStandardCropYield(currentQuality)'));
 });
 test("pickable harvest preview does not promise a seed while normal harvest returns one",()=>{
  const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
