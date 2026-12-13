@@ -50,6 +50,26 @@
         "potassium": 50
       },
       "source": "鉱石を粉砕"
+    },
+    {
+      "id": "tfc:groundcover/guano",
+      "name": "グアノ",
+      "nutrients": {
+        "nitrogen": 40,
+        "phosphorus": 50,
+        "potassium": 10
+      },
+      "source": "洞窟・海岸などのグアノ堆積物"
+    },
+    {
+      "id": "tfc:food/shellfish",
+      "name": "貝類",
+      "nutrients": {
+        "nitrogen": 0,
+        "phosphorus": 15,
+        "potassium": 0
+      },
+      "source": "貝類生物から採取"
     }
   ],
   "notes": [
