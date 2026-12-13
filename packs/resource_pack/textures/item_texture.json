@@ -392,7 +392,7 @@
     "tfc_groundcover_guano": {
       "textures": "textures/items/tfc_grain"
     },
-    "tfc_food_shellfish": {
+    "tfc_shellfish": {
       "textures": "textures/items/tfc_meat_raw"
     }
   }
