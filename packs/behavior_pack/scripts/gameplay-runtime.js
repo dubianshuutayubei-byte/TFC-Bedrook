@@ -1972,7 +1972,9 @@ function nestBoxTick(block){
     const restoredState=animalState(hatchling)??createAnimalOffspringState({familiarity:0},egg.species,"unknown",day);
     if(!saveAnimal(hatchling,restoredState))throw new Error("existing hatchling state repair failed; hatch deferred");
    }
-   state={...state,eggs:takeNestBoxEgg(state,egg.id).state.eggs};
+   const consumed=takeHatchedNestBoxEgg(state,egg.id);
+   if(!consumed.egg)throw new Error("hatched egg could not be committed from nest state");
+   state={...state,eggs:consumed.state.eggs};
   }catch(error){console.warn("[TFC-Bedrook] nest box hatch deferred:",error);}
  }
  writeWorldState(key,state);
