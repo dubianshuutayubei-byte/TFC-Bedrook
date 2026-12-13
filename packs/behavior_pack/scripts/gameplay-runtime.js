@@ -1729,7 +1729,7 @@ async function cropInteractUnlocked(player,clicked){
  const currentQuality=Math.max(0,Math.min(1,Number(readWorldState(posKey(block,"crop_quality"),1))||0));
  if(profile.pickable){
   const yieldCount=calculatePickableCropYield(currentQuality);
-  const harvestItem=age>=3?"tfc:"+cropType:profile.harvest;
+  const harvestItem=currentAge>=3?"tfc:"+cropType:profile.harvest;
   const rollback=prepareCropHarvestReset(block,1);
   if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
   const delivery= giveCropOutputs(player,[[harvestItem,yieldCount]]);
