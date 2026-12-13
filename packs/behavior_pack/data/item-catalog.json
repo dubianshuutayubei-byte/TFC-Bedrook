@@ -130,7 +130,8 @@
       "tfc:ore/small_limonite",
       "tfc:ore/small_sphalerite",
       "tfc:ore/small_tetrahedrite",
-      "tfc:powder/salt"
+      "tfc:powder/salt",
+      "tfc:groundcover/guano"
     ],
     "stone_tools": [
       "stone_shard",
@@ -211,7 +212,8 @@
       "tfc:red_bell_pepper",
       "tfc:yellow_bell_pepper",
       "tomato",
-      "vegetable"
+      "vegetable",
+      "tfc:food/shellfish"
     ],
     "farming": [
       "crop_seed",
