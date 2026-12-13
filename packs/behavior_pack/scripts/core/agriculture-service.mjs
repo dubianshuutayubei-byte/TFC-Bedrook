@@ -24,6 +24,11 @@ export function getSoilHydrationMultiplier(substrateBlockId) {
   return SOIL_HYDRATION_MULTIPLIERS[String(substrateBlockId ?? "")] ?? 1;
 }
 
+/** TFC maps instantaneous annual rainfall (0..600 mm/year) to 0..60 hydration. */
+export function calculateTfcRainHydration(rainfallMm) {
+  return Math.floor(clamp(finiteOr(rainfallMm, 0), 0, 600) / 10);
+}
+
 export function calculateFarmlandHydration(rainHydration, hasWaterSource, soilMultiplier = 1) {
   const rain = clamp(finiteOr(rainHydration, 0), 0, 60);
   const multiplier = clamp(finiteOr(soilMultiplier, 1), 0.5, 2);
