@@ -388,6 +388,12 @@
     },
     "tfc_yellow_bell_pepper": {
       "textures": "textures/items/tfc_grain"
+    },
+    "tfc_groundcover_guano": {
+      "textures": "textures/items/tfc_grain"
+    },
+    "tfc_food_shellfish": {
+      "textures": "textures/items/tfc_meat_raw"
     }
   }
 }
