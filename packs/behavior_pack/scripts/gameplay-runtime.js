@@ -2024,8 +2024,18 @@ function tickArmadilloScuteProduction(entity,state){
   console.warn("[TFC-Bedrook] armadillo scute production deferred:",error);
  }
 }
-function animalState(entity){const profile=ANIMAL_PROFILES[entity.typeId];try{const raw=entity.getDynamicProperty("tfc:animal_state");let base={};if(raw!==undefined&&raw!==null&&raw!==""){if(typeof raw!=="string")return null;base=JSON.parse(raw);if(!base||typeof base!=="object"||Array.isArray(base))return null;}const isBaby=entity.hasComponent("minecraft:is_baby");return initializeAnimalLifeStage({...base,species:profile?.speciesId??base.species??entity.typeId.replace(":","_")},{isBaby,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}catch(error){console.warn("[TFC-Bedrook] animal state read deferred:",entity.typeId,error);return null;}}
+function animalState(entity){const profile=ANIMAL_PROFILES[entity.typeId];try{if(!recoverPendingWoolTransaction(entity))return null;const raw=entity.getDynamicProperty("tfc:animal_state");let base={};if(raw!==undefined&&raw!==null&&raw!==""){if(typeof raw!=="string")return null;base=JSON.parse(raw);if(!base||typeof base!=="object"||Array.isArray(base))return null;}const isBaby=entity.hasComponent("minecraft:is_baby");return initializeAnimalLifeStage({...base,species:profile?.speciesId??base.species??entity.typeId.replace(":","_")},{isBaby,adultAgeDays:profile?.adultAgeDays??null,maxUses:profile?.maxUses??Infinity,currentDay:currentAnimalDay()});}catch(error){console.warn("[TFC-Bedrook] animal state read deferred:",entity.typeId,error);return null;}}
 function saveAnimal(entity,state){try{entity.setDynamicProperty("tfc:animal_state",JSON.stringify(state));return true;}catch(error){console.warn("[TFC-Bedrook] animal state save:",error);return false;}}
+function recoverPendingWoolTransaction(entity){
+ let raw;
+ try{raw=entity.getDynamicProperty("tfc:wool_transaction");}catch(error){console.warn("[TFC-Bedrook] wool journal read deferred:",error);return false;}
+ if(raw===undefined||raw===null||raw==="")return true;
+ let journal;
+ try{journal=JSON.parse(String(raw));}catch(error){console.warn("[TFC-Bedrook] invalid wool journal; preserving animal state:",error);return false;}
+ if(!journal||journal.version!==1||!journal.productState)return false;
+ if(!saveAnimal(entity,journal.productState))return false;
+ try{entity.setDynamicProperty("tfc:wool_transaction","");return true;}catch(error){console.warn("[TFC-Bedrook] wool journal cleanup deferred:",error);return false;}
+}
 function recoverPendingMilkTransaction(entity){
  let raw;
  try{raw=entity.getDynamicProperty("tfc:milk_transaction");}catch(error){console.warn("[TFC-Bedrook] milk journal read deferred:",error);return false;}
@@ -2337,16 +2347,20 @@ function shearAnimal(player,entity){
  if(!canProduce(state,{requiredFamiliarity:minimumFamiliarity,cooldownDays:cooldown,currentDay,minimumAgeDays:profile.adultAgeDays??0,minimumHealth:0,maximumHunger:100,maximumThirst:100,maxUses:profile.maxUses??Infinity})){player.sendMessage("§e今は羊毛を採取できません。");return;}
  const amount=state.familiarity>99?2:1;
  const productState=recordProduct(state,currentDay,{maxUses:profile.maxUses??Infinity,oldDayDelay:1+Math.floor(Math.random()*5)});
- if(!saveAnimal(entity,productState)){player.sendMessage("§e動物データを保存できないため、羊毛の採取を延期しました。");return;}
+ // Commit an at-most-once journal before changing the tool or delivering wool.
+ try{entity.setDynamicProperty("tfc:wool_transaction",JSON.stringify({version:1,productState}));}
+ catch(error){player.sendMessage("§e採取記録を保存できないため、羊毛の採取を延期しました。");return;}
+ if(!saveAnimal(entity,productState)){try{entity.setDynamicProperty("tfc:wool_transaction","");}catch{}player.sendMessage("§e動物データを保存できないため、羊毛の採取を延期しました。");return;}
  const container=inv(player),toolSlot=player.selectedSlotIndex,toolBefore=container?.getItem(toolSlot)?.clone();
- if(!damageSelectedTool(player)){saveAnimal(entity,state);player.sendMessage("§cハサミを使用できません。採取状態を元に戻しました。");return;}
+ if(!damageSelectedTool(player)){saveAnimal(entity,state);try{entity.setDynamicProperty("tfc:wool_transaction","");}catch{}player.sendMessage("§cハサミを使用できません。採取状態を元に戻しました。");return;}
  if(!give(player,"tfc:wool",amount)){
   try{if(toolBefore)container.setItem(toolSlot,toolBefore);}catch(error){console.warn("[TFC-Bedrook] shears rollback failed:",error);}
-  if(!saveAnimal(entity,state))console.warn("[TFC-Bedrook] wool product rollback could not be persisted:",entity.id);
-  player.sendMessage("§e羊毛の受け渡しに失敗したため、採取状態を戻しました。");
+  console.warn("[TFC-Bedrook] wool delivery failed; production cooldown retained to prevent duplicate output:",entity.id);
+  player.sendMessage("§e羊毛の受け渡しに失敗しました。重複防止のため今回の産出記録は維持されます。");
   return;
  }
- 
+ try{entity.setDynamicProperty("tfc:wool_transaction","");}
+ catch(error){console.warn("[TFC-Bedrook] wool journal cleanup deferred; next interaction will safely reapply the same production state:",entity.id,error);}
  player.sendMessage("§a羊毛を"+amount+"個採取しました。");
 }
 async function animalInteract(player,entity){
