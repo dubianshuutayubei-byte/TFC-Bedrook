@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canCropGrowAtLightLevel, canHarvestCrop, createSoilState, applyRegionalClimateToSoil, evaluateCropGrowth, applyNutrientUptake, applyFertilizer, calculateFarmlandHydration, getSoilHydrationMultiplier, TFC_FARMLAND_WATER_SCAN_OFFSETS,
+  calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canCropGrowAtLightLevel, canHarvestCrop, createSoilState, applyRegionalClimateToSoil, evaluateCropGrowth, applyNutrientUptake, applyFertilizer, calculateFarmlandHydration, calculateTfcRainHydration, getSoilHydrationMultiplier, TFC_FARMLAND_WATER_SCAN_OFFSETS,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
   advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions, resolveTwoBlockCropBreak
@@ -28,6 +28,15 @@ test("soil state is normalized and includes neutral default regional rainfall va
   assert.equal(createSoilState({rainfallVariance:4}).rainfallVariance,1);
   assert.equal(createSoilState({rainfallVariance:-4}).rainfallVariance,-1);
 });
+test("TFC rainfall hydration maps 0..600 mm/year to 0..60 points",()=>{
+ assert.equal(calculateTfcRainHydration(0),0);
+ assert.equal(calculateTfcRainHydration(100),10);
+ assert.equal(calculateTfcRainHydration(300),30);
+ assert.equal(calculateTfcRainHydration(600),60);
+ assert.equal(calculateTfcRainHydration(900),60);
+ assert.equal(calculateTfcRainHydration(-50),0);
+});
+
 test("farmland hydration matches TFC rainfall plus nearby-water contribution",()=>{
  assert.equal(calculateFarmlandHydration(0,false),0);
  assert.equal(calculateFarmlandHydration(60,false),60);
