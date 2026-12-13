@@ -6,7 +6,7 @@ import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, calculateFarmlandHydration, TFC_FARMLAND_WATER_SCAN_OFFSETS, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
+import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, calculateFarmlandHydration, getSoilHydrationMultiplier, TFC_FARMLAND_WATER_SCAN_OFFSETS, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
@@ -1459,7 +1459,8 @@ function hasTfcHydratingWaterSource(block){
  }
  function effectiveFarmlandHydration(block,soil){
   const hasWater=soil.waterSourcePresent===null?hasTfcHydratingWaterSource(block):soil.waterSourcePresent;
-  return calculateFarmlandHydration(soil.hydration,hasWater);
+  const substrateBlockId=block.below()?.typeId;
+  return calculateFarmlandHydration(soil.hydration,hasWater,getSoilHydrationMultiplier(substrateBlockId));
  }
  function effectiveCropHydration(cropBlock,soilBlock,soil){
   if(cropBlock?.typeId==="tfc:crop"&&isFreshWaterloggedCrop(cropBlock))return 100;
