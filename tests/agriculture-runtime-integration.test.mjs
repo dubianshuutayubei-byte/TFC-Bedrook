@@ -931,17 +931,18 @@ test("crop tick persists soil nutrient depletion and crop uptake in one recovera
 });
 
 
-test("soil runtime converts world time to elapsed hours and applies weather plus nearby-water moisture",()=>{
+test("soil runtime converts world time and caches the TFC farmland water-source range",()=>{
  const start=runtime.indexOf("function soilTick(block){");
- const end=runtime.indexOf("function evaluateCropNearbyRequirements",start);
+ const end=runtime.indexOf("function isFreshWaterBlock",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(section,/world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
  assert.match(section,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
  assert.match(section,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
- assert.match(section,/advanceSoilHydration\(soil,elapsedHours/);
- assert.match(section,/evaporationPerHour:nearbyWater\?0\.02:0\.15/);
- assert.match(section,/if\(nearbyWater\)next\.hydration=Math\.min\(100,next\.hydration\+0\.5\*elapsedHours\)/);
+ assert.match(section,/const nearbyWater=hasTfcHydratingWaterSource\(block\)/);
+ assert.match(section,/advanceSoilHydration\(soil,elapsedHours,\{rainfallMm,evaporationPerHour:0\.15,shadeFactor:0\.7\}\)/);
+ assert.match(section,/next\.waterSourcePresent=nearbyWater/);
+ assert.doesNotMatch(section,/nearbyWater\?0\.02:0\.15|next\.hydration\+0\.5\*elapsedHours/);
  assert.match(section,/next\.lastUpdateGameTick=nowGameTick/);
  assert.match(section,/if\(!writeWorldState\(soilKey\(block\),next\)\)/);
 });
@@ -1018,4 +1019,14 @@ test("async harvest revalidates the live crop season after the player confirms",
  const guard=section.indexOf("!currentSeasonEvaluation.canHarvest",form);
  const output=section.indexOf("giveCropOutputs(player,",form);
  assert.ok(form>=0&&liveCalendar>form&&guard>liveCalendar&&output>guard);
+});
+
+test("crop growth, spreading, and status use TFC effective farmland hydration",()=>{
+ assert.match(runtime,/function effectiveFarmlandHydration\(block,soil\)/);
+ assert.match(runtime,/return calculateFarmlandHydration\(soil\.hydration,hasWater\)/);
+ assert.match(runtime,/const cropSoil=\{\.\.\.candidateSoil,hydration:effectiveFarmlandHydration\(below,candidateSoil\)\}/);
+ assert.match(runtime,/const cropHydration=effectiveFarmlandHydration\(soilBlock,soil\)/);
+ assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},\{\.\.\.soil,hydration:cropHydration\}\)/);
+ assert.match(runtime,/if\(cropHydration<profile\.minHydration\|\|cropHydration>profile\.maxHydration\)/);
+ assert.match(runtime,/soil\.waterSourcePresent===null\?hasTfcHydratingWaterSource\(block\):soil\.waterSourcePresent/);
 });
