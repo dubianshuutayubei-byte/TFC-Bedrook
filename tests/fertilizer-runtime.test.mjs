@@ -113,7 +113,7 @@ test("guano and shellfish fertilizer values match official TFC 1.21.x",()=>{
  const shellfish=data.fertilizers.find(x=>x.id==="tfc:shellfish");
  assert.deepEqual(shellfish.nutrients,{nitrogen:0,phosphorus:15,potassium:0});
  assert.match(runtime,/"tfc:groundcover\/guano":\{name:"グアノ",nutrients:\{nitrogen:40,phosphorus:50,potassium:10\}\}/);
- assert.match(runtime,/"tfc:food\/shellfish":\{name:"貝類",nutrients:\{phosphorus:15\}\}/);
+ assert.match(runtime,/"tfc:shellfish":\{name:"貝類",nutrients:\{phosphorus:15\}\}/);
  const guanoItem=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items/groundcover_guano.json"),"utf8"));
  assert.equal(guanoItem["minecraft:item"].description.identifier,"tfc:groundcover/guano");
  const shellfishItem=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items/shellfish.json"),"utf8"));
