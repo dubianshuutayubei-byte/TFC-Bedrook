@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canCropGrowAtLightLevel, canHarvestCrop, createSoilState, applyRegionalClimateToSoil, evaluateCropGrowth, applyNutrientUptake, applyFertilizer, calculateFarmlandHydration, TFC_FARMLAND_WATER_SCAN_OFFSETS,
+  calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canCropGrowAtLightLevel, canHarvestCrop, createSoilState, applyRegionalClimateToSoil, evaluateCropGrowth, applyNutrientUptake, applyFertilizer, calculateFarmlandHydration, getSoilHydrationMultiplier, TFC_FARMLAND_WATER_SCAN_OFFSETS,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
   advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions, resolveTwoBlockCropBreak
@@ -36,6 +36,16 @@ test("farmland hydration matches TFC rainfall plus nearby-water contribution",()
  assert.equal(calculateFarmlandHydration(60,true,0.5),50);
  assert.equal(calculateFarmlandHydration(60,true,2),100);
  assert.equal(calculateFarmlandHydration(-10,true),40);
+});
+
+test("soil hydration multipliers follow represented TFC clay, sand and gravel tags",()=>{
+ assert.equal(getSoilHydrationMultiplier("minecraft:clay"),2);
+ assert.equal(getSoilHydrationMultiplier("minecraft:sand"),0.5);
+ assert.equal(getSoilHydrationMultiplier("minecraft:red_sand"),0.5);
+ assert.equal(getSoilHydrationMultiplier("minecraft:gravel"),0.5);
+ assert.equal(getSoilHydrationMultiplier("minecraft:dirt"),1);
+ assert.equal(getSoilHydrationMultiplier("minecraft:mud"),1);
+ assert.equal(getSoilHydrationMultiplier("unknown:block"),1);
 });
 
 test("farmland water-source offsets match TFC's cost-less-than-five search window",()=>{
