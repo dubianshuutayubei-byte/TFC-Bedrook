@@ -1,7 +1,7 @@
 import test from "node:test";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 import { ACHIEVEMENTS } from "../packs/behavior_pack/scripts/core/achievement-service.mjs";
-import { calculatePickableCropYield } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
+import { calculatePickableCropYield, calculateStandardCropYield } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -46,7 +46,7 @@ test("crop profiles use TFC Field Guide temperature and hydration ranges",()=>{
 });
 
 test("crop harvest yield is based on accumulated nutrient quality",()=>{
- assert.match(runtime,/calculateCropYield\(cropType==="potato"\?2:3,currentQuality\)/);
+ assert.match(runtime,/calculateStandardCropYield\(currentQuality\)/);
  assert.match(runtime,/accumulateCropYieldQuality\(/);
  assert.ok(runtime.includes('["crop_quality",1]'));
 });
@@ -111,7 +111,7 @@ test("crop breaking returns seed at every living stage and quality-scales mature
  const end=runtime.indexOf('\n  }\n  const seeds=',start);
  const section=runtime.slice(start,end);
  assert.ok(section.includes("if(canHarvestCrop(profile,harvestAge))"));
- assert.ok(section.includes('calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1)'));
+ assert.ok(section.includes('calculateStandardCropYield(Number.isFinite(quality)?quality:1)'));
  assert.ok(section.includes("spawnBreakDrop(player,profile.harvest,amount,event.block.location)"));
  assert.ok(section.includes("spawnBreakDrop(player,profile.seed,1,event.block.location)"));
  assert.match(section,/if\(canHarvestCrop\(profile,harvestAge\)\)\{[\s\S]*?spawnBreakDrop\(player,profile\.harvest,amount,event\.block\.location\)[\s\S]*?spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
@@ -384,4 +384,13 @@ test("bell peppers yield green fruit before maturity and their colored fruit at 
  assert.match(runtime,/const harvestItem=age>=3\?"tfc:"\+cropType:profile\.harvest/);
  assert.match(runtime,/const harvestItem=pickable&&harvestAge>=3\?"tfc:"\+cropType:profile\.harvest/);
  assert.match(runtime,/calculatePickableCropYield\(currentQuality\)/);
+});
+
+
+test("standard crop yield matches TFC's 6-to-10 loot range and nutrient multiplier",()=>{
+ assert.equal(calculateStandardCropYield(0,0),1);
+ assert.equal(calculateStandardCropYield(0,0.99),2);
+ assert.equal(calculateStandardCropYield(0.5,0),3);
+ assert.equal(calculateStandardCropYield(1,0),6);
+ assert.equal(calculateStandardCropYield(1,0.99),10);
 });
