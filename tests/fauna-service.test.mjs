@@ -2,11 +2,11 @@ import { OFFICIAL_FAUNA_PROFILES, OFFICIAL_FAUNA_HABITAT_EXTENSIONS, OFFICIAL_LI
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
-import test from"node:test";import assert from"node:assert/strict";import{createAnimalState,createAnimalOffspringState,initializeAnimalLifeStage,canFeedAnimal,advanceAnimalFamiliarityDecay,syncAnimalHealth,advanceAnimalNeeds,feedAnimal,waterAnimal,canBreed,beginPregnancy,advancePregnancy,evaluateHabitat,evaluateFaunaSpawn,canProduce,recordProduct,canLayEgg,recordEggLaid,getOffspringCount} from"../packs/behavior_pack/scripts/core/fauna-service.mjs";
+import test from"node:test";import assert from"node:assert/strict";import{createAnimalState,createAnimalOffspringState,initializeAnimalLifeStage,canFeedAnimal,advanceAnimalFamiliarityDecay,syncAnimalHealth,advanceAnimalNeeds,feedAnimal,waterAnimal,canBreed,beginPregnancy,advancePregnancy,evaluateHabitat,evaluateFaunaSpawn,canProduce,recordProduct,canLayEgg,recordEggLaid,getOffspringCount,recordBreedingUse} from"../packs/behavior_pack/scripts/core/fauna-service.mjs";
 test("needs and age advance",()=>{const a=advanceAnimalNeeds(createAnimalState({species:"deer"}),2);assert.equal(a.ageDays,2);assert.equal(a.hunger,16);assert.equal(a.thirst,24);});
 test("matured juvenile remains juvenile while Bedrock still reports the baby component",()=>{const baby=initializeAnimalLifeStage({species:"chicken",ageDays:10,lifeStage:"juvenile"},{isBaby:true,adultAgeDays:10});assert.equal(baby.lifeStage,"juvenile");const grown=initializeAnimalLifeStage({species:"chicken",ageDays:10,lifeStage:"juvenile"},{isBaby:false,adultAgeDays:10});assert.equal(grown.lifeStage,"adult");});
 test("feeding and watering reduce needs",()=>{const a=feedAnimal({hunger:80,thirst:50},10);assert.equal(a.hunger,45);assert.equal(waterAnimal(a,20).thirst,25);});
-test("breeding requires opposite-sex adults, familiarity, recent feeding and calendar cooldown",()=>{const p={adultAgeDays:10,requiredFamiliarity:30,breedingCooldownDays:1,currentDay:10,currentTime:10.5};const a={species:"deer",sex:"male",ageDays:20,lifeStage:"adult",familiarity:30,lastFedDay:10,lastFedAt:10.25,lastBreedAt:9};const b={...a,sex:"female"};assert.equal(canBreed(a,b,p),true);assert.equal(canBreed({...a,lastFedAt:9.4},b,p),false);assert.equal(canBreed({...a,lastBreedAt:10},b,p),false);assert.equal(canBreed({...a,fertilized:true},b,p),false);const started=beginPregnancy(b,a,p);assert.equal(started.started,true);assert.equal(started.animal.fertilized,true);assert.equal(started.animal.lastBreedAt,10.5);assert.equal(started.animal.lastFedDay,10);assert.equal(started.animal.lastFedAt,10.25);});
+test("breeding requires opposite-sex adults, familiarity, recent feeding and calendar cooldown",()=>{const p={adultAgeDays:10,requiredFamiliarity:30,breedingCooldownDays:1,currentDay:10,currentTime:10.5};const a={species:"deer",sex:"male",ageDays:20,lifeStage:"adult",familiarity:30,lastFedDay:10,lastFedAt:10.25,lastBreedAt:9};const b={...a,sex:"female"};assert.equal(canBreed(a,b,p),true);assert.equal(canBreed({...a,lastFedAt:9.4},b,p),false);assert.equal(canBreed({...a,lastBreedAt:10},b,p),false);assert.equal(canBreed({...a,fertilized:true},b,p),false);const started=beginPregnancy(b,a,p);assert.equal(started.started,true);assert.equal(started.animal.fertilized,true);assert.equal(started.animal.lastBreedAt,10.5);assert.equal(started.animal.lastFedDay,9);assert.equal(started.animal.lastFedAt,9.5);});
 test("future-dated feeding records cannot satisfy the recent-feeding breeding requirement",()=>{const p={adultAgeDays:10,requiredFamiliarity:30,breedingCooldownDays:1,currentDay:10,currentTime:10.5};const a={species:"deer",sex:"male",ageDays:20,lifeStage:"adult",familiarity:30,lastFedDay:10,lastFedAt:11,lastBreedAt:9};const b={...a,sex:"female",lastFedAt:10.25};assert.equal(canBreed(a,b,p),false);});
 test("pregnancy timer signals birth readiness",()=>{assert.equal(advancePregnancy({species:"deer",pregnancyDays:4},6,10).birthReady,true);});
 test("habitat rejects unsuitable temperature",()=>{assert.deepEqual(evaluateHabitat({minTemperatureC:5},{temperatureC:0}).failures,["temperature_low"]);});
@@ -66,7 +66,8 @@ test("starting pregnancy records the mother's breeding time and blocks another p
  assert.equal(started.started,true);
  assert.equal(started.animal.pregnancyDays,0.001);
  assert.equal(started.animal.lastBreedAt,20);
- assert.equal(started.animal.lastFedDay,20);
+ assert.equal(started.animal.lastFedDay,19);
+ assert.equal(started.animal.lastFedAt,19);
  assert.equal(canBreed(father,started.animal,p),false);
 });
 test("pregnancy progress never moves backwards",()=>{
@@ -612,4 +613,14 @@ test("lifespan death remains terminal and records the old-age cause",()=>{
  assert.equal(normalized.isAlive,false);
  assert.equal(normalized.lifeStage,"dead");
  assert.equal(normalized.deathReason,"old_age");
+});
+
+
+test("fertilization marks both parents fed yesterday so they can feed again promptly",()=>{
+ const father=recordBreedingUse({species:"deer",sex:"male",uses:2,lastFedDay:10,lastFedAt:10.4},12.5,{useCost:5});
+ assert.equal(father.uses,7);
+ assert.equal(father.lastFedAt,11.5);
+ assert.equal(father.lastFedDay,11);
+ assert.equal(canFeedAnimal(father,12.5),false);
+ assert.equal(canFeedAnimal(father,12.5001),true);
 });
