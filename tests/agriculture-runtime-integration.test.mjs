@@ -980,7 +980,7 @@ test("soil runtime applies hemisphere-aware seasonal rainfall averaged across of
  assert.match(runtime,/const currentDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000/);
  assert.match(runtime,/const elapsedDays=elapsedHours\/24/);
  assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
- assert.match(runtime,/calculateTfcAverageSeasonalRainfallFactor, isTfcNorthernHemisphere/);
+ assert.match(runtime,/calculateTfcAverageSeasonalRainfallFactor, calculateTfcSeasonalRainfallFactor, isTfcNorthernHemisphere/);
 });
 
 
@@ -1042,7 +1042,7 @@ test("crop growth, spreading, and status use TFC effective farmland hydration",(
  assert.match(runtime,/function effectiveCropHydration\(cropBlock,soilBlock,soil\)/);
  assert.match(runtime,/if\(cropBlock\?\.typeId==="tfc:crop"&&isFreshWaterloggedCrop\(cropBlock\)\)return 100/);
  assert.match(runtime,/const substrateBlockId=block\.below\(\)\?\.typeId/);
-  assert.match(runtime,/return calculateFarmlandHydration\(soil\.hydration,hasWater,getSoilHydrationMultiplier\(substrateBlockId\)\)/);
+  assert.match(runtime,/return calculateFarmlandHydration\(rainHydration,hasWater,getSoilHydrationMultiplier\(substrateBlockId\)\)/);
  assert.match(runtime,/const cropSoil=\{\.\.\.candidateSoil,hydration:effectiveFarmlandHydration\(below,candidateSoil\)\}/);
  assert.match(runtime,/const cropHydration=effectiveFarmlandHydration\(soilBlock,soil\)/);
  assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},\{\.\.\.soil,hydration:cropHydration\}\)/);
