@@ -9,7 +9,7 @@ export const DEFAULT_COMPOSTER_READY_TICKS = 240000;
 const GREEN_LOW = new Set(["tfc:alfalfa"]);
 const GREEN_MEDIUM = new Set(["tfc:grain", "tfc:maize", "tfc:barley", "tfc:oat", "tfc:rye", "tfc:rice"]);
 const GREEN_HIGH = new Set([
-  "tfc:vegetable", "tfc:fruit", "tfc:beet", "tfc:cabbage", "tfc:carrot",
+  "tfc:vegetable", "tfc:fruit", "tfc:food/banana", "tfc:food/blackberry", "tfc:food/blueberry", "tfc:food/bunchberry", "tfc:food/cherry", "tfc:food/cloudberry", "tfc:food/cranberry", "tfc:food/elderberry", "tfc:food/gooseberry", "tfc:food/green_apple", "tfc:food/lemon", "tfc:food/olive", "tfc:food/orange", "tfc:food/peach", "tfc:food/plum", "tfc:food/raspberry", "tfc:food/red_apple", "tfc:food/snowberry", "tfc:food/strawberry", "tfc:food/wintergreen_berry", "tfc:beet", "tfc:cabbage", "tfc:carrot",
   "tfc:garlic", "tfc:onion", "tfc:squash", "tfc:potato", "tfc:lentils",
   "tfc:soybean", "tfc:peanuts", "tfc:cassava", "tfc:green_beans", "tfc:pumpkin",
   "tfc:melon", "tfc:tomato", "tfc:green_bell_pepper", "tfc:red_bell_pepper", "tfc:yellow_bell_pepper", "tfc:radish", "tfc:sugarcane"
