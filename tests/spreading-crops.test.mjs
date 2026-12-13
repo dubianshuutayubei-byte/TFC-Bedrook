@@ -48,6 +48,6 @@ test("fruit and crop break drops fall back to inventory when world item spawning
  assert.match(helper,/player\.dimension\.spawnItem\(new ItemStack\(id,amount\),location\)/);
  assert.match(helper,/const delivered=give\(player,id,amount\)/);
  assert.match(helper,/if\(!delivered\)console\.warn/);
- assert.match(runtime,/spawnBreakDrop\(player,profile\.harvest,amount,event\.block\.location\)/);
+ assert.match(runtime,/spawnBreakDrop\(player,harvestItem,amount,event\.block\.location\)/);
  assert.match(runtime,/spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
 });
