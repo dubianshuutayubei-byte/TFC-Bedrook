@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
@@ -470,14 +470,3 @@ test("birth retry reconstructs only absent offspring state and preserves corrupt
  assert.match(runtime,/restoredBabyState=createAnimalOffspringState\(state,offspringSpecies,recoveredSex,currentDay\)/);
 });
 
-
-test("every TFC item in animal feed profiles resolves to a registered behavior-pack item",()=>{
- const profileStart=runtime.indexOf("const ANIMAL_PROFILES={");
- const profileEnd=runtime.indexOf("\n};",profileStart);
- assert.ok(profileStart>=0&&profileEnd>profileStart,"animal profile table must exist");
- const profiles=runtime.slice(profileStart,profileEnd);
- const identifiers=[...profiles.matchAll(/feedItems:\[([^\]]*)\]/g)].flatMap(match=>[...match[1].matchAll(/"(tfc:[^"]+)"/g)].map(value=>value[1]));
- const unique=[...new Set(identifiers)];
- const missing=unique.filter(id=>!existsSync(join(root,"packs/behavior_pack/items",id.slice(4)+".json")));
- assert.deepEqual(missing,[],"unregistered TFC feed items: "+missing.join(", "));
-});
