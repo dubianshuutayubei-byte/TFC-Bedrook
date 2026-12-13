@@ -121,5 +121,5 @@ test("guano and shellfish fertilizer values match official TFC 1.21.x",()=>{
  assert.equal(shellfishItem["minecraft:item"].components["tfc:consume_food"].nutrition,6);
  const foods=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/food-profiles.json"),"utf8"));
  assert.ok(foods.foods.some(x=>x.id==="shellfish"&&x.baseDecayPerHour===0.022&&x.decayModifier===5));
- assert.match(runtime,/"tfc:food\/shellfish":0\.022/);
+ assert.match(runtime,/"tfc:shellfish":0\.022/);
 });
