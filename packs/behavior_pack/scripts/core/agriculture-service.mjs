@@ -33,6 +33,8 @@ export function createSoilState(input = {}) {
   input = asRecord(input);
   return {
     hydration: clamp(finiteOr(input.hydration, 50), 0, 100),
+    // Cached farmland water-source lookup; null triggers a runtime lookup for legacy soil records.
+    waterSourcePresent: typeof input.waterSourcePresent === "boolean" ? input.waterSourcePresent : null,
     nitrogen: clamp(finiteOr(input.nitrogen, 50), 0, 100),
     phosphorus: clamp(finiteOr(input.phosphorus, 50), 0, 100),
     potassium: clamp(finiteOr(input.potassium, 50), 0, 100),
