@@ -138,17 +138,18 @@ Raw Hideは動物から得る。革にするまでの工程は単純クラフト
 - Meat / Bonesなどは堆肥を腐敗させ、作物に使うと作物を即座に枯らす。
 
 ### 7.3 Fertilizers
-公式Field Guideの値：
+公式TFC 1.21.x Field Guide / BuiltinFertilizersの値（Bedrook内部のNPK単位は0〜100に換算）：
 | 肥料 | Nitrogen | Phosphorus | Potassium |
 |---|---:|---:|---:|
-| Compost | 40 | 20 | 40 |
+| Compost | 20 | 0 | 20 |
 | Bone Meal | 0 | 10 | 0 |
+| Shellfish | 0 | 15 | 0 |
 | Saltpeter | 10 | 0 | 40 |
-| Guano | 80 | 50 | 10 |
-| Wood Ash | 0 | 10 | 30 |
+| Guano | 40 | 50 | 10 |
+| Wood Ash | 0 | 10 | 20 |
 | Sylvite Powder | 0 | 0 | 50 |
 
-これらは公式ガイドに記載された値であり、Bedrock版独自のバランス値ではない。
+Bedrock実装済み入力は骨粉・堆肥・木灰・硝石粉末・シルバイト粉末。Shellfish / Guanoは公式値を確認済みだが、対応する素材・取得経路の登録が未完了のため、農業システムの残作業として扱う。
 
 ## 8. 生存・戦闘・生活
 
