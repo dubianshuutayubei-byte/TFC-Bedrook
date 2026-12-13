@@ -12,6 +12,18 @@ export const TFC_FARMLAND_WATER_SCAN_OFFSETS = Object.freeze(
 );
 
 /** TFC farmland hydration: up to 60 from rainfall plus a 40-point nearby-water boost. */
+// Bedrock block IDs corresponding to the official TFC hydration tags currently represented by this pack.
+const SOIL_HYDRATION_MULTIPLIERS = Object.freeze({
+  "minecraft:clay": 2,
+  "minecraft:sand": 0.5,
+  "minecraft:red_sand": 0.5,
+  "minecraft:gravel": 0.5
+});
+
+export function getSoilHydrationMultiplier(substrateBlockId) {
+  return SOIL_HYDRATION_MULTIPLIERS[String(substrateBlockId ?? "")] ?? 1;
+}
+
 export function calculateFarmlandHydration(rainHydration, hasWaterSource, soilMultiplier = 1) {
   const rain = clamp(finiteOr(rainHydration, 0), 0, 60);
   const multiplier = clamp(finiteOr(soilMultiplier, 1), 0.5, 2);
