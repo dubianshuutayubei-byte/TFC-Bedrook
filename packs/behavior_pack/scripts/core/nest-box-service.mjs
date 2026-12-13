@@ -1,29 +1,20 @@
 const finiteOr=(value,fallback)=>Number.isFinite(Number(value))?Number(value):fallback;
 
 export function createNestBoxState(input={}){
-  const source=input&&typeof input==="object"&&!Array.isArray(input)?input:{};
-  const seen=new Set();
-  const eggs=Array.isArray(source.eggs)?source.eggs.flatMap((raw,index)=>{
-    if(!raw||typeof raw!=="object"||Array.isArray(raw))return [];
-    const id=String(raw.id??"").trim()||`egg-${index+1}`;
-    if(seen.has(id))return [];
-    seen.add(id);
-    return [{
-      id,
-      species:String(raw.species??"").trim()||"chicken",
-      laidAtDay:Math.max(0,finiteOr(raw.laidAtDay,0)),
-      incubationDays:Math.max(0,finiteOr(raw.incubationDays,0)),
-      hatchDays:Math.max(0.001,finiteOr(raw.hatchDays,8)),
-      fertilized:Boolean(raw.fertilized),
-      hatchReady:Boolean(raw.hatchReady)
-    }];
-  }): [];
-  const priorIds=Array.isArray(source.laidEggIds)?source.laidEggIds.map(id=>String(id??"").trim()).filter(Boolean):[];
+  const eggs=Array.isArray(input.eggs)?input.eggs.map((egg,index)=>({
+    id:String(egg.id??`egg-${index+1}`),
+    species:String(egg.species??"chicken"),
+    laidAtDay:Math.max(0,finiteOr(egg.laidAtDay,0)),
+    incubationDays:Math.max(0,finiteOr(egg.incubationDays,0)),
+    hatchDays:Math.max(0.001,finiteOr(egg.hatchDays,8)),
+    fertilized:Boolean(egg.fertilized),
+    hatchReady:Boolean(egg.hatchReady)
+  })): [];
+  const priorIds=Array.isArray(input.laidEggIds)?input.laidEggIds.map(id=>String(id)).filter(Boolean):[];
   // Active egg IDs must remain in the dedupe window even when legacy data contains duplicates.
   const laidEggIds=[...new Set([...priorIds,...eggs.map(egg=>egg.id)])].slice(-256);
   return {eggs,laidEggIds};
 }
-
 /** Add one egg to a nest box. Fertilization is decided when the egg is laid. */
 export function addNestBoxEgg(input,{id,species="chicken",laidAtDay=0,fertilized=false,hatchDays=8}={}){
   const state=createNestBoxState(input);
