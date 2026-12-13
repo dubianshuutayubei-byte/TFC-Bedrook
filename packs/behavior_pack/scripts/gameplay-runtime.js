@@ -1461,6 +1461,10 @@ function hasTfcHydratingWaterSource(block){
   const hasWater=soil.waterSourcePresent===null?hasTfcHydratingWaterSource(block):soil.waterSourcePresent;
   return calculateFarmlandHydration(soil.hydration,hasWater);
  }
+ function effectiveCropHydration(cropBlock,soilBlock,soil){
+  if(cropBlock?.typeId==="tfc:crop"&&isFreshWaterloggedCrop(cropBlock))return 100;
+  return effectiveFarmlandHydration(soilBlock,soil);
+ }
  function soilTick(block){
  if(!recoverPendingCropJournalAboveSoil(block))return;
  const rawSoilState=readWorldState(soilKey(block),{});
@@ -1674,7 +1678,7 @@ async function cropInteractUnlocked(player,clicked){
  }
  const temperature=temperatureAt(block.dimension,block.location);
  const calendar=getTfcCalendarDate(((world.getDay()%96)+96)%96);
- const cropHydration=effectiveFarmlandHydration(soilBlock,soil);
+ const cropHydration=effectiveCropHydration(block,soilBlock,soil);
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperature},{...soil,hydration:cropHydration});
  const season=getCropSeasonFromMonthIndex(calendar.monthIndex);
  const seasonEvaluation=evaluateCropSeason(profile,season);
