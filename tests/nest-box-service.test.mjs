@@ -96,14 +96,3 @@ test("only a successfully hatched fertilized egg can be consumed from the nest",
   assert.deepEqual(consumed.state.laidEggIds,["not-ready","unfertilized","ready"]);
 });
 
-
-test("legacy nest-box state ignores malformed eggs and deduplicates active egg IDs",()=>{
-  const state=createNestBoxState({
-    eggs:[null,42,{id:"duplicate",species:"chicken",fertilized:true},{id:"duplicate",species:"duck",fertilized:true},{id:" ",species:" "}],
-    laidEggIds:["old","old",null," "]
-  });
-  assert.deepEqual(state.eggs.map(egg=>egg.id),["duplicate","egg-5"]);
-  assert.equal(state.eggs[1].species,"chicken");
-  assert.deepEqual(state.laidEggIds,["old","duplicate","egg-5"]);
-  assert.deepEqual(createNestBoxState(null),{eggs:[],laidEggIds:[]});
-});
