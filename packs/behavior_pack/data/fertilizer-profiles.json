@@ -62,7 +62,7 @@
       "source": "洞窟・海岸などのグアノ堆積物"
     },
     {
-      "id": "tfc:food/shellfish",
+      "id": "tfc:shellfish",
       "name": "貝類",
       "nutrients": {
         "nitrogen": 0,
