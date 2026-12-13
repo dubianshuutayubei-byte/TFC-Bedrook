@@ -47,7 +47,7 @@ const FOOD_INPUTS = new Set([
  "tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot",
  "tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:tomato","tfc:green_beans","tfc:radish",
  "tfc:melon","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","tfc:lentils","tfc:soybean",
- "tfc:peanuts","tfc:cassava","tfc:pumpkin","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper"
+ "tfc:peanuts","tfc:cassava","tfc:pumpkin","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper","tfc:food/banana","tfc:food/blackberry","tfc:food/blueberry","tfc:food/bunchberry","tfc:food/cherry","tfc:food/cloudberry","tfc:food/cranberry","tfc:food/elderberry","tfc:food/gooseberry","tfc:food/green_apple","tfc:food/lemon","tfc:food/olive","tfc:food/orange","tfc:food/peach","tfc:food/plum","tfc:food/raspberry","tfc:food/red_apple","tfc:food/snowberry","tfc:food/strawberry","tfc:food/wintergreen_berry","tfc:shellfish"
 ]);
 const FLUID_MIXES = Object.freeze([
  Object.freeze({primary:"tfc:salt_water",added:"tfc:vinegar",primaryAmount:9,addedAmount:1,output:"tfc:brine",outputAmount:10}),
