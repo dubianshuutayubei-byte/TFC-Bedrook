@@ -484,7 +484,7 @@ test("soil tick skips duplicate callbacks with no elapsed game time",()=>{
  const end=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport)",start);
  const section=runtime.slice(start,end);
  const guard=section.indexOf("if(elapsedHours<=0)return");
- const scan=section.indexOf("let nearbyWater=false");
+ const scan=section.indexOf("const nearbyWater=hasTfcHydratingWaterSource(block)");
  const write=section.indexOf("writeWorldState(soilKey(block),next)");
  assert.ok(guard>=0&&scan>guard&&write>scan);
 });
