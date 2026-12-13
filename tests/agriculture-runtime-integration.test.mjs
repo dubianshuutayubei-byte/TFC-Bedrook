@@ -1029,6 +1029,14 @@ test("async harvest revalidates the live crop season after the player confirms",
  assert.ok(form>=0&&liveCalendar>form&&guard>liveCalendar&&output>guard);
 });
 
+test("effective farmland hydration uses regional annual rainfall and TFC seasonal phase when available",()=>{
+ assert.match(runtime,/let rainHydration=soil\.hydration/);
+ assert.match(runtime,/if\(Number\.isFinite\(soil\.annualRainfallMm\)\)/);
+ assert.match(runtime,/const fractionOfYear=\(\(\(currentDay%96\)\+96\)%96\)\/96/);
+ assert.match(runtime,/calculateTfcSeasonalRainfallFactor\(soil\.rainfallVariance,fractionOfYear,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
+ assert.match(runtime,/rainHydration=calculateTfcRainHydration\(soil\.annualRainfallMm\*rainfallFactor\)/);
+});
+
 test("crop growth, spreading, and status use TFC effective farmland hydration",()=>{
  assert.match(runtime,/function effectiveFarmlandHydration\(block,soil\)/);
  assert.match(runtime,/function effectiveCropHydration\(cropBlock,soilBlock,soil\)/);
