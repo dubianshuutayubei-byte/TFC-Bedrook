@@ -54,3 +54,11 @@ export function takeNestBoxEgg(input,eggId){
   const [egg]=state.eggs.splice(index,1);
   return {state,egg};
 }
+
+/** Remove one fertilized, hatch-ready egg after its juvenile has been safely created. */
+export function takeHatchedNestBoxEgg(input,eggId){
+  const state=createNestBoxState(input),index=state.eggs.findIndex(egg=>egg.id===eggId&&egg.fertilized&&egg.hatchReady);
+  if(index<0)return {state,egg:null};
+  const [egg]=state.eggs.splice(index,1);
+  return {state,egg};
+}
