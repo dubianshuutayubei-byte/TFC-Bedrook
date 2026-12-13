@@ -1,6 +1,7 @@
 import test from "node:test";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 import { ACHIEVEMENTS } from "../packs/behavior_pack/scripts/core/achievement-service.mjs";
+import { calculatePickableCropYield } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -368,4 +369,19 @@ test("rice requires a single block of fresh water and remains waterlogged throug
  assert.match(runtime,/const hasRiceWater=isRice&&isFreshWaterBlock\(top\)&&top\.above\(\)\?\.isAir===true/);
  assert.match(runtime,/if\(isRice\)top\.setWaterlogged\(true\)/);
  assert.match(runtime,/top\.setType\(isRice\?plantingWaterBlockId:"minecraft:air"\)/);
+});
+
+
+test("pickable crop yield follows TFC's one-to-five plus random bonus formula",()=>{
+ assert.equal(calculatePickableCropYield(0,0),1);
+ assert.equal(calculatePickableCropYield(0,0.99),2);
+ assert.equal(calculatePickableCropYield(0.5,0),3);
+ assert.equal(calculatePickableCropYield(1,0),5);
+ assert.equal(calculatePickableCropYield(1,0.99),6);
+});
+
+test("bell peppers yield green fruit before maturity and their colored fruit at full maturity",()=>{
+ assert.match(runtime,/const harvestItem=age>=3\?"tfc:"\+cropType:profile\.harvest/);
+ assert.match(runtime,/const harvestItem=pickable&&harvestAge>=3\?"tfc:"\+cropType:profile\.harvest/);
+ assert.match(runtime,/calculatePickableCropYield\(currentQuality\)/);
 });
