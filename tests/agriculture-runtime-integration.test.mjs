@@ -47,7 +47,7 @@ test("expired crops clear lifecycle state and return seeds without producing har
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
- assert.match(section,/if\(cropExpired\)\{[\s\S]*?spawnBreakDrop\(player,profile\.seed,seedCount,event\.block\.location\);\}else/);
+ assert.match(section,/if\(cropExpired\)\{[\s\S]*?spawnBreakDrop\(player,profile\.seed,seedCount,event\.block\.location\);\s*\}else if\(profile\.spreading\)/);
  assert.ok(section.indexOf("const cropExpired=")<section.indexOf("for(const kind of cropStateKinds)"));
  assert.match(section,/const seedCount=harvestAge>=3\?1\+Math\.floor\(Math\.random\(\)\*3\):1/);
  assert.match(section,/spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
