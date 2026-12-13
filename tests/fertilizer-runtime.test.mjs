@@ -105,3 +105,21 @@ test("soil inspection help lists every registered fertilizer including saltpeter
   assert.ok(runtime.includes('"'+id+'"'),id);
  }
 });
+
+
+test("guano and shellfish fertilizer values match official TFC 1.21.x",()=>{
+ const guano=data.fertilizers.find(x=>x.id==="tfc:groundcover/guano");
+ assert.deepEqual(guano.nutrients,{nitrogen:40,phosphorus:50,potassium:10});
+ const shellfish=data.fertilizers.find(x=>x.id==="tfc:food/shellfish");
+ assert.deepEqual(shellfish.nutrients,{nitrogen:0,phosphorus:15,potassium:0});
+ assert.match(runtime,/"tfc:groundcover\/guano":\{name:"グアノ",nutrients:\{nitrogen:40,phosphorus:50,potassium:10\}\}/);
+ assert.match(runtime,/"tfc:food\/shellfish":\{name:"貝類",nutrients:\{phosphorus:15\}\}/);
+ const guanoItem=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items/groundcover_guano.json"),"utf8"));
+ assert.equal(guanoItem["minecraft:item"].description.identifier,"tfc:groundcover/guano");
+ const shellfishItem=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items/food_shellfish.json"),"utf8"));
+ assert.equal(shellfishItem["minecraft:item"].description.identifier,"tfc:food/shellfish");
+ assert.equal(shellfishItem["minecraft:item"].components["tfc:consume_food"].nutrition,6);
+ const foods=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/food-profiles.json"),"utf8"));
+ assert.ok(foods.foods.some(x=>x.id==="shellfish"&&x.baseDecayPerHour===0.14));
+ assert.match(runtime,/"tfc:food\/shellfish":0\.14/);
+});
