@@ -296,6 +296,13 @@ export function accumulateCropYieldQuality(previousQuality, previousWeight, nutr
   return { quality: totalQuality / totalWeight, weight: totalWeight };
 }
 
+/** TFC default crop loot interpolates from 0 to a random integer in [6, 10]. */
+export function calculateStandardCropYield(nutrientQuality, randomValue = Math.random()) {
+  const quality = clamp(finiteOr(nutrientQuality, 1), 0, 1);
+  const randomMax = 6 + clamp(Math.floor(finiteOr(randomValue, 0) * 5), 0, 4);
+  return Math.floor((0.2 + 0.8 * quality) * randomMax);
+}
+
 /** TFC pickable crops yield floor(lerp(yield, 1, 5) + random(0, 1)). */
 export function calculatePickableCropYield(nutrientYield, randomValue = Math.random()) {
   const quality = clamp(finiteOr(nutrientYield, 1), 0, 1);
