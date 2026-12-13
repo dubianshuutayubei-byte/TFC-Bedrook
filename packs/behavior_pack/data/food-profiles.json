@@ -596,9 +596,10 @@
         "protein": 6
       },
       "hydration": 0,
-      "baseDecayPerHour": 0.14,
+      "baseDecayPerHour": 0.022,
       "cooked": false,
-      "notes": "公式TFCのShellfish。肥料用途ではリンを補給する。"
+      "notes": "公式TFC 1.21.x food data: hunger 4, protein 0.5, decay_modifier 5。Bedrookの既存0.11基準に正規化。",
+      "decayModifier": 5
     }
   ],
   "notes": [
