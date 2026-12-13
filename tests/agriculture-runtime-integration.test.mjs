@@ -84,7 +84,9 @@ test("soil runtime scales rain, evaporation and irrigation by elapsed in-game ti
   assert.match(runtime,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
   assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
   assert.match(runtime,/advanceSoilHydration\(soil,elapsedHours,/);
-  assert.match(runtime,/next\.hydration\+0\.5\*elapsedHours/);
+  assert.match(runtime,/next\.waterSourcePresent=nearbyWater/);
+  assert.match(runtime,/evaporationPerHour:0\.15/);
+  assert.doesNotMatch(runtime,/nearbyWater\?0\.02:0\.15/);
   assert.match(runtime,/next\.lastUpdateGameTick=nowGameTick/);
 });
 
@@ -121,7 +123,8 @@ test("spreading crop fruit requires a locally suitable soil and climate",()=>{
  const spread=runtime.slice(start,end);
  assert.match(spread,/const candidateSoil=readSoil\(below\)/);
  assert.match(spread,/const candidateClimate=\{temperatureC:temperatureAt\(block\.dimension,location\)\}/);
- assert.match(spread,/evaluateCropGrowth\(profile,candidateClimate,candidateSoil\)\.suitable/);
+ assert.match(spread,/const cropSoil=\{\.\.\.candidateSoil,hydration:effectiveFarmlandHydration\(below,candidateSoil\)\}/);
+ assert.match(spread,/evaluateCropGrowth\(profile,candidateClimate,cropSoil\)\.suitable/);
  assert.ok(spread.indexOf("target?.isAir!==true")<spread.indexOf("evaluateCropGrowth"));
  assert.match(spread,/existing>=2\|\|candidates\.length===0/);
 });
@@ -430,7 +433,7 @@ test("soil tick initializes its clock without scanning irrigation water",()=>{
  const end=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport)",start);
  const section=runtime.slice(start,end);
  const init=section.indexOf("if(soil.lastUpdateGameTick===null)");
- const scan=section.indexOf("let nearbyWater=false");
+ const scan=section.indexOf("const nearbyWater=hasTfcHydratingWaterSource(block)");
  assert.ok(start>=0&&end>start,"soil tick function must exist");
  assert.ok(init>=0&&scan>init,"initial clock handling must precede water sampling");
  assert.ok(section.slice(init,scan).includes("writeWorldState(soilKey(block),soil)"));
