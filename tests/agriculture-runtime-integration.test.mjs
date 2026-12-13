@@ -47,9 +47,10 @@ test("expired crops clear lifecycle state and return seeds without producing har
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
- assert.match(section,/if\(canHarvestCrop\(profile,harvestAge\)\)/);
+ assert.match(section,/if\(cropExpired\)\{[\s\S]*?spawnBreakDrop\(player,profile\.seed,seedCount,event\.block\.location\)\}else/);
  assert.ok(section.indexOf("const cropExpired=")<section.indexOf("for(const kind of cropStateKinds)"));
- assert.match(section,/if\(!pickable\)spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
+ assert.match(section,/const seedCount=harvestAge>=3\?1\+Math\.floor\(Math\.random\(\)\*3\):1/);
+ assert.match(section,/spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
  const interaction=runtime.slice(runtime.indexOf("async function cropInteractUnlocked"),runtime.indexOf("\nfunction cropTick",runtime.indexOf("async function cropInteractUnlocked")));
  assert.match(interaction,/if\(readWorldState\(posKey\(block,"crop_expired"\),false\)===true\)\{player\.sendMessage\("§cこの作物は枯死しています。ブロックを破壊して片付けてください。"/);
 });
