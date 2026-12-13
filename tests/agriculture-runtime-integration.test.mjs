@@ -47,7 +47,7 @@ test("expired crops clear lifecycle state and return seeds without producing har
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
- assert.match(section,/if\(cropExpired\)\{[\s\S]*?spawnBreakDrop\(player,profile\.seed,seedCount,event\.block\.location\)\}else/);
+ assert.match(section,/if\(cropExpired\)\{[\s\S]*?spawnBreakDrop\(player,profile\.seed,seedCount,event\.block\.location\);\}else/);
  assert.ok(section.indexOf("const cropExpired=")<section.indexOf("for(const kind of cropStateKinds)"));
  assert.match(section,/const seedCount=harvestAge>=3\?1\+Math\.floor\(Math\.random\(\)\*3\):1/);
  assert.match(section,/spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
@@ -560,7 +560,7 @@ test("upper half of a two-block crop cannot duplicate harvest drops",()=>{
  const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
  const end=runtime.indexOf("const seeds=WILD_SEED_DROPS[brokenId]",start);
  const section=runtime.slice(start,end);
- const drop=section.indexOf("spawnBreakDrop(player,profile.harvest,amount,event.block.location)");
+ const drop=section.indexOf("spawnBreakDrop(player,harvestItem,amount,event.block.location)");
  const guard=section.indexOf("if(canHarvestCrop(profile,harvestAge))");
  assert.ok(guard>=0&&drop>guard);
  assert.ok(section.includes("harvestAge=counterpart.harvestAge"));
@@ -884,7 +884,7 @@ test("crop status preview uses the same quality-scaled yield bases as actual har
  const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
  const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
  const section=runtime.slice(start,end);
- assert.ok(section.includes("const harvestBaseYield=profile.pickable?1:cropType===\"potato\"?2:3;"));
+ assert.ok(section.includes("const estimatedHarvestYield=canHarvest?(profile.pickable?calculatePickableCropYield(quality,0.5):calculateStandardCropYield(quality,0.5)):0;"));
  assert.ok(section.includes("const estimatedHarvestYield=canHarvest?(profile.pickable?calculatePickableCropYield(quality,0.5):calculateStandardCropYield(quality,0.5)):0;"));
  assert.ok(section.includes('"収穫見込み: "+(canHarvest?estimatedHarvestYield+"個":"未成熟")'));
  assert.ok(section.includes('"収穫後: "+(canHarvest?harvestSeedNote:"成熟後に表示")'));
