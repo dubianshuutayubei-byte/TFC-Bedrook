@@ -120,14 +120,21 @@ test("milk delivery failure retains the production cooldown to prevent duplicate
  assert.doesNotMatch(block,/saveAnimal\(entity,state\)/);
 });
 
-test("wool delivery failure restores the shears and animal production state",()=>{
+test("wool production journal recovers cooldown after an interrupted delivery without duplicating output",()=>{
+ assert.match(runtime,/function recoverPendingWoolTransaction\(entity\)/);
+ assert.match(runtime,/setDynamicProperty\("tfc:wool_transaction",JSON\.stringify\(\{version:1,productState\}\)\)/);
+ assert.match(runtime,/if\(!recoverPendingWoolTransaction\(entity\)\)return null/);
+ assert.match(runtime,/wool delivery failed; production cooldown retained to prevent duplicate output/);
+ assert.match(runtime,/wool journal cleanup deferred; next interaction will safely reapply the same production state/);
+});
+test("wool delivery failure restores shears but retains the at-most-once production record",()=>{
  const start=runtime.indexOf('if(!give(player,"tfc:wool",amount))');
- const end=runtime.indexOf('player.sendMessage("§a羊毛を"',start);
+ const end=runtime.indexOf('try{entity.setDynamicProperty("tfc:wool_transaction","")}',start);
  const block=runtime.slice(start,end);
  assert.match(runtime,/toolBefore=container\?\.getItem\(toolSlot\)\?\.clone\(\)/);
  assert.match(block,/container\.setItem\(toolSlot,toolBefore\)/);
- assert.match(block,/saveAnimal\(entity,state\)/);
- assert.match(block,/羊毛の受け渡しに失敗したため、採取状態を戻しました/);
+ assert.doesNotMatch(block,/saveAnimal\(entity,state\)/);
+ assert.match(block,/重複防止のため今回の産出記録は維持されます/);
 });
 
 test("armadillo scute timer rolls back when item spawning throws or returns no entity",()=>{
