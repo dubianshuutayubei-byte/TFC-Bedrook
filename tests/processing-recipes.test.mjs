@@ -1,9 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { PROCESSING_RECIPES, getStationRecipes, validateProcessingRecipes } from "../packs/behavior_pack/scripts/core/processing-recipes.mjs";
 
 test("canonical station recipes are valid and unique",()=>{
-  assert.deepEqual(validateProcessingRecipes(),{count:41});
+  assert.deepEqual(validateProcessingRecipes(),{count:61});
 });
 test("pit kiln exposes both vessel and ingot-mold firing",()=>{
   const ids=getStationRecipes("pit_kiln").map(r=>r.id);
@@ -52,6 +55,14 @@ test("drying rack preserves meat, fruit and vegetables",()=>{
  assert.ok(recipes.some(r=>r.id==="tfc:dried_vegetables"));
  assert.ok(recipes.some(r=>r.inputs["tfc:carrot"]));
  assert.equal(recipes.find(r=>r.id==="tfc:dried_meat").inputs["tfc:raw_meat"],1);
+});
+
+test("every canonical fresh fruit profile has an individual drying recipe",()=>{
+ const root=join(dirname(fileURLToPath(import.meta.url)),"..");
+ const foodDb=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/food-profiles.json"),"utf8"));
+ const fruitIds=foodDb.foods.filter(food=>food.nutrition?.fruit>0&&!food.preservation).map(food=>"tfc:"+food.id).filter(id=>id!=="tfc:fruit");
+ const recipes=getStationRecipes("drying_rack");
+ for(const id of fruitIds) assert.ok(recipes.some(recipe=>Object.hasOwn(recipe.inputs,id)&&recipe.outputs["tfc:dried_fruit"]===1),id+" must have an individual drying recipe");
 });
 
 test("composter uses stateful material classification instead of fixed recipes",()=>{

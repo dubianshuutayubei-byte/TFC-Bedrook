@@ -127,6 +127,16 @@ test("vinegar preservation is applied on seal and removed immediately on opening
  assert.ok(!state.item.traits.includes("preserved_in_vinegar"));
 });
 
+test("all canonical fruit foods and shellfish can enter the official brining stage",()=>{
+ const root=join(dirname(fileURLToPath(import.meta.url)),"..");
+ const foodDb=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/food-profiles.json"),"utf8"));
+ const fruitIds=foodDb.foods.filter(food=>food.id.startsWith("food/")).map(food=>"tfc:"+food.id);
+ for(const id of [...fruitIds,"tfc:shellfish"]){
+  const state=createBarrelState({item:{id,amount:1,freshness:100},fluidId:"tfc:brine",fluidAmount:125,sealed:true});
+  assert.equal(findBarrelRecipe(state)?.id,"tfc:brine_food",id+" must be accepted by brining");
+ }
+});
+
 test("rotten food cannot enter brining recipes",()=>{
  const rottenMeat=createBarrelState({item:{id:"tfc:raw_meat",amount:1,freshness:0},fluidId:"tfc:brine",fluidAmount:125,sealed:true});
  assert.equal(findBarrelRecipe(rottenMeat),null);
