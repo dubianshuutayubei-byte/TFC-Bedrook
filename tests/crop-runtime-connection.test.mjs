@@ -114,7 +114,7 @@ test("crop breaking returns seed at every living stage and quality-scales mature
  assert.ok(section.includes('calculateStandardCropYield(Number.isFinite(quality)?quality:1)'));
  assert.ok(section.includes("spawnBreakDrop(player,harvestItem,amount,event.block.location)"));
  assert.ok(section.includes("spawnBreakDrop(player,profile.seed,1,event.block.location)"));
- assert.match(section,/if\(canHarvestCrop\(profile,harvestAge\)\)\{[\s\S]*?spawnBreakDrop\(player,profile\.harvest,amount,event\.block\.location\)[\s\S]*?spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
+ assert.match(section,/if\(canHarvestCrop\(profile,harvestAge\)\)\{[\s\S]*?spawnBreakDrop\(player,harvestItem,amount,event\.block\.location\)[\s\S]*?spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
 });
 test("dead crop breaking returns one seed when immature and one to three when mature",()=>{
  const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
@@ -216,7 +216,7 @@ test("crop harvest persists the crop reset before delivering outputs and restore
  assert.match(runtime.slice(helper,interaction),/const restore=\(\)=>/);
  assert.match(runtime.slice(helper,interaction),/for\(const \[kind,value\] of reset\)if\(!\(/);
  assert.match(body,/const rollback=prepareCropHarvestReset\(block,1\)/);
- assert.match(body,/const delivery= giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\]\]\)/);
+ assert.match(body,/const delivery= giveCropOutputs\(player,\[\[harvestItem,yieldCount\]\]\)/);
  assert.match(body,/if\(delivery!==true\)/);
  assert.match(body,/const rollback=prepareCropHarvestReset\(block,0\)/);
  assert.match(body,/const delivery=giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)/);
