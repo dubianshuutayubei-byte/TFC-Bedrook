@@ -6,7 +6,7 @@ import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
+import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, calculateFarmlandHydration, TFC_FARMLAND_WATER_SCAN_OFFSETS, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
@@ -22,7 +22,7 @@ const CROP_NUTRIENT_DEMAND_TOTALS=Object.freeze(Object.fromEntries(
   cropType,Object.values(profile.nutrientDemand??{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0)
  ])
 ));
-const SOIL_WATER_SCAN_OFFSETS=Object.freeze(Array.from({length:25},(_,index)=>({x:index%5-2,z:Math.floor(index/5)-2})));
+const SOIL_WATER_SCAN_OFFSETS=TFC_FARMLAND_WATER_SCAN_OFFSETS;
 const CROP_WATER_SCAN_OFFSETS=Object.freeze(
  [-1,0,1].flatMap(dx=>[-1,0,1].flatMap(dz=>dx||dz?[-1,0,1].map(dy=>({x:dx,y:dy,z:dz})):[]))
 );
@@ -1450,7 +1450,18 @@ function recoverPendingCropJournalAboveSoil(soilBlock){
   return false;
  }
 }
-function soilTick(block){
+function hasTfcHydratingWaterSource(block){
+  const l=block.location;
+  for(const offset of SOIL_WATER_SCAN_OFFSETS){
+   try{const nearby=block.dimension.getBlock({x:l.x+offset.x,y:l.y+offset.y,z:l.z+offset.z});if(isFreshWaterBlock(nearby))return true;}catch{}
+  }
+  return false;
+ }
+ function effectiveFarmlandHydration(block,soil){
+  const hasWater=soil.waterSourcePresent===null?hasTfcHydratingWaterSource(block):soil.waterSourcePresent;
+  return calculateFarmlandHydration(soil.hydration,hasWater);
+ }
+ function soilTick(block){
  if(!recoverPendingCropJournalAboveSoil(block))return;
  const rawSoilState=readWorldState(soilKey(block),{});
  const soil=readSoil(block,rawSoilState);
@@ -1468,18 +1479,14 @@ function soilTick(block){
  }
  // Duplicate callbacks at the same game time must not rescan the area or rewrite identical soil data.
  if(elapsedHours<=0)return;
- let nearbyWater=false;
- for(const offset of SOIL_WATER_SCAN_OFFSETS){
-  if(nearbyWater)break;
-  try{const b=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});if(b&&b.typeId==="minecraft:water")nearbyWater=true;}catch{}
- }
+ const nearbyWater=hasTfcHydratingWaterSource(block);
  const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";
  const currentDay=world.getDay()+world.getTimeOfDay()/24000;
  const elapsedDays=elapsedHours/24;
  const seasonalRainfallFactor=calculateTfcAverageSeasonalRainfallFactor(soil.rainfallVariance,currentDay-elapsedDays,elapsedDays,isTfcNorthernHemisphere(block.location.z));
  const rainfallMm=getRainfallMm(weather,0.8*elapsedHours*seasonalRainfallFactor,soil.rainfallMultiplier);
- const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:nearbyWater?0.02:0.15,shadeFactor:0.7});
- if(nearbyWater)next.hydration=Math.min(100,next.hydration+0.5*elapsedHours);
+ const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:0.15,shadeFactor:0.7});
+ next.waterSourcePresent=nearbyWater;
  next.lastUpdateGameTick=nowGameTick;
  if(!writeWorldState(soilKey(block),next))console.warn("[TFC-Bedrook] soil update deferred; clock retained:",soilKey(block));
 }
@@ -1570,7 +1577,8 @@ function trySpreadFruit(block,profile){
   // satisfy the same crop profile as the parent plant.
   const candidateSoil=readSoil(below);
   const candidateClimate={temperatureC:temperatureAt(block.dimension,location)};
-  if(evaluateCropGrowth(profile,candidateClimate,candidateSoil).suitable)candidates.push(target);
+  const cropSoil={...candidateSoil,hydration:effectiveFarmlandHydration(below,candidateSoil)};
+  if(evaluateCropGrowth(profile,candidateClimate,cropSoil).suitable)candidates.push(target);
  }
  if(existing>=2||candidates.length===0||Math.random()>=0.2)return;
  candidates[Math.floor(Math.random()*candidates.length)].setType(fruitBlock);
@@ -1666,7 +1674,8 @@ async function cropInteractUnlocked(player,clicked){
  }
  const temperature=temperatureAt(block.dimension,block.location);
  const calendar=getTfcCalendarDate(((world.getDay()%96)+96)%96);
- const evaluation=evaluateCropGrowth(profile,{temperatureC:temperature},soil);
+ const cropHydration=effectiveFarmlandHydration(soilBlock,soil);
+ const evaluation=evaluateCropGrowth(profile,{temperatureC:temperature},{...soil,hydration:cropHydration});
  const season=getCropSeasonFromMonthIndex(calendar.monthIndex);
  const seasonEvaluation=evaluateCropSeason(profile,season);
  const stageNames=["発芽前","成長初期","成長中","成熟"];
@@ -1704,7 +1713,7 @@ async function cropInteractUnlocked(player,clicked){
   "",
   "環境",
   "現在気温: "+temperature.toFixed(1)+"°C",
-  "土壌水分: "+Math.floor(soil.hydration)+"%",
+  "土壌水分: "+Math.floor(cropHydration)+"%",
   "窒素 N: "+Math.floor(soil.nitrogen)+" / リン P: "+Math.floor(soil.phosphorus)+" / カリウム K: "+Math.floor(soil.potassium),
   "現在の土壌養分比: "+Math.floor(evaluation.nutrientFactor*100)+"%",
   "この株の累積吸収量 N/P/K: "+Math.floor(absorbed.nitrogen??0)+" / "+Math.floor(absorbed.phosphorus??0)+" / "+Math.floor(absorbed.potassium??0),
@@ -1875,7 +1884,8 @@ function cropTick(block){
  const hasWater=profile.requiresWater&&cropType==="rice"?isFreshWaterloggedCrop(block):nearby.hasWater,hasSupport=nearby.hasSupport;
  const upperBlock=profile.twoBlock&&age<2?block.above():null;
  const hasSpace=!profile.twoBlock||age>=2||upperBlock?.isAir===true;
- const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},soil);
+ const cropHydration=effectiveFarmlandHydration(soilBlock,soil);
+ const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},{...soil,hydration:cropHydration});
  const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);
  const seasonEvaluation=evaluateCropSeason(profile,season);
  const growing=evaluation.suitable&&seasonEvaluation.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3;
