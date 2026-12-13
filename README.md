@@ -24,6 +24,7 @@ Minecraft Bedrock Edition 26.60 向けに TerraFirmaCraft（TFC）Java 1.21.1-4.
 ## 設計・調査資料
 
 - [外部Addon・公式サンプルの高速再利用監査](docs/research/addon-reference-reuse-audit-2026-11-28.md)
+- [CurseForge農業・畜産・気候リファレンス監査（2026-12-13）](docs/research/curseforge-farming-livestock-climate-audit-2026-12-13.md)
 - [地形生成リファレンス監査](docs/research/terrain-generation-reference-audit.md)
 - [ユーザー提供カスタム高山バイオームJSON監査](docs/research/bedrock-custom-biome-snippet-review.md)
 - [独自地形再構成方式の検討](docs/research/terrain-reconstruction-design.md)
