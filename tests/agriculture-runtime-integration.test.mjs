@@ -38,16 +38,16 @@ test("breaking the upper half of a mature two-block crop uses the lower half mat
  const section=runtime.slice(start,end);
  assert.match(section,/let harvestAge=age/);
  assert.match(section,/counterpart\.counterpartMatches/);
- assert.match(section,/if\(profile&&!cropExpired&&canHarvestCrop\(profile,harvestAge\)\)/);
+ assert.match(section,/if\(canHarvestCrop\(profile,harvestAge\)\)/);
  assert.doesNotMatch(section,/part!=="upper"&&!cropExpired/);
 });
-test("expired crops are cleanup-only and never produce harvest or seed drops",()=>{
+test("expired crops clear lifecycle state and return seeds without producing harvest",()=>{
  const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
  const end=runtime.indexOf('\n  }\n  const seeds=',start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
- assert.match(section,/if\(profile&&!cropExpired&&canHarvestCrop\(profile,harvestAge\)\)/);
+ assert.match(section,/if\(canHarvestCrop\(profile,harvestAge\)\)/);
  assert.ok(section.indexOf("const cropExpired=")<section.indexOf("for(const kind of cropStateKinds)"));
  assert.match(section,/if\(!pickable\)spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
  const interaction=runtime.slice(runtime.indexOf("async function cropInteractUnlocked"),runtime.indexOf("\nfunction cropTick",runtime.indexOf("async function cropInteractUnlocked")));
@@ -372,7 +372,7 @@ test("breaking an expired crop clears its saved lifecycle state without granting
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start,"crop block-break handler must exist");
  assert.match(section,/const cropExpired=readWorldState\(cropStateKey\("crop_expired"\),false\)===true/);
- assert.match(section,/if\(profile&&!cropExpired&&canHarvestCrop\(profile,harvestAge\)\)/);
+ assert.match(section,/if\(canHarvestCrop\(profile,harvestAge\)\)/);
  assert.match(section,/const cropStateKinds=\["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"\]/);
  assert.match(section,/world\.setDynamicProperty\(key,undefined\)/);
  assert.ok(section.indexOf('const cropExpired=')<section.indexOf('world.setDynamicProperty(key,undefined)'));
@@ -552,7 +552,7 @@ test("two-block crop removal always anchors metadata cleanup at the lower half",
  assert.ok(section.includes('const cropAnchorY=event.block.location.y+breakPlan.anchorYOffset'));
  assert.ok(section.includes('y:event.block.location.y+breakPlan.counterpartYOffset'));
  assert.ok(section.includes('if(profile?.twoBlock){'));
- assert.ok(section.includes('if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge))'));
+ assert.ok(section.includes('if(canHarvestCrop(profile,harvestAge))'));
 });
 
 test("upper half of a two-block crop cannot duplicate harvest drops",()=>{
@@ -560,7 +560,7 @@ test("upper half of a two-block crop cannot duplicate harvest drops",()=>{
  const end=runtime.indexOf("const seeds=WILD_SEED_DROPS[brokenId]",start);
  const section=runtime.slice(start,end);
  const drop=section.indexOf("spawnBreakDrop(player,profile.harvest,amount,event.block.location)");
- const guard=section.indexOf("if(profile&&!cropExpired&&canHarvestCrop(profile,harvestAge))");
+ const guard=section.indexOf("if(canHarvestCrop(profile,harvestAge))");
  assert.ok(guard>=0&&drop>guard);
  assert.ok(section.includes("harvestAge=counterpart.harvestAge"));
 });
