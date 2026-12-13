@@ -54,6 +54,14 @@ test("drying rack preserves meat, fruit and vegetables",()=>{
  assert.equal(recipes.find(r=>r.id==="tfc:dried_meat").inputs["tfc:raw_meat"],1);
 });
 
+test("every canonical fresh fruit profile has an individual drying recipe",()=>{
+ const root=join(dirname(fileURLToPath(import.meta.url)),"..");
+ const foodDb=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/food-profiles.json"),"utf8"));
+ const fruitIds=foodDb.foods.filter(food=>food.nutrition?.fruit>0&&!food.preservation).map(food=>"tfc:"+food.id).filter(id=>id!=="tfc:fruit");
+ const recipes=getStationRecipes("drying_rack");
+ for(const id of fruitIds) assert.ok(recipes.some(recipe=>Object.hasOwn(recipe.inputs,id)&&recipe.outputs["tfc:dried_fruit"]===1),id+" must have an individual drying recipe");
+});
+
 test("composter uses stateful material classification instead of fixed recipes",()=>{
  assert.deepEqual(getStationRecipes("composter"),[]);
 });
