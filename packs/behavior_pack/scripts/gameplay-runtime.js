@@ -6,7 +6,7 @@ import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
+import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
@@ -1688,8 +1688,8 @@ async function cropInteractUnlocked(player,clicked){
  if(profile.requiresWater&&!nearby.hasWater)failures.push("近くに淡水がない");
  if(profile.supportRequired&&!nearby.hasSupport)failures.push("トレリスがない");
  const canHarvest=canHarvestCrop(profile,age)&&seasonEvaluation.canHarvest;
- const harvestBaseYield=profile.pickable?1:cropType==="potato"?2:3;
- const estimatedHarvestYield=canHarvest?calculateCropYield(harvestBaseYield,quality):0;
+ const harvestBaseYield=cropType==="potato"?2:3;
+ const estimatedHarvestYield=canHarvest?(profile.pickable?calculatePickableCropYield(quality,0.5):calculateCropYield(harvestBaseYield,quality)):0;
  const harvestSeedNote=profile.pickable?"種の追加回収なし（株を残して摘み取り）":"種を1個回収";
  const body=[
   "段階: "+(stageNames[Math.max(0,Math.min(3,age))]??"不明"),
@@ -1728,10 +1728,11 @@ async function cropInteractUnlocked(player,clicked){
  if(!canHarvestCrop(profile,currentAge)||!currentSeasonEvaluation.canHarvest){player.sendMessage("§e収穫前に作物の状態または季節が変化しました。");return;}
  const currentQuality=Math.max(0,Math.min(1,Number(readWorldState(posKey(block,"crop_quality"),1))||0));
  if(profile.pickable){
-  const yieldCount=calculateCropYield(1,currentQuality);
+  const yieldCount=calculatePickableCropYield(currentQuality);
+  const harvestItem=age>=3?"tfc:"+cropType:profile.harvest;
   const rollback=prepareCropHarvestReset(block,1);
   if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
-  const delivery= giveCropOutputs(player,[[profile.harvest,yieldCount]]);
+  const delivery= giveCropOutputs(player,[[harvestItem,yieldCount]]);
   if(delivery!==true){
    if(delivery===false){const restored=rollback();player.sendMessage(restored?"§c所持品に空きがないため収穫できません。":"§c収穫物を渡せず、作物データの復旧にも失敗しました。作物には触れず管理者に報告してください。");if(!restored)console.warn("[TFC-Bedrook] crop harvest rollback incomplete:",posKey(block,"crop_update_journal"));}
    else player.sendMessage("§c収穫物の一部配送後に復旧できませんでした。重複防止のため株は収穫済み状態を維持します。");
@@ -2552,8 +2553,9 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
      if(canHarvestCrop(profile,harvestAge)){
       const quality=cropQuality;
       const pickable=profile.pickable===true;
-      const amount=calculateCropYield(pickable?1:cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
-      spawnBreakDrop(player,profile.harvest,amount,event.block.location);
+      const amount=pickable?calculatePickableCropYield(Number.isFinite(quality)?quality:1):calculateCropYield(cropType==="potato"?2:3,Number.isFinite(quality)?quality:1);
+      const harvestItem=pickable&&harvestAge>=3?"tfc:"+cropType:profile.harvest;
+      spawnBreakDrop(player,harvestItem,amount,event.block.location);
      }
      // Seeds are a baseline drop even when the crop is immature or pickable.
      spawnBreakDrop(player,profile.seed,1,event.block.location);
