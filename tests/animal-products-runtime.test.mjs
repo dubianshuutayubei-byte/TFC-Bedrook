@@ -129,7 +129,7 @@ test("wool production journal recovers cooldown after an interrupted delivery wi
 });
 test("wool delivery failure restores shears but retains the at-most-once production record",()=>{
  const start=runtime.indexOf('if(!give(player,"tfc:wool",amount))');
- const end=runtime.indexOf('try{entity.setDynamicProperty("tfc:wool_transaction","")}',start);
+ const end=runtime.indexOf('player.sendMessage("§a羊毛を"',start);
  const block=runtime.slice(start,end);
  assert.match(runtime,/toolBefore=container\?\.getItem\(toolSlot\)\?\.clone\(\)/);
  assert.match(block,/container\.setItem\(toolSlot,toolBefore\)/);
