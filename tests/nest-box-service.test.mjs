@@ -69,7 +69,6 @@ test("laid egg identifiers remain recorded after an egg is collected",()=>{
   assert.deepEqual(retry.state.laidEggIds,["durable-token"]);
 });
 
-
 test("nest-box history normalizes duplicate IDs and always records active eggs",()=>{
   const state=createNestBoxState({
     eggs:[{id:"active-a"},{id:"active-b"}],
@@ -77,4 +76,22 @@ test("nest-box history normalizes duplicate IDs and always records active eggs",
   });
   assert.deepEqual(state.laidEggIds,["old","active-a","active-b"]);
   assert.equal(addNestBoxEgg(state,{id:"active-a"}).reason,"duplicate_egg_id");
+});
+
+test("duplicate active egg records cannot create duplicate hatch results",()=>{
+  const state=createNestBoxState({eggs:[
+    {id:"same-egg",species:"chicken",fertilized:true,hatchDays:8,incubationDays:8,hatchReady:true},
+    {id:"same-egg",species:"duck",fertilized:true,hatchDays:8,incubationDays:8,hatchReady:true}
+  ]});
+  const result=takeHatchReadyEggs(state);
+  assert.equal(result.hatched.length,1);
+  assert.equal(result.hatched[0].species,"chicken");
+  assert.deepEqual(result.state.eggs,[]);
+});
+
+test("malformed legacy egg entries normalize without crashing or creating blank IDs",()=>{
+  const state=createNestBoxState({eggs:[null,{}, {id:"   ",species:"  "}]});
+  assert.deepEqual(state.eggs.map(egg=>egg.id),["egg-1","egg-2","egg-3"]);
+  assert.ok(state.eggs.every(egg=>egg.species==="chicken"));
+  assert.equal(new Set(state.eggs.map(egg=>egg.id)).size,state.eggs.length);
 });
