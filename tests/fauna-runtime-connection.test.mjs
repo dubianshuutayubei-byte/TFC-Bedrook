@@ -351,12 +351,15 @@ test("milk collection saves product cooldown before issuing the milk item",()=>{
  assert.match(milk,/if\(!saveAnimal\(entity,productState\)\)/);
  assert.ok(milk.indexOf("setDynamicProperty(\"tfc:milk_transaction\"")<milk.indexOf("saveAnimal(entity,productState)"));
 });
-test("wool collection persists its cooldown before issuing wool",()=>{
+test("wool collection journals its cooldown before issuing wool",()=>{
  const start=runtime.indexOf("function shearAnimal");
  const end=runtime.indexOf("async function animalInteract",start);
  const wool=runtime.slice(start,end);
- assert.ok(wool.indexOf("saveAnimal(entity,productState)")<wool.indexOf('give(player,"tfc:wool",amount)'));
- assert.match(wool,/if\(!saveAnimal\(entity,productState\)\)\{player\.sendMessage/);
+ const journal=wool.indexOf('setDynamicProperty("tfc:wool_transaction",JSON.stringify({version:1,productState}))');
+ const save=wool.indexOf("saveAnimal(entity,productState)");
+ const delivery=wool.indexOf('give(player,"tfc:wool",amount)');
+ assert.ok(journal>=0&&save>journal&&delivery>save,"wool journal and cooldown must persist before item delivery");
+ assert.match(wool,/if\(!saveAnimal\(entity,productState\)\)\{try\{entity\.setDynamicProperty\("tfc:wool_transaction",""\);\}catch\{\}player\.sendMessage/);
 });
 
 test("manual watering refunds the filled vessel when animal state persistence fails",()=>{

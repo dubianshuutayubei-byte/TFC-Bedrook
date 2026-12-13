@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createNestBoxState, addNestBoxEgg, advanceNestBoxIncubation, takeHatchReadyEggs, takeNestBoxEgg } from "../packs/behavior_pack/scripts/core/nest-box-service.mjs";
+import { createNestBoxState, addNestBoxEgg, advanceNestBoxIncubation, takeHatchReadyEggs, takeNestBoxEgg, takeHatchedNestBoxEgg } from "../packs/behavior_pack/scripts/core/nest-box-service.mjs";
 
 test("nest box stores an egg with its fertility and species",()=>{
   const added=addNestBoxEgg({}, {id:"hen-egg-1",species:"chicken",laidAtDay:12,fertilized:true,hatchDays:8});
@@ -78,3 +78,21 @@ test("nest-box history normalizes duplicate IDs and always records active eggs",
   assert.deepEqual(state.laidEggIds,["old","active-a","active-b"]);
   assert.equal(addNestBoxEgg(state,{id:"active-a"}).reason,"duplicate_egg_id");
 });
+
+
+test("only a successfully hatched fertilized egg can be consumed from the nest",()=>{
+  const state=createNestBoxState({eggs:[
+    {id:"not-ready",fertilized:true,hatchReady:false},
+    {id:"unfertilized",fertilized:false,hatchReady:true},
+    {id:"ready",fertilized:true,hatchReady:true}
+  ]});
+  const blocked=takeHatchedNestBoxEgg(state,"not-ready");
+  assert.equal(blocked.egg,null);
+  const food=takeHatchedNestBoxEgg(state,"unfertilized");
+  assert.equal(food.egg,null);
+  const consumed=takeHatchedNestBoxEgg(state,"ready");
+  assert.equal(consumed.egg.id,"ready");
+  assert.deepEqual(consumed.state.eggs.map(egg=>egg.id),["not-ready","unfertilized"]);
+  assert.deepEqual(consumed.state.laidEggIds,["not-ready","unfertilized","ready"]);
+});
+

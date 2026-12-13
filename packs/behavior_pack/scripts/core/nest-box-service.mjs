@@ -15,7 +15,6 @@ export function createNestBoxState(input={}){
   const laidEggIds=[...new Set([...priorIds,...eggs.map(egg=>egg.id)])].slice(-256);
   return {eggs,laidEggIds};
 }
-
 /** Add one egg to a nest box. Fertilization is decided when the egg is laid. */
 export function addNestBoxEgg(input,{id,species="chicken",laidAtDay=0,fertilized=false,hatchDays=8}={}){
   const state=createNestBoxState(input);
@@ -50,6 +49,14 @@ export function takeHatchReadyEggs(input){
 /** Remove one unfertilized egg for food collection; fertilized eggs are reserved for incubation. */
 export function takeNestBoxEgg(input,eggId){
   const state=createNestBoxState(input),index=state.eggs.findIndex(egg=>egg.id===eggId&&!egg.fertilized);
+  if(index<0)return {state,egg:null};
+  const [egg]=state.eggs.splice(index,1);
+  return {state,egg};
+}
+
+/** Remove one fertilized, hatch-ready egg after its juvenile has been safely created. */
+export function takeHatchedNestBoxEgg(input,eggId){
+  const state=createNestBoxState(input),index=state.eggs.findIndex(egg=>egg.id===eggId&&egg.fertilized&&egg.hatchReady);
   if(index<0)return {state,egg:null};
   const [egg]=state.eggs.splice(index,1);
   return {state,egg};
