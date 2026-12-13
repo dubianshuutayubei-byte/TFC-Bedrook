@@ -530,3 +530,19 @@ test("unknown and prototype-key fauna do not resolve ground-forage profiles",()=
  }
  assert.ok(getFaunaGroundForageProfile("chicken"));
 });
+
+
+test("TFC prey and livestock broadcast a bounded flee response to same-species herd members when hurt",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ assert.match(runtime,/world\.afterEvents\.entityHurt\.subscribe\(handleFaunaHurtResponse\)/);
+ const start=runtime.indexOf("function handleFaunaHurtResponse(event){");
+ const end=runtime.indexOf("\nworld.afterEvents.entityHurt.subscribe",start);
+ assert.ok(start>=0&&end>start,"hurt response handler must exist");
+ const handler=runtime.slice(start,end);
+ assert.match(handler,/event\?\.damageSource\?\.damagingEntity/);
+ assert.match(handler,/shouldFaunaFleeWhenHurt\(species\)/);
+ assert.match(handler,/getEntities\(\{location:entity\.location,maxDistance:20\}\)/);
+ assert.match(handler,/candidate\.typeId!==entity\.typeId/);
+ assert.match(handler,/getFaunaEscapeImpulse\(candidate,attacker,0\.85,0\.12\)/);
+ assert.match(handler,/tfc:hurt_flee_at/);
+});

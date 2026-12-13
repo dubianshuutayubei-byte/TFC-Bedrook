@@ -33,6 +33,7 @@ import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscap
 import { hasFaunaDiet, hasFaunaDietItem } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, isFaunaSocialSpecies } from "./core/fauna-social-service.mjs";
 import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
+import { shouldFaunaFleeWhenHurt } from "./core/fauna-hurt-response-service.mjs";
 import { getFaunaForageBlocks } from "./core/fauna-forage-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
 import { OFFICIAL_FAUNA_HABITATS_1_21 } from "./core/official-fauna-habitat-profiles.mjs";
@@ -2811,6 +2812,30 @@ event.blockComponentRegistry.registerCustomComponent("tfc:large_vessel_interacti
 event.blockComponentRegistry.registerCustomComponent("tfc:farmland_interaction",{onPlayerInteract:a=>void farmlandInteract(a.player,a.block),onTick:a=>runSampledAgricultureTick("soil-hydration-tick",()=>soilTick(a.block))});
 event.blockComponentRegistry.registerCustomComponent("tfc:nest_box_interaction",{onPlayerInteract:a=>{if(a.player)void nestBoxInteract(a.player,a.block);},onTick:a=>nestBoxTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:crop_growth",{onTick:a=>runSampledAgricultureTick("crop-growth-tick",()=>cropTick(a.block)),onPlayerInteract:a=>{void cropInteract(a.player,a.block);}});
+function handleFaunaHurtResponse(event){
+ const entity=event?.hurtEntity,attacker=event?.damageSource?.damagingEntity;
+ if(!entity||!attacker||entity.id===attacker.id)return;
+ const profile=ANIMAL_PROFILES[entity.typeId];if(!profile)return;
+ const species=normalizeFaunaSpeciesId(entity.typeId,profile.speciesId);
+ if(!shouldFaunaFleeWhenHurt(species))return;
+ const attackerProfile=ANIMAL_PROFILES[attacker.typeId];
+ if(attackerProfile&&normalizeFaunaSpeciesId(attacker.typeId,attackerProfile.speciesId)===species)return;
+ const now=system.currentTick;let nearby=[entity];
+ try{nearby=entity.dimension.getEntities({location:entity.location,maxDistance:20});}
+ catch(error){console.warn("[TFC-Bedrook] hurt-flee herd query unavailable:",species,error);}
+ for(const candidate of nearby){
+  try{
+   if(candidate.typeId!==entity.typeId)continue;
+   const last=Number(candidate.getDynamicProperty("tfc:hurt_flee_at")??-100000);
+   if(now-last<20)continue;
+   const impulse=getFaunaEscapeImpulse(candidate,attacker,0.85,0.12);
+   if(!impulse)continue;
+   candidate.applyKnockback(impulse.horizontalForce,impulse.verticalStrength);
+   candidate.setDynamicProperty("tfc:hurt_flee_at",now);
+  }catch(error){console.warn("[TFC-Bedrook] hurt-flee response skipped:",species,candidate.id,error);}
+ }
+}
+world.afterEvents.entityHurt.subscribe(handleFaunaHurtResponse);
 system.runInterval(()=>{try{tickNearbyFaunaEcology();}catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology scheduler failed:",error);}},100);
 system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers()){
  let entities=[];
