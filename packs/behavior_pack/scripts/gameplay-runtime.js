@@ -1694,7 +1694,7 @@ async function cropInteractUnlocked(player,clicked){
  if(!seasonEvaluation.canGrow)failures.push("現在の季節は成長休止期間です");
  if(!seasonEvaluation.canHarvest&&age>=3)failures.push("現在の季節は収穫期間外です");
  if(temperature<profile.minTemperatureC||temperature>profile.maxTemperatureC)failures.push("気温が適正範囲外");
- if(soil.hydration<profile.minHydration||soil.hydration>profile.maxHydration)failures.push("土壌水分が適正範囲外");
+ if(cropHydration<profile.minHydration||cropHydration>profile.maxHydration)failures.push("土壌水分が適正範囲外");
  const nearby=evaluateCropNearbyRequirements(block.below(),profile.requiresWater,profile.supportRequired);
  if(profile.requiresWater&&!nearby.hasWater)failures.push("近くに淡水がない");
  if(profile.supportRequired&&!nearby.hasSupport)failures.push("トレリスがない");
