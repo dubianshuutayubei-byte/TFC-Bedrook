@@ -36,7 +36,7 @@ The official crop block reads hydration from the farmland below. Waterlogged cro
 
 This change does **not** claim complete hydration parity:
 
-- The current Bedrock soil `hydration` value is still produced by the existing rainfall/evaporation simulation; it is not yet the official TFC instantaneous rain-hydration value derived from the climate model.
+- When regional `annualRainfallMm` is available, crop hydration now uses the TFC 96-day seasonal rainfall factor and maps instantaneous rainfall from 0..600 mm/year to 0..60 hydration points. If regional annual rainfall is unknown, the runtime deliberately falls back to the existing Bedrock rainfall/evaporation soil hydration state; that fallback is still an approximation.
 - The represented Bedrock substrate mapping now applies the official multipliers to `minecraft:clay` (2.0), `minecraft:sand`, `minecraft:red_sand`, and `minecraft:gravel` (0.5), with 1.0 as the default. The full official TFC `CLAYS`, `GRAVELS`, and `SANDS` tag membership is broader than the substrate IDs currently represented in this Bedrock pack, so additional TFC-specific clay blocks remain to be mapped if/when added.
 - The runtime's fresh-water predicate excludes ocean biomes as a practical Bedrock approximation of TFC's hydrating-fluid tag. Exact fluid-tag equivalence cannot be assumed.
 - Water-source presence is cached and refreshed on the farmland soil tick. A water block placed or removed between soil ticks can therefore be reflected after the next update rather than immediately.
