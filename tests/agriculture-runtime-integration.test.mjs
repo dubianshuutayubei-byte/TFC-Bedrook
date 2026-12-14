@@ -178,12 +178,13 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
  assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle\.totalAvailable,nutrientCycle\.totalRequired,growthDelta,totalGrowthDelta\)/);
  assert.ok(runtime.includes('["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}]'));
 });
-test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=>{
- assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier"));
- assert.ok(runtime.includes("calculateCropGrowthAllocation(age,progress,growthPoints,3,100)"));
- assert.ok(runtime.includes("calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
- assert.ok(runtime.includes("totalGrowthDelta,growthDelta"));
- assert.ok(!runtime.includes("expiryGrowthPotential"));
+test("crop growth maps elapsed time onto TFC 24-day growth units across climate intervals",()=>{
+ assert.match(runtime,/const CROP_CLIMATE_SAMPLE_INTERVAL_HOURS=48/);
+ assert.match(runtime,/CROP_GROWTH_POINTS_PER_HOUR\*intervalHours\*growthMultiplier/);
+ assert.match(runtime,/calculateCropGrowthAllocation\(nextAge,progress,growthPoints,maxAge,100\)/);
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(intervalHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/totalGrowthDelta,growthDelta/);
+ assert.doesNotMatch(runtime,/CROP_GROWTH_POINTS_PER_HOUR\*elapsedHours\*evaluation\.growthMultiplier/);
 });
 
 
