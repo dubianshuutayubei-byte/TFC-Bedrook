@@ -54,7 +54,7 @@ test("crop journal validates bounded soil, nutrient absorption, crop identity an
     'journal.absorbed[key]>=0',
     'journal.quality>1',
     'journal.progress>=100',
-    'journal.age>3',
+    'journal.age>(CROP_PROFILES[journal.cropType]?.growthStages??4)-1',
     '!CROP_PROFILES[journal.cropType]'
   ]) assert.ok(journal.includes(token),"missing journal validation: "+token);
 });
@@ -75,7 +75,7 @@ test("crop journal replay restores all persistent crop simulation fields",()=>{
 
 test("mature two-block crop journal restores a missing upper half without overwriting another block",()=>{
  const journal=extract("applyCropTickJournal","cropTick");
- assert.ok(journal.includes("if(journal.createUpper||(CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=2))"));
+ assert.ok(journal.includes("if(journal.createUpper||(CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=CROP_PROFILES[journal.cropType].bottomStages))"));
  assert.ok(journal.includes("if(!upperBlock.isAir)"));
  assert.ok(journal.includes('upperBlock.typeId!=="tfc:crop"'));
  assert.ok(journal.includes('upperBlock.permutation.getState("tfc:part")!=="upper"'));
