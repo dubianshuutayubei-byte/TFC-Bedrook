@@ -27,10 +27,10 @@ const expected={
  peanuts:[11,31,20,80,"legume",[0,50,50],[.9,-.5,-.5]],
  rice:[8,31,35,100,"cereal",[40,30,30],[-.4,-.3,-.3],"requiresWater"],
  cassava:[10,31,45,100,"legume",[0,40,20],[.5,-.4,-.2]],
- green_beans:[-2,25,25,90,"legume",[0,50,40],[.8,-.5,-.4],"supportRequired"],
+ green_beans:[-2,25,25,90,"legume",[0,50,40],[.8,-.5,-.4],"requiresStick"],
  pumpkin:[-7,27,20,85,"spreading_vegetable",[40,30,60],[-.4,-.3,-.6],"spreading"],
  melon:[5,31,35,100,"spreading_vegetable",[30,40,65],[-.3,-.4,-.65],"spreading"],
- tomato:[2,31,20,85,"vegetable",[40,50,60],[-.4,-.5,-.6],"supportRequired"],
+ tomato:[2,31,20,85,"vegetable",[40,50,60],[-.4,-.5,-.6],"requiresStick"],
  red_bell_pepper:[11,31,30,95,"pickable_vegetable",[30,40,50],[-.3,-.4,-.5],"pickable"],
  yellow_bell_pepper:[11,31,30,95,"pickable_vegetable",[30,40,50],[-.3,-.4,-.5],"pickable"],
  alfalfa:[-32,8,40,100,"cover",[0,0,0],[.24,.15,.18]],
@@ -47,6 +47,14 @@ const growthStageReference={
  yellow_bell_pepper:7,alfalfa:6,canola:6,radish:6,sugarcane:8,jute:6,papyrus:6
 };
 const doubleCropBottomStages={maize:3,green_beans:4,tomato:4,sugarcane:4,jute:3,papyrus:3};
+
+test("tomato is a pickable climbing crop and peppers have an early fruit stage",()=>{
+ assert.equal(crops.tomato.pickable,true);
+ assert.equal(crops.tomato.requiresStick,true);
+ assert.equal(crops.tomato.bottomStages,4);
+ assert.equal(crops.red_bell_pepper.firstHarvestAge,5);
+ assert.equal(crops.yellow_bell_pepper.firstHarvestAge,5);
+});
 
 test("all crop stage counts match the official TFC 1.21 Crop definitions",()=>{
  assert.deepEqual(Object.keys(crops).sort(),Object.keys(growthStageReference).sort());
@@ -71,7 +79,7 @@ test("all 29 crop climate and nutrient profiles match the official 1.21 Field Gu
   assert.deepEqual(["nitrogen","phosphorus","potassium"].map(n=>profile.nutrientEffects[n]??0),effects,id+" nutrient effects");
   if(flag==="twoBlock") assert.equal(profile.twoBlock,true,id+" two-block height");
   if(flag==="requiresWater") assert.equal(profile.requiresWater,true,id+" water requirement");
-  if(flag==="supportRequired") assert.equal(profile.supportRequired,true,id+" support requirement");
+  if(flag==="requiresStick") assert.equal(profile.requiresStick,true,id+" stick requirement");
   if(flag==="spreading") assert.equal(profile.spreading,true,id+" spreading behavior");
   if(flag==="pickable") assert.equal(profile.pickable,true,id+" pickable behavior");
  }
