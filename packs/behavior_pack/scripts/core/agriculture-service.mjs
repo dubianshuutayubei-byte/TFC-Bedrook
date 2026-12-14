@@ -275,7 +275,6 @@ export function advanceCropNutrientCycle(soilInput, profileInput = {}, elapsedHo
     const taken = Math.min(stock, remainingNeed);
     soil[nutrient] = clamp(stock - taken, 0, 100);
     absorbed[nutrient] = already + taken;
-    consumed[nutrient] = taken;
     // TFC keeps the full interval requirement for satisfaction even when lifetime uptake is already capped.
     consumed[nutrient] = taken;
     required[nutrient] = intervalRequired;
