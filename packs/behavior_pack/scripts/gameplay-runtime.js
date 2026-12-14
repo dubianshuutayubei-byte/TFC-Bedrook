@@ -1042,7 +1042,7 @@ function hasActiveSmokeSource(block){
  }
  return false;
 }
-function composterAverageRainfallMm(biomeId){
+function composterBiomeRainfallFallbackMm(biomeId){
  const id=String(biomeId??"").toLowerCase();
  if(/desert|badlands/.test(id))return 75;
  if(/jungle|mangrove_swamp/.test(id))return 450;
@@ -1053,6 +1053,19 @@ function composterAverageRainfallMm(biomeId){
  if(/taiga|snowy|frozen|grove/.test(id))return 225;
  return 250;
 }
+function regionalRainfallNearBlock(block){
+ const origin=block.location;
+ const offsets=[[0,-1,0],[0,-2,0],[1,-1,0],[-1,-1,0],[0,-1,1],[0,-1,-1],[1,-1,1],[1,-1,-1],[-1,-1,1],[-1,-1,-1]];
+ for(const [dx,dy,dz] of offsets){
+  try{
+   const candidate=block.dimension.getBlock({x:origin.x+dx,y:origin.y+dy,z:origin.z+dz});
+   if(!candidate)continue;
+   const saved=readWorldState(soilKey(candidate),null);
+   if(Number.isFinite(saved?.annualRainfallMm)&&saved.annualRainfallMm>=0)return saved.annualRainfallMm;
+  }catch{}
+ }
+ return null;
+}
 function composterEnvironment(block){
  let biomeId="minecraft:plains";
  try{biomeId=block.dimension.getBiome(block.location).id;}catch{}
@@ -1060,7 +1073,8 @@ function composterEnvironment(block){
  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
   try{if(block.dimension.getBlock({x:block.location.x+dx,y:block.location.y,z:block.location.z+dz})?.typeId==="tfc:composter")adjacentComposters++;}catch{}
  }
- return{averageRainfallMm:composterAverageRainfallMm(biomeId),adjacentComposters};
+ const regionalRainfallMm=regionalRainfallNearBlock(block);
+ return{averageRainfallMm:regionalRainfallMm??composterBiomeRainfallFallbackMm(biomeId),rainfallSource:regionalRainfallMm===null?"biome_fallback":"regional_soil_climate",adjacentComposters};
 }
 function syncComposterBlockState(block,state){
  try{
@@ -2629,16 +2643,25 @@ function fruitPlantClimate(block,plantId){
  try{biomeId=block.dimension.getBiome(block.location).id;}catch{}
  const biomeClimate=getBiomeClimateProfile(biomeId);
  const temperatureC=adjustTfcAverageTemperatureForElevation(block.location.y,biomeClimate.meanAnnualTempC);
- // TFC maps 0..600 mm average rainfall to 0..60 rain hydration; Bedrock biome rainfall remains an approximation.
- let hydration=Math.max(0,Math.min(60,Math.round(composterAverageRainfallMm(biomeId)/10)));
+ // Prefer persisted regional TFC annual rainfall and its 96-day seasonal factor.
+ // Soil moisture and biome-family values remain explicit fallbacks only.
+ let hydration=null;
  try{
   const ground=block.below();
   const saved=ground?readWorldState(soilKey(ground),null):null;
-  // Live soil hydration is authoritative. If no soil simulation has been stored
-  // yet, use the regional annual-rainfall climate value before biome fallback.
-  if(Number.isFinite(saved?.hydration))hydration=Math.max(0,Math.min(100,saved.hydration));
-  else if(Number.isFinite(saved?.annualRainfallMm))hydration=Math.max(0,Math.min(60,Math.round(saved.annualRainfallMm/10)));
+  if(Number.isFinite(saved?.annualRainfallMm)){
+   const currentDay=world.getDay()+world.getTimeOfDay()/24000;
+   const fractionOfYear=(((currentDay%96)+96)%96)/96;
+   const seasonalFactor=calculateTfcSeasonalRainfallFactor(
+    Number.isFinite(saved.rainfallVariance)?saved.rainfallVariance:0,
+    fractionOfYear,isTfcNorthernHemisphere(block.location.z)
+   );
+   hydration=Math.max(0,Math.min(60,calculateTfcRainHydration(saved.annualRainfallMm*seasonalFactor)));
+  }else if(Number.isFinite(saved?.hydration)){
+   hydration=Math.max(0,Math.min(100,saved.hydration));
+  }
  }catch{}
+ if(hydration===null)hydration=Math.max(0,Math.min(60,Math.round(composterBiomeRainfallFallbackMm(biomeId)/10)));
  const climate=evaluateFruitPlantClimate(plantId,{temperatureC,hydration});
  const habitatSuitable=fruitPlantHabitatSuitable(block,plantId);
  return{...climate,suitable:climate.suitable&&habitatSuitable,reasons:habitatSuitable?climate.reasons:[...(climate.reasons??[]),"requires_waterlogged_habitat"],habitatSuitable,temperatureC,hydration,biomeId};
