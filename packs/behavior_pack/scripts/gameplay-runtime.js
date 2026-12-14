@@ -1726,7 +1726,7 @@ async function cropInteractUnlocked(player,clicked){
  const failures=[];
  if(!canCropGrowAtLightLevel(cropStatusLightLevel))failures.push("光量が不足しています（12以上必要）");
  if(!seasonEvaluation.canGrow)failures.push("現在の季節は成長休止期間です");
- if(!seasonEvaluation.canHarvest&&age>=3)failures.push("現在の季節は収穫期間外です");
+ if(!seasonEvaluation.canHarvest&&age>=profile.growthStages-1)failures.push("現在の季節は収穫期間外です");
  if(temperature<profile.minTemperatureC||temperature>profile.maxTemperatureC)failures.push("気温が適正範囲外");
  if(cropHydration<profile.minHydration||cropHydration>profile.maxHydration)failures.push("土壌水分が適正範囲外");
  const nearby=evaluateCropNearbyRequirements(block.below(),profile.requiresWater,profile.supportRequired);
@@ -1736,7 +1736,7 @@ async function cropInteractUnlocked(player,clicked){
  const estimatedHarvestYield=canHarvest?(profile.pickable?calculatePickableCropYield(quality,0.5):calculateStandardCropYield(quality,0.5)):0;
  const harvestSeedNote=profile.pickable?"種の追加回収なし（株を残して摘み取り）":"種を1個回収";
  const body=[
-  "段階: "+(stageNames[Math.max(0,Math.min(3,age))]??"不明"),
+  "段階: "+Math.min(profile.growthStages,age+1)+" / "+profile.growthStages,
   "分類: "+({cereal:"穀物",legume:"豆類",vegetable:"野菜",spreading_vegetable:"広がる野菜",pickable_vegetable:"摘み取り野菜",cover:"被覆作物",misc:"その他"})[profile.category],
   "次の成長まで: "+Math.floor(progress)+"%",
   "収穫品質: "+Math.floor(quality*100)+"%",
@@ -1773,7 +1773,7 @@ async function cropInteractUnlocked(player,clicked){
  const currentQuality=Math.max(0,Math.min(1,Number(readWorldState(posKey(block,"crop_quality"),1))||0));
  if(profile.pickable){
   const yieldCount=calculatePickableCropYield(currentQuality);
-  const harvestItem=currentAge>=3?"tfc:"+cropType:profile.harvest;
+  const harvestItem=currentAge>=profile.growthStages-1?"tfc:"+cropType:profile.harvest;
   const rollback=prepareCropHarvestReset(block,1);
   if(!rollback){player.sendMessage("§c収穫状態を保存できなかったため、収穫を中止しました。");return;}
   const delivery= giveCropOutputs(player,[[harvestItem,yieldCount]]);
@@ -1823,12 +1823,12 @@ function applyCropTickJournal(block,journal){
  const finite=(value)=>typeof value==="number"&&Number.isFinite(value);
  if(!["hydration","nitrogen","phosphorus","potassium"].every(key=>finite(journal.soil[key])&&journal.soil[key]>=0&&journal.soil[key]<=100))return false;
  if(!["nitrogen","phosphorus","potassium"].every(key=>finite(journal.absorbed[key])&&journal.absorbed[key]>=0))return false;
- if(!finite(journal.expiry)||journal.expiry<0||typeof journal.expired!=="boolean"||!finite(journal.quality)||journal.quality<0||journal.quality>1||!finite(journal.weight)||journal.weight<0||!finite(journal.progress)||journal.progress<0||journal.progress>=100||!finite(journal.lastUpdate)||journal.lastUpdate<0||!Number.isInteger(journal.age)||journal.age<0||journal.age>3||typeof journal.cropType!=="string"||!CROP_PROFILES[journal.cropType]||typeof journal.createUpper!=="boolean"||(journal.createUpper&&(!CROP_PROFILES[journal.cropType].twoBlock||journal.age<2)))return false;
+ if(!finite(journal.expiry)||journal.expiry<0||typeof journal.expired!=="boolean"||!finite(journal.quality)||journal.quality<0||journal.quality>1||!finite(journal.weight)||journal.weight<0||!finite(journal.progress)||journal.progress<0||journal.progress>=100||!finite(journal.lastUpdate)||journal.lastUpdate<0||!Number.isInteger(journal.age)||journal.age<0||journal.age>(CROP_PROFILES[journal.cropType]?.growthStages??4)-1||typeof journal.cropType!=="string"||!CROP_PROFILES[journal.cropType]||typeof journal.createUpper!=="boolean"||(journal.createUpper&&(!CROP_PROFILES[journal.cropType].twoBlock||journal.age<(CROP_PROFILES[journal.cropType]?.bottomStages??2))))return false;
  let soilBlock,upperBlock=null;
  try{
   soilBlock=block.below();
   if(!soilBlock)return false;
-  if(journal.createUpper||(CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=2)){
+  if(journal.createUpper||(CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=CROP_PROFILES[journal.cropType].bottomStages)){
    upperBlock=block.above();
    if(!upperBlock)return false;
    if(!upperBlock.isAir){
@@ -1853,7 +1853,7 @@ function applyCropTickJournal(block,journal){
   const condition=journal.expired?"dead":"healthy";
   const lowerPermutation=block.permutation.withState("tfc:condition",condition);
   if(currentAge!==journal.age||block.permutation.getState("tfc:condition")!==condition)block.setPermutation(lowerPermutation.withState("tfc:age",journal.age));
-  if(upperBlock&&CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=2){
+  if(upperBlock&&CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=CROP_PROFILES[journal.cropType].bottomStages){
    if(upperBlock.isAir)upperBlock.setType("tfc:crop");
    upperBlock.setPermutation(upperBlock.permutation.withState("tfc:crop_type",journal.cropType).withState("tfc:part","upper").withState("tfc:condition",condition).withState("tfc:age",journal.age));
   }
@@ -1916,19 +1916,20 @@ function cropTick(block){
  let soil,soilBlock;try{soilBlock=block.below();if(!soilBlock)return;soil=readSoil(soilBlock);}catch{return;}
  const nearby=evaluateCropNearbyRequirements(soilBlock,profile.requiresWater,profile.supportRequired);
  const hasWater=profile.requiresWater&&cropType==="rice"?isFreshWaterloggedCrop(block):nearby.hasWater,hasSupport=nearby.hasSupport;
- const upperBlock=profile.twoBlock&&age<2?block.above():null;
- const hasSpace=!profile.twoBlock||age>=2||upperBlock?.isAir===true;
+ const maxAge=profile.growthStages-1;
+ const upperBlock=profile.twoBlock&&age<profile.bottomStages?block.above():null;
+ const hasSpace=!profile.twoBlock||age>=profile.bottomStages||upperBlock?.isAir===true;
  const cropHydration=effectiveCropHydration(block,soilBlock,soil);
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},{...soil,hydration:cropHydration});
  const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);
  const seasonEvaluation=evaluateCropSeason(profile,season);
- const growing=evaluation.suitable&&seasonEvaluation.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3;
+ const growing=evaluation.suitable&&seasonEvaluation.canGrow&&hasWater&&hasSupport&&hasSpace&&age<maxAge;
  const healthy=evaluation.healthy;
  let cropLightLevel=null;try{cropLightLevel=block.getLightLevel();}catch{}
  const cropCanGrow=growing&&canCropGrowAtLightLevel(cropLightLevel);
  const growthPoints=cropCanGrow?CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier:0;
  let progress=readCropNumber(block,"crop_progress",0,0,99.999999);
- const growthAllocation=calculateCropGrowthAllocation(age,progress,growthPoints,3,100);
+ const growthAllocation=calculateCropGrowthAllocation(age,progress,growthPoints,maxAge,100);
  const growthDelta=growthAllocation.growthDelta;
  const remainingGrowthPoints=growthAllocation.remainingGrowthPoints;
  const hoursToMaturity=cropCanGrow&&evaluation.growthMultiplier>0?remainingGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*evaluation.growthMultiplier):elapsedHours;
@@ -1945,24 +1946,24 @@ function cropTick(block){
  soil=nutrientCycle.soil;
  let quality=readCropNumber(block,"crop_quality",1,0,1);
  let weight=readCropNumber(block,"crop_yield_weight",0,0,1000000);
- const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=3,matureElapsedHours,totalGrowthDelta,growthDelta});
+ const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=maxAge,matureElapsedHours,totalGrowthDelta,growthDelta});
  let nextAge=age;
- if(!lifecycle.expired&&cropCanGrow&&age<3){
+ if(!lifecycle.expired&&cropCanGrow&&age<maxAge){
   const accumulated=accumulateCropYieldQuality(quality,weight,calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta),growthDelta);
   quality=accumulated.quality;weight=accumulated.weight;
   const growth=advanceCropGrowthProgress(progress,evaluation.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours);
   progress=growth.progress;
   soil.hydration=Math.max(0,soil.hydration-2*evaluation.growthMultiplier*activeGrowthHours);
-  if(growth.stagesAdvanced>0)nextAge=Math.min(3,age+growth.stagesAdvanced);
+  if(growth.stagesAdvanced>0)nextAge=Math.min(maxAge,age+growth.stagesAdvanced);
  }
  const update={
   version:1,soil,absorbed:nutrientCycle.absorbed,expiry:lifecycle.expiry,expired:lifecycle.expired,
   quality,weight,progress,lastUpdate:nowGameTick,age:nextAge,
-  createUpper:profile.twoBlock&&age<2&&nextAge>=2,cropType
+  createUpper:profile.twoBlock&&age<profile.bottomStages&&nextAge>=profile.bottomStages,cropType
  };
  if(!writeWorldState(journalKey,update)){console.warn("[TFC-Bedrook] crop update journal save failed:",journalKey);return;}
  if(!applyCropTickJournal(block,update)){console.warn("[TFC-Bedrook] crop update commit deferred:",journalKey);return;}
- if(!lifecycle.expired&&profile.spreading&&(age>=3||nextAge===3))trySpreadFruit(block,profile);
+ if(!lifecycle.expired&&profile.spreading&&(age>=maxAge||nextAge===maxAge))trySpreadFruit(block,profile);
 }
 function fireTick(block){const key=posKey(block,"fire");const state=advanceFire(readWorldState(key,{}),20);writeWorldState(key,state);}
 function currentAnimalDay(){return world.getDay()+world.getTimeOfDay()/24000;}
@@ -2602,7 +2603,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
       const quality=cropQuality;
       const pickable=profile.pickable===true;
       const amount=pickable?calculatePickableCropYield(Number.isFinite(quality)?quality:1):calculateStandardCropYield(Number.isFinite(quality)?quality:1);
-      const harvestItem=pickable&&harvestAge>=3?"tfc:"+cropType:profile.harvest;
+      const harvestItem=pickable&&harvestAge>=profile.growthStages-1?"tfc:"+cropType:profile.harvest;
       spawnBreakDrop(player,harvestItem,amount,event.block.location);
      }
      // Seeds are a baseline drop even when the crop is immature or pickable.
