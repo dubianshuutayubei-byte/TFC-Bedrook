@@ -36,7 +36,11 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitableForDay:day=>fruitPlantClimate(block,plantId,day).suitable})"));
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitableForDay:day=>fruitPlantClimate(block,plantId,day).suitable})"));
   assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),harvestYield)"));
-  assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitableForDay:day=>fruitPlantClimate(block,plantId,day).suitable})"), "interaction catch-up must resolve climate for each missed day just like scheduled ticks");
+  const interactStart=runtime.indexOf("function fruitPlantInteract(player,block,params={})");
+  const interactEnd=runtime.indexOf("\\nevent.blockComponentRegistry.registerCustomComponent",interactStart);
+  const interactSource=runtime.slice(interactStart,interactEnd);
+  assert.ok(interactStart>=0&&interactEnd>interactStart);
+  assert.ok(interactSource.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitableForDay:day=>fruitPlantClimate(block,plantId,day).suitable})"), "interaction catch-up must resolve climate for each missed day just like scheduled ticks");
   assert.ok(runtime.includes("give(player,profile.product,harvestYield)"));
   assert.ok(runtime.includes("TFC_PLANTABLE_FRUIT_BUSH_BLOCKS.includes(brokenId)"));
   assert.ok(runtime.includes('spawnItem(new ItemStack(brokenId,1),event.block.location)'));
