@@ -129,3 +129,9 @@ Node tests and Bedrock 26.60 in-game verification remain pending.
 ## Crop nutrient interval requirement parity
 
 TFC keeps the full nutrient requirement for each elapsed growth interval even when the crop has already reached its lifetime absorption cap. Actual soil consumption is capped by the remaining lifetime demand, but `nutrientsRequired` remains the uncapped interval amount for both soil-return efficiency and yield satisfaction. Bedrook now tracks these separately: `required` is the full interval requirement, while `remainingNeed` caps actual consumption. Regression tests cover long catch-up intervals and crops whose lifetime uptake is already full.
+
+## Crop climate catch-up intervals
+
+Official TFC `CropHelpers` advances crops in two-calendar-day intervals and checks temperature/hydration at both ends of each interval. Bedrook crop catch-up now follows the same interval size: it samples historical start/end temperature, seasonal rainfall hydration, and season state, then applies growth, NPK consumption/return, expiry, and yield-quality accumulation per interval. This avoids applying the current climate retroactively across a long unloaded period.
+
+The official per-interval random growth multiplier (0.9–1.1) is not yet reproduced; Bedrook currently keeps the interval growth multiplier deterministic. In-game 26.60 validation is still pending.
