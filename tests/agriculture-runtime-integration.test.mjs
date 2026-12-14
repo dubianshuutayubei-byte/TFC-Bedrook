@@ -866,11 +866,10 @@ test("malformed crop numeric state cannot create an invalid crop journal payload
  assert.match(helper,/Math\.min\(max,Math\.max\(min,value\)\)/);
 });
 
-test("crop tick accounts for time spent mature during a long elapsed update",()=>{
- assert.match(runtime,/const growthAllocation=calculateCropGrowthAllocation\(age,progress,growthPoints,3,100\)/);
- assert.match(runtime,/const remainingGrowthPoints=growthAllocation\.remainingGrowthPoints/);
- assert.match(runtime,/const hoursToMaturity=cropCanGrow&&evaluation\.growthMultiplier>0\?remainingGrowthPoints\/\(CROP_GROWTH_POINTS_PER_HOUR\*evaluation\.growthMultiplier\):elapsedHours/);
- assert.match(runtime,/const matureElapsedHours=growing\?Math\.max\(0,elapsedHours-hoursToMaturity\):0/);
+test("crop tick accounts for historical climate windows and time spent mature during catch-up",()=>{
+ assert.match(runtime,/const growthAllocation=calculateCropGrowthAllocation\(age,initialProgress,totalGrowthPoints,maxAge,100\)/);
+ assert.match(runtime,/const matureElapsedHours=Math\.max\(0,elapsedHours-activeGrowthHours\)/);
+ assert.match(runtime,/while\(cursorDay<endDay&&nextAge<maxAge&&climateSteps<96\)/);
  assert.match(runtime,/matureElapsedHours,totalGrowthDelta,growthDelta\}\)/);
 });
 
@@ -880,12 +879,12 @@ test("crop yield nutrient quality uses capped actual growth rather than uncapped
  assert.doesNotMatch(runtime,/calculateCropTotalGrowthDelta\(growthPoints\/100,/);
 });
 
-test("crop nutrient uptake continues after maturity while growth and hydration stop",()=>{
- assert.match(runtime,/const activeGrowthHours=cropCanGrow\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
+test("crop nutrient uptake uses full elapsed time while growth and hydration use historical active intervals",()=>{
  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
  assert.doesNotMatch(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours/);
- assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
- assert.match(runtime,/soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
+ assert.match(runtime,/activeGrowthHours\+=growthHours/);
+ assert.match(runtime,/weightedGrowthHours\+=growthHours\*segmentEvaluation\.growthMultiplier/);
+ assert.match(runtime,/soil\.hydration=Math\.max\(0,soil\.hydration-2\*weightedGrowthHours\)/);
 });
 
 
