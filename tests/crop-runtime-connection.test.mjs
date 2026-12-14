@@ -56,8 +56,8 @@ test("maize requires two blocks of space, grows an upper segment and harvests fr
  assert.match(runtime,/seedProfile\.twoBlock&&!seedProfile\.requiresStick\?\(top\.above\(\)\?\.isAir\?2:1\):1/);
  assert.match(runtime,/withState\("tfc:part","lower"\)/);
  assert.match(runtime,/if\(block\.permutation\.getState\("tfc:part"\)==="upper"\)return/);
- assert.match(runtime,/const upperBlock=profile\.twoBlock&&age<profile\.bottomStages\?block\.above\(\):null/);
- assert.match(runtime,/const hasSpace=!profile\\.twoBlock\\|\\|\\(profile\\.requiresStick\\?\\(!hasStick\\|\\|upperPresent\\|\\|upperBlock\\?\\.isAir===true\\):\\(age>=profile\\.bottomStages\\|\\|upperBlock\\?\\.isAir===true\\)\\)/);
+ assert.match(runtime,/const upperBlock=profile\.twoBlock\?block\.above\(\):null/);
+ assert.match(runtime,/const hasSpace=!profile\.twoBlock\|\|\(profile\.requiresStick\?\(!hasStick\|\|upperPresent\|\|upperBlock\?\.isAir===true\):\(age>=profile\.bottomStages\|\|upperBlock\?\.isAir===true\)\)/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<profile.bottomStages&&nextAge>=profile.bottomStages/);
  assert.match(runtime,/withState\("tfc:part","upper"\)/);
  assert.match(runtime,/clicked\.permutation\.getState\("tfc:part"\)==="upper"\?clicked\.below\(\):clicked/);
