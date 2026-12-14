@@ -55,7 +55,7 @@ test("all 29 crop profiles match the TFC 1.21.x Field Guide climate and NPK tabl
 
 test("TFC crop planting traits remain explicit for water, support, height and spreading", () => {
   assert.equal(CROP_PROFILES.rice.requiresWater, true);
-  for (const id of ["green_beans", "tomato"]) assert.equal(CROP_PROFILES[id].supportRequired, true, id);
+  for (const id of ["green_beans", "tomato"]) assert.equal(CROP_PROFILES[id].requiresStick, true, id);
   for (const id of ["maize", "green_beans", "tomato", "sugarcane", "jute", "papyrus"]) {
     assert.equal(CROP_PROFILES[id].twoBlock, true, id);
   }
