@@ -1478,21 +1478,22 @@ function hasTfcHydratingWaterSource(block){
   }
   return false;
  }
- function effectiveFarmlandHydration(block,soil){
+ function effectiveFarmlandHydration(block,soil,calendarDay=world.getDay()){
   const hasWater=soil.waterSourcePresent===null?hasTfcHydratingWaterSource(block):soil.waterSourcePresent;
   const substrateBlockId=block.below()?.typeId;
   let rainHydration=soil.hydration;
   if(Number.isFinite(soil.annualRainfallMm)){
-   const currentDay=Number.isFinite(Number(calendarDay))?Number(calendarDay)+world.getTimeOfDay()/24000:world.getDay()+world.getTimeOfDay()/24000;
+   const climateDay=Number.isFinite(Number(calendarDay))?Number(calendarDay):world.getDay();
+   const currentDay=climateDay+(Math.floor(climateDay)===world.getDay()?world.getTimeOfDay()/24000:0);
    const fractionOfYear=(((currentDay%96)+96)%96)/96;
    const rainfallFactor=calculateTfcSeasonalRainfallFactor(soil.rainfallVariance,fractionOfYear,isTfcNorthernHemisphere(block.location.z));
    rainHydration=calculateTfcRainHydration(soil.annualRainfallMm*rainfallFactor);
   }
   return calculateFarmlandHydration(rainHydration,hasWater,getSoilHydrationMultiplier(substrateBlockId));
  }
- function effectiveCropHydration(cropBlock,soilBlock,soil){
+ function effectiveCropHydration(cropBlock,soilBlock,soil,calendarDay=world.getDay()){
   if(cropBlock?.typeId==="tfc:crop"&&isFreshWaterloggedCrop(cropBlock))return 100;
-  return effectiveFarmlandHydration(soilBlock,soil);
+  return effectiveFarmlandHydration(soilBlock,soil,calendarDay);
  }
  function soilTick(block){
  if(!recoverPendingCropJournalAboveSoil(block))return;
