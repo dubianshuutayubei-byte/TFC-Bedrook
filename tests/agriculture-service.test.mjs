@@ -715,11 +715,14 @@ test("unhealthy crops still expire immediately and expiry never exceeds its conf
  assert.equal(capped.expired,true);
 });
 
-test("three crop stages map to one TFC growth unit over 24 calendar days",()=>{
- assert.equal(CROP_GROWTH_POINTS_PER_HOUR,300/576);
- const fullDayCycle=calculateCropGrowthAllocation(0,0,CROP_GROWTH_POINTS_PER_HOUR*576);
- assert.equal(fullDayCycle.appliedGrowthPoints,300);
- assert.equal(fullDayCycle.growthDelta,1);
+test("each crop's official stage count maps to one TFC growth unit over 24 calendar days",()=>{
+ assert.equal(CROP_GROWTH_POINTS_PER_HOUR,100/576);
+ const fullWheatCycle=calculateCropGrowthAllocation(0,0,CROP_GROWTH_POINTS_PER_HOUR*576*7,7,100,7);
+ assert.equal(fullWheatCycle.appliedGrowthPoints,700);
+ assert.equal(fullWheatCycle.growthDelta,1);
+ const unsupportedClimbingCycle=calculateCropGrowthAllocation(0,0,CROP_GROWTH_POINTS_PER_HOUR*576*7,3,100,7);
+ assert.equal(unsupportedClimbingCycle.appliedGrowthPoints,300);
+ assert.ok(Math.abs(unsupportedClimbingCycle.growthDelta-(3/7))<1e-12);
 });
 test("crop growth allocation accounts for persisted progress and maturity remainder",()=>{
  assert.deepEqual(calculateCropGrowthAllocation(0,90,60),{
