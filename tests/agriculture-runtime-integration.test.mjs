@@ -139,9 +139,9 @@ test("spreading crop fruit requires a locally suitable soil and climate",()=>{
  assert.match(spread,/existing>=2\|\|candidates\.length===0/);
 });
 test("crop runtime applies multiple accumulated growth stages in one update and caps at maturity",()=>{
- assert.match(runtime,/nextAge=Math\.min\(3,age\+growth\.stagesAdvanced\)/);
- assert.match(runtime,/createUpper:profile\.twoBlock&&age<2&&nextAge>=2/);
- assert.match(runtime,/if\(!lifecycle\.expired&&profile\.spreading&&\(age>=3\|\|nextAge===3\)\)trySpreadFruit/);
+ assert.match(runtime,/nextAge=Math\.min\(maxAge,age\+growth\.stagesAdvanced\)/);
+ assert.match(runtime,/createUpper:profile\.twoBlock&&age<profile.bottomStages&&nextAge>=profile.bottomStages/);
+ assert.match(runtime,/if\(!lifecycle\.expired&&profile\.spreading&&\(age>=maxAge\|\|nextAge===maxAge\)\)trySpreadFruit/);
 });
 
 test("crop harvest revalidates the same crop and live readiness after the async UI",()=>{
@@ -171,7 +171,7 @@ test("crop tick loads persisted progress before estimating time to maturity",()=
 
 test("crop runtime advances expiry for immature and mature plants and blocks expired crops",()=>{
  assert.ok(runtime.includes("advanceCropLifecycle("));
- assert.ok(runtime.includes("mature:age>=3"));
+ assert.ok(runtime.includes("mature:age>=maxAge"));
  assert.ok(runtime.includes("expired:lifecycle.expired"));
  assert.ok(runtime.includes('readWorldState(posKey(block,"crop_expired"),false)===true'));
  assert.ok(runtime.includes('["crop_expiry",0]'));
@@ -248,7 +248,7 @@ test("crop journal replay validates persisted values before writing world state"
  assert.match(section,/journal\.soil\[key\]>=0&&journal\.soil\[key\]<=100/);
  assert.match(section,/journal\.absorbed\[key\]>=0/);
  assert.match(section,/!CROP_PROFILES\[journal\.cropType\]/);
- assert.match(section,/journal\.age>3/);
+ assert.match(section,/journal\.age>\(CROP_PROFILES\[journal\.cropType\]\?\.growthStages\?\?4\)-1/);
 });
 
 

@@ -252,21 +252,22 @@ test("crop planting requirements are checked before seed consumption", () => {
   }).suitable, true);
 });
 
-test("all 29 crop profiles follow the correct harvest readiness lifecycle",()=>{
+test("all 29 crop profiles use their own official growth stage for harvest readiness",()=>{
  assert.equal(Object.keys(CROP_PROFILES).length,29);
  for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  const matureAge=profile.growthStages-1;
   const specialModes=[profile.spreading===true,profile.pickable===true].filter(Boolean).length;
   assert.ok(specialModes<=1,cropId+" cannot be both spreading and pickable");
+  assert.ok(Number.isInteger(profile.growthStages)&&profile.growthStages>=2&&profile.growthStages<=8,cropId+" growth stages");
   if(profile.spreading===true){
-   assert.equal(canHarvestCrop(profile,3),false,cropId+" fruiting parent must not be directly harvested");
-   assert.equal(canHarvestCrop(profile,2),false,cropId+" fruiting parent must not be harvested before maturity");
+   assert.equal(canHarvestCrop(profile,matureAge),false,cropId+" fruiting parent must not be directly harvested");
   }else if(profile.pickable===true){
-   assert.equal(canHarvestCrop(profile,1),false,cropId+" pickable crop must not yield before stage 2");
-   assert.equal(canHarvestCrop(profile,2),true,cropId+" pickable crop must yield from stage 2");
-   assert.equal(canHarvestCrop(profile,3),true,cropId+" pickable crop must remain harvestable at stage 3");
+   assert.equal(canHarvestCrop(profile,matureAge-2),false,cropId+" pickable crop must not yield before its first fruit stage");
+   assert.equal(canHarvestCrop(profile,matureAge-1),true,cropId+" pickable crop must yield its first fruit one stage before maturity");
+   assert.equal(canHarvestCrop(profile,matureAge),true,cropId+" pickable crop must yield mature fruit at final stage");
   }else{
-   assert.equal(canHarvestCrop(profile,2),false,cropId+" standard crop must not yield before stage 3");
-   assert.equal(canHarvestCrop(profile,3),true,cropId+" standard crop must yield at stage 3");
+   assert.equal(canHarvestCrop(profile,matureAge-1),false,cropId+" must not yield before its final stage");
+   assert.equal(canHarvestCrop(profile,matureAge),true,cropId+" must yield at its final stage");
   }
  }
 });
@@ -330,8 +331,8 @@ test("soil state preserves the last in-game update tick across serialization",()
 test("crop progress carries every completed stage and keeps only the fractional remainder",()=>{
  const result=advanceCropGrowthProgress(20,1,380);
  assert.deepEqual(result,{progress:0,stageAdvanced:true,stagesAdvanced:4});
- const cappedRuntimeStage=Math.min(3,1+result.stagesAdvanced);
- assert.equal(cappedRuntimeStage,3);
+ const cappedRuntimeStage=Math.min(CROP_PROFILES.wheat.growthStages-1,1+result.stagesAdvanced);
+ assert.equal(cappedRuntimeStage,5);
 });
 
 test("harvest readiness is re-evaluated from the live crop stage",()=>{
@@ -796,7 +797,7 @@ test("crop block exposes valid lifecycle, health, and vertical-part states",()=>
  const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
  const cropBlock=JSON.parse(readFileSync(join(root,"packs/behavior_pack/blocks/crop.json"),"utf8"))["minecraft:block"];
  const states=cropBlock.description.states;
- assert.deepEqual(states["tfc:age"],[0,1,2,3]);
+ assert.deepEqual(states["tfc:age"],[0,1,2,3,4,5,6,7]);
  assert.deepEqual(states["tfc:part"],["lower","upper"]);
  assert.deepEqual(states["tfc:condition"],["healthy","dead"]);
  assert.equal(cropBlock.components["tfc:crop_growth"] instanceof Object,true);

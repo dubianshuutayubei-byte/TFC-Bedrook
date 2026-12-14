@@ -16,6 +16,8 @@ test("every crop profile has a complete climate, hydration, seed and harvest def
   for (const [name, profile] of Object.entries(CROP_PROFILES)) {
     assert.ok(Number.isFinite(profile.minTemperatureC), name + " minTemperatureC");
     assert.ok(Number.isFinite(profile.maxTemperatureC), name + " maxTemperatureC");
+    assert.ok(Number.isInteger(profile.growthStages) && profile.growthStages >= 2 && profile.growthStages <= 8, name + " growthStages");
+    if (profile.twoBlock) assert.ok(Number.isInteger(profile.bottomStages) && profile.bottomStages > 0 && profile.bottomStages < profile.growthStages, name + " bottomStages");
     assert.ok(profile.minTemperatureC <= profile.maxTemperatureC, name + " temperature range");
     assert.ok(Number.isFinite(profile.minHydration), name + " minHydration");
     assert.ok(Number.isFinite(profile.maxHydration), name + " maxHydration");
@@ -106,6 +108,12 @@ test("crop profile catalogue and nested nutrient records are immutable", () => {
     assert.equal(Object.isFrozen(profile.nutrientEffects), true);
   }
   assert.throws(() => { CROP_PROFILES.wheat.nutrientDemand.nitrogen = 1; }, TypeError);
+});
+
+test("crop profile validator rejects invalid crop growth stage metadata",()=>{
+ assert.ok(validateCropProfiles({wheat:{...CROP_PROFILES.wheat,growthStages:1}}).includes("wheat:invalid_growthStages"));
+ assert.ok(validateCropProfiles({maize:{...CROP_PROFILES.maize,bottomStages:6}}).includes("maize:invalid_bottomStages"));
+ assert.ok(validateCropProfiles({wheat:{...CROP_PROFILES.wheat,bottomStages:2}}).includes("wheat:unexpected_bottomStages"));
 });
 
 test("crop profile validator accepts optional season windows and rejects malformed or duplicate seasons", () => {
