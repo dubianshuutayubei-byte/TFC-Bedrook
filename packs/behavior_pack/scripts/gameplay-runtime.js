@@ -1969,52 +1969,66 @@ function cropTick(block){
  const maxAge=profile.requiresStick&&!hasStick?profile.bottomStages-1:profile.growthStages-1;
  const upperBlock=profile.twoBlock?block.above():null;
  const upperPresent=upperBlock?.typeId==="tfc:crop"&&upperBlock.permutation.getState("tfc:part")==="upper"&&upperBlock.permutation.getState("tfc:crop_type")===cropType;
- const hasSpace=!profile.twoBlock||(profile.requiresStick?(!hasStick||upperPresent||upperBlock?.isAir===true):(age>=profile.bottomStages||upperBlock?.isAir===true));
- const cropHydration=effectiveCropHydration(block,soilBlock,soil);
- const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},{...soil,hydration:cropHydration});
- const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);
- const seasonEvaluation=evaluateCropSeason(profile,season);
- const growing=evaluation.suitable&&seasonEvaluation.canGrow&&hasWater&&hasSpace&&age<maxAge;
- const healthy=evaluation.healthy;
  let cropLightLevel=null;try{cropLightLevel=block.getLightLevel();}catch{}
- const cropCanGrow=growing&&canCropGrowAtLightLevel(cropLightLevel);
- const growthPoints=cropCanGrow?CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier:0;
  let progress=readCropNumber(block,"crop_progress",0,0,99.999999);
- const growthAllocation=calculateCropGrowthAllocation(age,progress,growthPoints,maxAge,100);
- const growthDelta=growthAllocation.growthDelta;
- const remainingGrowthPoints=growthAllocation.remainingGrowthPoints;
- const hoursToMaturity=cropCanGrow&&evaluation.growthMultiplier>0?remainingGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*evaluation.growthMultiplier):elapsedHours;
- const activeGrowthHours=cropCanGrow?Math.min(elapsedHours,hoursToMaturity):0;
- const matureElapsedHours=growing?Math.max(0,elapsedHours-hoursToMaturity):0;
- const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
- // TFC consumes nutrients for the full elapsed interval while the crop exists,
- // regardless of season, climate, hydration, light, or maturity. Soil production
- // remains gated by actual growthDelta inside advanceCropNutrientCycle.
- const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed);
- const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0;
- const totalGrowthDelta=calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
- const activeGrowthTotalDelta=totalGrowthDelta;
- soil=nutrientCycle.soil;
  let quality=readCropNumber(block,"crop_quality",1,0,1);
  let weight=readCropNumber(block,"crop_yield_weight",0,0,1000000);
- const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=maxAge,matureElapsedHours,totalGrowthDelta,growthDelta});
- let nextAge=age;
- if(!lifecycle.expired&&cropCanGrow&&age<maxAge){
-  const accumulated=accumulateCropYieldQuality(quality,weight,calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta),growthDelta);
-  quality=accumulated.quality;weight=accumulated.weight;
-  const growth=advanceCropGrowthProgress(progress,evaluation.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours);
-  progress=growth.progress;
-  soil.hydration=Math.max(0,soil.hydration-2*evaluation.growthMultiplier*activeGrowthHours);
-  if(growth.stagesAdvanced>0)nextAge=Math.min(maxAge,age+growth.stagesAdvanced);
+ let expiry=Number(readWorldState(posKey(block,"crop_expiry"),0));
+ let absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
+ let nextAge=age,expired=false;
+ const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0;
+ const intervalTicks=CROP_CLIMATE_SAMPLE_INTERVAL_HOURS*1000;
+ for(let intervalStartTick=lastUpdate;intervalStartTick<nowGameTick;){
+  const intervalEndTick=Math.min(nowGameTick,intervalStartTick+intervalTicks);
+  const intervalHours=calculateElapsedSoilHours(intervalStartTick,intervalEndTick);
+  if(intervalHours<=0)break;
+  const intervalStartDay=intervalStartTick/24000;
+  const intervalEndDay=intervalEndTick/24000;
+  const startTemperature=temperatureAt(block.dimension,block.location,intervalStartDay);
+  const endTemperature=temperatureAt(block.dimension,block.location,intervalEndDay);
+  const startHydration=effectiveCropHydration(block,soilBlock,soil,intervalStartDay);
+  const endHydration=effectiveCropHydration(block,soilBlock,soil,intervalEndDay);
+  const startEvaluation=evaluateCropGrowth(profile,{temperatureC:startTemperature},{...soil,hydration:startHydration});
+  const endEvaluation=evaluateCropGrowth(profile,{temperatureC:endTemperature},{...soil,hydration:endHydration});
+  const startSeason=getCropSeasonFromMonthIndex(getTfcCalendarDate(Math.floor(intervalStartDay)).monthIndex);
+  const endSeason=getCropSeasonFromMonthIndex(getTfcCalendarDate(Math.floor(intervalEndDay)).monthIndex);
+  const startSeasonEvaluation=evaluateCropSeason(profile,startSeason);
+  const endSeasonEvaluation=evaluateCropSeason(profile,endSeason);
+  const hasSpace=!profile.twoBlock||(profile.requiresStick?(!hasStick||upperPresent||upperBlock?.isAir===true):(nextAge>=profile.bottomStages||upperBlock?.isAir===true));
+  const growing=startEvaluation.suitable&&endEvaluation.suitable&&startSeasonEvaluation.canGrow&&endSeasonEvaluation.canGrow&&hasWater&&hasSpace&&nextAge<maxAge;
+  const healthy=startEvaluation.healthy&&endEvaluation.healthy;
+  const growthMultiplier=growing?Math.max(0,(startEvaluation.growthMultiplier+endEvaluation.growthMultiplier)/2):0;
+  const cropCanGrow=growing&&canCropGrowAtLightLevel(cropLightLevel)&&growthMultiplier>0;
+  const growthPoints=cropCanGrow?CROP_GROWTH_POINTS_PER_HOUR*intervalHours*growthMultiplier:0;
+  const growthAllocation=calculateCropGrowthAllocation(nextAge,progress,growthPoints,maxAge,100);
+  const growthDelta=growthAllocation.growthDelta;
+  const activeGrowthHours=cropCanGrow?growthAllocation.appliedGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*growthMultiplier):0;
+  const matureElapsedHours=growing?Math.max(0,intervalHours-activeGrowthHours):0;
+  const nutrientCycle=advanceCropNutrientCycle(soil,profile,intervalHours,growthDelta,absorbed);
+  const totalGrowthDelta=calculateCropTotalGrowthDelta(intervalHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
+  const lifecycle=advanceCropLifecycle(expiry,intervalHours,{growing,healthy,mature:nextAge>=maxAge,matureElapsedHours,totalGrowthDelta,growthDelta});
+  soil=nutrientCycle.soil;
+  absorbed=nutrientCycle.absorbed;
+  expiry=lifecycle.expiry;
+  if(lifecycle.expired){expired=true;break;}
+  if(cropCanGrow&&nextAge<maxAge&&growthDelta>0){
+   const nutrientSatisfaction=calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,totalGrowthDelta);
+   const accumulated=accumulateCropYieldQuality(quality,weight,nutrientSatisfaction,growthDelta);
+   quality=accumulated.quality;weight=accumulated.weight;
+   const growth=advanceCropGrowthProgress(progress,growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours);
+   progress=growth.progress;
+   soil.hydration=Math.max(0,soil.hydration-2*growthMultiplier*activeGrowthHours);
+   if(growth.stagesAdvanced>0)nextAge=Math.min(maxAge,nextAge+growth.stagesAdvanced);
+  }
+  intervalStartTick=intervalEndTick;
  }
  const update={
-  version:1,soil,absorbed:nutrientCycle.absorbed,expiry:lifecycle.expiry,expired:lifecycle.expired,
-  quality,weight,progress,lastUpdate:nowGameTick,age:nextAge,
+  version:1,soil,absorbed,expiry,expired,quality,weight,progress,lastUpdate:nowGameTick,age:nextAge,
   createUpper:profile.twoBlock&&age<profile.bottomStages&&nextAge>=profile.bottomStages,cropType
  };
  if(!writeWorldState(journalKey,update)){console.warn("[TFC-Bedrook] crop update journal save failed:",journalKey);return;}
  if(!applyCropTickJournal(block,update)){console.warn("[TFC-Bedrook] crop update commit deferred:",journalKey);return;}
- if(!lifecycle.expired&&profile.spreading&&(age>=maxAge||nextAge===maxAge))trySpreadFruit(block,profile);
+ if(!expired&&profile.spreading&&(age>=maxAge||nextAge===maxAge))trySpreadFruit(block,profile);
 }
 function fireTick(block){const key=posKey(block,"fire");const state=advanceFire(readWorldState(key,{}),20);writeWorldState(key,state);}
 function currentAnimalDay(){return world.getDay()+world.getTimeOfDay()/24000;}
