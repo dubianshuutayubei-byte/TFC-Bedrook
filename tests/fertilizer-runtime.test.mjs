@@ -75,10 +75,8 @@ test("every canonical fertilizer profile has a valid NPK vector and a registered
 
 test("runtime fertilizer application table stays synchronized with canonical fertilizer data",()=>{
  for(const profile of data.fertilizers){
-  const nutrientEntries=Object.entries(profile.nutrients).filter(([,value])=>value!==0);
-  const nutrients="{"+nutrientEntries.map(([key,value])=>key+":"+value).join(",")+"}";
   assert.ok(FERTILIZER_PROFILES[profile.id],profile.id+" must be loaded into the runtime profile module");
-  assert.deepEqual(FERTILIZER_PROFILES[profile.id],{name:profile.name,nutrients:Object.fromEntries(nutrientEntries)},profile.id+" runtime profile must match canonical data");
+  assert.deepEqual(FERTILIZER_PROFILES[profile.id],{name:profile.name,nutrients:profile.nutrients},profile.id+" runtime profile must match canonical data");
  }
 });
 
