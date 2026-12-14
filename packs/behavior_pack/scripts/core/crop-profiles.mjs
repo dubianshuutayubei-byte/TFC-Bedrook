@@ -573,8 +573,10 @@ export function validateCropProfiles(profiles = CROP_PROFILES) {
       || profile.minHydration > profile.maxHydration) fail("invalid_hydration_range");
     for (const field of ["plantingSeasons", "growingSeasons", "harvestSeasons"]) {
       const seasons = profile[field];
-      if (seasons !== undefined) {
-        if (!Array.isArray(seasons) || seasons.length === 0 || seasons.some(season => !CROP_SEASONS.includes(season))) fail("invalid_" + field);
+      // Missing, null, and empty lists all mean unrestricted seasons,
+      // matching crop-season-cycle-service.mjs legacy compatibility.
+      if (seasons !== undefined && seasons !== null) {
+        if (!Array.isArray(seasons) || seasons.some(season => !CROP_SEASONS.includes(season))) fail("invalid_" + field);
         else if (new Set(seasons).size !== seasons.length) fail("duplicate_" + field);
       }
     }

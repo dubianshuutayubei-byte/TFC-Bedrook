@@ -122,7 +122,7 @@ test("crop profile validator accepts optional season windows and rejects malform
   invalid.wheat.plantingSeasons = ["spring"];
   invalid.barley.growingSeasons = ["mid_spring", "mid_spring"];
   invalid.oat.harvestSeasons = "late_summer";
-  invalid.rice.plantingSeasons = [];
+  invalid.rice.plantingSeasons = ["spring"];
   const errors = validateCropProfiles(invalid);
   assert.ok(errors.includes("wheat:invalid_plantingSeasons"));
   assert.ok(errors.includes("barley:duplicate_growingSeasons"));
@@ -137,4 +137,13 @@ test("crop profile validator rejects incompatible structural crop flags",()=>{
  assert.ok(validateCropProfiles({pickable_tall:pickableTall}).includes("pickable_tall:pickable_cannot_be_twoBlock"));
  const dualHarvest={...CROP_PROFILES.pumpkin,pickable:true,category:"pickable_vegetable"};
  assert.ok(validateCropProfiles({dual_harvest:dualHarvest}).includes("dual_harvest:spreading_cannot_be_pickable"));
+});
+
+
+test("crop profile validator treats omitted, null and empty season lists as unrestricted",()=>{
+ for(const seasons of [undefined,null,[]]){
+  const profile={...CROP_PROFILES.wheat,nutrientDemand:{...CROP_PROFILES.wheat.nutrientDemand},nutrientEffects:{...CROP_PROFILES.wheat.nutrientEffects}};
+  if(seasons!==undefined) profile.plantingSeasons=seasons;
+  assert.deepEqual(validateCropProfiles({wheat:profile}),[]);
+ }
 });
