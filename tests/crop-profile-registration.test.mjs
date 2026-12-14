@@ -5,6 +5,8 @@ import { CROP_PROFILES, validateCropProfiles } from "../packs/behavior_pack/scri
 
 const cropBlock = JSON.parse(readFileSync(new URL("../packs/behavior_pack/blocks/crop.json", import.meta.url), "utf8"));
 const registeredTypes = cropBlock["minecraft:block"].description.states["tfc:crop_type"];
+const itemCatalog = JSON.parse(readFileSync(new URL("../packs/behavior_pack/data/item-catalog.json", import.meta.url), "utf8"));
+const catalogItemIds = new Set(Object.values(itemCatalog.categories).flat());
 const cropData = JSON.parse(readFileSync(new URL("../packs/behavior_pack/data/crops.json", import.meta.url), "utf8"));
 
 test("all crop profiles are represented in the Bedrock crop block state", () => {
@@ -25,6 +27,15 @@ test("every crop profile has a complete climate, hydration, seed and harvest def
     assert.ok(profile.minHydration <= profile.maxHydration, name + " hydration range");
     assert.match(profile.seed, /^tfc:[a-z0-9_]+$/);
     assert.match(profile.harvest, /^tfc:[a-z0-9_]+$/);
+  }
+});
+
+test("every crop seed and harvest output is present in the item catalogue", () => {
+  for (const [crop, profile] of Object.entries(CROP_PROFILES)) {
+    for (const field of ["seed", "harvest"]) {
+      const itemId = profile[field].replace(/^tfc:/, "");
+      assert.ok(catalogItemIds.has(itemId), crop + " " + field + " item " + profile[field] + " must be catalogued");
+    }
   }
 });
 
