@@ -92,7 +92,7 @@ test("two-block crop upper half is created with the lower crop's current growth 
 });
 test("two-block crop upper half advances to maturity with the lower half during journal replay",()=>{
  const journal=extract("applyCropTickJournal","cropTick");
- assert.match(journal,/CROP_PROFILES\[journal\.cropType\]\.twoBlock&&journal\.age>=CROP_PROFILES\[journal\.cropType\]\.bottomStages/);
+ assert.match(journal,/if\(journal\.createUpper\|\|shouldHaveUpper\)/);
  assert.match(journal,/upperBlock\.permutation\.getState\("tfc:crop_type"\)!==journal\.cropType/);
  assert.match(journal,/upperBlock\.setPermutation\(upperBlock\.permutation\.withState\("tfc:crop_type",journal\.cropType\)/);
 });
