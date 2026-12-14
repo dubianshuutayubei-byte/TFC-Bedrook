@@ -858,3 +858,24 @@ test("two-block crop break never removes an unrelated or malformed neighboring b
   assert.equal(plan.harvestAge,3);
  }
 });
+
+
+test("unknown crop temperature pauses growth without treating missing data as 15 C or killing the crop",()=>{
+ const missing=evaluateCropGrowth(wheat,{}, {hydration:60,nitrogen:100});
+ assert.equal(missing.temperatureKnown,false);
+ assert.equal(missing.suitable,false);
+ assert.equal(missing.growthMultiplier,0);
+ assert.equal(missing.healthy,true);
+ assert.deepEqual(missing.failures,["temperature_unknown"]);
+ const nullValue=evaluateCropGrowth(wheat,{temperatureC:null},{hydration:60,nitrogen:100});
+ assert.equal(nullValue.temperatureKnown,false);
+ assert.equal(nullValue.suitable,false);
+ assert.equal(nullValue.healthy,true);
+});
+
+test("a real 15 C sample remains distinct from an unknown temperature sample",()=>{
+ const real=evaluateCropGrowth(wheat,{temperatureC:15},{hydration:60,nitrogen:100});
+ assert.equal(real.temperatureKnown,true);
+ assert.equal(real.suitable,true);
+ assert.equal(real.failures.length,0);
+});
