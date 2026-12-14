@@ -411,7 +411,7 @@ test("crop maturity and two-block thresholds are derived from official per-crop 
  assert.match(runtime,/const maxAge=profile\.growthStages-1/);
  assert.match(runtime,/calculateCropGrowthAllocation\(age,progress,growthPoints,maxAge,100\)/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<profile\.bottomStages&&nextAge>=profile\.bottomStages/);
- assert.match(runtime,/journal\.age>\(CROP_PROFILES\[journal\.cropType\]\?\.growthStages\?\?4\)-1/);
+ assert.match(runtime,/journal\.age>profile\.growthStages-1/);
 });
 
 test("climbing crops use a consumed wooden stick to unlock upper growth",()=>{
