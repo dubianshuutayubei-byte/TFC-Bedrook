@@ -12,8 +12,8 @@ export const CROP_PROFILES = Object.freeze({
     },
     "nutrientEffects": {
       "nitrogen": -1,
-      "phosphorus": 0.3,
-      "potassium": 0.3
+      "phosphorus": 1,
+      "potassium": 1
     },
     "seed": "tfc:crop_seed",
     "harvest": "tfc:grain"
@@ -472,9 +472,9 @@ export const CROP_PROFILES = Object.freeze({
     "maxHydration": 100,
     "nutrientDemand": {},
     "nutrientEffects": {
-      "nitrogen": 0.24,
-      "phosphorus": 0.15,
-      "potassium": 0.18
+      "nitrogen": 0.8,
+      "phosphorus": 0.5,
+      "potassium": 0.6
     },
     "seed": "tfc:alfalfa_seed",
     "harvest": "tfc:alfalfa"
@@ -488,8 +488,8 @@ export const CROP_PROFILES = Object.freeze({
     "maxHydration": 75,
     "nutrientDemand": {},
     "nutrientEffects": {
-      "nitrogen": 0.09,
-      "phosphorus": 0.18,
+      "nitrogen": 0.3,
+      "phosphorus": 0.6,
       "potassium": 0.3
     },
     "seed": "tfc:canola_seed",
@@ -504,7 +504,7 @@ export const CROP_PROFILES = Object.freeze({
     "maxHydration": 90,
     "nutrientDemand": {},
     "nutrientEffects": {
-      "nitrogen": 0.15,
+      "nitrogen": 0.5,
       "phosphorus": 0.3,
       "potassium": 0.18
     },
