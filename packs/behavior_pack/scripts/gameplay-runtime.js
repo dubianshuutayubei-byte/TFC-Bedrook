@@ -1483,7 +1483,7 @@ function hasTfcHydratingWaterSource(block){
   const substrateBlockId=block.below()?.typeId;
   let rainHydration=soil.hydration;
   if(Number.isFinite(soil.annualRainfallMm)){
-   const currentDay=world.getDay()+world.getTimeOfDay()/24000;
+   const currentDay=Number.isFinite(Number(calendarDay))?Number(calendarDay)+world.getTimeOfDay()/24000:world.getDay()+world.getTimeOfDay()/24000;
    const fractionOfYear=(((currentDay%96)+96)%96)/96;
    const rainfallFactor=calculateTfcSeasonalRainfallFactor(soil.rainfallVariance,fractionOfYear,isTfcNorthernHemisphere(block.location.z));
    rainHydration=calculateTfcRainHydration(soil.annualRainfallMm*rainfallFactor);
@@ -2638,7 +2638,7 @@ function fruitPlantHabitatSuitable(block,plantId){
  }
  return false;
 }
-function fruitPlantClimate(block,plantId){
+function fruitPlantClimate(block,plantId,calendarDay=world.getDay()){
  let biomeId="minecraft:plains";
  try{biomeId=block.dimension.getBiome(block.location).id;}catch{}
  const biomeClimate=getBiomeClimateProfile(biomeId);
@@ -2804,7 +2804,7 @@ function fruitPlantTick(block,params={}){
  const raw=readWorldState(key,null);
  let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
  if(!state){console.warn("[TFC-Bedrook] fruit plant state initialization failed:",key);return;}
- const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable});
+ const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitableForDay:day=>fruitPlantClimate(block,plantId,day).suitable});
  if(!advanced.ok){console.warn("[TFC-Bedrook] fruit plant state update rejected:",key,advanced.reason);return;}
  state=advanced.state;
  if((raw===null||advanced.changed)&&!writeWorldState(key,state))return;
