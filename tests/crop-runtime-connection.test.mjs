@@ -20,7 +20,7 @@ test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
   assert.match(runtime,/if\(!lifecycle\.expired&&cropCanGrow&&age<maxAge\)/);
   assert.match(runtime,/requirements\.push\("光量: 12以上"\)/);
   assert.match(runtime,/光量が不足しています（12以上必要）/);
-  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
+  assert.match(runtime,/advanceCropGrowthProgress\(progress,segmentEvaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*growthHours\)/);
 });
 
 test("declared Bedrock Script API version supports crop light sampling",()=>{
@@ -409,7 +409,18 @@ test("direct crop block-break drops also respect the live harvest season",()=>{
 
 test("crop maturity and two-block thresholds are derived from official per-crop stage counts",()=>{
  assert.match(runtime,/const maxAge=profile\.growthStages-1/);
- assert.match(runtime,/calculateCropGrowthAllocation\(age,progress,growthPoints,maxAge,100\)/);
+ assert.match(runtime,/calculateCropGrowthAllocation\(age,initialProgress,totalGrowthPoints,maxAge,100\)/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<profile\.bottomStages&&nextAge>=profile\.bottomStages/);
  assert.match(runtime,/journal\.age>\(CROP_PROFILES\[journal\.cropType\]\?\.growthStages\?\?4\)-1/);
+});
+
+
+test("offline crop catch-up samples historical temperature, rainfall hydration, and seasons by day",()=>{
+ assert.match(runtime,/function currentTemperatureC\(y=63,biomeId="minecraft:plains",z=0,calendarDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000\)/);
+ assert.match(runtime,/function temperatureAt\(dimension,location,calendarDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000\)/);
+ assert.match(runtime,/while\(cursorDay<endDay&&nextAge<maxAge&&climateSteps<96\)/);
+ assert.match(runtime,/effectiveCropHydration\(block,soilBlock,soil,midpoint\)/);
+ assert.match(runtime,/temperatureAt\(block\.dimension,block\.location,midpoint\)/);
+ assert.match(runtime,/getTfcCalendarDate\(Math\.floor\(midpoint\)\)\.monthIndex/);
+ assert.match(runtime,/if\(lifecycle\.expired\)\{nextAge=age;progress=initialProgress;\}/);
 });

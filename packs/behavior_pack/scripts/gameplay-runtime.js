@@ -1593,8 +1593,8 @@ if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILE
 const fertilizer=FERTILIZER_PROFILES[held?.typeId];if(fertilizer){if(take(player,held.typeId,1)){const nextSoil=applyFertilizer(soil,fertilizer.nutrients);if(!writeWorldState(soilKey(block),nextSoil)){const refunded=give(player,held.typeId,1);player.sendMessage(refunded?"§c土壌保存に失敗したため肥料を返却しました。":"§c土壌保存と肥料返却に失敗しました。管理者に報告してください。");return;}if(["nitrogen","phosphorus","potassium"].every(nutrient=>Number(nextSoil[nutrient]??0)>=100))recordAchievement(player,"world.full_fertilizer");player.sendMessage("§a"+fertilizer.name+"を混ぜました。"+Object.entries(fertilizer.nutrients).map(([name,value])=>name+" +"+value).join(" / ")+"（土壌肥沃度補正後）");}return;}
 const soilNames={loam:"壌土",silt:"シルト",clay:"粘土質"};const fertilityNames={entisol:"エンティソル",andisol:"アンドソル",fluvisol:"フルビソル",alfisol:"アルフィソル",mollisol:"モリソル",podzol:"ポドゾル",aridisol:"アリディソル",oxisol:"オキシソル"};const form=new ActionFormData().title("土壌状態").body("基質: "+(soilNames[soil.soilType]??soil.soilType)+"\n土壌肥沃度: "+(fertilityNames[soil.fertilityClass]??soil.fertilityClass)+"（肥料効果 ×"+({entisol:1,andisol:1.1,fluvisol:1.1,alfisol:1.1,mollisol:1.2,podzol:0.9,aridisol:0.9,oxisol:0.8}[soil.fertilityClass]??1).toFixed(1)+"）\n推定気温: "+temperatureAt(block.dimension,block.location).toFixed(1)+"°C\n年間降水量: "+(soil.annualRainfallMm==null?"未設定":Math.round(soil.annualRainfallMm)+" mm / TFC年")+"\n雨量季節変動: "+(soil.annualRainfallMm==null?"地域気候未接続":Math.round(soil.rainfallVariance*100)+"%")+"\n水分: "+Math.floor(soil.hydration)+"%\n窒素: "+Math.floor(soil.nitrogen)+"\nリン: "+Math.floor(soil.phosphorus)+"\nカリウム: "+Math.floor(soil.potassium)+"\n\n骨粉・堆肥・木灰・硝石粉末・シルバイト粉末を持って操作すると、土壌肥沃度に応じた肥料効果が得られます。").button("閉じる");try{await form.show(player);}catch{}
 }
-function currentTemperatureC(y=63,biomeId="minecraft:plains",z=0){const profile=getBiomeClimateProfile(biomeId);const day=((world.getDay()%96)+96)%96;const randoms=sampleTfcDailyTemperatureRandoms(day,Math.floor(z));return calculateTfcTemperatureAtPosition({averageSeaLevelTemperatureC:profile.meanAnnualTempC,y:Math.floor(y),z:Math.floor(z),dayOfYear:day,fractionOfDay:world.getTimeOfDay()/24000,...randoms});}
-function temperatureAt(dimension,location){let biomeId="minecraft:plains";try{biomeId=dimension.getBiome({x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)}).id;}catch{}return currentTemperatureC(location.y,biomeId,location.z);}
+function currentTemperatureC(y=63,biomeId="minecraft:plains",z=0,calendarDay=world.getDay()+world.getTimeOfDay()/24000){const profile=getBiomeClimateProfile(biomeId);const wholeDay=Math.floor(calendarDay);const day=((wholeDay%96)+96)%96;const fractionOfDay=calendarDay-wholeDay;const randoms=sampleTfcDailyTemperatureRandoms(day,Math.floor(z));return calculateTfcTemperatureAtPosition({averageSeaLevelTemperatureC:profile.meanAnnualTempC,y:Math.floor(y),z:Math.floor(z),dayOfYear:day,fractionOfDay,...randoms});}
+function temperatureAt(dimension,location,calendarDay=world.getDay()+world.getTimeOfDay()/24000){let biomeId="minecraft:plains";try{biomeId=dimension.getBiome({x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)}).id;}catch{}return currentTemperatureC(location.y,biomeId,location.z,calendarDay);}
 function trySpreadFruit(block,profile){
  const fruitBlock=profile.fruitBlock;if(!fruitBlock)return;
  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -1926,19 +1926,53 @@ function cropTick(block){
  const growing=evaluation.suitable&&seasonEvaluation.canGrow&&hasWater&&hasSupport&&hasSpace&&age<maxAge;
  const healthy=evaluation.healthy;
  let cropLightLevel=null;try{cropLightLevel=block.getLightLevel();}catch{}
- const cropCanGrow=growing&&canCropGrowAtLightLevel(cropLightLevel);
- const growthPoints=cropCanGrow?CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier:0;
+ const lightSuitable=canCropGrowAtLightLevel(cropLightLevel);
+ let simulatedSoil={...soil};
  let progress=readCropNumber(block,"crop_progress",0,0,99.999999);
- const growthAllocation=calculateCropGrowthAllocation(age,progress,growthPoints,maxAge,100);
+ const initialProgress=progress;
+ let nextAge=age,totalGrowthPoints=0,activeGrowthHours=0;
+ // Re-simulate offline crop growth in historical day slices. TFC seasonal
+ // temperature, rainfall hydration, and planting/growing windows can change
+ // while a chunk is unloaded; applying today's climate to the whole interval
+ // incorrectly grants or blocks growth across past seasons.
+ let cursorDay=lastUpdate/24000;
+ const endDay=nowGameTick/24000;
+ let climateSteps=0;
+ while(cursorDay<endDay&&nextAge<maxAge&&climateSteps<96){
+  const segmentEnd=Math.min(endDay,Math.floor(cursorDay)+1);
+  if(segmentEnd<=cursorDay)break;
+  const midpoint=(cursorDay+segmentEnd)/2;
+  const segmentHours=(segmentEnd-cursorDay)*24;
+  const segmentHydration=effectiveCropHydration(block,soilBlock,simulatedSoil,midpoint);
+  const segmentTemperature=temperatureAt(block.dimension,block.location,midpoint);
+  const segmentEvaluation=evaluateCropGrowth(profile,{temperatureC:segmentTemperature},{...simulatedSoil,hydration:segmentHydration});
+  const segmentSeason=getCropSeasonFromMonthIndex(getTfcCalendarDate(Math.floor(midpoint)).monthIndex);
+  const segmentSeasonEvaluation=evaluateCropSeason(profile,segmentSeason);
+  const segmentCanGrow=segmentEvaluation.suitable&&segmentSeasonEvaluation.canGrow&&hasWater&&hasSupport&&hasSpace&&lightSuitable;
+  if(segmentCanGrow&&segmentEvaluation.growthMultiplier>0){
+   const pointsPerHour=CROP_GROWTH_POINTS_PER_HOUR*segmentEvaluation.growthMultiplier;
+   const remainingPoints=Math.max(0,(maxAge-nextAge)*100-progress);
+   const growthHours=Math.min(segmentHours,remainingPoints/pointsPerHour);
+   if(growthHours>0){
+    const points=pointsPerHour*growthHours;
+    totalGrowthPoints+=points;
+    activeGrowthHours+=growthHours;
+    simulatedSoil.hydration=Math.max(0,simulatedSoil.hydration-2*segmentEvaluation.growthMultiplier*growthHours);
+    const growth=advanceCropGrowthProgress(progress,segmentEvaluation.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*growthHours);
+    progress=growth.progress;
+    nextAge=Math.min(maxAge,nextAge+growth.stagesAdvanced);
+   }
+  }
+  cursorDay=segmentEnd;
+  climateSteps++;
+ }
+ const cropCanGrow=totalGrowthPoints>0;
+ const growthAllocation=calculateCropGrowthAllocation(age,initialProgress,totalGrowthPoints,maxAge,100);
  const growthDelta=growthAllocation.growthDelta;
- const remainingGrowthPoints=growthAllocation.remainingGrowthPoints;
- const hoursToMaturity=cropCanGrow&&evaluation.growthMultiplier>0?remainingGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*evaluation.growthMultiplier):elapsedHours;
- const activeGrowthHours=cropCanGrow?Math.min(elapsedHours,hoursToMaturity):0;
- const matureElapsedHours=growing?Math.max(0,elapsedHours-hoursToMaturity):0;
+ const matureElapsedHours=Math.max(0,elapsedHours-activeGrowthHours);
  const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
  // TFC consumes nutrients for the full elapsed interval while the crop exists,
- // regardless of season, climate, hydration, light, or maturity. Soil production
- // remains gated by actual growthDelta inside advanceCropNutrientCycle.
+ // regardless of season, climate, hydration, light, or maturity.
  const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed);
  const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0;
  const totalGrowthDelta=calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
@@ -1947,14 +1981,11 @@ function cropTick(block){
  let quality=readCropNumber(block,"crop_quality",1,0,1);
  let weight=readCropNumber(block,"crop_yield_weight",0,0,1000000);
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=maxAge,matureElapsedHours,totalGrowthDelta,growthDelta});
- let nextAge=age;
+ if(lifecycle.expired){nextAge=age;progress=initialProgress;}
  if(!lifecycle.expired&&cropCanGrow&&age<maxAge){
   const accumulated=accumulateCropYieldQuality(quality,weight,calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta),growthDelta);
   quality=accumulated.quality;weight=accumulated.weight;
-  const growth=advanceCropGrowthProgress(progress,evaluation.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours);
-  progress=growth.progress;
-  soil.hydration=Math.max(0,soil.hydration-2*evaluation.growthMultiplier*activeGrowthHours);
-  if(growth.stagesAdvanced>0)nextAge=Math.min(maxAge,age+growth.stagesAdvanced);
+  soil.hydration=simulatedSoil.hydration;
  }
  const update={
   version:1,soil,absorbed:nutrientCycle.absorbed,expiry:lifecycle.expiry,expired:lifecycle.expired,
