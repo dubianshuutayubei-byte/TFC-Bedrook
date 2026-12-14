@@ -248,7 +248,7 @@ test("crop journal replay validates persisted values before writing world state"
  assert.match(section,/journal\.soil\[key\]>=0&&journal\.soil\[key\]<=100/);
  assert.match(section,/journal\.absorbed\[key\]>=0/);
  assert.match(section,/!CROP_PROFILES\[journal\.cropType\]/);
- assert.match(section,/journal\.age>\(CROP_PROFILES\[journal\.cropType\]\?\.growthStages\?\?4\)-1/);
+ assert.match(section,/journal\.age>profile\.growthStages-1/);
 });
 
 
