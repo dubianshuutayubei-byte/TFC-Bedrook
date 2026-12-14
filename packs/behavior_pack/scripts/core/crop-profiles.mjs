@@ -12,8 +12,8 @@ export const CROP_PROFILES = Object.freeze({
     },
     "nutrientEffects": {
       "nitrogen": -1,
-      "phosphorus": 1,
-      "potassium": 1
+      "phosphorus": 0.3,
+      "potassium": 0.3
     },
     "seed": "tfc:crop_seed",
     "harvest": "tfc:grain"
@@ -490,7 +490,7 @@ export const CROP_PROFILES = Object.freeze({
     "nutrientEffects": {
       "nitrogen": 0.3,
       "phosphorus": 0.6,
-      "potassium": 0.3
+      "potassium": 1
     },
     "seed": "tfc:canola_seed",
     "harvest": "tfc:canola"
@@ -505,8 +505,8 @@ export const CROP_PROFILES = Object.freeze({
     "nutrientDemand": {},
     "nutrientEffects": {
       "nitrogen": 0.5,
-      "phosphorus": 0.3,
-      "potassium": 0.18
+      "phosphorus": 1,
+      "potassium": 0.6
     },
     "seed": "tfc:radish_seed",
     "harvest": "tfc:radish"
