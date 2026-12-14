@@ -23,6 +23,7 @@ const CROP_NUTRIENT_DEMAND_TOTALS=Object.freeze(Object.fromEntries(
  ])
 ));
 const SOIL_WATER_SCAN_OFFSETS=TFC_FARMLAND_WATER_SCAN_OFFSETS;
+const CROP_CLIMATE_SAMPLE_INTERVAL_HOURS=48;
 const CROP_WATER_SCAN_OFFSETS=Object.freeze(
  [-1,0,1].flatMap(dx=>[-1,0,1].flatMap(dz=>dx||dz?[-1,0,1].map(dy=>({x:dx,y:dy,z:dz})):[]))
 );
@@ -1475,20 +1476,19 @@ function hasTfcHydratingWaterSource(block){
   }
   return false;
  }
- function effectiveFarmlandHydration(block,soil,calendarDay=world.getDay()){
+ function effectiveFarmlandHydration(block,soil,calendarDay=world.getDay()+world.getTimeOfDay()/24000){
   const hasWater=soil.waterSourcePresent===null?hasTfcHydratingWaterSource(block):soil.waterSourcePresent;
   const substrateBlockId=block.below()?.typeId;
   let rainHydration=soil.hydration;
   if(Number.isFinite(soil.annualRainfallMm)){
-   const climateDay=Number.isFinite(Number(calendarDay))?Number(calendarDay):world.getDay();
-   const currentDay=climateDay+(Math.floor(climateDay)===world.getDay()?world.getTimeOfDay()/24000:0);
+   const currentDay=Number.isFinite(calendarDay)?calendarDay:world.getDay()+world.getTimeOfDay()/24000;
    const fractionOfYear=(((currentDay%96)+96)%96)/96;
    const rainfallFactor=calculateTfcSeasonalRainfallFactor(soil.rainfallVariance,fractionOfYear,isTfcNorthernHemisphere(block.location.z));
    rainHydration=calculateTfcRainHydration(soil.annualRainfallMm*rainfallFactor);
   }
   return calculateFarmlandHydration(rainHydration,hasWater,getSoilHydrationMultiplier(substrateBlockId));
  }
- function effectiveCropHydration(cropBlock,soilBlock,soil,calendarDay=world.getDay()){
+ function effectiveCropHydration(cropBlock,soilBlock,soil,calendarDay=world.getDay()+world.getTimeOfDay()/24000){
   if(cropBlock?.typeId==="tfc:crop"&&isFreshWaterloggedCrop(cropBlock))return 100;
   return effectiveFarmlandHydration(soilBlock,soil,calendarDay);
  }
@@ -1586,8 +1586,18 @@ if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILE
 const fertilizer=FERTILIZER_PROFILES[held?.typeId];if(fertilizer){if(take(player,held.typeId,1)){const nextSoil=applyFertilizer(soil,fertilizer.nutrients);if(!writeWorldState(soilKey(block),nextSoil)){const refunded=give(player,held.typeId,1);player.sendMessage(refunded?"§c土壌保存に失敗したため肥料を返却しました。":"§c土壌保存と肥料返却に失敗しました。管理者に報告してください。");return;}if(["nitrogen","phosphorus","potassium"].every(nutrient=>Number(nextSoil[nutrient]??0)>=100))recordAchievement(player,"world.full_fertilizer");player.sendMessage("§a"+fertilizer.name+"を混ぜました。"+Object.entries(fertilizer.nutrients).map(([name,value])=>name+" +"+value).join(" / ")+"（土壌肥沃度補正後）");}return;}
 const soilNames={loam:"壌土",silt:"シルト",clay:"粘土質"};const fertilityNames={entisol:"エンティソル",andisol:"アンドソル",fluvisol:"フルビソル",alfisol:"アルフィソル",mollisol:"モリソル",podzol:"ポドゾル",aridisol:"アリディソル",oxisol:"オキシソル"};const form=new ActionFormData().title("土壌状態").body("基質: "+(soilNames[soil.soilType]??soil.soilType)+"\n土壌肥沃度: "+(fertilityNames[soil.fertilityClass]??soil.fertilityClass)+"（肥料効果 ×"+({entisol:1,andisol:1.1,fluvisol:1.1,alfisol:1.1,mollisol:1.2,podzol:0.9,aridisol:0.9,oxisol:0.8}[soil.fertilityClass]??1).toFixed(1)+"）\n推定気温: "+temperatureAt(block.dimension,block.location).toFixed(1)+"°C\n年間降水量: "+(soil.annualRainfallMm==null?"未設定":Math.round(soil.annualRainfallMm)+" mm / TFC年")+"\n雨量季節変動: "+(soil.annualRainfallMm==null?"地域気候未接続":Math.round(soil.rainfallVariance*100)+"%")+"\n水分: "+Math.floor(soil.hydration)+"%\n窒素: "+Math.floor(soil.nitrogen)+"\nリン: "+Math.floor(soil.phosphorus)+"\nカリウム: "+Math.floor(soil.potassium)+"\n\n骨粉・堆肥・木灰・硝石粉末・シルバイト粉末を持って操作すると、土壌肥沃度に応じた肥料効果が得られます。").button("閉じる");try{await form.show(player);}catch{}
 }
-function currentTemperatureC(y=63,biomeId="minecraft:plains",z=0){const profile=getBiomeClimateProfile(biomeId);const day=((world.getDay()%96)+96)%96;const randoms=sampleTfcDailyTemperatureRandoms(day,Math.floor(z));return calculateTfcTemperatureAtPosition({averageSeaLevelTemperatureC:profile.meanAnnualTempC,y:Math.floor(y),z:Math.floor(z),dayOfYear:day,fractionOfDay:world.getTimeOfDay()/24000,...randoms});}
-function temperatureAt(dimension,location){let biomeId="minecraft:plains";try{biomeId=dimension.getBiome({x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)}).id;}catch{}return currentTemperatureC(location.y,biomeId,location.z);}
+function currentTemperatureC(y=63,biomeId="minecraft:plains",z=0,calendarDay=world.getDay()+world.getTimeOfDay()/24000){
+ const profile=getBiomeClimateProfile(biomeId);
+ const absoluteDay=Number.isFinite(calendarDay)?calendarDay:world.getDay()+world.getTimeOfDay()/24000;
+ const wholeDay=Math.floor(absoluteDay),day=((wholeDay%96)+96)%96;
+ const randoms=sampleTfcDailyTemperatureRandoms(day,Math.floor(z));
+ return calculateTfcTemperatureAtPosition({averageSeaLevelTemperatureC:profile.meanAnnualTempC,y:Math.floor(y),z:Math.floor(z),dayOfYear:day,fractionOfDay:absoluteDay-wholeDay,...randoms});
+}
+function temperatureAt(dimension,location,calendarDay=world.getDay()+world.getTimeOfDay()/24000){
+ let biomeId="minecraft:plains";
+ try{biomeId=dimension.getBiome({x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)}).id;}catch{}
+ return currentTemperatureC(location.y,biomeId,location.z,calendarDay);
+}
 function trySpreadFruit(block,profile){
  const fruitBlock=profile.fruitBlock;if(!fruitBlock)return;
  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
