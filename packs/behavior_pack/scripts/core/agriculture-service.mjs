@@ -118,10 +118,14 @@ export function evaluateCropGrowth(profile, environment, soilInput) {
   // The wider band prevents a brief marginal climate excursion from killing a crop immediately.
   const temperatureWiggle = Math.max(2, (maxT - minT) * 0.1);
   const hydrationWiggle = Math.max(5, (maxH - minH) * 0.1);
-  const healthy = !temperatureKnown || (
-    temperature >= minT - temperatureWiggle && temperature <= maxT + temperatureWiggle &&
-    soil.hydration >= minH - hydrationWiggle && soil.hydration <= maxH + hydrationWiggle
-  );
+  // Missing climate pauses only the temperature check. Hydration remains
+  // authoritative, otherwise a dry crop could be kept alive indefinitely
+  // whenever biome sampling is unavailable.
+  const temperatureHealthy = !temperatureKnown ||
+    (temperature >= minT - temperatureWiggle && temperature <= maxT + temperatureWiggle);
+  const hydrationHealthy =
+    soil.hydration >= minH - hydrationWiggle && soil.hydration <= maxH + hydrationWiggle;
+  const healthy = temperatureHealthy && hydrationHealthy;
   const hydrationMidpoint = (minH + maxH) / 2;
   const hydrationFactor = suitable
     ? clamp(1 - Math.abs(soil.hydration - hydrationMidpoint) / Math.max(1, maxH - minH), 0.5, 1)
