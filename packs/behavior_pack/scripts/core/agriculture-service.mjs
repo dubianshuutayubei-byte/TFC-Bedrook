@@ -193,12 +193,13 @@ export function inferSoilTypeFromBlockId(blockId) {
   return SOIL_TYPE_BY_BLOCK[String(blockId ?? "")] ?? "loam";
 }
 
-// Three Bedrock growth stages represent one normalized TFC crop-growth unit.
-export const CROP_GROWTH_POINTS_PER_HOUR = (3 * 100) / 576;
+// One full TFC crop-growth unit takes 576 in-game hours; runtime scales points by each crop's official stage count.
+export const CROP_GROWTH_POINTS_PER_HOUR = 100 / 576;
 
 /** Allocate accumulated growth points to the remaining crop lifetime (0..1). */
-export function calculateCropGrowthAllocation(ageInput, progressInput, growthPointsInput, maxStageInput = 3, thresholdInput = 100) {
+export function calculateCropGrowthAllocation(ageInput, progressInput, growthPointsInput, maxStageInput = 3, thresholdInput = 100, growthScaleStagesInput = maxStageInput) {
   const maxStage = Math.max(0, Math.floor(finiteOr(maxStageInput, 3)));
+  const growthScaleStages = Math.max(0, Math.floor(finiteOr(growthScaleStagesInput, maxStage)));
   const age = clamp(Math.floor(finiteOr(ageInput, 0)), 0, maxStage);
   const threshold = Math.max(0.0001, finiteOr(thresholdInput, 100));
   const progress = clamp(finiteOr(progressInput, 0), 0, threshold);
@@ -207,7 +208,7 @@ export function calculateCropGrowthAllocation(ageInput, progressInput, growthPoi
   return {
     remainingGrowthPoints,
     appliedGrowthPoints,
-    growthDelta: maxStage > 0 ? appliedGrowthPoints / (maxStage * threshold) : 0
+    growthDelta: growthScaleStages > 0 ? appliedGrowthPoints / (growthScaleStages * threshold) : 0
   };
 }
 
