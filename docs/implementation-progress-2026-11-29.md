@@ -1815,3 +1815,11 @@ Java版TFC 1.21.xの `BarrelRecipes.java` と `BuiltinItemTags.java` を照合�
 - ランタイムは純粋サービスの計画を受けてからインベントリを変更し、途中失敗時は適用済みスロットを逆順で復元。復元不完全時は従来どおり重複取得防止を優先。
 - 新規単体テスト5件：既存スタック補充、複数出力の事前予約、鮮度Loreスタック保護、複数出力のスロット競合防止、不正入力/容量上限の拒否。
 - これは計画ロジックと静的回帰テストの改善。Bedrock 26.60実機のInventory APIでの例外・ロールバックは未確認。GitHub Actionsの結果確認待ち。
+
+
+## 農業：土壌肥沃度の互換性監査（2026-12-14）
+
+- 土壌肥沃度クラスの許可値チェックで使用していた `Object.hasOwn` を `Object.prototype.hasOwnProperty.call` に置き換え、Bedrock の組み込み JavaScript ランタイムで新しめの静的メソッドに依存しない形へ変更。
+- 8種類の登録済み肥沃度クラスを維持しつつ、`toString` / `constructor` / `__proto__` / 未登録値を既定値 `entisol` に正規化する回帰テストを追加。
+- GitHub Actions の Node 22/24 検証と CodeQL は前回の収穫配送変更で成功。今回の変更分は新しい CI 実行で確認中。
+- Minecraft 26.60 実機での API ランタイム確認は未実施。
