@@ -479,6 +479,25 @@ test("soil hydration shade factor is bounded before evaporation is applied",()=>
 });
 
 
+test("crop nutrient requirement keeps the full interval amount after lifetime absorption is capped",()=>{
+ const profile={nutrientDemand:{nitrogen:100}};
+ const result=advanceCropNutrientCycle({nitrogen:100,phosphorus:0,potassium:0},profile,576,1,{});
+ assert.equal(result.required.nitrogen,200);
+ assert.equal(result.totalRequired,200);
+ assert.equal(result.consumed.nitrogen,100);
+ assert.equal(result.absorbed.nitrogen,100);
+ assert.equal(result.satisfaction,0.5);
+});
+
+test("capped lifetime uptake still uses TFC soil availability in yield satisfaction",()=>{
+ const profile={nutrientDemand:{nitrogen:100}};
+ const result=advanceCropNutrientCycle({nitrogen:100,phosphorus:0,potassium:0},profile,288,0.5,{nitrogen:100});
+ assert.equal(result.required.nitrogen,100);
+ assert.equal(result.consumed.nitrogen,0);
+ assert.equal(result.satisfaction,0);
+ assert.equal(calculateCropNutrientSatisfaction(result.totalAvailable,result.totalRequired,0.5,0.5),1);
+});
+
 test("crop nutrient cycle consumes over elapsed time but replenishes only during active growth",()=>{
  const profile={nutrientDemand:{nitrogen:100},nutrientEffects:{phosphorus:0.5}};
  const result=advanceCropNutrientCycle({nitrogen:50,phosphorus:20,potassium:10},profile,24,1);

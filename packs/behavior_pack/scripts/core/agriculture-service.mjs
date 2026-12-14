@@ -269,16 +269,18 @@ export function advanceCropNutrientCycle(soilInput, profileInput = {}, elapsedHo
     const already = Math.min(capacity, Math.max(0, finiteOr(absorbedState[nutrient], 0)));
     // TFC CropHelpers consumes nutrients while the crop exists, even when
     // climate or hydration prevents growth. Only nutrient production is growth-gated.
-    const need = Math.min(Math.max(0, capacity - already), capacity * hours / 288);
+    const intervalRequired = capacity * hours / 288;
+    const remainingNeed = Math.min(Math.max(0, capacity - already), intervalRequired);
     const stock = soil[nutrient];
-    const taken = Math.min(stock, need);
+    const taken = Math.min(stock, remainingNeed);
     soil[nutrient] = clamp(stock - taken, 0, 100);
     absorbed[nutrient] = already + taken;
+    // TFC keeps the full interval requirement for satisfaction even when lifetime uptake is already capped.
     consumed[nutrient] = taken;
-    required[nutrient] = need;
+    required[nutrient] = intervalRequired;
     available[nutrient] = stock;
     totalConsumed += taken;
-    totalRequired += need;
+    totalRequired += intervalRequired;
     totalAvailable += Math.min(stock, capacity);
   }
   const satisfaction = growth <= 0 || totalRequired <= 0 ? 0 : clamp(totalConsumed / totalRequired, 0, 1);
