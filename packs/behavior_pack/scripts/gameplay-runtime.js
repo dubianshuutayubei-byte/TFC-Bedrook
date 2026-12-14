@@ -1587,6 +1587,7 @@ const fertilizer=FERTILIZER_PROFILES[held?.typeId];if(fertilizer){if(take(player
 const soilNames={loam:"壌土",silt:"シルト",clay:"粘土質"};const fertilityNames={entisol:"エンティソル",andisol:"アンドソル",fluvisol:"フルビソル",alfisol:"アルフィソル",mollisol:"モリソル",podzol:"ポドゾル",aridisol:"アリディソル",oxisol:"オキシソル"};const form=new ActionFormData().title("土壌状態").body("基質: "+(soilNames[soil.soilType]??soil.soilType)+"\n土壌肥沃度: "+(fertilityNames[soil.fertilityClass]??soil.fertilityClass)+"（肥料効果 ×"+({entisol:1,andisol:1.1,fluvisol:1.1,alfisol:1.1,mollisol:1.2,podzol:0.9,aridisol:0.9,oxisol:0.8}[soil.fertilityClass]??1).toFixed(1)+"）\n推定気温: "+temperatureAt(block.dimension,block.location).toFixed(1)+"°C\n年間降水量: "+(soil.annualRainfallMm==null?"未設定":Math.round(soil.annualRainfallMm)+" mm / TFC年")+"\n雨量季節変動: "+(soil.annualRainfallMm==null?"地域気候未接続":Math.round(soil.rainfallVariance*100)+"%")+"\n水分: "+Math.floor(soil.hydration)+"%\n窒素: "+Math.floor(soil.nitrogen)+"\nリン: "+Math.floor(soil.phosphorus)+"\nカリウム: "+Math.floor(soil.potassium)+"\n\n骨粉・堆肥・木灰・硝石粉末・シルバイト粉末を持って操作すると、土壌肥沃度に応じた肥料効果が得られます。").button("閉じる");try{await form.show(player);}catch{}
 }
 function currentTemperatureC(y=63,biomeId="minecraft:plains",z=0){const profile=getBiomeClimateProfile(biomeId);const day=((world.getDay()%96)+96)%96;const randoms=sampleTfcDailyTemperatureRandoms(day,Math.floor(z));return calculateTfcTemperatureAtPosition({averageSeaLevelTemperatureC:profile.meanAnnualTempC,y:Math.floor(y),z:Math.floor(z),dayOfYear:day,fractionOfDay:world.getTimeOfDay()/24000,...randoms});}
+function cropTemperatureAt(dimension,location){try{const biome=dimension.getBiome({x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)});if(!biome||typeof biome.id!=="string"||!biome.id)return null;const temperature=currentTemperatureC(location.y,biome.id,location.z);return Number.isFinite(temperature)?temperature:null;}catch{return null;}}
 function temperatureAt(dimension,location){let biomeId="minecraft:plains";try{biomeId=dimension.getBiome({x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)}).id;}catch{}return currentTemperatureC(location.y,biomeId,location.z);}
 function trySpreadFruit(block,profile){
  const fruitBlock=profile.fruitBlock;if(!fruitBlock)return;
@@ -1603,7 +1604,7 @@ function trySpreadFruit(block,profile){
   // Spreading crops may only colonize a tile whose own soil and current climate
   // satisfy the same crop profile as the parent plant.
   const candidateSoil=readSoil(below);
-  const candidateClimate={temperatureC:temperatureAt(block.dimension,location)};
+  const candidateClimate={temperatureC:cropTemperatureAt(block.dimension,location)};
   const cropSoil={...candidateSoil,hydration:effectiveFarmlandHydration(below,candidateSoil)};
   if(evaluateCropGrowth(profile,candidateClimate,cropSoil).suitable)candidates.push(target);
  }
@@ -1737,7 +1738,7 @@ async function cropInteractUnlocked(player,clicked){
   player.sendMessage("§a"+fertilizer.name+"を作物に与えました。"+Object.entries(fertilizer.nutrients).map(([name,value])=>name+" +"+value).join(" / ")+"（土壌肥沃度補正後）");
   return;
  }
- const temperature=temperatureAt(block.dimension,block.location);
+ const temperature=cropTemperatureAt(block.dimension,block.location);
  const calendar=getTfcCalendarDate(((world.getDay()%96)+96)%96);
  const cropHydration=effectiveCropHydration(block,soilBlock,soil);
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperature},{...soil,hydration:cropHydration});
@@ -1758,7 +1759,7 @@ async function cropInteractUnlocked(player,clicked){
  if(!canCropGrowAtLightLevel(cropStatusLightLevel))failures.push("光量が不足しています（12以上必要）");
  if(!seasonEvaluation.canGrow)failures.push("現在の季節は成長休止期間です");
  if(!seasonEvaluation.canHarvest&&age>=profile.growthStages-1)failures.push("現在の季節は収穫期間外です");
- if(temperature<profile.minTemperatureC||temperature>profile.maxTemperatureC)failures.push("気温が適正範囲外");
+ if(!Number.isFinite(temperature))failures.push("気温データを取得できません");else if(temperature<profile.minTemperatureC||temperature>profile.maxTemperatureC)failures.push("気温が適正範囲外");
  if(cropHydration<profile.minHydration||cropHydration>profile.maxHydration)failures.push("土壌水分が適正範囲外");
  const nearby=evaluateCropNearbyRequirements(block.below(),profile.requiresWater);
  if(profile.requiresWater&&!nearby.hasWater)failures.push("近くに淡水がない");
@@ -1777,7 +1778,7 @@ async function cropInteractUnlocked(player,clicked){
   "暦: "+calendar.monthName+" "+calendar.dayOfMonth+"日・"+calendar.season,
   "",
   "環境",
-  "現在気温: "+temperature.toFixed(1)+"°C",
+  "現在気温: "+(Number.isFinite(temperature)?temperature.toFixed(1)+"°C":"不明"),
   "土壌水分: "+Math.floor(cropHydration)+"%",
   "窒素 N: "+Math.floor(soil.nitrogen)+" / リン P: "+Math.floor(soil.phosphorus)+" / カリウム K: "+Math.floor(soil.potassium),
   "現在の土壌養分比: "+Math.floor(evaluation.nutrientFactor*100)+"%",
@@ -1961,7 +1962,7 @@ function cropTick(block){
  const upperPresent=upperBlock?.typeId==="tfc:crop"&&upperBlock.permutation.getState("tfc:part")==="upper"&&upperBlock.permutation.getState("tfc:crop_type")===cropType;
  const hasSpace=!profile.twoBlock||(profile.requiresStick?(!hasStick||upperPresent||upperBlock?.isAir===true):(age>=profile.bottomStages||upperBlock?.isAir===true));
  const cropHydration=effectiveCropHydration(block,soilBlock,soil);
- const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},{...soil,hydration:cropHydration});
+ const evaluation=evaluateCropGrowth(profile,{temperatureC:cropTemperatureAt(block.dimension,block.location)},{...soil,hydration:cropHydration});
  const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);
  const seasonEvaluation=evaluateCropSeason(profile,season);
  const growing=evaluation.suitable&&seasonEvaluation.canGrow&&hasWater&&hasSpace&&age<maxAge;
@@ -1982,7 +1983,7 @@ function cropTick(block){
  // remains gated by actual growthDelta inside advanceCropNutrientCycle.
  const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed);
  const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0;
- const totalGrowthDelta=calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
+ const totalGrowthDelta=evaluation.temperatureKnown?calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth):0;
  const activeGrowthTotalDelta=totalGrowthDelta;
  soil=nutrientCycle.soil;
  let quality=readCropNumber(block,"crop_quality",1,0,1);

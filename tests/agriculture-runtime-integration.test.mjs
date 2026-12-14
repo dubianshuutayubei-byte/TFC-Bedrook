@@ -1100,3 +1100,12 @@ test("pickable climbing tomato regrowth synchronizes both halves and rolls both 
  assert.match(reset,/climbingUpper\.setPermutation\(climbingUpper\.permutation\.withState\("tfc:age",nextAge\)\)/);
  assert.match(interact,/const regrowthAge=Math\.max\(profile\.bottomStages\?\?0,Math\.floor\(\(profile\.growthStages-1\)\*0\.45\)\)/);
 });
+
+
+test("crop runtime treats failed biome queries as unknown climate and freezes growth expiry",()=>{
+ assert.match(runtime,/function cropTemperatureAt\(dimension,location\)\{try\{const biome=dimension\.getBiome/);
+ assert.match(runtime,/catch\{return null;\}\}\nfunction temperatureAt/);
+ assert.match(runtime,/temperatureC:cropTemperatureAt\(block\.dimension,block\.location\)/);
+ assert.match(runtime,/const totalGrowthDelta=evaluation\.temperatureKnown\?calculateCropTotalGrowthDelta\([\s\S]*?:0;/);
+ assert.match(runtime,/気温データを取得できません/);
+});
