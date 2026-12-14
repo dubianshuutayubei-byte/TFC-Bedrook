@@ -38,11 +38,14 @@ export function advanceFruitPlantState(state, currentDay, { climateSuitable = tr
   if (wholeDay < state.lastProcessedDay) return { ok: false, state, reason: "time_reversed" };
   let lifecycle = state.lifecycle;
   let fruitCount = lifecycle === "fruiting" ? Math.max(FRUIT_PLANT_PROFILES[state.plantId].harvestYield ?? 1, clampCount(state.fruitCount)) : 0;
-  const resolveClimate = simulatedDay => climateSuitableForDay
-    ? climateSuitableForDay(simulatedDay) === true
-    : climateSuitable === true;
+  const resolveClimate = simulatedDay => {
+    if (!climateSuitableForDay) return climateSuitable === true;
+    try { return climateSuitableForDay(simulatedDay) === true; }
+    catch { return null; }
+  };
   for (let simulatedDay = state.lastProcessedDay + 1; simulatedDay <= wholeDay; simulatedDay++) {
     const dayClimateSuitable = resolveClimate(simulatedDay);
+    if (dayClimateSuitable === null) return { ok: false, state, reason: "climate_resolution_failed" };
     let expected = getFruitPlantLifecycle(state.plantId, Math.floor((simulatedDay % 96) / 8));
     if (!expected) return { ok: false, state, reason: "invalid_lifecycle" };
     // A harvested plant must regrow before another fruit can appear, even if its calendar month remains fruiting.
@@ -54,9 +57,13 @@ export function advanceFruitPlantState(state, currentDay, { climateSuitable = tr
     else if (nextLifecycle === "fruiting") fruitCount = Math.max(FRUIT_PLANT_PROFILES[state.plantId].harvestYield ?? 1, fruitCount);
     lifecycle = nextLifecycle;
   }
-  if (wholeDay === state.lastProcessedDay && !resolveClimate(wholeDay)) {
-    lifecycle = "dormant";
-    fruitCount = 0;
+  if (wholeDay === state.lastProcessedDay) {
+    const sameDayClimateSuitable = resolveClimate(wholeDay);
+    if (sameDayClimateSuitable === null) return { ok: false, state, reason: "climate_resolution_failed" };
+    if (!sameDayClimateSuitable) {
+      lifecycle = "dormant";
+      fruitCount = 0;
+    }
   }
   return {
     ok: true,
