@@ -163,3 +163,15 @@ test("every TFC compost input tier has a real registered Bedrock item",()=>{
   assert.equal(item["minecraft:item"].description.identifier,id,id);
  }
 });
+
+
+test("composter and fruit-plant climate prefer persisted regional TFC rainfall",()=>{
+ const runtime=readFileSync(join(root,"packs","behavior_pack","scripts","gameplay-runtime.js"),"utf8");
+ assert.match(runtime,/function regionalRainfallNearBlock\(block\)/);
+ assert.match(runtime,/Number\.isFinite\(saved\?\.annualRainfallMm\)/);
+ assert.match(runtime,/regionalRainfallMm\?\?composterBiomeRainfallFallbackMm\(biomeId\)/);
+ assert.match(runtime,/rainfallSource:regionalRainfallMm===null\?"biome_fallback":"regional_soil_climate"/);
+ assert.match(runtime,/calculateTfcSeasonalRainfallFactor\(/);
+ assert.match(runtime,/calculateTfcRainHydration\(saved\.annualRainfallMm\*seasonalFactor\)/);
+ assert.match(runtime,/if\(hydration===null\).*composterBiomeRainfallFallbackMm\(biomeId\)/s);
+});
