@@ -695,10 +695,9 @@ test("crop nutrient demand totals are precomputed once instead of reduced on eve
 });
 
 
-test("agriculture neighborhood scans reuse fixed offset tables and TFC water-source range",()=>{
+test("agriculture neighborhood scans use water offsets without adjacent trellis scans",()=>{
  assert.match(runtime,/const SOIL_WATER_SCAN_OFFSETS=TFC_FARMLAND_WATER_SCAN_OFFSETS/);
  assert.match(runtime,/const CROP_WATER_SCAN_OFFSETS=Object\.freeze\(/);
- assert.doesNotMatch(runtime,/CROP_SUPPORT_SCAN_OFFSETS|hasCropSupport/);
  const waterStart=runtime.indexOf("function hasTfcHydratingWaterSource(block){");
  const waterEnd=runtime.indexOf("function effectiveFarmlandHydration",waterStart);
  const waterSection=runtime.slice(waterStart,waterEnd);
@@ -706,14 +705,9 @@ test("agriculture neighborhood scans reuse fixed offset tables and TFC water-sou
  assert.match(waterSection,/for\(const offset of SOIL_WATER_SCAN_OFFSETS\)/);
  assert.match(waterSection,/isFreshWaterBlock\(nearby\)/);
  assert.match(runtime,/for\(const offset of CROP_WATER_SCAN_OFFSETS\)/);
- assert.doesNotMatch(runtime,/isSupportOffset|tfc:trellis/);
+ assert.doesNotMatch(runtime,/CROP_SUPPORT_SCAN_OFFSETS|hasCropSupport|isSupportOffset|tfc:trellis/);
  assert.doesNotMatch(runtime,/for\(const dy of \[0,-1,1\]\)/);
- const supportStart=runtime.indexOf("function hasCropSupport(block){");
- const supportEnd=runtime.indexOf("\nasync function farmlandInteract",supportStart);
- const supportSection=runtime.slice(supportStart,supportEnd);
- assert.doesNotMatch(supportSection,/for\(const \[dx,dz\] of/);
 });
-
 test("crop tick carries the soil weather clock through its nutrient journal",()=>{
  const start=runtime.indexOf("function cropTick(block){");
  const end=runtime.indexOf("function fireTick",start);
