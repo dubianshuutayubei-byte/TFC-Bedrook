@@ -2632,7 +2632,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    if(profile){
     if(cropExpired){
      // TFC dead crops always return seed; mature dead crops yield 1-3 seeds.
-     const seedCount=harvestAge>=3?1+Math.floor(Math.random()*3):1;
+     const seedCount=harvestAge>=profile.growthStages-1?1+Math.floor(Math.random()*3):1;
      spawnBreakDrop(player,profile.seed,seedCount,event.block.location);
     }else if(profile.spreading){
      // Spreading plants drop seeds; their separate fruit blocks provide the food.
