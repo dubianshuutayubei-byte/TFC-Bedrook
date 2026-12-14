@@ -64,7 +64,7 @@ test("maize requires two blocks of space, grows an upper segment and harvests fr
 });
 
 test("rice, climbing crops and peppers enforce their special growth rules",()=>{
- assert.match(runtime,/function evaluateCropNearbyRequirements\(block,requiresWater,requiresSupport\)/);
+ assert.match(runtime,/function evaluateCropNearbyRequirements\(block,requiresWater\)/);
  assert.match(runtime,/const nearby=evaluateCropNearbyRequirements\(soilBlock,profile\.requiresWater\)/);
  assert.match(runtime,/const hasWater=profile\.requiresWater&&cropType==="rice"\?isFreshWaterloggedCrop\(block\):nearby\.hasWater/);
  assert.match(runtime,/if\(profile\.pickable\)/);
