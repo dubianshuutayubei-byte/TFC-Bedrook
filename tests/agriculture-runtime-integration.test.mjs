@@ -1083,3 +1083,12 @@ test("climbing crop stick placement creates a matching upper crop and rolls back
  assert.match(section,/block\.setPermutation\(block\.permutation\.withState\("tfc:has_stick",true\)\)/);
  assert.match(section,/const refunded=give\(player,"minecraft:stick",1\)/);
 });
+
+test("creative players can install climbing crop sticks without consuming inventory",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/creative=player\.getGameMode\?\.\(\)==="creative"/);
+ assert.match(section,/if\(!creative&&!take\(player,"minecraft:stick",1\)\)return/);
+ assert.match(section,/const refunded=creative\|\|give\(player,"minecraft:stick",1\)/);
+});
