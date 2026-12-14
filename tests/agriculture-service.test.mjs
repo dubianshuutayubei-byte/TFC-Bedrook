@@ -261,6 +261,10 @@ test("all 29 crop profiles use their own official growth stage for harvest readi
   assert.ok(Number.isInteger(profile.growthStages)&&profile.growthStages>=2&&profile.growthStages<=8,cropId+" growth stages");
   if(profile.spreading===true){
    assert.equal(canHarvestCrop(profile,matureAge),false,cropId+" fruiting parent must not be directly harvested");
+  }else if(profile.pickable===true){
+   assert.equal(canHarvestCrop(profile,matureAge-2),false,cropId+" pickable crop must not yield before its first fruit stage");
+   assert.equal(canHarvestCrop(profile,matureAge-1),true,cropId+" pickable crop must yield its first fruit one stage before maturity");
+   assert.equal(canHarvestCrop(profile,matureAge),true,cropId+" pickable crop must yield mature fruit at final stage");
   }else{
    assert.equal(canHarvestCrop(profile,matureAge-1),false,cropId+" must not yield before its final stage");
    assert.equal(canHarvestCrop(profile,matureAge),true,cropId+" must yield at its final stage");
