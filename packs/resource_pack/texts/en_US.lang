@@ -127,8 +127,6 @@ item.tfc:jute.name=Jute
 item.tfc:jute_seed.name=Jute Seeds
 item.tfc:papyrus.name=Papyrus
 item.tfc:papyrus_seed.name=Papyrus Seeds
-item.tfc:trellis.name=Crop Trellis
-tile.tfc:trellis.name=Crop Trellis
 
 tile.tfc:pumpkin_fruit.name=Pumpkin Fruit
 tile.tfc:melon_fruit.name=Melon Fruit
