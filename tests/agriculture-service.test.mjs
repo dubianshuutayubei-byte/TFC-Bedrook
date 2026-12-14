@@ -171,7 +171,7 @@ test("all eight TFC soil fertility classes use official fertilizer and crop-rech
   {nutrientDemand:{},nutrientEffects:{nitrogen:1}},
   0,1
  );
- assert.ok(Math.abs(enriched.soil.nitrogen-20.36)<1e-10,"mollisol must apply its 20% multiplier to crop nutrient recharge");
+ assert.ok(Math.abs(enriched.soil.nitrogen-56)<1e-10,"mollisol must apply its 20% multiplier to crop nutrient recharge");
 });
 
 test("crop nutrient effects consume and replenish NPK by crop profile",()=>{
@@ -215,7 +215,7 @@ test("zero-demand crops use the TFC 30% baseline nutrient supply efficiency",()=
   1,1,{},
  );
  assert.equal(result.satisfaction,0);
- assert.equal(result.soil.nitrogen,0.3);
+ assert.equal(result.soil.nitrogen,30);
 });
 test("zero-demand crop yield satisfaction follows the TFC growth rule",()=>{
  assert.equal(calculateCropNutrientSatisfaction(0,0,1,1),0);
@@ -424,23 +424,19 @@ test("official cover crops use zero nutrient satisfaction and the 30% baseline s
  }
 });
 
-test("zero-demand cover crops return nutrients at the official 30% baseline efficiency",()=>{
- const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
- const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
+test("cover crop nutrient restoration matches TFC soil units and baseline efficiency",()=>{
+ const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},CROP_PROFILES.canola,24,0.5);
  assert.equal(result.satisfaction,0);
- assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
- assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
- assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
+ assert.ok(Math.abs(result.soil.nitrogen-24.5)<1e-9);
+ assert.ok(Math.abs(result.soil.phosphorus-39)<1e-9);
+ assert.ok(Math.abs(result.soil.potassium-55)<1e-9);
 });
 
-
-test("zero-demand cover crops receive the official 30% nutrient return",()=>{
- const profile={nutrientDemand:{},nutrientEffects:{nitrogen:0.24,phosphorus:0.15,potassium:0.18}};
- const result=advanceCropNutrientCycle({nitrogen:20,phosphorus:30,potassium:40},profile,24,0.5);
- assert.equal(result.satisfaction,0);
- assert.ok(Math.abs(result.soil.nitrogen-20.036)<1e-9);
- assert.ok(Math.abs(result.soil.phosphorus-30.0225)<1e-9);
- assert.ok(Math.abs(result.soil.potassium-40.027)<1e-9);
+test("negative TFC nutrient values restore the corresponding soil nutrient at 30% baseline",()=>{
+ const result=advanceCropNutrientCycle({nitrogen:0,phosphorus:0,potassium:0},CROP_PROFILES.wheat,0,1,{});
+ assert.equal(result.soil.nitrogen,0);
+ assert.equal(result.soil.phosphorus,9);
+ assert.equal(result.soil.potassium,9);
 });
 
 
