@@ -61,3 +61,15 @@ test("wild crop seed availability follows the official June through October matu
  for(const month of [-1,12,1.5,NaN,"5"])assert.equal(isWildCropMatureInMonthIndex(month),false);
  assert.match(runtime,/isWildCropMatureInMonthIndex\(wildCropMonth\)/);
 });
+
+
+test("wild seed discovery is only announced and credited after Bedrock creates the drop entity",()=>{
+ const start=runtime.indexOf("const droppedSeed=player.dimension.spawnItem(new ItemStack(seed,1),event.block.location)");
+ const end=runtime.indexOf("\n  }",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"wild seed drop transaction must exist");
+ assert.match(section,/if\(droppedSeed\)\{/);
+ assert.ok(section.indexOf("recordAchievement(player,\"world.seeds\")")>section.indexOf("if(droppedSeed)"));
+ assert.ok(section.indexOf("player.sendMessage(\"§a野生の種を見つけました: \"+seed)")>section.indexOf("if(droppedSeed)"));
+ assert.ok(section.indexOf("if(droppedSeed)")<section.indexOf("recordAchievement(player"));
+});
