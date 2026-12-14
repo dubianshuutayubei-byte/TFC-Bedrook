@@ -12,8 +12,11 @@ function isSeason(value) {
 }
 
 function normalizeSeasonList(value) {
-  if (!Array.isArray(value)) return [];
-  return [...new Set(value.filter(isSeason))];
+  // Omitted/null/empty lists retain legacy year-round behavior. An explicitly
+  // malformed list must not become an empty unrestricted list by filtering.
+  if (value == null || (Array.isArray(value) && value.length === 0)) return [];
+  if (!Array.isArray(value) || value.some(season => !isSeason(season))) return null;
+  return [...new Set(value)];
 }
 
 /**
@@ -24,7 +27,7 @@ function normalizeSeasonList(value) {
 export function canPlantInSeason(profile, season) {
   if (!profile || typeof profile !== "object" || !isSeason(season)) return false;
   const allowed = normalizeSeasonList(profile.plantingSeasons);
-  return allowed.length === 0 || allowed.includes(season);
+  return allowed !== null && (allowed.length === 0 || allowed.includes(season));
 }
 
 /**
@@ -39,6 +42,9 @@ export function evaluateCropSeason(profile, season) {
   const planting = normalizeSeasonList(profile.plantingSeasons);
   const growing = normalizeSeasonList(profile.growingSeasons);
   const harvest = normalizeSeasonList(profile.harvestSeasons);
+  if (planting === null || growing === null || harvest === null) {
+    return Object.freeze({ valid: false, canPlant: false, canGrow: false, canHarvest: false, reason: "invalid_season_profile" });
+  }
   const canPlant = planting.length === 0 || planting.includes(season);
   const canGrow = growing.length === 0 || growing.includes(season);
   const canHarvest = harvest.length === 0 || harvest.includes(season);
