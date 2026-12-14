@@ -400,7 +400,8 @@ export function canHarvestCrop(profile = {}, ageInput = 0) {
   const age = Math.max(0, Math.floor(finiteOr(ageInput, 0)));
   if (profile.spreading === true) return false;
   const stages = Number.isInteger(profile.growthStages) && profile.growthStages >= 2 ? profile.growthStages : 4;
-  return age >= stages - 1;
+  // TFC pickable crops produce their first fruit one stage before full maturity.
+  return age >= stages - (profile.pickable === true ? 2 : 1);
 }
 
 
