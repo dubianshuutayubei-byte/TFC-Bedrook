@@ -20,7 +20,7 @@ export function createSoilState(input = {}) {
     phosphorus: clamp(finiteOr(input.phosphorus, 50), 0, 100),
     potassium: clamp(finiteOr(input.potassium, 50), 0, 100),
     soilType: input.soilType ?? "loam",
-    fertilityClass: Object.hasOwn(SOIL_FERTILITY_MULTIPLIERS, input.fertilityClass) ? input.fertilityClass : "entisol",
+    fertilityClass: Object.prototype.hasOwnProperty.call(SOIL_FERTILITY_MULTIPLIERS, input.fertilityClass) ? input.fertilityClass : "entisol",
     rainfallMultiplier: clamp(finiteOr(input.rainfallMultiplier, 1), 0, 2),
     // Null means regional climate has not been supplied by world-generation data yet.
     annualRainfallMm: input.annualRainfallMm == null ? null : clamp(finiteOr(input.annualRainfallMm, 0), 0, 500),
