@@ -286,6 +286,18 @@ test("farmland conversion checks soil persistence and rolls the block back on fa
  assert.match(section,/耕作土への変換を取り消しました/);
 });
 
+\n
+test("perishable crop harvest outputs start freshness at the harvest tick and restore metadata on rollback",()=>{
+ const helperStart=runtime.indexOf("function giveCropOutputs(player,outputs){");
+ const helperEnd=runtime.indexOf("\\nfunction fillWaterVessel",helperStart);
+ const helper=runtime.slice(helperStart,helperEnd);
+ assert.ok(helperStart>=0&&helperEnd>helperStart);
+ assert.match(helper,/FOOD_DECAY_PROFILES\\[plan\\.stack\\.typeId\\]!==undefined/);
+ assert.match(helper,/writeStackFreshness\\(plan\\.originalLore,100,system\\.currentTick\\)/);
+ assert.match(helper,/FOOD_DECAY_PROFILES\\[plan\\.id\\]!==undefined/);
+ assert.match(helper,/writeStackFreshness\\(\\[\\],100,system\\.currentTick\\)/);
+ assert.match(helper,/plan\\.stack\\.setLore\\(plan\\.originalLore\\)/);
+});
 
 test("crop harvest output delivery is preflighted and rolled back before crop state can reset",()=>{
  const helperStart=runtime.indexOf("function giveCropOutputs(player,outputs){");
