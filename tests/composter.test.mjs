@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getStationRecipes } from "../packs/behavior_pack/scripts/core/processing-recipes.mjs";
+import { FERTILIZER_PROFILES } from "../packs/behavior_pack/scripts/core/fertilizer-profiles.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const read=p=>JSON.parse(readFileSync(join(root,p),"utf8"));
@@ -25,9 +26,19 @@ test("compost and composter item/block definitions are registered",()=>{
  assert.equal(recipe.result.item,"tfc:composter");
 });
 
+test("fertilizer profile module exactly mirrors the documented fertilizer data",()=>{
+ const data=read("packs/behavior_pack/data/fertilizer-profiles.json");
+ const expected=Object.fromEntries(data.fertilizers.map(({id,name,nutrients})=>[id,{name,nutrients}]));
+ assert.deepEqual(FERTILIZER_PROFILES,expected);
+ for(const profile of Object.values(FERTILIZER_PROFILES)){
+  assert.equal(Object.isFrozen(profile),true);
+  assert.equal(Object.isFrozen(profile.nutrients),true);
+ }
+});
+
 test("composter uses the stateful runtime instead of station recipes",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
- assert.match(runtime,/"tfc:compost":\{name:"堆肥",nutrients:\{nitrogen:20,potassium:20\}\}/);
+ assert.match(runtime,/import \{ FERTILIZER_PROFILES \} from "\.\/core\/fertilizer-profiles\.mjs"/);
  assert.match(runtime,/const fertilizer=FERTILIZER_PROFILES\[held\?\.typeId\]/);
  assert.match(runtime,/async function composterStation\(player,block\)/);
  assert.match(runtime,/async function station\(player,id,block\)\{\s*if\(id==="composter"\)\{await composterStation\(player,block\);return;\}/);
