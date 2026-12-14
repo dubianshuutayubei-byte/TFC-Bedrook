@@ -8,6 +8,7 @@ import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, a
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
 import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, calculateFarmlandHydration, calculateTfcRainHydration, getSoilHydrationMultiplier, TFC_FARMLAND_WATER_SCAN_OFFSETS, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
+import { FERTILIZER_PROFILES } from "./core/fertilizer-profiles.mjs";
 import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
@@ -242,19 +243,6 @@ const WILD_SEED_DROPS=Object.freeze({
  "minecraft:large_fern":["tfc:beet_seed","tfc:cabbage_seed","tfc:carrot_seed","tfc:garlic_seed","tfc:onion_seed","tfc:squash_seed","tfc:green_beans_seed","tfc:pumpkin_seed","tfc:melon_seed","tfc:tomato_seed","tfc:red_bell_pepper_seed","tfc:yellow_bell_pepper_seed"],
  "minecraft:tall_seagrass":["tfc:rice_seed","tfc:sugarcane_seed","tfc:papyrus_seed"]
 });
-const FERTILIZER_PROFILES=Object.freeze({
- "minecraft:bone_meal":{name:"骨粉",nutrients:{phosphorus:10}},
- "tfc:compost":{name:"堆肥",nutrients:{nitrogen:20,potassium:20}},
- "tfc:wood_ash":{name:"木灰",nutrients:{phosphorus:10,potassium:20}},
- "tfc:powder/saltpeter":{name:"硝石粉末",nutrients:{nitrogen:10,potassium:40}},
- "tfc:powder/sylvite":{name:"シルバイト粉末",nutrients:{potassium:50}},
- "tfc:groundcover/guano":{name:"グアノ",nutrients:{nitrogen:40,phosphorus:50,potassium:10}},
- "tfc:shellfish":{name:"貝類",nutrients:{phosphorus:15}}
-});
-for(const profile of Object.values(FERTILIZER_PROFILES)){
- Object.freeze(profile.nutrients);
- Object.freeze(profile);
-}
 const WEATHER_BY_DIMENSION=new Map([["overworld","clear"]]);
 const ANIMAL_PROFILES={
  "tfc:deer":{speciesId:"deer",displayName:"シカ",adultAgeDays:30,requiredFamiliarity:30,breedingCooldownDays:1,gestationDays:210,customBreeding:true,feedItems:["minecraft:wheat","minecraft:wheat_seeds"],grazeBlocks:["minecraft:grass_block","minecraft:short_grass","minecraft:tall_grass"],kind:"terrestrial",domestic:false},
