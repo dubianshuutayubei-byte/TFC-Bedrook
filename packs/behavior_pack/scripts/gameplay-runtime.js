@@ -392,7 +392,7 @@ function giveCropOutputs(player,outputs){
  const maxStackSizes={};
  try{
   for(const [id,requested] of outputs){
-   if(Math.max(0,Math.floor(Number(requested)||0))===0||Object.hasOwn(maxStackSizes,id))continue;
+   if(Math.max(0,Math.floor(Number(requested)||0))===0||maxStackSizes[id]!==undefined)continue;
    maxStackSizes[id]=new ItemStack(id,1).maxAmount;
   }
  }catch(error){console.warn("[TFC-Bedrook] crop harvest output definition lookup failed:",error);return false;}
