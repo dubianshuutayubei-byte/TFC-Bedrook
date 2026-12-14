@@ -410,7 +410,7 @@ test("direct crop block-break drops also respect the live harvest season",()=>{
 
 test("crop maturity and two-block thresholds are derived from official per-crop stage counts",()=>{
  assert.match(runtime,/const maxAge=profile\.requiresStick&&!hasStick\?profile\.bottomStages-1:profile\.growthStages-1/);
- assert.match(runtime,/calculateCropGrowthAllocation\(nextAge,progress,growthPoints,maxAge,100\)/);
+ assert.match(runtime,/calculateCropGrowthAllocation\(nextAge,progress,growthPoints,maxAge,100,profile.growthStages-1\)/);
  assert.match(runtime,/nextAge=Math\.min\(maxAge,nextAge\+growth\.stagesAdvanced\)/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<profile\.bottomStages&&nextAge>=profile\.bottomStages/);
  assert.match(runtime,/journal\.age>profile\.growthStages-1/);
