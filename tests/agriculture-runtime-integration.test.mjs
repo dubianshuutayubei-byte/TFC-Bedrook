@@ -139,7 +139,7 @@ test("spreading crop fruit requires a locally suitable soil and climate",()=>{
  assert.match(spread,/existing>=2\|\|candidates\.length===0/);
 });
 test("crop runtime applies multiple accumulated growth stages in one update and caps at maturity",()=>{
- assert.match(runtime,/nextAge=Math\.min\(3,age\+growth\.stagesAdvanced\)/);
+ assert.match(runtime,/nextAge=Math\.min\(maxAge,age\+growth\.stagesAdvanced\)/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<profile.bottomStages&&nextAge>=profile.bottomStages/);
  assert.match(runtime,/if\(!lifecycle\.expired&&profile\.spreading&&\(age>=maxAge\|\|nextAge===maxAge\)\)trySpreadFruit/);
 });
