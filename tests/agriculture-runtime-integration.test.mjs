@@ -162,7 +162,7 @@ test("crop tick loads persisted progress before estimating time to maturity",()=
  const end=runtime.indexOf("function fireTick(block)",start);
  const section=runtime.slice(start,end);
  const progressRead=section.indexOf('let progress=readCropNumber(block,"crop_progress",0,0,99.999999)');
- const allocation=section.indexOf("calculateCropGrowthAllocation(nextAge,progress,growthPoints,maxAge,100)");
+ const allocation=section.indexOf("calculateCropGrowthAllocation(nextAge,progress,growthPoints,maxAge,100,profile.growthStages-1)");
  assert.ok(progressRead>=0,"crop progress must be loaded");
  assert.ok(allocation>progressRead,"growth allocation must use persisted progress");
 });
