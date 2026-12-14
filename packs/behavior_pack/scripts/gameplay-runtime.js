@@ -2564,6 +2564,8 @@ world.afterEvents.entityDie.subscribe(event=>{
  const entity=event.deadEntity;
  if(!entity)return;
  const killer=event.damageSource?.damagingEntity;
+ const shellfishSpecies=["tfc:isopod","tfc:lobster","tfc:crayfish","tfc:horseshoe_crab"];
+ if(killer?.typeId==="minecraft:player"&&shellfishSpecies.includes(entity.typeId))spawnBreakDrop(killer,"tfc:shellfish",1,entity.location);
  if(killer?.typeId==="minecraft:player"&&ANIMAL_PROFILES[entity.typeId]){
   recordAchievement(killer,"world.hunter");
   if(entity.typeId==="tfc:octopoteuthis")recordAchievement(killer,"world.glow_hunter");
