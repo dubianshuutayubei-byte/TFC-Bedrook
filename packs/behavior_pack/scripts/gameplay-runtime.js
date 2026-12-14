@@ -1980,6 +1980,7 @@ function cropTick(block){
  let quality=readCropNumber(block,"crop_quality",1,0,1);
  let weight=readCropNumber(block,"crop_yield_weight",0,0,1000000);
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=maxAge,matureElapsedHours,totalGrowthDelta,growthDelta});
+ if(lifecycle.expired){nextAge=age;progress=initialProgress;}
  if(!lifecycle.expired&&cropCanGrow&&age<maxAge){
   const accumulated=accumulateCropYieldQuality(quality,weight,calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta),growthDelta);
   quality=accumulated.quality;weight=accumulated.weight;
