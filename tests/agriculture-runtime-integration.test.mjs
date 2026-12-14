@@ -22,7 +22,7 @@ test("weather changes feed regional rainfall into soil hydration", () => {
 
 test("crop growth consumes hydration and applies each crop's NPK effects", () => {
   assert.match(runtime, /soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
-  assert.match(runtime, /advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
+  assert.match(runtime, /advanceCropNutrientCycle\\(soil,profile,elapsedHours,growthDelta,absorbed\\)/);
   assert.match(profiles, /"lentils":\s*\{[\s\S]*?"nitrogen": 0\.8/);
   assert.match(profiles, /"soybean":\s*\{[\s\S]*?"nitrogen": 0\.8/);
 });
@@ -872,7 +872,7 @@ test("crop yield nutrient quality uses capped actual growth rather than uncapped
 
 test("crop nutrient uptake time stops at maturity within a long elapsed update",()=>{
  assert.match(runtime,/const activeGrowthHours=cropCanGrow\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
- assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/advanceCropNutrientCycle\\(soil,profile,elapsedHours,growthDelta,absorbed\\)/);
  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
  assert.match(runtime,/soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
@@ -940,7 +940,7 @@ test("crop tick persists soil nutrient depletion and crop uptake in one recovera
  const end=runtime.indexOf("function fireTick(block)",start);
  const tick=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(tick,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
+ assert.match(tick,/advanceCropNutrientCycle\\(soil,profile,elapsedHours,growthDelta,absorbed\\)/);
  assert.match(tick,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
  assert.match(tick,/soil=nutrientCycle\.soil/);
  assert.match(tick,/absorbed:nutrientCycle\.absorbed/);
