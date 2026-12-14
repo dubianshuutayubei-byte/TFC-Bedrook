@@ -151,14 +151,12 @@ test("crop harvest revalidates the same crop and live readiness after the async 
  assert.ok(runtime.includes("const canHarvest=canHarvestCrop(profile,age)"));
 });
 
-test("crop yield quality accumulates over growth instead of taking the single worst tick",()=>{
- assert.ok(runtime.includes("accumulateCropYieldQuality("));
+test("crop yield quality accumulates over growth using official nutrient satisfaction",()=>{
+ assert.match(runtime,/accumulateCropYieldQuality\(quality,weight,nutrientSatisfaction,growthDelta\)/);
+ assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle\.totalAvailable,nutrientCycle\.totalRequired,growthDelta,totalGrowthDelta\)/);
  assert.ok(runtime.includes('posKey(block,"crop_yield_weight")'));
- assert.ok(runtime.includes("growthDelta,activeGrowthTotalDelta"));
  assert.ok(runtime.includes("quality,weight,progress,lastUpdate:nowGameTick"));
 });
-
-
 test("crop tick loads persisted progress before estimating time to maturity",()=>{
  const start=runtime.indexOf("function cropTick(block)");
  const end=runtime.indexOf("function fireTick(block)",start);
@@ -169,24 +167,17 @@ test("crop tick loads persisted progress before estimating time to maturity",()=
  assert.ok(allocation>progressRead,"growth allocation must use persisted progress");
 });
 test("crop runtime advances expiry for immature and mature plants and blocks expired crops",()=>{
- assert.ok(runtime.includes("advanceCropLifecycle("));
- assert.ok(runtime.includes("mature:age>=maxAge"));
- assert.ok(runtime.includes("expired:lifecycle.expired"));
+ assert.match(runtime,/advanceCropLifecycle\(expiry,intervalHours,\{growing,healthy,mature:nextAge>=maxAge,matureElapsedHours,totalGrowthDelta,growthDelta\}\)/);
+ assert.match(runtime,/if\(lifecycle\.expired\)\{expired=true;break;\}/);
  assert.ok(runtime.includes('readWorldState(posKey(block,"crop_expired"),false)===true'));
  assert.ok(runtime.includes('["crop_expiry",0]'));
 });
-
-
 test("crop runtime uses accumulated NPK uptake for yield and persists absorption",()=>{
- assert.ok(runtime.includes("advanceCropNutrientCycle("));
+ assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,intervalHours,growthDelta,absorbed\)/);
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
- assert.ok(runtime.includes("calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta)"));
+ assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle\.totalAvailable,nutrientCycle\.totalRequired,growthDelta,totalGrowthDelta\)/);
  assert.ok(runtime.includes('["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}]'));
- assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
- assert.ok(!runtime.includes("applyCropNutrientEffects(soil,profile.nutrientEffects"));
 });
-
-
 test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=>{
  assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier"));
  assert.ok(runtime.includes("calculateCropGrowthAllocation(age,progress,growthPoints,3,100)"));
