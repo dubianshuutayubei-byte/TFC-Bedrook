@@ -1555,7 +1555,7 @@ function evaluateCropNearbyRequirements(block,requiresWater){
 }
 async function farmlandInteract(player,block){if(!player||!block)return;if(!recoverPendingCropJournalAboveSoil(block)){player.sendMessage("§e作物データの復旧中です。少し待ってからもう一度操作してください。");return;}const held=inv(player)?.getItem(player.selectedSlotIndex);const soil=readSoil(block);
 const seedProfile=Object.values(CROP_PROFILES).find(profile=>profile.seed===held?.typeId);
-if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const isRice=cropType==="rice";const top=block.above();const plantingWaterBlockId=isRice?top?.typeId:null;const hasRiceWater=isRice&&isFreshWaterBlock(top)&&top.above()?.isAir===true;const availableSpace=isRice?(hasRiceWater?1:0):top?.isAir?(seedProfile.twoBlock&&!seedProfile.requiresStick?(top.above()?.isAir?2:1):1):0;const nearby=evaluateCropNearbyRequirements(block,seedProfile.requiresWater);const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);const seasonEvaluation=evaluateCropSeason(seedProfile,season);if(!seasonEvaluation.canPlant){player.sendMessage("§cこの作物は現在の季節には植え付けできません。");return;}const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:isRice?hasRiceWater:nearby.hasWater});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):"§cこの作物には近くの淡水が必要です。");return;}if(take(player,seedProfile.seed,1)){
+if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const isRice=cropType==="rice";const top=block.above();const plantingWaterBlockId=isRice?top?.typeId:null;const hasRiceWater=isRice&&isFreshWaterBlock(top)&&top.above()?.isAir===true;const availableSpace=isRice?(hasRiceWater?1:0):top?.isAir?(seedProfile.twoBlock&&!seedProfile.requiresStick?(top.above()?.isAir?2:1):1):0;const nearby=evaluateCropNearbyRequirements(block,seedProfile.requiresWater);const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);const seasonEvaluation=evaluateCropSeason(seedProfile,season);if(!seasonEvaluation.canPlant){player.sendMessage("§cこの作物は現在の季節には植え付けできません。");return;}const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:isRice?hasRiceWater:nearby.hasWater});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock&&!seedProfile.requiresStick?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):"§cこの作物には近くの淡水が必要です。");return;}if(take(player,seedProfile.seed,1)){
  let cropPlaced=false;
  try{
   top.setType("tfc:crop");cropPlaced=true;
@@ -1755,7 +1755,7 @@ async function cropInteractUnlocked(player,clicked){
  requirements.push("気温: "+profile.minTemperatureC+"〜"+profile.maxTemperatureC+"°C");
  requirements.push("土壌水分: "+profile.minHydration+"〜"+profile.maxHydration+"%");
  if(profile.requiresWater)requirements.push("近くに淡水が必要");
- if(profile.requiresStick)requirements.push("木の棒を使うと上段まで成長できます");
+ if(profile.requiresStick)requirements.push(block.permutation.getState("tfc:has_stick")===true?"支柱: 設置済み":"支柱: 木の棒を使うと上段まで成長できます");
  if(profile.twoBlock)requirements.push("高さ2ブロック必要");
  const failures=[];
  if(!canCropGrowAtLightLevel(cropStatusLightLevel))failures.push("光量が不足しています（12以上必要）");
