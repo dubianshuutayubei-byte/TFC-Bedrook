@@ -10,7 +10,7 @@ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runti
 test("pumpkin and melon mature crops can spread up to two fruit blocks",()=>{
  assert.match(runtime,/function trySpreadFruit\(block,profile\)/);
  assert.match(runtime,/if\(existing>=2\|\|candidates\.length===0\|\|Math\.random\(\)>=0\.2\)return/);
- assert.match(runtime,/profile\.spreading&&\(age>=3\|\|nextAge===3\)\)trySpreadFruit\(block,profile\)/);
+ assert.match(runtime,/profile\.spreading&&\(age>=maxAge\|\|nextAge===maxAge\)\)trySpreadFruit\(block,profile\)/);
  assert.equal(read("packs/behavior_pack/data/crops.json").pumpkin.fruitBlock,"tfc:pumpkin_fruit");
  assert.equal(read("packs/behavior_pack/data/crops.json").melon.fruitBlock,"tfc:melon_fruit");
 });
@@ -32,7 +32,7 @@ test("mature fruit spreading is rate-limited by the crop's long tick interval",(
  const tick=runtime.slice(start,end);
  const spread=tick.indexOf("trySpreadFruit(block,profile)");
  assert.ok(spread>tick.indexOf("applyCropTickJournal(block,update)"),"fruit spread only runs after crop state is committed");
- assert.match(tick,/!lifecycle\.expired&&profile\.spreading&&\(age>=3\|\|nextAge===3\)\)trySpreadFruit\(block,profile\)/);
+ assert.match(tick,/!lifecycle\.expired&&profile\.spreading&&\(age>=maxAge\|\|nextAge===maxAge\)\)trySpreadFruit\(block,profile\)/);
  const helperStart=runtime.indexOf("function trySpreadFruit(block,profile)");
  const helperEnd=runtime.indexOf("function removeTwoBlockCropUpperForHarvest",helperStart);
  const helper=runtime.slice(helperStart,helperEnd);
