@@ -7,6 +7,7 @@ import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, t
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
 import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
+import { planCropOutputDelivery } from "./core/crop-harvest-inventory-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
@@ -378,53 +379,53 @@ function give(p,id,n=1){
 /** Deliver crop harvests atomically into inventory; a full inventory must never consume a mature crop. */
 function giveCropOutputs(player,outputs){
  const container=inv(player);if(!container)return false;
- let slots;
- try{slots=Array.from({length:container.size},(_,index)=>container.getItem(index));}
- catch(error){console.warn("[TFC-Bedrook] crop harvest inventory snapshot failed:",error);return false;}
- const plans=new Map();
- for(const [id,requested] of outputs){
-  let remaining=Math.max(0,Math.floor(Number(requested)||0));
-  if(!id||remaining===0)continue;
-  for(let index=0;index<slots.length&&remaining>0;index++){
-   const stack=slots[index];if(!stack||stack.typeId!==id)continue;
-   let lore=[];try{lore=stack.getLore();}catch{lore=["unreadable"];}
-   if(lore.length)continue;
-   const current=plans.get(index)?.amount??stack.amount;
-   const capacity=Math.max(0,stack.maxAmount-current);
-   const amount=Math.min(capacity,remaining);
-   if(amount>0){plans.set(index,{kind:"existing",stack,amount:current+amount,originalAmount:stack.amount});remaining-=amount;}
+ let actualSlots,snapshots;
+ try{
+  actualSlots=Array.from({length:container.size},(_,index)=>container.getItem(index));
+  snapshots=actualSlots.map(stack=>{
+   if(!stack)return null;
+   let hasLore=true;
+   try{hasLore=stack.getLore().length>0;}catch{}
+   return {typeId:stack.typeId,amount:stack.amount,maxAmount:stack.maxAmount,hasLore};
+  });
+ }catch(error){console.warn("[TFC-Bedrook] crop harvest inventory snapshot failed:",error);return false;}
+ const maxStackSizes={};
+ try{
+  for(const [id,requested] of outputs){
+   if(Math.max(0,Math.floor(Number(requested)||0))===0||Object.hasOwn(maxStackSizes,id))continue;
+   maxStackSizes[id]=new ItemStack(id,1).maxAmount;
   }
-  for(let index=0;index<slots.length&&remaining>0;index++){
-   if(slots[index]!==undefined&&slots[index]!==null)continue;
-   if(plans.has(index))continue;
-   let maxAmount;
-   try{maxAmount=new ItemStack(id,1).maxAmount;}catch{return false;}
-   if(!Number.isInteger(maxAmount)||maxAmount<1)return false;
-   const amount=Math.min(maxAmount,remaining);
-   plans.set(index,{kind:"new",id,amount});remaining-=amount;
-  }
-  if(remaining>0)return false;
- }
+ }catch(error){console.warn("[TFC-Bedrook] crop harvest output definition lookup failed:",error);return false;}
+ const planned=planCropOutputDelivery(snapshots,outputs,maxStackSizes);
+ if(!planned.ok)return false;
  const applied=[];
  try{
-  for(const [index,plan] of plans){
-   applied.push([index,plan]);
-   if(plan.kind==="existing"){plan.stack.amount=plan.amount;container.setItem(index,plan.stack);}
-   else container.setItem(index,new ItemStack(plan.id,plan.amount));
+  for(const operation of planned.operations){
+   const {index}=operation;
+   applied.push(operation);
+   if(operation.kind==="existing"){
+    const stack=actualSlots[index];
+    stack.amount=operation.amount;
+    container.setItem(index,stack);
+   }else container.setItem(index,new ItemStack(operation.id,operation.amount));
   }
   return true;
  }catch(error){
   let rollbackComplete=true;
-  for(const [index,plan] of applied.reverse()){
-   try{if(plan.kind==="existing"){plan.stack.amount=plan.originalAmount;container.setItem(index,plan.stack);}else container.setItem(index,undefined);}
-   catch(rollbackError){rollbackComplete=false;console.warn("[TFC-Bedrook] crop harvest inventory rollback failed:",index,rollbackError);}
+  for(const operation of applied.reverse()){
+   try{
+    if(operation.kind==="existing"){
+     const stack=actualSlots[operation.index];
+     stack.amount=operation.originalAmount;
+     container.setItem(operation.index,stack);
+    }else container.setItem(operation.index,undefined);
+   }catch(rollbackError){rollbackComplete=false;console.warn("[TFC-Bedrook] crop harvest inventory rollback failed:",operation.index,rollbackError);}
   }
   console.warn("[TFC-Bedrook] crop harvest delivery failed:",error);
   // null means some output may remain in inventory: consume the crop state rather than risk duplicate delivery.
   return rollbackComplete?false:null;
  }
 }
-
 function fillWaterVessel(player,block){
  if(!player||!block)return;
  if(block.typeId!=="minecraft:water"&&block.typeId!=="minecraft:flowing_water"){player.sendMessage("§c水源に向けて土器を使ってください。");return;}
