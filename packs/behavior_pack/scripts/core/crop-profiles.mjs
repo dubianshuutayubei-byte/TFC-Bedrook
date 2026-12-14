@@ -2,6 +2,7 @@
 export const CROP_PROFILES = Object.freeze({
   "wheat": {
     "category": "cereal",
+    "growthStages": 8,
     "minTemperatureC": -7,
     "maxTemperatureC": 22,
     "minHydration": 15,
@@ -19,6 +20,8 @@ export const CROP_PROFILES = Object.freeze({
   },
   "maize": {
     "category": "cereal",
+    "growthStages": 6,
+    "bottomStages": 3,
     "minTemperatureC": -7,
     "maxTemperatureC": 27,
     "minHydration": 50,
@@ -37,6 +40,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "potato": {
     "category": "vegetable",
+    "growthStages": 7,
     "minTemperatureC": -7,
     "maxTemperatureC": 22,
     "minHydration": 35,
@@ -56,6 +60,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "barley": {
     "category": "cereal",
+    "growthStages": 8,
     "minTemperatureC": -7,
     "maxTemperatureC": 23,
     "minHydration": 10,
@@ -73,6 +78,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "oat": {
     "category": "cereal",
+    "growthStages": 8,
     "minTemperatureC": -7,
     "maxTemperatureC": 22,
     "minHydration": 25,
@@ -90,6 +96,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "rye": {
     "category": "cereal",
+    "growthStages": 8,
     "minTemperatureC": -7,
     "maxTemperatureC": 18,
     "minHydration": 15,
@@ -107,6 +114,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "beet": {
     "category": "vegetable",
+    "growthStages": 6,
     "minTemperatureC": -10,
     "maxTemperatureC": 27,
     "minHydration": 10,
@@ -126,6 +134,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "cabbage": {
     "category": "vegetable",
+    "growthStages": 6,
     "minTemperatureC": -10,
     "maxTemperatureC": 27,
     "minHydration": 10,
@@ -145,6 +154,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "carrot": {
     "category": "vegetable",
+    "growthStages": 5,
     "minTemperatureC": -10,
     "maxTemperatureC": 27,
     "minHydration": 15,
@@ -164,6 +174,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "garlic": {
     "category": "vegetable",
+    "growthStages": 5,
     "minTemperatureC": -3,
     "maxTemperatureC": 22,
     "minHydration": 10,
@@ -183,6 +194,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "onion": {
     "category": "vegetable",
+    "growthStages": 7,
     "minTemperatureC": -5,
     "maxTemperatureC": 26,
     "minHydration": 15,
@@ -202,6 +214,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "squash": {
     "category": "vegetable",
+    "growthStages": 8,
     "minTemperatureC": -7,
     "maxTemperatureC": 25,
     "minHydration": 15,
@@ -221,6 +234,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "lentils": {
     "category": "legume",
+    "growthStages": 6,
     "minTemperatureC": -5,
     "maxTemperatureC": 25,
     "minHydration": 15,
@@ -239,6 +253,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "soybean": {
     "category": "legume",
+    "growthStages": 7,
     "minTemperatureC": -7,
     "maxTemperatureC": 22,
     "minHydration": 25,
@@ -257,6 +272,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "peanuts": {
     "category": "legume",
+    "growthStages": 6,
     "minTemperatureC": 11,
     "maxTemperatureC": 31,
     "minHydration": 20,
@@ -275,6 +291,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "rice": {
     "category": "cereal",
+    "growthStages": 8,
     "minTemperatureC": 8,
     "maxTemperatureC": 31,
     "minHydration": 35,
@@ -295,6 +312,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "cassava": {
     "category": "legume",
+    "growthStages": 6,
     "minTemperatureC": 10,
     "maxTemperatureC": 31,
     "minHydration": 45,
@@ -313,6 +331,8 @@ export const CROP_PROFILES = Object.freeze({
   },
   "green_beans": {
     "category": "legume",
+    "growthStages": 8,
+    "bottomStages": 4,
     "minTemperatureC": -2,
     "maxTemperatureC": 25,
     "minHydration": 25,
@@ -333,6 +353,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "pumpkin": {
     "category": "spreading_vegetable",
+    "growthStages": 8,
     "minTemperatureC": -7,
     "maxTemperatureC": 27,
     "minHydration": 20,
@@ -354,6 +375,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "melon": {
     "category": "spreading_vegetable",
+    "growthStages": 8,
     "minTemperatureC": 5,
     "maxTemperatureC": 31,
     "minHydration": 35,
@@ -375,6 +397,8 @@ export const CROP_PROFILES = Object.freeze({
   },
   "tomato": {
     "category": "vegetable",
+    "growthStages": 8,
+    "bottomStages": 4,
     "minTemperatureC": 2,
     "maxTemperatureC": 31,
     "minHydration": 20,
@@ -396,6 +420,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "red_bell_pepper": {
     "category": "pickable_vegetable",
+    "growthStages": 7,
     "minTemperatureC": 11,
     "maxTemperatureC": 31,
     "minHydration": 30,
@@ -416,6 +441,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "yellow_bell_pepper": {
     "category": "pickable_vegetable",
+    "growthStages": 7,
     "minTemperatureC": 11,
     "maxTemperatureC": 31,
     "minHydration": 30,
@@ -436,6 +462,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "alfalfa": {
     "category": "cover",
+    "growthStages": 6,
     "minTemperatureC": -32,
     "maxTemperatureC": 8,
     "minHydration": 40,
@@ -451,6 +478,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "canola": {
     "category": "cover",
+    "growthStages": 6,
     "minTemperatureC": -30,
     "maxTemperatureC": 6,
     "minHydration": 20,
@@ -466,6 +494,7 @@ export const CROP_PROFILES = Object.freeze({
   },
   "radish": {
     "category": "cover",
+    "growthStages": 6,
     "minTemperatureC": -28,
     "maxTemperatureC": 10,
     "minHydration": 30,
@@ -481,6 +510,8 @@ export const CROP_PROFILES = Object.freeze({
   },
   "sugarcane": {
     "category": "misc",
+    "growthStages": 8,
+    "bottomStages": 4,
     "minTemperatureC": 16,
     "maxTemperatureC": 31,
     "minHydration": 25,
@@ -501,6 +532,8 @@ export const CROP_PROFILES = Object.freeze({
   },
   "jute": {
     "category": "misc",
+    "growthStages": 6,
+    "bottomStages": 3,
     "minTemperatureC": 2,
     "maxTemperatureC": 25,
     "minHydration": 15,
@@ -520,6 +553,8 @@ export const CROP_PROFILES = Object.freeze({
   },
   "papyrus": {
     "category": "misc",
+    "growthStages": 6,
+    "bottomStages": 3,
     "minTemperatureC": 11,
     "maxTemperatureC": 31,
     "minHydration": 50,
