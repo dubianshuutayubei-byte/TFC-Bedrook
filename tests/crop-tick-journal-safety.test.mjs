@@ -54,7 +54,7 @@ test("crop journal validates bounded soil, nutrient absorption, crop identity an
     'journal.absorbed[key]>=0',
     'journal.quality>1',
     'journal.progress>=100',
-    'journal.age>(CROP_PROFILES[journal.cropType]?.growthStages??4)-1',
+    'journal.age>profile.growthStages-1',
     '!CROP_PROFILES[journal.cropType]'
   ]) assert.ok(journal.includes(token),"missing journal validation: "+token);
 });
@@ -75,7 +75,7 @@ test("crop journal replay restores all persistent crop simulation fields",()=>{
 
 test("mature two-block crop journal restores a missing upper half without overwriting another block",()=>{
  const journal=extract("applyCropTickJournal","cropTick");
- assert.ok(journal.includes("if(journal.createUpper||(CROP_PROFILES[journal.cropType].twoBlock&&journal.age>=CROP_PROFILES[journal.cropType].bottomStages))"));
+ assert.ok(journal.includes("const shouldHaveUpper=profile.twoBlock&&(profile.requiresStick?hasStick:journal.age>=profile.bottomStages)"));
  assert.ok(journal.includes("if(!upperBlock.isAir)"));
  assert.ok(journal.includes('upperBlock.typeId!=="tfc:crop"'));
  assert.ok(journal.includes('upperBlock.permutation.getState("tfc:part")!=="upper"'));
@@ -92,7 +92,7 @@ test("two-block crop upper half is created with the lower crop's current growth 
 });
 test("two-block crop upper half advances to maturity with the lower half during journal replay",()=>{
  const journal=extract("applyCropTickJournal","cropTick");
- assert.match(journal,/CROP_PROFILES\[journal\.cropType\]\.twoBlock&&journal\.age>=CROP_PROFILES\[journal\.cropType\]\.bottomStages/);
+ assert.match(journal,/if\(journal\.createUpper\|\|shouldHaveUpper\)/);
  assert.match(journal,/upperBlock\.permutation\.getState\("tfc:crop_type"\)!==journal\.cropType/);
  assert.match(journal,/upperBlock\.setPermutation\(upperBlock\.permutation\.withState\("tfc:crop_type",journal\.cropType\)/);
 });
@@ -106,7 +106,7 @@ test("crop journal replay rejects a replaced crop block and mismatched crop iden
 
 test("crop journal replay only creates a two-block upper half in valid crop space",()=>{
   const journal=extract("applyCropTickJournal","cropTick");
-  assert.match(journal,/journal\.createUpper&&\(!CROP_PROFILES\[journal\.cropType\]\.twoBlock\|\|journal\.age<CROP_PROFILES\[journal\.cropType\]\.bottomStages\)/);
+  assert.match(journal,/journal\\.createUpper&&\\(!profile\\.twoBlock\\|\\|journal\\.age<profile\\.bottomStages\\|\\|\\(profile\\.requiresStick&&!hasStick\\)\\)/);
   assert.match(journal,/upperBlock=block\.above\(\)/);
   assert.match(journal,/upperBlock\.typeId!=="tfc:crop"\|\|upperBlock\.permutation\.getState\("tfc:part"\)!=="upper"/);
   assert.ok(journal.indexOf("if(journal.createUpper)")<journal.indexOf("const writes=["));
