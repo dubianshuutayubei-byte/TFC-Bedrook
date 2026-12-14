@@ -14,6 +14,16 @@ test("fertilizer items are consumed only after a fertilizer profile is matched",
   assert.match(runtime,/const nextSoil=applyFertilizer\(soil,fertilizer\.nutrients\);if\(!writeWorldState\(soilKey\(block\),nextSoil\)\)/);
 });
 
+test("seasonal farmland hydration receives a declared calendar-day argument",()=>{
+ const start=runtime.indexOf("function effectiveFarmlandHydration(block,soil,calendarDay=world.getDay())");
+ const end=runtime.indexOf("function effectiveCropHydration",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/const climateDay=Number\.isFinite\(Number\(calendarDay\)\)\?Number\(calendarDay\):world\.getDay\(\)/);
+ assert.match(section,/Math\.floor\(climateDay\)===world\.getDay\(\)\?world\.getTimeOfDay\(\)\/24000:0/);
+ assert.doesNotMatch(section,/Number\(calendarDay\)\+world\.getTimeOfDay\(\)\/24000:world\.getDay\(\)/);
+});
+
 test("weather changes feed regional rainfall into soil hydration", () => {
   assert.match(runtime, /world\.afterEvents\.weatherChange\.subscribe\(event=>\{const key=normalizeDimensionId\(event\.dimension\?\.id\);if\(key\)WEATHER_BY_DIMENSION\.set\(key,normalizeWeather\(event\.newWeather\)\);\}\)/);
   assert.match(runtime, /getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
