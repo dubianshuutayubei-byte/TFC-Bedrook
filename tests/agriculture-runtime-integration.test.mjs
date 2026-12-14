@@ -676,7 +676,7 @@ test("paired crop cleanup requires the expected upper or lower part, not only a 
 
 test("crop journal validates soil and paired upper block before writing persistent state",()=>{
  const start=runtime.indexOf("function applyCropTickJournal(block,journal){");
- const end=runtime.indexOf("\\nfunction cropTick(block)",start);
+ const end=runtime.indexOf("\nfunction cropTick(block)",start);
  const section=runtime.slice(start,end);
  const preflight=section.indexOf("let soilBlock,upperBlock=null");
  const writes=section.indexOf("const writes=[");
@@ -709,7 +709,7 @@ test("agriculture neighborhood scans reuse fixed offset tables and TFC water-sou
  assert.match(runtime,/const isSupportOffset=offset\.y>=0&&\(offset\.y<=1\)/);
  assert.doesNotMatch(runtime,/for\(const dy of \[0,-1,1\]\)/);
  const supportStart=runtime.indexOf("function hasCropSupport(block){");
- const supportEnd=runtime.indexOf("\\nasync function farmlandInteract",supportStart);
+ const supportEnd=runtime.indexOf("\nasync function farmlandInteract",supportStart);
  const supportSection=runtime.slice(supportStart,supportEnd);
  assert.doesNotMatch(supportSection,/for\(const \[dx,dz\] of/);
 });
@@ -727,7 +727,7 @@ test("crop tick carries the soil weather clock through its nutrient journal",()=
 
 test("crop journal skips unchanged dynamic properties without changing deletion semantics",()=>{
  const helperStart=runtime.indexOf("function writeWorldStateIfChanged(key,value){");
- const helperEnd=runtime.indexOf("\\n",helperStart);
+ const helperEnd=runtime.indexOf("\n",helperStart);
  const helper=runtime.slice(helperStart,helperEnd);
  assert.ok(helperStart>=0&&helperEnd>helperStart);
  assert.ok(helper.includes("world.getDynamicProperty(key)===serialized"));
@@ -742,7 +742,7 @@ test("crop journal skips unchanged dynamic properties without changing deletion 
 
 test("unchanged-state write optimization is isolated to crop journal replay",()=>{
  const helperStart=runtime.indexOf("function writeWorldStateIfChanged(key,value){");
- const helperEnd=runtime.indexOf("\\n",helperStart);
+ const helperEnd=runtime.indexOf("\n",helperStart);
  const before=runtime.slice(0,helperStart);
  const after=runtime.slice(helperEnd);
  assert.ok(before.includes("function writeWorldState(key,value){"));
