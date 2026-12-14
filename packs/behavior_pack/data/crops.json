@@ -345,10 +345,10 @@
     "seed": "tfc:green_beans_seed",
     "harvest": "tfc:green_beans",
     "twoBlock": true,
-    "supportRequired": true,
     "category": "legume",
     "growthStages": 8,
-    "bottomStages": 4
+    "bottomStages": 4,
+    "requiresStick": true
   },
   "pumpkin": {
     "minTemperatureC": -7,
@@ -412,10 +412,11 @@
     "seed": "tfc:tomato_seed",
     "harvest": "tfc:tomato",
     "twoBlock": true,
-    "supportRequired": true,
     "category": "vegetable",
     "growthStages": 8,
-    "bottomStages": 4
+    "bottomStages": 4,
+    "requiresStick": true,
+    "pickable": true
   },
   "red_bell_pepper": {
     "minTemperatureC": 11,
@@ -436,7 +437,8 @@
     "harvest": "tfc:green_bell_pepper",
     "pickable": true,
     "category": "pickable_vegetable",
-    "growthStages": 7
+    "growthStages": 7,
+    "firstHarvestAge": 5
   },
   "yellow_bell_pepper": {
     "minTemperatureC": 11,
@@ -457,7 +459,8 @@
     "harvest": "tfc:green_bell_pepper",
     "pickable": true,
     "category": "pickable_vegetable",
-    "growthStages": 7
+    "growthStages": 7,
+    "firstHarvestAge": 5
   },
   "alfalfa": {
     "minTemperatureC": -32,
