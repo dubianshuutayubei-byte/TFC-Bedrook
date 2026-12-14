@@ -425,3 +425,30 @@ test("all fruit plant products and placed blocks have matching Bedrock registrat
   }
  }
 });
+
+test("fruit plant catch-up resolves climate separately for every unloaded day",()=>{
+ const start=createFruitPlantState("cherry",{day:32,fruitCount:2});
+ const daily=[true,true,false,false,true,true,true,true];
+ const advanced=advanceFruitPlantState(start,40,{climateSuitableForDay:day=>daily[day-33]??true});
+ assert.equal(advanced.ok,true);
+ assert.equal(advanced.state.lastProcessedDay,40);
+ assert.equal(advanced.state.lifecycle,"fruiting");
+ assert.equal(advanced.state.fruitCount,1);
+ assert.equal(validateFruitPlantState(advanced.state),true);
+});
+
+test("fruit plant climate resolver failures fail closed without mutating saved state",()=>{
+ const state=createFruitPlantState("cherry",{day:32,fruitCount:2});
+ const result=advanceFruitPlantState(state,40,{climateSuitableForDay:()=>{throw new Error("climate unavailable");}});
+ assert.throws(()=>result);
+ assert.equal(state.lifecycle,"fruiting");
+ assert.equal(state.fruitCount,2);
+});
+
+test("fruit plant catch-up applies the final day's climate when no calendar day elapsed",()=>{
+ const ripe=createFruitPlantState("blueberry",{day:64,fruitCount:3});
+ const dormant=advanceFruitPlantState(ripe,64,{climateSuitableForDay:()=>false});
+ assert.equal(dormant.ok,true);
+ assert.equal(dormant.state.lifecycle,"dormant");
+ assert.equal(dormant.state.fruitCount,0);
+});
