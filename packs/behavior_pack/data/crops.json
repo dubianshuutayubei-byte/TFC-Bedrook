@@ -14,7 +14,8 @@
     },
     "seed": "tfc:crop_seed",
     "harvest": "tfc:grain",
-    "category": "cereal"
+    "category": "cereal",
+    "growthStages": 8
   },
   "maize": {
     "minTemperatureC": -7,
@@ -32,7 +33,9 @@
     "seed": "tfc:maize_seed",
     "harvest": "tfc:maize",
     "twoBlock": true,
-    "category": "cereal"
+    "category": "cereal",
+    "growthStages": 6,
+    "bottomStages": 3
   },
   "potato": {
     "minTemperatureC": -7,
@@ -51,7 +54,8 @@
     },
     "seed": "tfc:potato_seed",
     "harvest": "tfc:potato",
-    "category": "vegetable"
+    "category": "vegetable",
+    "growthStages": 7
   },
   "barley": {
     "minTemperatureC": -7,
@@ -68,7 +72,8 @@
     },
     "seed": "tfc:barley_seed",
     "harvest": "tfc:barley",
-    "category": "cereal"
+    "category": "cereal",
+    "growthStages": 8
   },
   "oat": {
     "minTemperatureC": -7,
@@ -85,7 +90,8 @@
     },
     "seed": "tfc:oat_seed",
     "harvest": "tfc:oat",
-    "category": "cereal"
+    "category": "cereal",
+    "growthStages": 8
   },
   "rye": {
     "minTemperatureC": -7,
@@ -102,7 +108,8 @@
     },
     "seed": "tfc:rye_seed",
     "harvest": "tfc:rye",
-    "category": "cereal"
+    "category": "cereal",
+    "growthStages": 8
   },
   "beet": {
     "minTemperatureC": -10,
@@ -121,7 +128,8 @@
     },
     "seed": "tfc:beet_seed",
     "harvest": "tfc:beet",
-    "category": "vegetable"
+    "category": "vegetable",
+    "growthStages": 6
   },
   "cabbage": {
     "minTemperatureC": -10,
@@ -140,7 +148,8 @@
     },
     "seed": "tfc:cabbage_seed",
     "harvest": "tfc:cabbage",
-    "category": "vegetable"
+    "category": "vegetable",
+    "growthStages": 6
   },
   "carrot": {
     "minTemperatureC": -10,
@@ -159,7 +168,8 @@
     },
     "seed": "tfc:carrot_seed",
     "harvest": "tfc:carrot",
-    "category": "vegetable"
+    "category": "vegetable",
+    "growthStages": 5
   },
   "garlic": {
     "minTemperatureC": -3,
@@ -178,7 +188,8 @@
     },
     "seed": "tfc:garlic_seed",
     "harvest": "tfc:garlic",
-    "category": "vegetable"
+    "category": "vegetable",
+    "growthStages": 5
   },
   "onion": {
     "minTemperatureC": -5,
@@ -197,7 +208,8 @@
     },
     "seed": "tfc:onion_seed",
     "harvest": "tfc:onion",
-    "category": "vegetable"
+    "category": "vegetable",
+    "growthStages": 7
   },
   "squash": {
     "minTemperatureC": -7,
@@ -216,7 +228,8 @@
     },
     "seed": "tfc:squash_seed",
     "harvest": "tfc:squash",
-    "category": "vegetable"
+    "category": "vegetable",
+    "growthStages": 8
   },
   "lentils": {
     "minTemperatureC": -5,
@@ -234,7 +247,8 @@
     },
     "seed": "tfc:lentils_seed",
     "harvest": "tfc:lentils",
-    "category": "legume"
+    "category": "legume",
+    "growthStages": 6
   },
   "soybean": {
     "minTemperatureC": -7,
@@ -252,7 +266,8 @@
     },
     "seed": "tfc:soybean_seed",
     "harvest": "tfc:soybean",
-    "category": "legume"
+    "category": "legume",
+    "growthStages": 7
   },
   "peanuts": {
     "minTemperatureC": 11,
@@ -270,7 +285,8 @@
     },
     "seed": "tfc:peanuts_seed",
     "harvest": "tfc:peanuts",
-    "category": "legume"
+    "category": "legume",
+    "growthStages": 6
   },
   "rice": {
     "minTemperatureC": 8,
@@ -290,7 +306,8 @@
     "seed": "tfc:rice_seed",
     "harvest": "tfc:rice",
     "requiresWater": true,
-    "category": "cereal"
+    "category": "cereal",
+    "growthStages": 8
   },
   "cassava": {
     "minTemperatureC": 10,
@@ -308,7 +325,8 @@
     },
     "seed": "tfc:cassava_seed",
     "harvest": "tfc:cassava",
-    "category": "legume"
+    "category": "legume",
+    "growthStages": 6
   },
   "green_beans": {
     "minTemperatureC": -2,
@@ -328,7 +346,9 @@
     "harvest": "tfc:green_beans",
     "twoBlock": true,
     "supportRequired": true,
-    "category": "legume"
+    "category": "legume",
+    "growthStages": 8,
+    "bottomStages": 4
   },
   "pumpkin": {
     "minTemperatureC": -7,
@@ -349,7 +369,8 @@
     "harvest": "tfc:pumpkin",
     "spreading": true,
     "fruitBlock": "tfc:pumpkin_fruit",
-    "category": "spreading_vegetable"
+    "category": "spreading_vegetable",
+    "growthStages": 8
   },
   "melon": {
     "minTemperatureC": 5,
@@ -370,7 +391,8 @@
     "harvest": "tfc:melon",
     "spreading": true,
     "fruitBlock": "tfc:melon_fruit",
-    "category": "spreading_vegetable"
+    "category": "spreading_vegetable",
+    "growthStages": 8
   },
   "tomato": {
     "minTemperatureC": 2,
@@ -391,7 +413,9 @@
     "harvest": "tfc:tomato",
     "twoBlock": true,
     "supportRequired": true,
-    "category": "vegetable"
+    "category": "vegetable",
+    "growthStages": 8,
+    "bottomStages": 4
   },
   "red_bell_pepper": {
     "minTemperatureC": 11,
@@ -411,7 +435,8 @@
     "seed": "tfc:red_bell_pepper_seed",
     "harvest": "tfc:green_bell_pepper",
     "pickable": true,
-    "category": "pickable_vegetable"
+    "category": "pickable_vegetable",
+    "growthStages": 7
   },
   "yellow_bell_pepper": {
     "minTemperatureC": 11,
@@ -431,7 +456,8 @@
     "seed": "tfc:yellow_bell_pepper_seed",
     "harvest": "tfc:green_bell_pepper",
     "pickable": true,
-    "category": "pickable_vegetable"
+    "category": "pickable_vegetable",
+    "growthStages": 7
   },
   "alfalfa": {
     "minTemperatureC": -32,
@@ -446,7 +472,8 @@
     },
     "seed": "tfc:alfalfa_seed",
     "harvest": "tfc:alfalfa",
-    "category": "cover"
+    "category": "cover",
+    "growthStages": 6
   },
   "canola": {
     "minTemperatureC": -30,
@@ -461,7 +488,8 @@
     },
     "seed": "tfc:canola_seed",
     "harvest": "tfc:canola",
-    "category": "cover"
+    "category": "cover",
+    "growthStages": 6
   },
   "radish": {
     "minTemperatureC": -28,
@@ -476,7 +504,8 @@
     },
     "seed": "tfc:radish_seed",
     "harvest": "tfc:radish",
-    "category": "cover"
+    "category": "cover",
+    "growthStages": 6
   },
   "sugarcane": {
     "minTemperatureC": 16,
@@ -496,7 +525,9 @@
     "seed": "tfc:sugarcane_seed",
     "harvest": "tfc:sugarcane",
     "twoBlock": true,
-    "category": "misc"
+    "category": "misc",
+    "growthStages": 8,
+    "bottomStages": 4
   },
   "jute": {
     "minTemperatureC": 2,
@@ -515,7 +546,9 @@
     "seed": "tfc:jute_seed",
     "harvest": "tfc:jute",
     "twoBlock": true,
-    "category": "misc"
+    "category": "misc",
+    "growthStages": 6,
+    "bottomStages": 3
   },
   "papyrus": {
     "minTemperatureC": 11,
@@ -534,6 +567,8 @@
     "seed": "tfc:papyrus_seed",
     "harvest": "tfc:papyrus",
     "twoBlock": true,
-    "category": "misc"
+    "category": "misc",
+    "growthStages": 6,
+    "bottomStages": 3
   }
 }
