@@ -1896,7 +1896,7 @@ function cropTick(block){
  const hasWater=profile.requiresWater&&cropType==="rice"?isFreshWaterloggedCrop(block):nearby.hasWater,hasSupport=nearby.hasSupport;
  const upperBlock=profile.twoBlock&&age<2?block.above():null;
  const hasSpace=!profile.twoBlock||age>=2||upperBlock?.isAir===true;
- const cropHydration=effectiveFarmlandHydration(soilBlock,soil);
+ const cropHydration=effectiveCropHydration(block,soilBlock,soil);
  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},{...soil,hydration:cropHydration});
  const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);
  const seasonEvaluation=evaluateCropSeason(profile,season);
