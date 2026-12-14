@@ -286,7 +286,7 @@ test("farmland conversion checks soil persistence and rolls the block back on fa
  assert.match(section,/耕作土への変換を取り消しました/);
 });
 
-\n
+
 test("perishable crop harvest outputs start freshness at the harvest tick and restore metadata on rollback",()=>{
  const helperStart=runtime.indexOf("function giveCropOutputs(player,outputs){");
  const helperEnd=runtime.indexOf("\\nfunction fillWaterVessel",helperStart);
