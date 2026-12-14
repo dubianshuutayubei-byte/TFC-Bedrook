@@ -1933,7 +1933,6 @@ function cropTick(block){
  const hoursToMaturity=cropCanGrow&&evaluation.growthMultiplier>0?remainingGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*evaluation.growthMultiplier):elapsedHours;
  const activeGrowthHours=cropCanGrow?Math.min(elapsedHours,hoursToMaturity):0;
  const matureElapsedHours=growing?Math.max(0,elapsedHours-hoursToMaturity):0;
- const seasonalGrowthHours=seasonEvaluation.canGrow?elapsedHours:0;
  const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
  // TFC consumes nutrients for the full elapsed interval while the crop exists,
  // regardless of season, climate, hydration, light, or maturity. Soil production
