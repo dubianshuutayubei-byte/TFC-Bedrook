@@ -734,7 +734,7 @@ test("crop journal skips unchanged dynamic properties without changing deletion 
  assert.ok(helper.includes("world.setDynamicProperty(key,serialized)"));
  assert.ok(helper.includes("value===null?undefined:JSON.stringify(value)"));
  const journalStart=runtime.indexOf("function applyCropTickJournal(block,journal){");
- const journalEnd=runtime.indexOf("\\nfunction cropTick(block)",journalStart);
+ const journalEnd=runtime.indexOf("\nfunction cropTick(block)",journalStart);
  const journal=runtime.slice(journalStart,journalEnd);
  assert.ok(journal.includes("writeWorldStateIfChanged(stateKey,value)"));
  assert.ok(!journal.includes("writeWorldState(stateKey,value)"));
