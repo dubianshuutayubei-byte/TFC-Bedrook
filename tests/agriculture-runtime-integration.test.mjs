@@ -967,7 +967,7 @@ test("soil runtime converts world time and caches the TFC farmland water-source 
 });
 
 test("fruit plant climate prefers regional seasonal rainfall, then live soil hydration, then biome fallback",()=>{
- const start=runtime.indexOf("function fruitPlantClimate(block,plantId)");
+ const start=runtime.indexOf("function fruitPlantClimate(block,plantId,calendarDay=world.getDay())");
  const end=runtime.indexOf("function syncFruitTreeSaplingBlock",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
