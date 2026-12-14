@@ -141,7 +141,7 @@ test("spreading crop fruit requires a locally suitable soil and climate",()=>{
 test("crop runtime applies multiple accumulated growth stages in one update and caps at maturity",()=>{
  assert.match(runtime,/nextAge=Math\.min\(3,age\+growth\.stagesAdvanced\)/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<profile.bottomStages&&nextAge>=profile.bottomStages/);
- assert.match(runtime,/if\(!lifecycle\.expired&&profile\.spreading&&\(age>=3\|\|nextAge===3\)\)trySpreadFruit/);
+ assert.match(runtime,/if\(!lifecycle\.expired&&profile\.spreading&&\(age>=maxAge\|\|nextAge===maxAge\)\)trySpreadFruit/);
 });
 
 test("crop harvest revalidates the same crop and live readiness after the async UI",()=>{
@@ -248,7 +248,7 @@ test("crop journal replay validates persisted values before writing world state"
  assert.match(section,/journal\.soil\[key\]>=0&&journal\.soil\[key\]<=100/);
  assert.match(section,/journal\.absorbed\[key\]>=0/);
  assert.match(section,/!CROP_PROFILES\[journal\.cropType\]/);
- assert.match(section,/journal\.age>3/);
+ assert.match(section,/journal\.age>\(CROP_PROFILES\[journal\.cropType\]\?\.growthStages\?\?4\)-1/);
 });
 
 
