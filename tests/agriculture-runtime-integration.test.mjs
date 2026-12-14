@@ -966,15 +966,17 @@ test("soil runtime converts world time and caches the TFC farmland water-source 
  assert.match(section,/if\(!writeWorldState\(soilKey\(block\),next\)\)/);
 });
 
-test("fruit plant climate prefers live soil hydration, then regional annual rainfall, then biome fallback",()=>{
+test("fruit plant climate prefers regional seasonal rainfall, then live soil hydration, then biome fallback",()=>{
  const start=runtime.indexOf("function fruitPlantClimate(block,plantId)");
  const end=runtime.indexOf("function syncFruitTreeSaplingBlock",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(section,/if\(Number\.isFinite\(saved\?\.hydration\)\)hydration=Math\.max\(0,Math\.min\(100,saved\.hydration\)\)/);
- assert.match(section,/else if\(Number\.isFinite\(saved\?\.annualRainfallMm\)\)hydration=Math\.max\(0,Math\.min\(60,Math\.round\(saved\.annualRainfallMm\/10\)\)\)/);
- assert.ok(section.indexOf("saved?.hydration")<section.indexOf("saved?.annualRainfallMm"));
- assert.ok(section.indexOf("composterAverageRainfallMm(biomeId)")<section.indexOf("saved?.annualRainfallMm"));
+ assert.match(section,/if\(Number\.isFinite\(saved\?\.annualRainfallMm\)\)/);
+ assert.match(section,/calculateTfcSeasonalRainfallFactor\(/);
+ assert.match(section,/calculateTfcRainHydration\(saved\.annualRainfallMm\*seasonalFactor\)/);
+ assert.match(section,/else if\(Number\.isFinite\(saved\?\.hydration\)\)/);
+ assert.ok(section.indexOf("saved?.annualRainfallMm")<section.indexOf("saved?.hydration"));
+ assert.ok(section.indexOf("saved?.hydration")<section.indexOf("composterBiomeRainfallFallbackMm(biomeId)"));
 });
 
 test("soil clock initializes without retroactive weather simulation and ignores duplicate callbacks",()=>{
