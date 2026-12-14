@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+const harvestPlanner = readFileSync(new URL("../packs/behavior_pack/scripts/core/crop-harvest-inventory-service.mjs", import.meta.url), "utf8");
 
 const runtime = readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
 const profiles = readFileSync(new URL("../packs/behavior_pack/scripts/core/crop-profiles.mjs", import.meta.url), "utf8");
@@ -284,31 +285,32 @@ test("farmland conversion checks soil persistence and rolls the block back on fa
 });
 
 
-test("crop harvest output delivery is preflighted and rolled back before crop state can reset",()=>{
+test("crop harvest output delivery uses a pure all-or-nothing planner before inventory mutation",()=>{
  const helperStart=runtime.indexOf("function giveCropOutputs(player,outputs){");
- const helperEnd=runtime.indexOf("\nfunction fillWaterVessel",helperStart);
+ const helperEnd=runtime.indexOf("\\nfunction fillWaterVessel",helperStart);
  const helper=runtime.slice(helperStart,helperEnd);
  assert.ok(helperStart>=0&&helperEnd>helperStart,"atomic crop output helper must exist");
- assert.match(helper,/let slots/);
- assert.match(helper,/try\{slots=Array\.from\(\{length:container\.size\}/);
- assert.match(helper,/if\(remaining>0\)return false/);
- assert.match(helper,/applied\.push\(\[index,plan\]\)/);
- assert.match(helper,/for\(const \[index,plan\] of applied\.reverse\(\)\)/);
- assert.match(helper,/plan\.stack\.amount=plan\.originalAmount/);
+ assert.match(helper,/planCropOutputDelivery\\(snapshots,outputs,maxStackSizes\\)/);
+ assert.match(helper,/const applied=\\[\\]/);
+ assert.match(helper,/for\\(const operation of applied\\.reverse\\(\\)\\)/);
+ assert.match(helper,/operation\\.originalAmount/);
  assert.match(helper,/let rollbackComplete=true/);
- assert.match(helper,/return rollbackComplete\?false:null/);
+ assert.match(helper,/return rollbackComplete\\?false:null/);
  assert.match(helper,/crop harvest inventory snapshot failed/);
+ assert.match(runtime,/import \\{ planCropOutputDelivery \\} from "\\.\\/core\\/crop-harvest-inventory-service\\.mjs"/);
+ assert.match(harvestPlanner,/if\\(remaining>0\\)return \\{ ok: false, reason: "insufficient_space", operations: \\[\\] \\}/);
+ assert.match(harvestPlanner,/hasLore === true/);
+ assert.match(harvestPlanner,/originalAmount/);
  const harvestStart=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
  const harvestEnd=runtime.indexOf("async function cropInteract(player,clicked){",harvestStart);
  const harvest=runtime.slice(harvestStart,harvestEnd);
  assert.ok(harvestStart>=0&&harvestEnd>harvestStart);
- assert.match(harvest,/const rollback=prepareCropHarvestReset\(block,1\)/);
- assert.match(harvest,/const delivery= giveCropOutputs\(player,\[\[harvestItem,yieldCount\]\]\)/);
- assert.match(harvest,/if\(delivery!==true\)/);
- assert.match(harvest,/delivery===false\).*rollback\(\)/s);
- assert.match(harvest,/const rollback=prepareCropHarvestReset\(block,0\)/);
- assert.match(harvest,/const delivery=giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)/);
- assert.match(harvest,/delivery===false\).*restoreUpper\(\).*rollback\(\)/s);
+ assert.match(harvest,/const rollback=prepareCropHarvestReset\\(block,1\\)/);
+ assert.match(harvest,/const delivery= giveCropOutputs\\(player,\\[\\[harvestItem,yieldCount\\]\\]\\)/);
+ assert.match(harvest,/delivery===false\\).*rollback\\(\\)/s);
+ assert.match(harvest,/const rollback=prepareCropHarvestReset\\(block,0\\)/);
+ assert.match(harvest,/const delivery=giveCropOutputs\\(player,\\[\\[profile\\.harvest,yieldCount\\],\\[profile\\.seed,1\\]\\]\\)/);
+ assert.match(harvest,/delivery===false\\).*restoreUpper\\(\\).*rollback\\(\\)/s);
  assert.match(harvest,/重複防止のため株は収穫済み状態を維持します/);
  const pickableBranch=harvest.slice(harvest.indexOf("if(profile.pickable){"));
  const normalBranch=harvest.slice(harvest.indexOf("if(profile.spreading)return;"));
