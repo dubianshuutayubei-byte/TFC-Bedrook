@@ -80,6 +80,10 @@ test("runtime fertilizer application table stays synchronized with canonical fer
  }
 });
 
+test("fertilizer feedback only lists nutrients that are actually supplied",()=>{
+ assert.match(runtime,/Object\\.entries\\(fertilizer\\.nutrients\\)\\.filter\\(\\(\\[,value\\]\\)=>value>0\\)/);
+});
+
 test("fertilizer application refunds the consumed item when soil persistence fails",()=>{
  const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
  const end=runtime.indexOf("\nasync function cropInteract(player,clicked)",start);
