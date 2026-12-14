@@ -1071,3 +1071,15 @@ test("crop growth, spreading, and status use TFC effective farmland hydration",(
  assert.match(runtime,/if\(cropHydration<profile\.minHydration\|\|cropHydration>profile\.maxHydration\)/);
  assert.match(runtime,/soil\.waterSourcePresent===null\?hasTfcHydratingWaterSource\(block\):soil\.waterSourcePresent/);
 });
+
+test("climbing crop stick placement creates a matching upper crop and rolls back failed placement",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/if\(profile\.requiresStick===true&&held\?\.typeId==="minecraft:stick"\)/);
+ assert.match(section,/if\(!take\(player,"minecraft:stick",1\)\)return/);
+ assert.match(section,/upper\.setPermutation\(upper\.permutation\.withState\("tfc:crop_type",cropType\)/);
+ assert.match(section,/block\.setPermutation\(block\.permutation\.withState\("tfc:has_stick",true\)\)/);
+ assert.match(section,/const refunded=give\(player,"minecraft:stick",1\)/);
+});
