@@ -438,8 +438,8 @@ test("fruit plant catch-up resolves climate separately for every unloaded day",(
 });
 
 test("fruit plant climate resolver failures fail closed without mutating saved state",()=>{
- const state=createFruitPlantState("cherry",{day:32,fruitCount:2});
- const result=advanceFruitPlantState(state,40,{climateSuitableForDay:()=>{throw new Error("climate unavailable");}});
+ const state=createFruitPlantState("cherry",{day:40,fruitCount:2});
+ const result=advanceFruitPlantState(state,48,{climateSuitableForDay:()=>{throw new Error("climate unavailable");}});
  assert.equal(result.ok,false);
  assert.equal(result.reason,"climate_resolution_failed");
  assert.equal(result.state,state);
