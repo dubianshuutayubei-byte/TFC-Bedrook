@@ -2595,7 +2595,9 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
      // Spreading plants drop seeds; their separate fruit blocks provide the food.
      spawnBreakDrop(player,profile.seed,1,event.block.location);
     }else{
-     if(canHarvestCrop(profile,harvestAge)){
+     const harvestSeason=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);
+     const harvestSeasonEvaluation=evaluateCropSeason(profile,harvestSeason);
+     if(canHarvestCrop(profile,harvestAge)&&harvestSeasonEvaluation.canHarvest){
       const quality=cropQuality;
       const pickable=profile.pickable===true;
       const amount=pickable?calculatePickableCropYield(Number.isFinite(quality)?quality:1):calculateStandardCropYield(Number.isFinite(quality)?quality:1);
