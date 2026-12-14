@@ -298,7 +298,6 @@ test("perishable crop harvest outputs start freshness at the harvest tick and re
  assert.match(helper,/writeStackFreshness\\(\\[\\],100,system\\.currentTick\\)/);
  assert.match(helper,/plan\\.stack\\.setLore\\(plan\\.originalLore\\)/);
 });
-
 test("crop harvest output delivery is preflighted and rolled back before crop state can reset",()=>{
  const helperStart=runtime.indexOf("function giveCropOutputs(player,outputs){");
  const helperEnd=runtime.indexOf("\nfunction fillWaterVessel",helperStart);
