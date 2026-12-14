@@ -31,7 +31,8 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes("function fruitPlantClimate(block,plantId)"));
   assert.ok(runtime.includes("evaluateFruitPlantClimate(plantId,{temperatureC,hydration})"));
   assert.ok(runtime.includes("adjustTfcAverageTemperatureForElevation(block.location.y,biomeClimate.meanAnnualTempC)"));
-  assert.ok(runtime.includes("composterAverageRainfallMm(biomeId)/10"));
+  assert.ok(runtime.includes("composterBiomeRainfallFallbackMm(biomeId)/10"));
+  assert.ok(runtime.includes("regionalRainfallNearBlock(block)"));
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable})"));
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable})"));
   assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),harvestYield)"));
