@@ -421,6 +421,5 @@ test("climbing crops use a consumed wooden stick to unlock upper growth",()=>{
  assert.match(runtime,/const maxAge=profile\.requiresStick&&!hasStick\?profile\.bottomStages-1:profile\.growthStages-1/);
  assert.equal(CROP_PROFILES.tomato.pickable,true);
  assert.equal(CROP_PROFILES.tomato.requiresStick,true);
- assert.equal(CROP_PROFILES.tomato.pickable,true);
  assert.equal(CROP_PROFILES.tomato.bottomStages,4);
 });
