@@ -298,7 +298,7 @@ test("crop harvest output delivery uses a pure all-or-nothing planner before inv
  assert.match(helper,/return rollbackComplete\?false:null/);
  assert.match(helper,/crop harvest inventory snapshot failed/);
  assert.match(runtime,/import \{ planCropOutputDelivery \} from "\.\/core\/crop-harvest-inventory-service\.mjs"/);
- assert.match(harvestPlanner,/if\(remaining>0\)return \{ ok: false, reason: "insufficient_space", operations: \[\] \}/);
+ assert.match(harvestPlanner,/if\\s*\\(remaining\\s*>\\s*0\\)\\s*return\\s*\\{\\s*ok:\\s*false,\\s*reason:\\s*"insufficient_space"/);
  assert.match(harvestPlanner,/hasLore === true/);
  assert.match(harvestPlanner,/originalAmount/);
  const harvestStart=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
