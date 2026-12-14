@@ -405,7 +405,7 @@ test("crop harvest and removal clear pending growth journals and stale spread me
 });
 
 
-test("crop tick caches the soil block for soil, water and support checks",()=>{
+test("crop tick caches the soil block for soil and water checks",()=>{
  const start=runtime.indexOf("function cropTick(block){");
  const end=runtime.indexOf("function fireTick(block)",start);
  const tick=runtime.slice(start,end);
