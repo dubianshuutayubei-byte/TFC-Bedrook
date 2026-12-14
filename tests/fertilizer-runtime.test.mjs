@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FERTILIZER_PROFILES } from "../packs/behavior_pack/scripts/core/fertilizer-profiles.mjs";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 const data=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/fertilizer-profiles.json"),"utf8"));
 test("bone meal, compost and wood ash are connected as fertilizers",()=>{
- for(const id of ["minecraft:bone_meal","tfc:compost","tfc:wood_ash","tfc:powder/saltpeter"])assert.ok(runtime.includes('"'+id+'"'));
+ for(const id of ["minecraft:bone_meal","tfc:compost","tfc:wood_ash","tfc:powder/saltpeter"])assert.ok(FERTILIZER_PROFILES[id]);
  assert.match(runtime,/applyFertilizer\(soil,fertilizer\.nutrients\)/);
  assert.equal(data.fertilizers.find(x=>x.id==="tfc:wood_ash").nutrients.phosphorus,10);
  assert.equal(data.fertilizers.find(x=>x.id==="tfc:wood_ash").nutrients.potassium,20);
@@ -30,7 +31,7 @@ test("breaking a firepit produces wood ash",()=>{
 });
 
 test("sylvite powder is a registered potassium fertilizer",()=>{
- assert.ok(runtime.includes('"tfc:powder/sylvite"'));
+ assert.ok(FERTILIZER_PROFILES["tfc:powder/sylvite"]);
  assert.match(runtime,/"tfc:powder\/sylvite":\{name:"シルバイト粉末",nutrients:\{potassium:50\}\}/);
  const profile=data.fertilizers.find(x=>x.id==="tfc:powder/sylvite");
  assert.deepEqual(profile.nutrients,{nitrogen:0,phosphorus:0,potassium:50});
@@ -76,8 +77,8 @@ test("runtime fertilizer application table stays synchronized with canonical fer
  for(const profile of data.fertilizers){
   const nutrientEntries=Object.entries(profile.nutrients).filter(([,value])=>value!==0);
   const nutrients="{"+nutrientEntries.map(([key,value])=>key+":"+value).join(",")+"}";
-  const expected='"'+profile.id+'":{name:"'+profile.name+'",nutrients:'+nutrients+"}";
-  assert.ok(runtime.includes(expected),profile.id+" runtime profile must match canonical data");
+  assert.ok(FERTILIZER_PROFILES[profile.id],profile.id+" must be loaded into the runtime profile module");
+  assert.deepEqual(FERTILIZER_PROFILES[profile.id],{name:profile.name,nutrients:Object.fromEntries(nutrientEntries)},profile.id+" runtime profile must match canonical data");
  }
 });
 
@@ -94,15 +95,18 @@ test("fertilizer application refunds the consumed item when soil persistence fai
 
 
 test("runtime fertilizer profiles and nested NPK vectors are immutable",()=>{
- assert.match(runtime,/for\(const profile of Object\.values\(FERTILIZER_PROFILES\)\)\{\s*Object\.freeze\(profile\.nutrients\);\s*Object\.freeze\(profile\);\s*\}/);
- assert.match(runtime,/const FERTILIZER_PROFILES=Object\.freeze\(/);
+ assert.equal(Object.isFrozen(FERTILIZER_PROFILES),true);
+ for(const profile of Object.values(FERTILIZER_PROFILES)){
+  assert.equal(Object.isFrozen(profile),true);
+  assert.equal(Object.isFrozen(profile.nutrients),true);
+ }
 });
 
 
 test("soil inspection help lists every registered fertilizer including saltpeter",()=>{
  assert.ok(runtime.includes("骨粉・堆肥・木灰・硝石粉末・シルバイト粉末を持って操作すると"));
  for(const id of ["minecraft:bone_meal","tfc:compost","tfc:wood_ash","tfc:powder/saltpeter","tfc:powder/sylvite"]){
-  assert.ok(runtime.includes('"'+id+'"'),id);
+  assert.ok(FERTILIZER_PROFILES[id],id);
  }
 });
 
