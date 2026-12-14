@@ -106,7 +106,7 @@ test("crop journal replay rejects a replaced crop block and mismatched crop iden
 
 test("crop journal replay only creates a two-block upper half in valid crop space",()=>{
   const journal=extract("applyCropTickJournal","cropTick");
-  assert.match(journal,/journal\.createUpper&&\(!CROP_PROFILES\[journal\.cropType\]\.twoBlock\|\|journal\.age<CROP_PROFILES\[journal\.cropType\]\.bottomStages\)/);
+  assert.match(journal,/journal\\.createUpper&&\\(!profile\\.twoBlock\\|\\|journal\\.age<profile\\.bottomStages\\|\\|\\(profile\\.requiresStick&&!hasStick\\)\\)/);
   assert.match(journal,/upperBlock=block\.above\(\)/);
   assert.match(journal,/upperBlock\.typeId!=="tfc:crop"\|\|upperBlock\.permutation\.getState\("tfc:part"\)!=="upper"/);
   assert.ok(journal.indexOf("if(journal.createUpper)")<journal.indexOf("const writes=["));
