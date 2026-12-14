@@ -29,6 +29,11 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes("function fruitPlantTick(block,params={})"));
   assert.ok(runtime.includes("function fruitPlantInteract(player,block,params={})"));
   assert.ok(runtime.includes("function fruitPlantClimate(block,plantId,calendarDay=world.getDay())"));
+  const climateStart=runtime.indexOf("function fruitPlantClimate(block,plantId,calendarDay=world.getDay())");
+  const climateEnd=runtime.indexOf("\nfunction syncFruitTreeSaplingBlock",climateStart);
+  const climateSource=runtime.slice(climateStart,climateEnd);
+  assert.ok(climateSource.includes("const climateDay=Number.isFinite(Number(calendarDay))?Number(calendarDay):world.getDay()"), "historical fruit climate must use the simulated calendar day");
+  assert.ok(climateSource.includes("const currentDay=climateDay+(Math.floor(climateDay)===world.getDay()?world.getTimeOfDay()/24000:0)"), "only the live day should include the current time-of-day fraction");
   assert.ok(runtime.includes("evaluateFruitPlantClimate(plantId,{temperatureC,hydration})"));
   assert.ok(runtime.includes("adjustTfcAverageTemperatureForElevation(block.location.y,biomeClimate.meanAnnualTempC)"));
   assert.ok(runtime.includes("composterBiomeRainfallFallbackMm(biomeId)/10"));
@@ -37,7 +42,7 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitableForDay:day=>fruitPlantClimate(block,plantId,day).suitable})"));
   assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),harvestYield)"));
   const interactStart=runtime.indexOf("function fruitPlantInteract(player,block,params={})");
-  const interactEnd=runtime.indexOf("\\nevent.blockComponentRegistry.registerCustomComponent",interactStart);
+  const interactEnd=runtime.indexOf("\nevent.blockComponentRegistry.registerCustomComponent",interactStart);
   const interactSource=runtime.slice(interactStart,interactEnd);
   assert.ok(interactStart>=0&&interactEnd>interactStart);
   assert.ok(interactSource.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitableForDay:day=>fruitPlantClimate(block,plantId,day).suitable})"), "interaction catch-up must resolve climate for each missed day just like scheduled ticks");
@@ -123,7 +128,7 @@ test("cranberry and banana have placeable plant blocks, lifecycle states and har
   assert.ok(runtime.includes("function fruitPlantHabitatSuitable(block,plantId)"));
   assert.ok(runtime.includes('profile?.kind!=="waterlogged_berry_bush"'));
   const habitatStart=runtime.indexOf("function fruitPlantHabitatSuitable(block,plantId)");
-  const habitatEnd=runtime.indexOf("\\nfunction fruitPlantClimate",habitatStart);
+  const habitatEnd=runtime.indexOf("\nfunction fruitPlantClimate",habitatStart);
   const habitatSource=runtime.slice(habitatStart,habitatEnd);
   assert.match(habitatSource,/\[\[1,0,0\],\[-1,0,0\],\[0,0,1\],\[0,0,-1\],\[0,1,0\],\[0,-1,0\]\]/,"cranberry habitat must inspect all six adjacent block faces");
   assert.ok(runtime.includes('["minecraft:water","minecraft:flowing_water"].includes(adjacent?.typeId)'));
