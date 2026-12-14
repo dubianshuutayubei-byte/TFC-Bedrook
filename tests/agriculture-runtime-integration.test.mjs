@@ -424,9 +424,8 @@ test("crop tick caches the soil block for soil, water and support checks",()=>{
  const tick=runtime.slice(start,end);
  assert.ok(start>=0&&end>start,"crop tick function must exist");
  assert.equal(tick.split("block.below()").length-1,1,"crop tick should resolve the soil block once");
- assert.ok(tick.includes("evaluateCropNearbyRequirements(soilBlock,profile.requiresWater,profile.supportRequired)"));
+ assert.ok(tick.includes("evaluateCropNearbyRequirements(soilBlock,profile.requiresWater)"));
  assert.ok(tick.includes("nearby.hasWater"));
- assert.ok(tick.includes("nearby.hasSupport"));
 });
 
 test("crop block ticking remains randomized and avoids per-tick crop simulation",()=>{
@@ -804,21 +803,21 @@ test("legacy crop spread metadata remains included in diagnostics and break clea
  assert.match(runtime,/crop_spread_used/);
 });
 
-test("crop water and trellis requirements share one bounded neighborhood scan",()=>{
- const start=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport){");
+test("crop water requirements use one bounded neighborhood scan without fake trellis dependencies",()=>{
+ const start=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater){");
  const end=runtime.indexOf("\nasync function farmlandInteract",start);
  const helper=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.ok(helper.includes("for(const offset of CROP_WATER_SCAN_OFFSETS)"));
- assert.ok(helper.includes("isSupportOffset&&nearby.typeId===\"tfc:trellis\""));
- assert.ok(helper.includes("if(hasWater&&hasSupport)break"));
+ assert.ok(helper.includes("if(hasWater)break"));
  assert.ok(helper.includes("minecraft:flowing_water"));
+ assert.doesNotMatch(helper,/tfc:trellis|hasSupport/);
  assert.doesNotMatch(runtime,/hasFreshWaterAdjacent\(|hasCropSupport\(/);
 });
 test("planting, crop inspection, and crop ticks use the shared nearby-requirement scan",()=>{
- assert.ok(runtime.includes("evaluateCropNearbyRequirements(block,seedProfile.requiresWater,seedProfile.supportRequired)"));
- assert.ok(runtime.includes("evaluateCropNearbyRequirements(block.below(),profile.requiresWater,profile.supportRequired)"));
- assert.ok(runtime.includes("evaluateCropNearbyRequirements(soilBlock,profile.requiresWater,profile.supportRequired)"));
+ assert.ok(runtime.includes("evaluateCropNearbyRequirements(block,seedProfile.requiresWater)"));
+ assert.ok(runtime.includes("evaluateCropNearbyRequirements(block.below(),profile.requiresWater)"));
+ assert.ok(runtime.includes("evaluateCropNearbyRequirements(soilBlock,profile.requiresWater)"));
 });
 
 test("agriculture tick profiling samples one in 64 callbacks without changing tick handlers",()=>{
@@ -1017,12 +1016,12 @@ test("berry bush spreading only selects destinations with suitable local climate
  assert.match(section,/if\(candidateClimate\.suitable\)candidates\.push\(target\)/);
 });
 
-test("crop planting validates measured space, fresh water and trellis support before consuming a seed",()=>{
+test("crop planting validates space and fresh water while climbing sticks are optional",()=>{
  const start=runtime.indexOf("async function farmlandInteract(player,block){");
  const end=runtime.indexOf("\nfunction currentTemperatureC",start);
  const section=runtime.slice(start,end);
- const requirements=section.indexOf("evaluateCropNearbyRequirements(block,seedProfile.requiresWater,seedProfile.supportRequired)");
- const validation=section.indexOf("evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:isRice?hasRiceWater:nearby.hasWater,hasSupport:nearby.hasSupport})");
+ const requirements=section.indexOf("evaluateCropNearbyRequirements(block,seedProfile.requiresWater)");
+ const validation=section.indexOf("evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:isRice?hasRiceWater:nearby.hasWater})");
  const consume=section.indexOf("if(take(player,seedProfile.seed,1))");
  assert.ok(start>=0&&end>start);
  assert.ok(requirements>=0&&validation>requirements&&consume>validation,"all measured planting requirements must be checked before seed consumption");
