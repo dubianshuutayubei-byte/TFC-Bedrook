@@ -796,6 +796,7 @@ test("crop block exposes valid lifecycle, health, and vertical-part states",()=>
  const cropBlock=JSON.parse(readFileSync(join(root,"packs/behavior_pack/blocks/crop.json"),"utf8"))["minecraft:block"];
  const states=cropBlock.description.states;
  assert.deepEqual(states["tfc:age"],[0,1,2,3,4,5,6,7]);
+ assert.deepEqual(states["tfc:has_stick"],[false,true]);
  assert.deepEqual(states["tfc:part"],["lower","upper"]);
  assert.deepEqual(states["tfc:condition"],["healthy","dead"]);
  assert.equal(cropBlock.components["tfc:crop_growth"] instanceof Object,true);
