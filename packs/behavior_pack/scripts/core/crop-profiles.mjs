@@ -656,7 +656,6 @@ export function validateCropProfiles(profiles = CROP_PROFILES) {
     if (profile.spreading === true && profile.category !== "spreading_vegetable") fail("spreading_category_mismatch");
     if (profile.pickable === true && !["pickable_vegetable", "vegetable"].includes(profile.category)) fail("pickable_category_mismatch");
     if (profile.pickable === true && profile.twoBlock === true && profile.requiresStick !== true) fail("pickable_twoBlock_requiresStick");
-    if (profile.pickable === true && profile.twoBlock === true) fail("pickable_cannot_be_twoBlock");
     if (profile.spreading === true && profile.pickable === true) fail("spreading_cannot_be_pickable");
   }
   return errors;
