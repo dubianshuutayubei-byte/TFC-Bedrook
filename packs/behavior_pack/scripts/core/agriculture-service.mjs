@@ -2,6 +2,40 @@ const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 const asRecord = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
 const finiteOr = (value, fallback) => { if (value == null || (typeof value === "string" && value.trim() === "")) return fallback; try { const number = Number(value); return Number.isFinite(number) ? number : fallback; } catch { return fallback; } };
 
+// Mirrors TFC 1.21.x FarmlandBlock.isSourceBlockPresent(): hydrating fluid
+// within the cost-5 search window (same level: 4 blocks; one below: 2 blocks).
+export const TFC_FARMLAND_WATER_SCAN_OFFSETS = Object.freeze(
+  [-1, 0].flatMap(y => Array.from({ length: 9 }, (_, zIndex) =>
+    Array.from({ length: 9 }, (_, xIndex) => ({ x: xIndex - 4, y, z: zIndex - 4 }))
+  ).flat()).filter(({ x, y, z }) => Math.max(Math.abs(x), Math.abs(z)) - 2 * y < 5)
+    .sort((a, b) => (Math.max(Math.abs(a.x), Math.abs(a.z)) - 2 * a.y) - (Math.max(Math.abs(b.x), Math.abs(b.z)) - 2 * b.y))
+);
+
+/** TFC farmland hydration: up to 60 from rainfall plus a 40-point nearby-water boost. */
+// Bedrock block IDs corresponding to the official TFC hydration tags currently represented by this pack.
+const SOIL_HYDRATION_MULTIPLIERS = Object.freeze({
+  "minecraft:clay": 2,
+  "minecraft:sand": 0.5,
+  "minecraft:red_sand": 0.5,
+  "minecraft:gravel": 0.5
+});
+
+export function getSoilHydrationMultiplier(substrateBlockId) {
+  return SOIL_HYDRATION_MULTIPLIERS[String(substrateBlockId ?? "")] ?? 1;
+}
+
+/** TFC maps instantaneous annual rainfall (0..600 mm/year) to 0..60 hydration. */
+export function calculateTfcRainHydration(rainfallMm) {
+  return Math.floor(clamp(finiteOr(rainfallMm, 0), 0, 600) / 10);
+}
+
+export function calculateFarmlandHydration(rainHydration, hasWaterSource, soilMultiplier = 1) {
+  const rain = clamp(finiteOr(rainHydration, 0), 0, 60);
+  const multiplier = clamp(finiteOr(soilMultiplier, 1), 0.5, 2);
+  const waterBoost = hasWaterSource === true ? 40 : 0;
+  return Math.floor(clamp((rain + waterBoost) * multiplier, 0, 100));
+}
+
 export const SOIL_FERTILITY_MULTIPLIERS = Object.freeze({
   entisol: 1.0, andisol: 1.1, fluvisol: 1.1, alfisol: 1.1,
   mollisol: 1.2, podzol: 0.9, aridisol: 0.9, oxisol: 0.8
@@ -16,6 +50,8 @@ export function createSoilState(input = {}) {
   input = asRecord(input);
   return {
     hydration: clamp(finiteOr(input.hydration, 50), 0, 100),
+    // Cached farmland water-source lookup; null triggers a runtime lookup for legacy soil records.
+    waterSourcePresent: typeof input.waterSourcePresent === "boolean" ? input.waterSourcePresent : null,
     nitrogen: clamp(finiteOr(input.nitrogen, 50), 0, 100),
     phosphorus: clamp(finiteOr(input.phosphorus, 50), 0, 100),
     potassium: clamp(finiteOr(input.potassium, 50), 0, 100),

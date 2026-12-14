@@ -60,10 +60,14 @@ export function addCompostInput(state, itemId, options = {}) {
   const current = createComposterState(state);
   const input = classifyCompostInput(itemId, options);
   if (input.type === "none") return { state: current, accepted: false, reason: "unsupported" };
-  if (current.rotten) return { state: current, accepted: false, reason: "rotten" };
-  if (input.type === "poison") return { state: { ...current, rotten: true, ready: false }, accepted: true, reason: "poison" };
+  // Official TFC checks green/brown channels before the rotten-state guard:
+  // rotten composters can still accept plant matter, but cannot be un-rotted.
+  if (input.type === "poison") {
+    if (current.rotten) return { state: current, accepted: false, reason: "rotten" };
+    return { state: { ...current, rotten: true, ready: false }, accepted: true, reason: "poison" };
+  }
   const key = input.type;
-  if (current[key] + input.amount > COMPOSTER_CAPACITY) return { state: current, accepted: false, reason: "full" };
+  if (current[key] >= COMPOSTER_CAPACITY) return { state: current, accepted: false, reason: "full" };
   const lastUpdateTick = options.nowTick === undefined ? current.lastUpdateTick : finiteNonNegative(options.nowTick, "nowTick");
   return {
     state: { ...current, [key]: Math.min(COMPOSTER_CAPACITY, current[key] + input.amount), lastUpdateTick, ready: false },

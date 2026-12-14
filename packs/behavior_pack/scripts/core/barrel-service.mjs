@@ -43,12 +43,13 @@ export function validateBarrelRecipeCatalog(recipes=BARREL_RECIPES) {
  return errors;
 }
 
-const FOOD_INPUTS = new Set([
- "tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot",
+export const BARREL_FOOD_INPUTS = Object.freeze([
+ "tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:grain","tfc:beet","tfc:cabbage","tfc:carrot",
  "tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:tomato","tfc:green_beans","tfc:radish",
  "tfc:melon","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","tfc:lentils","tfc:soybean",
  "tfc:peanuts","tfc:cassava","tfc:pumpkin","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper"
 ]);
+const FOOD_INPUTS = new Set(BARREL_FOOD_INPUTS);
 const FLUID_MIXES = Object.freeze([
  Object.freeze({primary:"tfc:salt_water",added:"tfc:vinegar",primaryAmount:9,addedAmount:1,output:"tfc:brine",outputAmount:10}),
  Object.freeze({primary:"tfc:milk",added:"tfc:vinegar",primaryAmount:9,addedAmount:1,output:"tfc:milk_vinegar",outputAmount:10})

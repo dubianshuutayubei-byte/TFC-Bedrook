@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
+import { BARREL_FOOD_INPUTS } from "../packs/behavior_pack/scripts/core/barrel-service.mjs";
 import { PROCESSING_RECIPES } from "../packs/behavior_pack/scripts/core/processing-recipes.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
@@ -31,6 +32,17 @@ test("all canonical crop profiles have registered seed and harvest items and val
 test("every edible crop harvest item has a matching canonical freshness and nutrition profile",()=>{
  const missing=[...edibleIds].filter(id=>id.startsWith("tfc:")&&!foodIds.has("tfc:"+(foodAliases[id.slice(4)]??id.slice(4))));
  assert.deepEqual(missing,[]);
+});
+
+test("all perishable crop harvests are accepted by barrel preservation",()=>{
+ const cropFoods=new Set();
+ for(const [id,profile] of Object.entries(CROP_PROFILES)){
+  if(foodIds.has(profile.harvest))cropFoods.add(profile.harvest);
+  if(profile.pickable&&foodIds.has("tfc:"+id))cropFoods.add("tfc:"+id);
+ }
+ const missing=[...cropFoods].filter(id=>!BARREL_FOOD_INPUTS.includes(id));
+ assert.deepEqual(missing,[]);
+ assert.ok(BARREL_FOOD_INPUTS.includes("tfc:grain"),"wheat grain must be preservable in barrels");
 });
 
 test("drying, salting and smoking station outputs are registered as preserved food",()=>{

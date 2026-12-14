@@ -22,7 +22,7 @@ test("weather changes feed regional rainfall into soil hydration", () => {
 
 test("crop growth consumes hydration and applies each crop's NPK effects", () => {
   assert.match(runtime, /soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
-  assert.match(runtime, /advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
+  assert.match(runtime, /advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
   assert.match(profiles, /"lentils":\s*\{[\s\S]*?"nitrogen": 0\.8/);
   assert.match(profiles, /"soybean":\s*\{[\s\S]*?"nitrogen": 0\.8/);
 });
@@ -84,7 +84,9 @@ test("soil runtime scales rain, evaporation and irrigation by elapsed in-game ti
   assert.match(runtime,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
   assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
   assert.match(runtime,/advanceSoilHydration\(soil,elapsedHours,/);
-  assert.match(runtime,/next\.hydration\+0\.5\*elapsedHours/);
+  assert.match(runtime,/next\.waterSourcePresent=nearbyWater/);
+  assert.match(runtime,/evaporationPerHour:0\.15/);
+  assert.doesNotMatch(runtime,/nearbyWater\?0\.02:0\.15/);
   assert.match(runtime,/next\.lastUpdateGameTick=nowGameTick/);
 });
 
@@ -93,7 +95,7 @@ test("soil runtime resets malformed persisted clocks without simulating from wor
  assert.match(runtime,/const validSoilClock=rawSoilClock==null\|\|\(typeof rawSoilClock==="number"&&Number\.isFinite\(rawSoilClock\)&&rawSoilClock>=0\)/);
  assert.match(runtime,/if\(!validSoilClock\)soil\.lastUpdateGameTick=null/);
  const start=runtime.indexOf("function soilTick(block)");
- assert.ok(runtime.indexOf("if(soil.lastUpdateGameTick===null)",start)<runtime.indexOf("for(const offset of SOIL_WATER_SCAN_OFFSETS)",start));
+ assert.ok(runtime.indexOf("if(soil.lastUpdateGameTick===null)",start)<runtime.indexOf("const nearbyWater=hasTfcHydratingWaterSource(block)",start));
 });
 
 test("crop growth, soil water use and nutrient effects are scaled by elapsed in-game hours",()=>{
@@ -102,7 +104,7 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
   assert.match(runtime,/calculateElapsedSoilHours\(lastUpdate,nowGameTick\)/);
   assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
   assert.match(runtime,/soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours/);
-  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
+  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
   assert.match(runtime,/\["crop_last_update",world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)\]/);
   assert.match(runtime,/posKey\(block,"crop_last_update"\)/);
 });
@@ -121,7 +123,8 @@ test("spreading crop fruit requires a locally suitable soil and climate",()=>{
  const spread=runtime.slice(start,end);
  assert.match(spread,/const candidateSoil=readSoil\(below\)/);
  assert.match(spread,/const candidateClimate=\{temperatureC:temperatureAt\(block\.dimension,location\)\}/);
- assert.match(spread,/evaluateCropGrowth\(profile,candidateClimate,candidateSoil\)\.suitable/);
+ assert.match(spread,/const cropSoil=\{\.\.\.candidateSoil,hydration:effectiveFarmlandHydration\(below,candidateSoil\)\}/);
+ assert.match(spread,/evaluateCropGrowth\(profile,candidateClimate,cropSoil\)\.suitable/);
  assert.ok(spread.indexOf("target?.isAir!==true")<spread.indexOf("evaluateCropGrowth"));
  assert.match(spread,/existing>=2\|\|candidates\.length===0/);
 });
@@ -168,7 +171,7 @@ test("crop runtime advances expiry for immature and mature plants and blocks exp
 test("crop runtime uses accumulated NPK uptake for yield and persists absorption",()=>{
  assert.ok(runtime.includes("advanceCropNutrientCycle("));
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
- assert.ok(runtime.includes("calculateCropNutrientSatisfaction(growthNutrientCycle.totalAvailable,growthNutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta)"));
+ assert.ok(runtime.includes("calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta)"));
  assert.ok(runtime.includes('["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}]'));
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
  assert.ok(!runtime.includes("applyCropNutrientEffects(soil,profile.nutrientEffects"));
@@ -178,23 +181,23 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
 test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=>{
  assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier"));
  assert.ok(runtime.includes("calculateCropGrowthAllocation(age,progress,growthPoints,3,100)"));
- assert.ok(runtime.includes("calculateCropTotalGrowthDelta(seasonalGrowthHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
+ assert.ok(runtime.includes("calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
  assert.ok(runtime.includes("totalGrowthDelta,growthDelta"));
  assert.ok(!runtime.includes("expiryGrowthPotential"));
 });
 
 
-test("crop yield quality excludes post-maturity elapsed time while expiry retains it",()=>{
- assert.match(runtime,/const totalGrowthDelta=calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(runtime,/const growthNutrientCycle=advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
- assert.match(runtime,/const activeGrowthTotalDelta=calculateCropTotalGrowthDelta\(activeGrowthHours\/576,growthNutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(runtime,/calculateCropNutrientSatisfaction\(growthNutrientCycle\.totalAvailable,growthNutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
+test("crop yield quality weights actual growth while full elapsed time drives TFC nutrient potential",()=>{
+ assert.match(runtime,/const totalGrowthDelta=calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/const nutrientCycle=advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/const activeGrowthTotalDelta=totalGrowthDelta/);
+ assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
  assert.match(runtime,/totalGrowthDelta,growthDelta/);
 });
 
 test("crop yield runtime includes TFC nutrient uptake bonus in total growth delta",()=>{
- assert.match(runtime,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(runtime,/calculateCropNutrientSatisfaction\(growthNutrientCycle\.totalAvailable,growthNutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/calculateCropNutrientSatisfaction\(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
 });
 
 
@@ -284,6 +287,17 @@ test("farmland conversion checks soil persistence and rolls the block back on fa
 });
 
 
+test("perishable crop harvest outputs start freshness at the harvest tick and restore metadata on rollback",()=>{
+ const helperStart=runtime.indexOf("function giveCropOutputs(player,outputs){");
+ const helperEnd=runtime.indexOf("\nfunction fillWaterVessel",helperStart);
+ const helper=runtime.slice(helperStart,helperEnd);
+ assert.ok(helperStart>=0&&helperEnd>helperStart);
+ assert.match(helper,/FOOD_DECAY_PROFILES\[plan\.stack\.typeId\]!==undefined/);
+ assert.match(helper,/writeStackFreshness\(plan\.originalLore,100,system\.currentTick\)/);
+ assert.match(helper,/FOOD_DECAY_PROFILES\[plan\.id\]!==undefined/);
+ assert.match(helper,/writeStackFreshness\(\[\],100,system\.currentTick\)/);
+ assert.match(helper,/plan\.stack\.setLore\(plan\.originalLore\)/);
+});
 test("crop harvest output delivery is preflighted and rolled back before crop state can reset",()=>{
  const helperStart=runtime.indexOf("function giveCropOutputs(player,outputs){");
  const helperEnd=runtime.indexOf("\nfunction fillWaterVessel",helperStart);
@@ -430,7 +444,7 @@ test("soil tick initializes its clock without scanning irrigation water",()=>{
  const end=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport)",start);
  const section=runtime.slice(start,end);
  const init=section.indexOf("if(soil.lastUpdateGameTick===null)");
- const scan=section.indexOf("let nearbyWater=false");
+ const scan=section.indexOf("const nearbyWater=hasTfcHydratingWaterSource(block)");
  assert.ok(start>=0&&end>start,"soil tick function must exist");
  assert.ok(init>=0&&scan>init,"initial clock handling must precede water sampling");
  assert.ok(section.slice(init,scan).includes("writeWorldState(soilKey(block),soil)"));
@@ -481,7 +495,7 @@ test("soil tick skips duplicate callbacks with no elapsed game time",()=>{
  const end=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport)",start);
  const section=runtime.slice(start,end);
  const guard=section.indexOf("if(elapsedHours<=0)return");
- const scan=section.indexOf("let nearbyWater=false");
+ const scan=section.indexOf("const nearbyWater=hasTfcHydratingWaterSource(block)");
  const write=section.indexOf("writeWorldState(soilKey(block),next)");
  assert.ok(guard>=0&&scan>guard&&write>scan);
 });
@@ -672,11 +686,16 @@ test("crop nutrient demand totals are precomputed once instead of reduced on eve
 });
 
 
-test("agriculture neighborhood scans reuse fixed offset tables without changing scan ranges",()=>{
- assert.match(runtime,/const SOIL_WATER_SCAN_OFFSETS=Object\.freeze\(Array\.from\(\{length:25\}/);
+test("agriculture neighborhood scans reuse fixed offset tables and TFC water-source range",()=>{
+ assert.match(runtime,/const SOIL_WATER_SCAN_OFFSETS=TFC_FARMLAND_WATER_SCAN_OFFSETS/);
  assert.match(runtime,/const CROP_WATER_SCAN_OFFSETS=Object\.freeze\(/);
  assert.match(runtime,/const CROP_SUPPORT_SCAN_OFFSETS=Object\.freeze\(/);
- assert.match(runtime,/for\(const offset of SOIL_WATER_SCAN_OFFSETS\)/);
+ const waterStart=runtime.indexOf("function hasTfcHydratingWaterSource(block){");
+ const waterEnd=runtime.indexOf("function effectiveFarmlandHydration",waterStart);
+ const waterSection=runtime.slice(waterStart,waterEnd);
+ assert.ok(waterStart>=0&&waterEnd>waterStart);
+ assert.match(waterSection,/for\(const offset of SOIL_WATER_SCAN_OFFSETS\)/);
+ assert.match(waterSection,/isFreshWaterBlock\(nearby\)/);
  assert.match(runtime,/for\(const offset of CROP_WATER_SCAN_OFFSETS\)/);
  assert.match(runtime,/const isSupportOffset=offset\.y>=0&&\(offset\.y<=1\)/);
  assert.doesNotMatch(runtime,/for\(const dy of \[0,-1,1\]\)/);
@@ -691,7 +710,7 @@ test("crop tick carries the soil weather clock through its nutrient journal",()=
  const end=runtime.indexOf("function fireTick",start);
  const section=runtime.slice(start,end);
  assert.ok(section.includes("soil=readSoil(soilBlock)"));
- assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,seasonalGrowthHours,growthDelta,absorbed)"));
+ assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed)"));
  assert.ok(section.includes("soil=nutrientCycle.soil"));
  assert.ok(section.includes("version:1,soil,absorbed:nutrientCycle.absorbed"));
  assert.ok(section.includes("if(!applyCropTickJournal(block,update))"));
@@ -847,14 +866,14 @@ test("crop tick accounts for time spent mature during a long elapsed update",()=
 
 test("crop yield nutrient quality uses capped actual growth rather than uncapped potential growth",()=>{
  assert.match(runtime,/const growthDelta=growthAllocation\.growthDelta/);
- assert.match(runtime,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.doesNotMatch(runtime,/calculateCropTotalGrowthDelta\(growthPoints\/100,/);
 });
 
-test("crop nutrient uptake time stops at maturity within a long elapsed update",()=>{
+test("crop nutrient uptake continues after maturity while growth and hydration stop",()=>{
  assert.match(runtime,/const activeGrowthHours=cropCanGrow\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
- assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
- assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+ assert.doesNotMatch(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours/);
  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
  assert.match(runtime,/soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
 });
@@ -921,8 +940,8 @@ test("crop tick persists soil nutrient depletion and crop uptake in one recovera
  const end=runtime.indexOf("function fireTick(block)",start);
  const tick=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(tick,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
- assert.match(tick,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
+ assert.match(tick,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+ assert.doesNotMatch(tick,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours/);
  assert.match(tick,/soil=nutrientCycle\.soil/);
  assert.match(tick,/absorbed:nutrientCycle\.absorbed/);
  assert.match(tick,/soil,absorbed:nutrientCycle\.absorbed/);
@@ -931,30 +950,33 @@ test("crop tick persists soil nutrient depletion and crop uptake in one recovera
 });
 
 
-test("soil runtime converts world time to elapsed hours and applies weather plus nearby-water moisture",()=>{
+test("soil runtime converts world time and caches the TFC farmland water-source range",()=>{
  const start=runtime.indexOf("function soilTick(block){");
- const end=runtime.indexOf("function evaluateCropNearbyRequirements",start);
+ const end=runtime.indexOf("function isFreshWaterBlock",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(section,/world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
  assert.match(section,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
  assert.match(section,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
- assert.match(section,/advanceSoilHydration\(soil,elapsedHours/);
- assert.match(section,/evaporationPerHour:nearbyWater\?0\.02:0\.15/);
- assert.match(section,/if\(nearbyWater\)next\.hydration=Math\.min\(100,next\.hydration\+0\.5\*elapsedHours\)/);
+ assert.match(section,/const nearbyWater=hasTfcHydratingWaterSource\(block\)/);
+ assert.match(section,/advanceSoilHydration\(soil,elapsedHours,\{rainfallMm,evaporationPerHour:0\.15,shadeFactor:0\.7\}\)/);
+ assert.match(section,/next\.waterSourcePresent=nearbyWater/);
+ assert.doesNotMatch(section,/nearbyWater\?0\.02:0\.15|next\.hydration\+0\.5\*elapsedHours/);
  assert.match(section,/next\.lastUpdateGameTick=nowGameTick/);
  assert.match(section,/if\(!writeWorldState\(soilKey\(block\),next\)\)/);
 });
 
-test("fruit plant climate prefers live soil hydration, then regional annual rainfall, then biome fallback",()=>{
- const start=runtime.indexOf("function fruitPlantClimate(block,plantId)");
+test("fruit plant climate prefers regional seasonal rainfall, then live soil hydration, then biome fallback",()=>{
+ const start=runtime.indexOf("function fruitPlantClimate(block,plantId,calendarDay=world.getDay())");
  const end=runtime.indexOf("function syncFruitTreeSaplingBlock",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(section,/if\(Number\.isFinite\(saved\?\.hydration\)\)hydration=Math\.max\(0,Math\.min\(100,saved\.hydration\)\)/);
- assert.match(section,/else if\(Number\.isFinite\(saved\?\.annualRainfallMm\)\)hydration=Math\.max\(0,Math\.min\(60,Math\.round\(saved\.annualRainfallMm\/10\)\)\)/);
- assert.ok(section.indexOf("saved?.hydration")<section.indexOf("saved?.annualRainfallMm"));
- assert.ok(section.indexOf("composterAverageRainfallMm(biomeId)")<section.indexOf("saved?.annualRainfallMm"));
+ assert.match(section,/if\(Number\.isFinite\(saved\?\.annualRainfallMm\)\)/);
+ assert.match(section,/calculateTfcSeasonalRainfallFactor\(/);
+ assert.match(section,/calculateTfcRainHydration\(saved\.annualRainfallMm\*seasonalFactor\)/);
+ assert.match(section,/else if\(Number\.isFinite\(saved\?\.hydration\)\)/);
+ assert.ok(section.indexOf("saved?.annualRainfallMm")<section.indexOf("saved?.hydration"));
+ assert.ok(section.indexOf("saved?.hydration")<section.indexOf("composterBiomeRainfallFallbackMm(biomeId)"));
 });
 
 test("soil clock initializes without retroactive weather simulation and ignores duplicate callbacks",()=>{
@@ -971,7 +993,7 @@ test("soil runtime applies hemisphere-aware seasonal rainfall averaged across of
  assert.match(runtime,/const currentDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000/);
  assert.match(runtime,/const elapsedDays=elapsedHours\/24/);
  assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
- assert.match(runtime,/calculateTfcAverageSeasonalRainfallFactor, isTfcNorthernHemisphere/);
+ assert.match(runtime,/calculateTfcAverageSeasonalRainfallFactor, calculateTfcSeasonalRainfallFactor, isTfcNorthernHemisphere/);
 });
 
 
@@ -1018,4 +1040,25 @@ test("async harvest revalidates the live crop season after the player confirms",
  const guard=section.indexOf("!currentSeasonEvaluation.canHarvest",form);
  const output=section.indexOf("giveCropOutputs(player,",form);
  assert.ok(form>=0&&liveCalendar>form&&guard>liveCalendar&&output>guard);
+});
+
+test("effective farmland hydration uses regional annual rainfall and TFC seasonal phase when available",()=>{
+ assert.match(runtime,/let rainHydration=soil\.hydration/);
+ assert.match(runtime,/if\(Number\.isFinite\(soil\.annualRainfallMm\)\)/);
+ assert.match(runtime,/const fractionOfYear=\(\(\(currentDay%96\)\+96\)%96\)\/96/);
+ assert.match(runtime,/calculateTfcSeasonalRainfallFactor\(soil\.rainfallVariance,fractionOfYear,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
+ assert.match(runtime,/rainHydration=calculateTfcRainHydration\(soil\.annualRainfallMm\*rainfallFactor\)/);
+});
+
+test("crop growth, spreading, and status use TFC effective farmland hydration",()=>{
+ assert.match(runtime,/function effectiveFarmlandHydration\(block,soil\)/);
+ assert.match(runtime,/function effectiveCropHydration\(cropBlock,soilBlock,soil\)/);
+ assert.match(runtime,/if\(cropBlock\?\.typeId==="tfc:crop"&&isFreshWaterloggedCrop\(cropBlock\)\)return 100/);
+ assert.match(runtime,/const substrateBlockId=block\.below\(\)\?\.typeId/);
+  assert.match(runtime,/return calculateFarmlandHydration\(rainHydration,hasWater,getSoilHydrationMultiplier\(substrateBlockId\)\)/);
+ assert.match(runtime,/const cropSoil=\{\.\.\.candidateSoil,hydration:effectiveFarmlandHydration\(below,candidateSoil\)\}/);
+ assert.match(runtime,/const cropHydration=effectiveCropHydration\(block,soilBlock,soil\)/);
+ assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},\{\.\.\.soil,hydration:cropHydration\}\)/);
+ assert.match(runtime,/if\(cropHydration<profile\.minHydration\|\|cropHydration>profile\.maxHydration\)/);
+ assert.match(runtime,/soil\.waterSourcePresent===null\?hasTfcHydratingWaterSource\(block\):soil\.waterSourcePresent/);
 });

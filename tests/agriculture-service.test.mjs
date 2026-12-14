@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canCropGrowAtLightLevel, canHarvestCrop, createSoilState, applyRegionalClimateToSoil, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
+  calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canCropGrowAtLightLevel, canHarvestCrop, createSoilState, applyRegionalClimateToSoil, evaluateCropGrowth, applyNutrientUptake, applyFertilizer, calculateFarmlandHydration, calculateTfcRainHydration, getSoilHydrationMultiplier, TFC_FARMLAND_WATER_SCAN_OFFSETS,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
   advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
   advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions, resolveTwoBlockCropBreak
@@ -21,11 +21,57 @@ test("soil state is normalized and includes neutral default regional rainfall va
   const soil=createSoilState({hydration:200});
   assert.equal(soil.hydration,100);
   assert.equal(soil.fertilityClass,"entisol");
+  assert.equal(soil.waterSourcePresent,null);
+  assert.equal(createSoilState({waterSourcePresent:true}).waterSourcePresent,true);
   assert.equal(soil.rainfallVariance,0);
   assert.equal(createSoilState({rainfallVariance:0.65}).rainfallVariance,0.65);
   assert.equal(createSoilState({rainfallVariance:4}).rainfallVariance,1);
   assert.equal(createSoilState({rainfallVariance:-4}).rainfallVariance,-1);
 });
+test("TFC rainfall hydration maps 0..600 mm/year to 0..60 points",()=>{
+ assert.equal(calculateTfcRainHydration(0),0);
+ assert.equal(calculateTfcRainHydration(100),10);
+ assert.equal(calculateTfcRainHydration(300),30);
+ assert.equal(calculateTfcRainHydration(600),60);
+ assert.equal(calculateTfcRainHydration(900),60);
+ assert.equal(calculateTfcRainHydration(-50),0);
+});
+
+test("farmland hydration matches TFC rainfall plus nearby-water contribution",()=>{
+ assert.equal(calculateFarmlandHydration(0,false),0);
+ assert.equal(calculateFarmlandHydration(60,false),60);
+ assert.equal(calculateFarmlandHydration(20,true),60);
+ assert.equal(calculateFarmlandHydration(60,true),100);
+ assert.equal(calculateFarmlandHydration(60,true,0.5),50);
+ assert.equal(calculateFarmlandHydration(60,true,2),100);
+ assert.equal(calculateFarmlandHydration(-10,true),40);
+});
+
+test("soil hydration multipliers follow represented TFC clay, sand and gravel tags",()=>{
+ assert.equal(getSoilHydrationMultiplier("minecraft:clay"),2);
+ assert.equal(getSoilHydrationMultiplier("minecraft:sand"),0.5);
+ assert.equal(getSoilHydrationMultiplier("minecraft:red_sand"),0.5);
+ assert.equal(getSoilHydrationMultiplier("minecraft:gravel"),0.5);
+ assert.equal(getSoilHydrationMultiplier("minecraft:dirt"),1);
+ assert.equal(getSoilHydrationMultiplier("minecraft:mud"),1);
+ assert.equal(getSoilHydrationMultiplier("unknown:block"),1);
+});
+
+test("farmland water-source offsets match TFC's cost-less-than-five search window",()=>{
+ assert.equal(TFC_FARMLAND_WATER_SCAN_OFFSETS.length,106);
+ const keys=new Set(TFC_FARMLAND_WATER_SCAN_OFFSETS.map(({x,y,z})=>x+","+y+","+z));
+ assert.ok(keys.has("4,0,0"));
+ assert.ok(keys.has("-4,0,0"));
+ assert.ok(keys.has("2,-1,0"));
+ assert.ok(keys.has("-2,-1,0"));
+ assert.ok(!keys.has("5,0,0"));
+ assert.ok(!keys.has("3,-1,0"));
+ for(const {x,y,z} of TFC_FARMLAND_WATER_SCAN_OFFSETS){
+  assert.ok(y===-1||y===0);
+  assert.ok(Math.max(Math.abs(x),Math.abs(z))-2*y<5);
+ }
+});
+
 test("regional climate is attached to soil only when explicit source values are supplied", () => {
   const base = createSoilState({ hydration: 42, nitrogen: 61 });
   assert.equal(base.annualRainfallMm, null);

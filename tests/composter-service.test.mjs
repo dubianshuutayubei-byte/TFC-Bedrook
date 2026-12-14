@@ -41,24 +41,30 @@ test("poisoned compost is rotten and produces rotten compost only from balanced 
   assert.equal(output.itemId,"tfc:rotten_compost");
   assert.equal(output.amount,2);
   assert.equal(output.state.green,0);
-  assert.equal(addCompostInput(state,"tfc:vegetable").accepted,false);
-  assert.equal(addCompostInput(state,"minecraft:bone_meal").accepted,false);
+  const rottenGreen=addCompostInput(state,"tfc:vegetable",{nowTick:50});
+  assert.equal(rottenGreen.accepted,true);
+  assert.equal(rottenGreen.state.rotten,true);
+  assert.equal(rottenGreen.state.green,16);
+  assert.equal(addCompostInput(rottenGreen.state,"minecraft:bone_meal").accepted,false);
 });
 
-test("rotten compost rejects every later input without consuming or changing state",()=>{
+test("rotten composters still accept green and brown matter but reject more poison",()=>{
   let state=createComposterState({green:8,brown:8});
   state=addCompostInput(state,"minecraft:bone").state;
-  const before=structuredClone(state);
   const green=addCompostInput(state,"tfc:vegetable",{nowTick:500});
-  const brown=addCompostInput(state,"minecraft:oak_leaves",{nowTick:500});
-  const poison=addCompostInput(state,"minecraft:bone_meal",{nowTick:500});
-  assert.equal(green.accepted,false);
-  assert.equal(brown.accepted,false);
+  assert.equal(green.accepted,true);
+  assert.equal(green.state.rotten,true);
+  assert.equal(green.state.green,12);
+  assert.equal(green.state.lastUpdateTick,500);
+  const brown=addCompostInput(green.state,"minecraft:oak_leaves",{nowTick:600});
+  assert.equal(brown.accepted,true);
+  assert.equal(brown.state.rotten,true);
+  assert.equal(brown.state.brown,9);
+  assert.equal(brown.state.lastUpdateTick,600);
+  const poison=addCompostInput(brown.state,"minecraft:bone_meal",{nowTick:700});
   assert.equal(poison.accepted,false);
-  assert.equal(green.reason,"rotten");
-  assert.deepEqual(green.state,before);
-  assert.deepEqual(brown.state,before);
-  assert.deepEqual(poison.state,before);
+  assert.equal(poison.reason,"rotten");
+  assert.deepEqual(poison.state,brown.state);
 });
 
 test("compost maturation uses TFC rainfall and adjacent composter modifiers",()=>{
@@ -119,15 +125,20 @@ test("compost poisoning uses meat and bone inputs and cannot be reversed",()=>{
   }
 });
 
-test("compost input refuses a tier that would overfill the remaining capacity",()=>{
+test("compost input clamps an overflowing tier to the remaining capacity",()=>{
  const state=createComposterState({green:14,brown:0});
  const result=addCompostInput(state,"tfc:vegetable",{nowTick:500});
- assert.equal(result.accepted,false);
- assert.equal(result.reason,"full");
- assert.deepEqual(result.state,state);
- const medium=addCompostInput(state,"tfc:grain",{nowTick:500});
+ assert.equal(result.accepted,true);
+ assert.equal(result.reason,"added");
+ assert.equal(result.state.green,16);
+ assert.equal(result.state.lastUpdateTick,500);
+ const medium=addCompostInput(createComposterState({green:15,brown:0}),"tfc:grain",{nowTick:600});
  assert.equal(medium.accepted,true);
  assert.equal(medium.state.green,16);
+ const full=addCompostInput(result.state,"tfc:vegetable",{nowTick:700});
+ assert.equal(full.accepted,false);
+ assert.equal(full.reason,"full");
+ assert.deepEqual(full.state,result.state);
 });
 test("ready state requires both material channels to be full",()=>{
  assert.equal(createComposterState({green:16,brown:15,ready:true}).ready,false);
@@ -162,4 +173,16 @@ test("every TFC compost input tier has a real registered Bedrock item",()=>{
   const item=JSON.parse(readFileSync(file,"utf8"));
   assert.equal(item["minecraft:item"].description.identifier,id,id);
  }
+});
+
+
+test("composter and fruit-plant climate prefer persisted regional TFC rainfall",()=>{
+ const runtime=readFileSync(join(root,"packs","behavior_pack","scripts","gameplay-runtime.js"),"utf8");
+ assert.match(runtime,/function regionalRainfallNearBlock\(block\)/);
+ assert.match(runtime,/Number\.isFinite\(saved\?\.annualRainfallMm\)/);
+ assert.match(runtime,/regionalRainfallMm\?\?composterBiomeRainfallFallbackMm\(biomeId\)/);
+ assert.match(runtime,/rainfallSource:regionalRainfallMm===null\?"biome_fallback":"regional_soil_climate"/);
+ assert.match(runtime,/calculateTfcSeasonalRainfallFactor\(/);
+ assert.match(runtime,/calculateTfcRainHydration\(saved\.annualRainfallMm\*seasonalFactor\)/);
+ assert.match(runtime,/if\(hydration===null\).*composterBiomeRainfallFallbackMm\(biomeId\)/s);
 });
