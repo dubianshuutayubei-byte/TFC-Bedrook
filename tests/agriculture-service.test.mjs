@@ -26,6 +26,15 @@ test("soil state is normalized and includes neutral default regional rainfall va
   assert.equal(createSoilState({rainfallVariance:4}).rainfallVariance,1);
   assert.equal(createSoilState({rainfallVariance:-4}).rainfallVariance,-1);
 });
+test("soil fertility class validation accepts only own registered keys without Object.hasOwn", () => {
+  for (const fertilityClass of ["entisol", "andisol", "fluvisol", "alfisol", "mollisol", "podzol", "aridisol", "oxisol"]) {
+    assert.equal(createSoilState({ fertilityClass }).fertilityClass, fertilityClass);
+  }
+  for (const fertilityClass of ["toString", "constructor", "__proto__", "unknown", null]) {
+    assert.equal(createSoilState({ fertilityClass }).fertilityClass, "entisol");
+  }
+});
+
 test("regional climate is attached to soil only when explicit source values are supplied", () => {
   const base = createSoilState({ hydration: 42, nitrogen: 61 });
   assert.equal(base.annualRainfallMm, null);
