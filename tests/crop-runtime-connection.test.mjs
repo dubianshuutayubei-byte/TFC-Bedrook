@@ -13,6 +13,8 @@ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runti
 test("in-world wheat growth uses historical TFC climate endpoints and soil suitability",()=>{
  assert.match(runtime,/function currentTemperatureC\(y=63,biomeId="minecraft:plains",z=0,calendarDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000\)/);
  assert.match(runtime,/function temperatureAt\(dimension,location,calendarDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000\)/);
+ assert.match(runtime,/fractionOfDay:absoluteDay-wholeDay/);
+ assert.match(runtime,/const CROP_CLIMATE_SAMPLE_INTERVAL_HOURS=48/);
  assert.match(runtime,/const startEvaluation=evaluateCropGrowth\(profile,\{temperatureC:startTemperature\},\{\.\.\.soil,hydration:startHydration\}\)/);
  assert.match(runtime,/const endEvaluation=evaluateCropGrowth\(profile,\{temperatureC:endTemperature\},\{\.\.\.soil,hydration:endHydration\}\)/);
  assert.match(runtime,/const growing=startEvaluation\.suitable&&endEvaluation\.suitable&&startSeasonEvaluation\.canGrow&&endSeasonEvaluation\.canGrow&&hasWater&&hasSpace&&nextAge<maxAge/);
