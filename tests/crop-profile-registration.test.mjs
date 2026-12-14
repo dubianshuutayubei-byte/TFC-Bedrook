@@ -37,6 +37,9 @@ test("special crop requirements are explicitly declared", () => {
   assert.equal(CROP_PROFILES.green_beans.requiresStick, true);
   assert.equal(CROP_PROFILES.tomato.requiresStick, true);
   assert.equal(CROP_PROFILES.tomato.pickable, true);
+  assert.equal(CROP_PROFILES.tomato.bottomStages, 4);
+  assert.equal(CROP_PROFILES.red_bell_pepper.firstHarvestAge, 5);
+  assert.equal(CROP_PROFILES.yellow_bell_pepper.firstHarvestAge, 5);
   assert.equal(CROP_PROFILES.maize.twoBlock, true);
   assert.equal(CROP_PROFILES.sugarcane.twoBlock, true);
   assert.equal(CROP_PROFILES.jute.twoBlock, true);
