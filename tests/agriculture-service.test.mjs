@@ -879,3 +879,14 @@ test("a real 15 C sample remains distinct from an unknown temperature sample",()
  assert.equal(real.suitable,true);
  assert.equal(real.failures.length,0);
 });
+
+
+test("unknown temperature pauses only the climate health check, not hydration health",()=>{
+ const profile={...wheat,minHydration:50,maxHydration:80};
+ const unknownAndHydrated=evaluateCropGrowth(profile,{}, {hydration:60,nitrogen:100});
+ assert.equal(unknownAndHydrated.temperatureKnown,false);
+ assert.equal(unknownAndHydrated.healthy,true);
+ const unknownAndDry=evaluateCropGrowth(profile,{}, {hydration:0,nitrogen:100});
+ assert.equal(unknownAndDry.temperatureKnown,false);
+ assert.equal(unknownAndDry.healthy,false);
+});
