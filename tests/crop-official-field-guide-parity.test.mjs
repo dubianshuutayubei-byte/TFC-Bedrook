@@ -33,9 +33,9 @@ const expected={
  tomato:[2,31,20,85,"vegetable",[40,50,60],[-.4,-.5,-.6],"requiresStick"],
  red_bell_pepper:[11,31,30,95,"pickable_vegetable",[30,40,50],[-.3,-.4,-.5],"pickable"],
  yellow_bell_pepper:[11,31,30,95,"pickable_vegetable",[30,40,50],[-.3,-.4,-.5],"pickable"],
- alfalfa:[-32,8,40,100,"cover",[0,0,0],[.24,.15,.18]],
- canola:[-30,6,20,75,"cover",[0,0,0],[.09,.18,.3]],
- radish:[-28,10,30,90,"cover",[0,0,0],[.15,.3,.18]],
+ alfalfa:[-32,8,40,100,"cover",[0,0,0],[.8,.5,.6]],
+ canola:[-30,6,20,75,"cover",[0,0,0],[.3,.6,1]],
+ radish:[-28,10,30,90,"cover",[0,0,0],[.5,1,.6]],
  sugarcane:[16,31,25,100,"misc",[50,50,50],[-.5,-.5,-.5],"twoBlock"],
  jute:[2,25,15,90,"misc",[60,40,0],[-.6,-.4,.4],"twoBlock"],
  papyrus:[11,31,50,100,"misc",[60,0,40],[-.6,.4,-.4],"twoBlock"]
