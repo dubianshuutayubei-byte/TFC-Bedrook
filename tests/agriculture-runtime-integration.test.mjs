@@ -236,7 +236,7 @@ test("crop journal recovery can finish an upper-half write after a partial block
  const end=runtime.indexOf("\nfunction cropTick(block)",start);
  const section=runtime.slice(start,end);
  assert.match(section,/if\(upperBlock\.isAir\)upperBlock\.setType\("tfc:crop"\)/);
- assert.match(section,/if\(upperBlock\.typeId!=="tfc:crop"\|\|upperBlock\.permutation\.getState\("tfc:part"\)!=="upper"[\s\S]*?upperBlock\.setPermutation/);
+ assert.match(section,/if\(!upperBlock\.isAir&&!\(upperBlock\.typeId==="tfc:crop"[\s\S]*?upperBlock\.setPermutation/);
 });
 
 
@@ -247,7 +247,7 @@ test("crop journal replay validates persisted values before writing world state"
  assert.match(section,/journal\.version!==1/);
  assert.match(section,/journal\.soil\[key\]>=0&&journal\.soil\[key\]<=100/);
  assert.match(section,/journal\.absorbed\[key\]>=0/);
- assert.match(section,/!CROP_PROFILES\[journal\.cropType\]/);
+ assert.match(section,/profile=CROP_PROFILES\[cropType\];[\s\S]*?if\(!profile\)return false/);
  assert.match(section,/journal\.age>profile\.growthStages-1/);
 });
 
@@ -683,7 +683,7 @@ test("crop journal validates soil and paired upper block before writing persiste
  const firstWrite=section.indexOf("for(const [stateKey,value] of writes)");
  assert.ok(preflight>=0&&writes>preflight&&firstWrite>writes);
  assert.match(section,/if\(!soilBlock\)return false/);
- assert.match(section,/upperBlock\.typeId!=="tfc:crop"\|\|upperBlock\.permutation\.getState\("tfc:part"\)!=="upper"/);
+ assert.match(section,/if\(!upperBlock\.isAir&&!\(upperBlock\.typeId==="tfc:crop"[\s\S]*?upperBlock\.setPermutation/);
 });
 
 
@@ -698,7 +698,7 @@ test("crop nutrient demand totals are precomputed once instead of reduced on eve
 test("agriculture neighborhood scans reuse fixed offset tables and TFC water-source range",()=>{
  assert.match(runtime,/const SOIL_WATER_SCAN_OFFSETS=TFC_FARMLAND_WATER_SCAN_OFFSETS/);
  assert.match(runtime,/const CROP_WATER_SCAN_OFFSETS=Object\.freeze\(/);
- assert.match(runtime,/const CROP_SUPPORT_SCAN_OFFSETS=Object\.freeze\(/);
+ assert.doesNotMatch(runtime,/CROP_SUPPORT_SCAN_OFFSETS|hasCropSupport/);
  const waterStart=runtime.indexOf("function hasTfcHydratingWaterSource(block){");
  const waterEnd=runtime.indexOf("function effectiveFarmlandHydration",waterStart);
  const waterSection=runtime.slice(waterStart,waterEnd);
@@ -706,7 +706,7 @@ test("agriculture neighborhood scans reuse fixed offset tables and TFC water-sou
  assert.match(waterSection,/for\(const offset of SOIL_WATER_SCAN_OFFSETS\)/);
  assert.match(waterSection,/isFreshWaterBlock\(nearby\)/);
  assert.match(runtime,/for\(const offset of CROP_WATER_SCAN_OFFSETS\)/);
- assert.match(runtime,/const isSupportOffset=offset\.y>=0&&\(offset\.y<=1\)/);
+ assert.doesNotMatch(runtime,/isSupportOffset|tfc:trellis/);
  assert.doesNotMatch(runtime,/for\(const dy of \[0,-1,1\]\)/);
  const supportStart=runtime.indexOf("function hasCropSupport(block){");
  const supportEnd=runtime.indexOf("\nasync function farmlandInteract",supportStart);
