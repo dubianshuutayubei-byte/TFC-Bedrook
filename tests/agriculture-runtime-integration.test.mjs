@@ -187,7 +187,7 @@ test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=
 });
 
 
-test("crop yield quality excludes post-maturity elapsed time while expiry retains it",()=>{
+test("crop yield quality weights actual growth while full elapsed time drives TFC nutrient potential",()=>{
  assert.match(runtime,/const totalGrowthDelta=calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(runtime,/const nutrientCycle=advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
  assert.match(runtime,/const activeGrowthTotalDelta=totalGrowthDelta/);
@@ -870,10 +870,10 @@ test("crop yield nutrient quality uses capped actual growth rather than uncapped
  assert.doesNotMatch(runtime,/calculateCropTotalGrowthDelta\(growthPoints\/100,/);
 });
 
-test("crop nutrient uptake time stops at maturity within a long elapsed update",()=>{
+test("crop nutrient uptake continues after maturity while growth and hydration stop",()=>{
  assert.match(runtime,/const activeGrowthHours=cropCanGrow\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
- assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+ assert.doesNotMatch(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours/);
  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
  assert.match(runtime,/soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
 });
@@ -941,7 +941,7 @@ test("crop tick persists soil nutrient depletion and crop uptake in one recovera
  const tick=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(tick,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
- assert.match(tick,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+ assert.doesNotMatch(tick,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours/);
  assert.match(tick,/soil=nutrientCycle\.soil/);
  assert.match(tick,/absorbed:nutrientCycle\.absorbed/);
  assert.match(tick,/soil,absorbed:nutrientCycle\.absorbed/);
