@@ -1086,3 +1086,17 @@ test("creative players can install climbing crop sticks without consuming invent
  assert.match(section,/if\(!creative&&!take\(player,"minecraft:stick",1\)\)return/);
  assert.match(section,/const refunded=creative\|\|give\(player,"minecraft:stick",1\)/);
 });
+
+test("pickable climbing tomato regrowth synchronizes both halves and rolls both ages back",()=>{
+ const resetStart=runtime.indexOf("function prepareCropHarvestReset(block,nextAge){");
+ const resetEnd=runtime.indexOf("async function cropInteractUnlocked",resetStart);
+ const reset=runtime.slice(resetStart,resetEnd);
+ const interactStart=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const interactEnd=runtime.indexOf("async function cropInteract(player,clicked)",interactStart);
+ const interact=runtime.slice(interactStart,interactEnd);
+ assert.ok(resetStart>=0&&resetEnd>resetStart&&interactStart>=0&&interactEnd>interactStart);
+ assert.match(reset,/profile\?\.pickable===true&&profile\.requiresStick===true/);
+ assert.match(reset,/climbingUpper\.setPermutation\(climbingUpper\.permutation\.withState\("tfc:age",previousUpperAge\)\)/);
+ assert.match(reset,/climbingUpper\.setPermutation\(climbingUpper\.permutation\.withState\("tfc:age",nextAge\)\)/);
+ assert.match(interact,/const regrowthAge=Math\.max\(profile\.bottomStages\?\?0,Math\.floor\(\(profile\.growthStages-1\)\*0\.45\)\)/);
+});
