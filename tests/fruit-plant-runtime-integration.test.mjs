@@ -29,6 +29,11 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes("function fruitPlantTick(block,params={})"));
   assert.ok(runtime.includes("function fruitPlantInteract(player,block,params={})"));
   assert.ok(runtime.includes("function fruitPlantClimate(block,plantId,calendarDay=world.getDay())"));
+  const climateStart=runtime.indexOf("function fruitPlantClimate(block,plantId,calendarDay=world.getDay())");
+  const climateEnd=runtime.indexOf("\\nfunction syncFruitTreeSaplingBlock",climateStart);
+  const climateSource=runtime.slice(climateStart,climateEnd);
+  assert.ok(climateSource.includes("const climateDay=Number.isFinite(Number(calendarDay))?Number(calendarDay):world.getDay()"), "historical fruit climate must use the simulated calendar day");
+  assert.ok(climateSource.includes("const currentDay=climateDay+(Math.floor(climateDay)===world.getDay()?world.getTimeOfDay()/24000:0)"), "only the live day should include the current time-of-day fraction");
   assert.ok(runtime.includes("evaluateFruitPlantClimate(plantId,{temperatureC,hydration})"));
   assert.ok(runtime.includes("adjustTfcAverageTemperatureForElevation(block.location.y,biomeClimate.meanAnnualTempC)"));
   assert.ok(runtime.includes("composterBiomeRainfallFallbackMm(biomeId)/10"));
