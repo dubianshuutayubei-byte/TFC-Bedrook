@@ -79,7 +79,7 @@ test("all 29 crop climate and nutrient profiles match the official 1.21 Field Gu
   assert.deepEqual(["nitrogen","phosphorus","potassium"].map(n=>profile.nutrientEffects[n]??0),effects,id+" nutrient effects");
   if(flag==="twoBlock") assert.equal(profile.twoBlock,true,id+" two-block height");
   if(flag==="requiresWater") assert.equal(profile.requiresWater,true,id+" water requirement");
-  if(flag==="requiresStick") assert.equal(profile.supportRequired,true,id+" support requirement");
+  if(flag==="requiresStick") assert.equal(profile.requiresStick,true,id+" stick requirement");
   if(flag==="spreading") assert.equal(profile.spreading,true,id+" spreading behavior");
   if(flag==="pickable") assert.equal(profile.pickable,true,id+" pickable behavior");
  }
