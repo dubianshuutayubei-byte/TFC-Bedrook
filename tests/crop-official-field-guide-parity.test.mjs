@@ -41,6 +41,25 @@ const expected={
  papyrus:[11,31,50,100,"misc",[60,0,40],[-.6,.4,-.4],"twoBlock"]
 };
 
+const growthStageReference={
+ wheat:8,maize:6,potato:7,barley:8,oat:8,rye:8,beet:6,cabbage:6,carrot:5,garlic:5,onion:7,squash:8,
+ lentils:6,soybean:7,peanuts:6,rice:8,cassava:6,green_beans:8,pumpkin:8,melon:8,tomato:8,red_bell_pepper:7,
+ yellow_bell_pepper:7,alfalfa:6,canola:6,radish:6,sugarcane:8,jute:6,papyrus:6
+};
+const doubleCropBottomStages={maize:3,green_beans:4,tomato:4,sugarcane:4,jute:3,papyrus:3};
+
+test("all crop stage counts match the official TFC 1.21 Crop definitions",()=>{
+ assert.deepEqual(Object.keys(crops).sort(),Object.keys(growthStageReference).sort());
+ for(const [id,stages] of Object.entries(growthStageReference)){
+  assert.equal(crops[id].growthStages,stages,id+" total growth stages");
+  if(doubleCropBottomStages[id]!==undefined){
+   assert.equal(crops[id].bottomStages,doubleCropBottomStages[id],id+" lower-block growth stages");
+  }else{
+   assert.equal(crops[id].bottomStages,undefined,id+" is not a double crop");
+  }
+ }
+});
+
 test("all 29 crop climate and nutrient profiles match the official 1.21 Field Guide",()=>{
  assert.deepEqual(Object.keys(crops).sort(),Object.keys(expected).sort());
  for(const [id,row] of Object.entries(expected)){
