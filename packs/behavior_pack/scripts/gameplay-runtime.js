@@ -1618,22 +1618,23 @@ function trySpreadFruit(block,profile){
  candidates[Math.floor(Math.random()*candidates.length)].setType(fruitBlock);
 }
 function removeTwoBlockCropUpperForHarvest(block,cropType){
- let upper,upperAge;
+ let upper,upperAge,upperHasStick=false;
  try{
   upper=block.above();
   if(!upper||upper.typeId!=="tfc:crop"||upper.permutation.getState("tfc:part")!=="upper"||upper.permutation.getState("tfc:crop_type")!==cropType)return null;
   upperAge=Number(upper.permutation.getState("tfc:age")??2);
+  upperHasStick=upper.permutation.getState("tfc:has_stick")===true;
   upper.setType("minecraft:air");
   if(!upper.isAir)throw new Error("upper crop half remained after removal");
  }catch(error){
-  if(upper)try{upper.setType("tfc:crop");upper.setPermutation(upper.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","upper").withState("tfc:age",upperAge??2));}catch(restoreError){console.warn("[TFC-Bedrook] crop upper-half removal rollback failed:",restoreError);}
+  if(upper)try{upper.setType("tfc:crop");upper.setPermutation(upper.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","upper").withState("tfc:age",upperAge??2).withState("tfc:has_stick",upperHasStick));}catch(restoreError){console.warn("[TFC-Bedrook] crop upper-half removal rollback failed:",restoreError);}
   console.warn("[TFC-Bedrook] crop upper-half removal failed:",error);
   return null;
  }
  return ()=>{
   try{
    upper.setType("tfc:crop");
-   upper.setPermutation(upper.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","upper").withState("tfc:age",upperAge));
+   upper.setPermutation(upper.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","upper").withState("tfc:age",upperAge).withState("tfc:has_stick",upperHasStick));
    return true;
   }catch(error){console.warn("[TFC-Bedrook] crop upper-half restoration failed:",error);return false;}
  };
