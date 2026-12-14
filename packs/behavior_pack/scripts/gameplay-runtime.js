@@ -2662,7 +2662,8 @@ function fruitPlantClimate(block,plantId,calendarDay=world.getDay()){
   const ground=block.below();
   const saved=ground?readWorldState(soilKey(ground),null):null;
   if(Number.isFinite(saved?.annualRainfallMm)){
-   const currentDay=world.getDay()+world.getTimeOfDay()/24000;
+   const climateDay=Number.isFinite(Number(calendarDay))?Number(calendarDay):world.getDay();
+   const currentDay=climateDay+(Math.floor(climateDay)===world.getDay()?world.getTimeOfDay()/24000:0);
    const fractionOfYear=(((currentDay%96)+96)%96)/96;
    const seasonalFactor=calculateTfcSeasonalRainfallFactor(
     Number.isFinite(saved.rainfallVariance)?saved.rainfallVariance:0,
