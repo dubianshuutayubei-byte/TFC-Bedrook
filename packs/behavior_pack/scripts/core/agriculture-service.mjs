@@ -90,13 +90,18 @@ export function evaluateCropGrowth(profile, environment, soilInput) {
   profile = asRecord(profile);
   environment = asRecord(environment);
   const soil = createSoilState(soilInput);
-  const temperature = finiteOr(environment.temperatureC, 15);
+  // Unknown climate data must never be silently converted to 15 C: that can
+  // make crops grow in unloaded/unsupported biomes. Pause growth until a real
+  // temperature sample is available, but do not kill a crop for missing data.
+  const temperatureKnown = Number.isFinite(environment.temperatureC);
+  const temperature = temperatureKnown ? environment.temperatureC : null;
   const minT = finiteOr(profile.minTemperatureC, -Infinity);
   const maxT = finiteOr(profile.maxTemperatureC, Infinity);
   const minH = finiteOr(profile.minHydration, 0);
   const maxH = finiteOr(profile.maxHydration, 100);
   const failures = [];
-  if (temperature < minT || temperature > maxT) failures.push("temperature");
+  if (!temperatureKnown) failures.push("temperature_unknown");
+  else if (temperature < minT || temperature > maxT) failures.push("temperature");
   if (soil.hydration < minH || soil.hydration > maxH) failures.push("hydration");
 
   const nutrientDemand = profile.nutrientDemand && typeof profile.nutrientDemand === "object" && !Array.isArray(profile.nutrientDemand)
@@ -113,15 +118,17 @@ export function evaluateCropGrowth(profile, environment, soilInput) {
   // The wider band prevents a brief marginal climate excursion from killing a crop immediately.
   const temperatureWiggle = Math.max(2, (maxT - minT) * 0.1);
   const hydrationWiggle = Math.max(5, (maxH - minH) * 0.1);
-  const healthy = temperature >= minT - temperatureWiggle && temperature <= maxT + temperatureWiggle &&
-    soil.hydration >= minH - hydrationWiggle && soil.hydration <= maxH + hydrationWiggle;
+  const healthy = !temperatureKnown || (
+    temperature >= minT - temperatureWiggle && temperature <= maxT + temperatureWiggle &&
+    soil.hydration >= minH - hydrationWiggle && soil.hydration <= maxH + hydrationWiggle
+  );
   const hydrationMidpoint = (minH + maxH) / 2;
   const hydrationFactor = suitable
     ? clamp(1 - Math.abs(soil.hydration - hydrationMidpoint) / Math.max(1, maxH - minH), 0.5, 1)
     : 0;
   // Nutrients improve growth rate but do not prevent growth when depleted.
   const growthMultiplier = suitable ? (0.35 + 0.65 * nutrientFactor) * hydrationFactor : 0;
-  return { suitable, growing: suitable, healthy, failures, growthMultiplier, nutrientFactor, soil };
+  return { suitable, growing: suitable, healthy, temperatureKnown, failures, growthMultiplier, nutrientFactor, soil };
 }
 
 export function advanceSoilHydration(soilInput, elapsedHours, options = {}) {
