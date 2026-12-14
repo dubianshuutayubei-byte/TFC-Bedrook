@@ -125,3 +125,7 @@ Source references:
 - `resources/constants.py`
 
 Node tests and Bedrock 26.60 in-game verification remain pending.
+
+## Crop nutrient interval requirement parity
+
+TFC keeps the full nutrient requirement for each elapsed growth interval even when the crop has already reached its lifetime absorption cap. Actual soil consumption is capped by the remaining lifetime demand, but `nutrientsRequired` remains the uncapped interval amount for both soil-return efficiency and yield satisfaction. Bedrook now tracks these separately: `required` is the full interval requirement, while `remainingNeed` caps actual consumption. Regression tests cover long catch-up intervals and crops whose lifetime uptake is already full.
