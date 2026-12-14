@@ -1696,17 +1696,18 @@ async function cropInteractUnlocked(player,clicked){
   if(block.permutation.getState("tfc:has_stick")===true){player.sendMessage("§eこの作物には既に支柱が設置されています。");return;}
   const upper=block.above();
   if(!upper||!upper.isAir){player.sendMessage("§c作物の上に空間が必要です。");return;}
-  if(!take(player,"minecraft:stick",1))return;
+  let creative=false;try{creative=player.getGameMode?.()==="creative";}catch{}
+  if(!creative&&!take(player,"minecraft:stick",1))return;
   let upperCreated=false,lowerUpdated=false;
   try{
    upper.setType("tfc:crop");upperCreated=true;
    upper.setPermutation(upper.permutation.withState("tfc:crop_type",cropType).withState("tfc:part","upper").withState("tfc:condition",block.permutation.getState("tfc:condition")??"healthy").withState("tfc:age",age).withState("tfc:has_stick",true));
    block.setPermutation(block.permutation.withState("tfc:has_stick",true));lowerUpdated=true;
-   if(upper.permutation.getState("tfc:part")!=="upper"||block.permutation.getState("tfc:has_stick")!==true)throw new Error("climbing crop support state did not persist");
+   if(upper.permutation.getState("tfc:part")!=="upper"||upper.permutation.getState("tfc:has_stick")!==true||block.permutation.getState("tfc:has_stick")!==true)throw new Error("climbing crop support state did not persist");
   }catch(error){
    if(lowerUpdated)try{block.setPermutation(block.permutation.withState("tfc:has_stick",false));}catch{}
    if(upperCreated)try{upper.setType("minecraft:air");}catch{}
-   const refunded=give(player,"minecraft:stick",1);
+   const refunded=creative||give(player,"minecraft:stick",1);
    player.sendMessage(refunded?"§c支柱の設置に失敗したため棒を返却しました。":"§c支柱の設置と棒の返却に失敗しました。管理者に報告してください。");
    console.warn("[TFC-Bedrook] climbing crop stick placement failed:",error);
    return;
