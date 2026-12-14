@@ -399,10 +399,10 @@ test("standard crop yield matches TFC's 6-to-10 loot range and nutrient multipli
 
 test("direct crop block-break drops also respect the live harvest season",()=>{
  const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
- const end=runtime.indexOf("\\n  const seeds=WILD_SEED_DROPS",start);
+ const end=runtime.indexOf("const seeds=WILD_SEED_DROPS",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(section,/const harvestSeason=getCropSeasonFromMonthIndex\\(getTfcCalendarDate\\(world\\.getDay\\(\\)\\)\\.monthIndex\\)/);
- assert.match(section,/const harvestSeasonEvaluation=evaluateCropSeason\\(profile,harvestSeason\\)/);
- assert.match(section,/if\\(canHarvestCrop\\(profile,harvestAge\\)&&harvestSeasonEvaluation\\.canHarvest\\)/);
+ assert.ok(section.includes("const harvestSeason=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex)"));
+ assert.ok(section.includes("const harvestSeasonEvaluation=evaluateCropSeason(profile,harvestSeason)"));
+ assert.ok(section.includes("if(canHarvestCrop(profile,harvestAge)&&harvestSeasonEvaluation.canHarvest)"));
 });
