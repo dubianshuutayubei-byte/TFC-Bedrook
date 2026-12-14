@@ -2595,7 +2595,9 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
      // Spreading plants drop seeds; their separate fruit blocks provide the food.
      spawnBreakDrop(player,profile.seed,1,event.block.location);
     }else{
-     if(canHarvestCrop(profile,harvestAge)){
+     const harvestSeason=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);
+     const harvestSeasonEvaluation=evaluateCropSeason(profile,harvestSeason);
+     if(canHarvestCrop(profile,harvestAge)&&harvestSeasonEvaluation.canHarvest){
       const quality=cropQuality;
       const pickable=profile.pickable===true;
       const amount=pickable?calculatePickableCropYield(Number.isFinite(quality)?quality:1):calculateStandardCropYield(Number.isFinite(quality)?quality:1);
@@ -2832,7 +2834,7 @@ function fruitPlantInteract(player,block,params={}){
  const raw=readWorldState(key,null);
  let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
  if(!state){player.sendMessage("§c果樹データを初期化できません。");return;}
- const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable});
+ const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitableForDay:day=>fruitPlantClimate(block,plantId,day).suitable});
  if(!advanced.ok){player.sendMessage("§e果樹データを確認できません。");return;}
  state=advanced.state;
  if(raw===null||advanced.changed){
