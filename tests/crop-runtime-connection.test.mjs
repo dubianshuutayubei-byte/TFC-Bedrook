@@ -413,3 +413,14 @@ test("crop maturity and two-block thresholds are derived from official per-crop 
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<profile\.bottomStages&&nextAge>=profile\.bottomStages/);
  assert.match(runtime,/journal\.age>\(CROP_PROFILES\[journal\.cropType\]\?\.growthStages\?\?4\)-1/);
 });
+
+
+test("offline crop catch-up samples historical temperature, rainfall hydration, and seasons by day",()=>{
+ assert.match(runtime,/function currentTemperatureC\(y=63,biomeId="minecraft:plains",z=0,calendarDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000\)/);
+ assert.match(runtime,/function temperatureAt\(dimension,location,calendarDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000\)/);
+ assert.match(runtime,/while\(cursorDay<endDay&&nextAge<maxAge&&climateSteps<96\)/);
+ assert.match(runtime,/effectiveCropHydration\(block,soilBlock,soil,midpoint\)/);
+ assert.match(runtime,/temperatureAt\(block\.dimension,block\.location,midpoint\)/);
+ assert.match(runtime,/getTfcCalendarDate\(Math\.floor\(midpoint\)\)\.monthIndex/);
+ assert.match(runtime,/if\(lifecycle\.expired\)\{nextAge=age;progress=initialProgress;\}/);
+});
