@@ -601,6 +601,10 @@ export function validateCropProfiles(profiles = CROP_PROFILES) {
       continue;
     }
     if (!["cereal", "legume", "vegetable", "spreading_vegetable", "pickable_vegetable", "cover", "misc"].includes(profile.category)) fail("invalid_category");
+    if (!Number.isInteger(profile.growthStages) || profile.growthStages < 2 || profile.growthStages > 8) fail("invalid_growthStages");
+    if (profile.twoBlock === true) {
+      if (!Number.isInteger(profile.bottomStages) || profile.bottomStages < 1 || profile.bottomStages >= profile.growthStages) fail("invalid_bottomStages");
+    } else if (profile.bottomStages !== undefined) fail("unexpected_bottomStages");
     if (!Number.isFinite(profile.minTemperatureC) || !Number.isFinite(profile.maxTemperatureC)
       || profile.minTemperatureC > profile.maxTemperatureC) fail("invalid_temperature_range");
     if (!Number.isFinite(profile.minHydration) || !Number.isFinite(profile.maxHydration)
