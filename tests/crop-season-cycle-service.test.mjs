@@ -61,3 +61,25 @@ test("TFC calendar month indices map to the twelve crop season segments", () => 
   assert.equal(getCropSeasonFromMonthIndex(12), null);
   assert.equal(getCropSeasonFromMonthIndex(1.5), null);
 });
+
+
+test("malformed explicit crop season lists fail closed instead of becoming unrestricted",()=>{
+ for(const profile of [
+  {plantingSeasons:["not_a_season"]},
+  {growingSeasons:["spring"]},
+  {harvestSeasons:"late_summer"},
+  {plantingSeasons:[null]},
+ ]){
+  assert.equal(canPlantInSeason(profile,"early_spring"),false);
+  assert.deepEqual(evaluateCropSeason(profile,"early_spring"),{
+   valid:false,canPlant:false,canGrow:false,canHarvest:false,reason:"invalid_season_profile"
+  });
+ }
+});
+
+test("omitted, null and empty season lists remain compatible with year-round legacy crops",()=>{
+ for(const profile of [{},{plantingSeasons:null,growingSeasons:null,harvestSeasons:null},{plantingSeasons:[],growingSeasons:[],harvestSeasons:[]}]){
+  assert.equal(canPlantInSeason(profile,"mid_winter"),true);
+  assert.equal(evaluateCropSeason(profile,"mid_winter").valid,true);
+ }
+});
