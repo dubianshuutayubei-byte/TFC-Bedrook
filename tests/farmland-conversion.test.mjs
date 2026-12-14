@@ -5,6 +5,7 @@ import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+const { FERTILIZER_PROFILES } = await import("../packs/behavior_pack/scripts/core/fertilizer-profiles.mjs");
 test("hoe interaction converts vanilla soil to TFC farmland",()=>{
  assert.ok(runtime.includes("world.afterEvents.playerInteractWithBlock.subscribe"));
  assert.ok(runtime.includes('held?.typeId?.endsWith("_hoe")'));
@@ -19,7 +20,7 @@ test("farmland conversion preserves soil type and biome-derived fertility",()=>{
  assert.ok(runtime.includes("inferBiomeRainfallMultiplierFromBiomeId(biomeId)"));
 });
 test("fertilizers apply their defined nutrient profile",()=>{
- assert.ok(runtime.includes('"tfc:compost":{name:"堆肥",nutrients:{nitrogen:20,potassium:20}}'));
+ assert.deepEqual(FERTILIZER_PROFILES["tfc:compost"],{name:"堆肥",nutrients:{nitrogen:20,phosphorus:0,potassium:20}});
  assert.ok(runtime.includes("const fertilizer=FERTILIZER_PROFILES[held?.typeId]"));
  assert.ok(runtime.includes("applyFertilizer(soil,fertilizer.nutrients)"));
  assert.ok(runtime.includes("take(player,held.typeId,1)"));

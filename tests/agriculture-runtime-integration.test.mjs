@@ -4,13 +4,16 @@ import { readFileSync } from "node:fs";
 
 const runtime = readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
 const profiles = readFileSync(new URL("../packs/behavior_pack/scripts/core/crop-profiles.mjs", import.meta.url), "utf8");
+const fertilizerProfilesSource = readFileSync(new URL("../packs/behavior_pack/scripts/core/fertilizer-profiles.mjs", import.meta.url), "utf8");
+const { FERTILIZER_PROFILES } = await import("../packs/behavior_pack/scripts/core/fertilizer-profiles.mjs");
 
 test("fertilizer items are consumed only after a fertilizer profile is matched", () => {
-  assert.match(runtime, /const FERTILIZER_PROFILES=Object\.freeze\(/);
-  assert.match(runtime, /"minecraft:bone_meal":\{name:"骨粉",nutrients:\{phosphorus:10\}\}/);
-  assert.match(runtime, /"tfc:powder\/saltpeter":\{name:"硝石粉末",nutrients:\{nitrogen:10,potassium:40\}\}/);
-  assert.match(runtime, /"tfc:compost":\{name:"堆肥",nutrients:\{nitrogen:20,potassium:20\}\}/);
-  assert.match(runtime, /"tfc:wood_ash":\{name:"木灰",nutrients:\{phosphorus:10,potassium:20\}\}/);
+  assert.match(runtime, /import \{ FERTILIZER_PROFILES \} from "\.\/core\/fertilizer-profiles\.mjs"/);
+  assert.match(fertilizerProfilesSource, /"minecraft:bone_meal": Object\.freeze/);
+  assert.deepEqual(FERTILIZER_PROFILES["minecraft:bone_meal"].nutrients, { nitrogen: 0, phosphorus: 10, potassium: 0 });
+  assert.deepEqual(FERTILIZER_PROFILES["tfc:powder/saltpeter"].nutrients, { nitrogen: 10, phosphorus: 0, potassium: 40 });
+  assert.deepEqual(FERTILIZER_PROFILES["tfc:compost"].nutrients, { nitrogen: 20, phosphorus: 0, potassium: 20 });
+  assert.deepEqual(FERTILIZER_PROFILES["tfc:wood_ash"].nutrients, { nitrogen: 0, phosphorus: 10, potassium: 20 });
   assert.match(runtime,/const nextSoil=applyFertilizer\(soil,fertilizer\.nutrients\);if\(!writeWorldState\(soilKey\(block\),nextSoil\)\)/);
 });
 
@@ -350,33 +353,19 @@ test("breaking a pickable crop returns its seed as well as any stage-appropriate
 });
 
 
-test("every runtime fertilizer has a matching registered item and valid NPK values",()=>{
- const marker="const FERTILIZER_PROFILES=Object.freeze(";
- const start=runtime.indexOf(marker);
- const objectStart=runtime.indexOf("{",start);
- const objectEnd=runtime.indexOf("});",objectStart);
- assert.ok(start>=0&&objectStart>start&&objectEnd>objectStart,"fertilizer profiles must be declared");
- const fertilizers={};
- const profilePattern=/"(minecraft|tfc):([^"]+)":\{name:"([^"]+)",nutrients:\{([^}]+)\}\}/g;
- for(const match of runtime.slice(objectStart,objectEnd+1).matchAll(profilePattern)){
-  const itemId=match[1]+":"+match[2],nutrients={};
-  for(const nutrientMatch of match[4].matchAll(/([a-z]+):(-?\d+(?:\.\d+)?)/g))nutrients[nutrientMatch[1]]=Number(nutrientMatch[2]);
-  fertilizers[itemId]={name:match[3],nutrients};
- }
- assert.ok(Object.keys(fertilizers).length>0,"fertilizer table must contain profiles");
- for(const [itemId,profile] of Object.entries(fertilizers)){
+test("every canonical fertilizer has a matching registered item and valid NPK values",()=>{
+ assert.equal(Object.keys(FERTILIZER_PROFILES).length,7);
+ for(const [itemId,profile] of Object.entries(FERTILIZER_PROFILES)){
   if(itemId.startsWith("tfc:")){
    const file=itemId.slice("tfc:".length).replaceAll("/","_")+".json";
    const item=JSON.parse(readFileSync(new URL("../packs/behavior_pack/items/"+file,import.meta.url),"utf8"))["minecraft:item"];
    assert.equal(item.description.identifier,itemId,itemId+" must resolve to its exact item definition");
-  }else{
-   assert.ok(itemId.startsWith("minecraft:"),itemId+" must use a supported item namespace");
-  }
+  }else assert.ok(itemId.startsWith("minecraft:"),itemId+" must use a supported item namespace");
   assert.ok(profile.name.length>0,itemId+" must have a display name");
-  assert.ok(Object.keys(profile.nutrients).length>0,itemId+" must supply at least one nutrient");
+  assert.deepEqual(Object.keys(profile.nutrients).sort(),["nitrogen","phosphorus","potassium"]);
   for(const [nutrient,value] of Object.entries(profile.nutrients)){
    assert.ok(["nitrogen","phosphorus","potassium"].includes(nutrient),itemId+" has an unsupported nutrient");
-   assert.ok(Number.isFinite(value)&&value>0,itemId+" nutrient values must be positive and finite");
+   assert.ok(Number.isFinite(value)&&value>=0,itemId+" nutrient values must be finite and non-negative");
   }
  }
 });
@@ -384,7 +373,7 @@ test("every runtime fertilizer has a matching registered item and valid NPK valu
 test("compost output, fertilizer use and soil NPK updates form one connected path",()=>{
  assert.ok(runtime.includes("extractComposterOutput(state)"));
  assert.ok(runtime.includes('output.itemId==="tfc:compost"'));
- assert.ok(runtime.includes('"tfc:compost":{name:"堆肥",nutrients:{nitrogen:20,potassium:20}}'));
+ assert.deepEqual(FERTILIZER_PROFILES["tfc:compost"],{name:"堆肥",nutrients:{nitrogen:20,phosphorus:0,potassium:20}});
  assert.ok(runtime.includes("const nextSoil=applyFertilizer(soil,fertilizer.nutrients)"));
  assert.ok(runtime.includes("writeWorldState(soilKey(block),nextSoil)"));
  assert.ok(runtime.includes("const fertilizer=FERTILIZER_PROFILES[held?.typeId]"));
