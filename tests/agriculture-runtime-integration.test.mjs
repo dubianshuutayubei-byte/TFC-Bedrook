@@ -163,7 +163,7 @@ test("crop tick loads persisted progress before estimating time to maturity",()=
  const end=runtime.indexOf("function fireTick(block)",start);
  const section=runtime.slice(start,end);
  const progressRead=section.indexOf('let progress=readCropNumber(block,"crop_progress",0,0,99.999999)');
- const remainingRead=section.indexOf("const growthAllocation=calculateCropGrowthAllocation(age,progress,growthPoints,3,100)");
+ const remainingRead=section.indexOf("const growthAllocation=calculateCropGrowthAllocation(age,initialProgress,totalGrowthPoints,maxAge,100)");
  assert.ok(progressRead>=0,"crop progress must be loaded");
  assert.ok(remainingRead>progressRead,"time-to-maturity must only use initialized progress");
  assert.equal((section.match(/let progress=readCropNumber\(block,"crop_progress"/g)||[]).length,1);
@@ -188,9 +188,9 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
 });
 
 
-test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=>{
- assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier"));
- assert.ok(runtime.includes("calculateCropGrowthAllocation(age,progress,growthPoints,3,100)"));
+test("crop growth maps official per-crop stages onto the TFC growth unit",()=>{
+ assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*growthHours"));
+ assert.ok(runtime.includes("calculateCropGrowthAllocation(age,initialProgress,totalGrowthPoints,maxAge,100)"));
  assert.ok(runtime.includes("calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
  assert.ok(runtime.includes("totalGrowthDelta,growthDelta"));
  assert.ok(!runtime.includes("expiryGrowthPotential"));
@@ -894,9 +894,9 @@ test("crop growth progress and hydration consumption stop at maturity during lon
  const end=runtime.indexOf("function fireTick(block)",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(section,/const activeGrowthHours=cropCanGrow\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
- assert.match(section,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
- assert.match(section,/soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
+ assert.match(section,/while\(cursorDay<endDay&&nextAge<maxAge&&climateSteps<96\)/);
+ assert.match(section,/advanceCropGrowthProgress\(progress,segmentEvaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*growthHours\)/);
+ assert.match(section,/soil\.hydration=Math\.max\(0,soil\.hydration-2\*weightedGrowthHours\)/);
  assert.doesNotMatch(section,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*elapsedHours\)/);
  assert.doesNotMatch(section,/soil\.hydration-2\*evaluation\.growthMultiplier\*elapsedHours/);
 });
@@ -1062,7 +1062,7 @@ test("effective farmland hydration uses regional annual rainfall and TFC seasona
 
 test("crop growth, spreading, and status use TFC effective farmland hydration",()=>{
  assert.match(runtime,/function effectiveFarmlandHydration\(block,soil\)/);
- assert.match(runtime,/function effectiveCropHydration\(cropBlock,soilBlock,soil\)/);
+ assert.match(runtime,/function effectiveCropHydration\(cropBlock,soilBlock,soil,calendarDay=world\.getDay\(\)\)/);
  assert.match(runtime,/if\(cropBlock\?\.typeId==="tfc:crop"&&isFreshWaterloggedCrop\(cropBlock\)\)return 100/);
  assert.match(runtime,/const substrateBlockId=block\.below\(\)\?\.typeId/);
   assert.match(runtime,/return calculateFarmlandHydration\(rainHydration,hasWater,getSoilHydrationMultiplier\(substrateBlockId\)\)/);
