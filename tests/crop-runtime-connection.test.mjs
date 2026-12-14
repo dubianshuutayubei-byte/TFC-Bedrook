@@ -13,7 +13,7 @@ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runti
 test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
   assert.match(runtime,/const cropHydration=effectiveCropHydration\(block,soilBlock,soil\)/);
   assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},\{\.\.\.soil,hydration:cropHydration\}\)/);
-  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
+  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
   assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
   assert.match(runtime,/block\.getLightLevel\(\)/);
   assert.match(runtime,/cropCanGrow=growing&&canCropGrowAtLightLevel\(cropLightLevel\)/);
@@ -337,14 +337,14 @@ test("TFC crop seasonal rules are connected to planting, growth, and harvest run
  assert.match(runtime,/現在の季節は収穫期間外です/);
 });
 
-test("seasonal dormancy pauses crop growth, nutrient uptake, and expiry potential without killing healthy crops",()=>{
+test("seasonal dormancy pauses actual growth but retains TFC nutrient uptake and expiry potential",()=>{
  const start=runtime.indexOf("function cropTick(block){");
  const end=runtime.indexOf("function fireTick(block)",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(section,/const seasonalGrowthHours=seasonEvaluation\.canGrow\?elapsedHours:0/);
- assert.match(section,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
- assert.match(section,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ 
+ assert.match(section,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+ assert.match(section,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(section,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
 });
 
