@@ -1978,6 +1978,7 @@ function cropTick(block){
  let nextAge=age,expired=false;
  const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0;
  const intervalTicks=CROP_CLIMATE_SAMPLE_INTERVAL_HOURS*1000;
+ const growthPointsPerHour=CROP_GROWTH_POINTS_PER_HOUR*(profile.growthStages-1);
  for(let intervalStartTick=lastUpdate;intervalStartTick<nowGameTick;){
   const intervalEndTick=Math.min(nowGameTick,intervalStartTick+intervalTicks);
   const intervalHours=calculateElapsedSoilHours(intervalStartTick,intervalEndTick);
@@ -1999,10 +2000,10 @@ function cropTick(block){
   const healthy=startEvaluation.healthy&&endEvaluation.healthy;
   const growthMultiplier=growing?Math.max(0,(startEvaluation.growthMultiplier+endEvaluation.growthMultiplier)/2):0;
   const cropCanGrow=growing&&canCropGrowAtLightLevel(cropLightLevel)&&growthMultiplier>0;
-  const growthPoints=cropCanGrow?CROP_GROWTH_POINTS_PER_HOUR*intervalHours*growthMultiplier:0;
-  const growthAllocation=calculateCropGrowthAllocation(nextAge,progress,growthPoints,maxAge,100);
+  const growthPoints=cropCanGrow?growthPointsPerHour*intervalHours*growthMultiplier:0;
+  const growthAllocation=calculateCropGrowthAllocation(nextAge,progress,growthPoints,maxAge,100,profile.growthStages-1);
   const growthDelta=growthAllocation.growthDelta;
-  const activeGrowthHours=cropCanGrow?growthAllocation.appliedGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*growthMultiplier):0;
+  const activeGrowthHours=cropCanGrow?growthAllocation.appliedGrowthPoints/(growthPointsPerHour*growthMultiplier):0;
   const matureElapsedHours=growing?Math.max(0,intervalHours-activeGrowthHours):0;
   const nutrientCycle=advanceCropNutrientCycle(soil,profile,intervalHours,growthDelta,absorbed);
   const totalGrowthDelta=calculateCropTotalGrowthDelta(intervalHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
@@ -2015,7 +2016,7 @@ function cropTick(block){
    const nutrientSatisfaction=calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,totalGrowthDelta);
    const accumulated=accumulateCropYieldQuality(quality,weight,nutrientSatisfaction,growthDelta);
    quality=accumulated.quality;weight=accumulated.weight;
-   const growth=advanceCropGrowthProgress(progress,growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours);
+   const growth=advanceCropGrowthProgress(progress,growthMultiplier,growthPointsPerHour*activeGrowthHours);
    progress=growth.progress;
    soil.hydration=Math.max(0,soil.hydration-2*growthMultiplier*activeGrowthHours);
    if(growth.stagesAdvanced>0)nextAge=Math.min(maxAge,nextAge+growth.stagesAdvanced);
