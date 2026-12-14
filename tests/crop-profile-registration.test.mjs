@@ -34,8 +34,12 @@ test("crop seed identifiers are unique", () => {
 
 test("special crop requirements are explicitly declared", () => {
   assert.equal(CROP_PROFILES.rice.requiresWater, true);
-  assert.equal(CROP_PROFILES.green_beans.supportRequired, true);
-  assert.equal(CROP_PROFILES.tomato.supportRequired, true);
+  assert.equal(CROP_PROFILES.green_beans.requiresStick, true);
+  assert.equal(CROP_PROFILES.tomato.requiresStick, true);
+  assert.equal(CROP_PROFILES.tomato.pickable, true);
+  assert.equal(CROP_PROFILES.tomato.bottomStages, 4);
+  assert.equal(CROP_PROFILES.red_bell_pepper.firstHarvestAge, 5);
+  assert.equal(CROP_PROFILES.yellow_bell_pepper.firstHarvestAge, 5);
   assert.equal(CROP_PROFILES.maize.twoBlock, true);
   assert.equal(CROP_PROFILES.sugarcane.twoBlock, true);
   assert.equal(CROP_PROFILES.jute.twoBlock, true);
@@ -58,7 +62,7 @@ test("all 29 crop profiles pass strict nutrient and lifecycle validation", () =>
         name + " should improve all soil nutrient reserves");
     }
     if (profile.spreading) assert.ok(profile.fruitBlock, name + " spreading fruit block");
-    if (profile.pickable) assert.equal(profile.twoBlock, undefined, name + " pickable crop is single-block");
+    if (profile.pickable && profile.twoBlock) assert.equal(profile.requiresStick, true, name + " pickable climbing crop requires a stick");
   }
 });
 
@@ -96,7 +100,7 @@ test("crop catalogue validation rejects invalid ids and duplicate seed or fruit 
     pumpkin: { ...CROP_PROFILES.pumpkin, category: "vegetable" }
   }).includes("pumpkin:spreading_category_mismatch"));
   assert.ok(validateCropProfiles({
-    red_bell_pepper: { ...CROP_PROFILES.red_bell_pepper, category: "vegetable" }
+    red_bell_pepper: { ...CROP_PROFILES.red_bell_pepper, category: "cereal" }
   }).includes("red_bell_pepper:pickable_category_mismatch"));
 });
 
@@ -114,6 +118,7 @@ test("crop profile validator rejects invalid crop growth stage metadata",()=>{
  assert.ok(validateCropProfiles({wheat:{...CROP_PROFILES.wheat,growthStages:1}}).includes("wheat:invalid_growthStages"));
  assert.ok(validateCropProfiles({maize:{...CROP_PROFILES.maize,bottomStages:6}}).includes("maize:invalid_bottomStages"));
  assert.ok(validateCropProfiles({wheat:{...CROP_PROFILES.wheat,bottomStages:2}}).includes("wheat:unexpected_bottomStages"));
+ assert.ok(validateCropProfiles({red_bell_pepper:{...CROP_PROFILES.red_bell_pepper,firstHarvestAge:7}}).includes("red_bell_pepper:invalid_firstHarvestAge"));
 });
 
 test("crop profile validator accepts optional season windows and rejects malformed or duplicate seasons", () => {
@@ -139,10 +144,10 @@ test("crop profile validator accepts optional season windows and rejects malform
 });
 
 test("crop profile validator rejects incompatible structural crop flags",()=>{
- const supportedSingle={...CROP_PROFILES.wheat,supportRequired:true};
- assert.ok(validateCropProfiles({supported_single:supportedSingle}).includes("supported_single:support_requires_twoBlock"));
+ const supportedSingle={...CROP_PROFILES.wheat,requiresStick:true};
+ assert.ok(validateCropProfiles({supported_single:supportedSingle}).includes("supported_single:stick_requires_twoBlock"));
  const pickableTall={...CROP_PROFILES.red_bell_pepper,twoBlock:true};
- assert.ok(validateCropProfiles({pickable_tall:pickableTall}).includes("pickable_tall:pickable_cannot_be_twoBlock"));
+ assert.ok(validateCropProfiles({pickable_tall:pickableTall}).includes("pickable_tall:pickable_twoBlock_requiresStick"));
  const dualHarvest={...CROP_PROFILES.pumpkin,pickable:true,category:"pickable_vegetable"};
  assert.ok(validateCropProfiles({dual_harvest:dualHarvest}).includes("dual_harvest:spreading_cannot_be_pickable"));
 });

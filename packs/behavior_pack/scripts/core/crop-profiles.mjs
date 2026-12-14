@@ -349,7 +349,7 @@ export const CROP_PROFILES = Object.freeze({
     "seed": "tfc:green_beans_seed",
     "harvest": "tfc:green_beans",
     "twoBlock": true,
-    "supportRequired": true
+    "requiresStick": true
   },
   "pumpkin": {
     "category": "spreading_vegetable",
@@ -416,11 +416,13 @@ export const CROP_PROFILES = Object.freeze({
     "seed": "tfc:tomato_seed",
     "harvest": "tfc:tomato",
     "twoBlock": true,
-    "supportRequired": true
+    "requiresStick": true,
+    "pickable": true
   },
   "red_bell_pepper": {
     "category": "pickable_vegetable",
     "growthStages": 7,
+    "firstHarvestAge": 5,
     "minTemperatureC": 11,
     "maxTemperatureC": 31,
     "minHydration": 30,
@@ -442,6 +444,7 @@ export const CROP_PROFILES = Object.freeze({
   "yellow_bell_pepper": {
     "category": "pickable_vegetable",
     "growthStages": 7,
+    "firstHarvestAge": 5,
     "minTemperatureC": 11,
     "maxTemperatureC": 31,
     "minHydration": 30,
@@ -638,9 +641,11 @@ export function validateCropProfiles(profiles = CROP_PROFILES) {
       if (previous) fail("duplicate_seed_" + previous);
       else seenSeeds.set(profile.seed, id);
     }
-    for (const field of ["twoBlock", "supportRequired", "requiresWater", "spreading", "pickable"]) {
+    for (const field of ["twoBlock", "requiresStick", "requiresWater", "spreading", "pickable"]) {
       if (profile[field] !== undefined && typeof profile[field] !== "boolean") fail("invalid_" + field);
     }
+    if (profile.requiresStick === true && profile.twoBlock !== true) fail("stick_requires_twoBlock");
+    if (profile.firstHarvestAge !== undefined && (!Number.isInteger(profile.firstHarvestAge) || profile.firstHarvestAge < 0 || profile.firstHarvestAge >= profile.growthStages || profile.pickable !== true)) fail("invalid_firstHarvestAge");
     if (profile.spreading === true && (typeof profile.fruitBlock !== "string" || !/^tfc:[a-z0-9_]+$/.test(profile.fruitBlock))) fail("invalid_fruitBlock");
     if (profile.spreading === true && typeof profile.fruitBlock === "string" && /^tfc:[a-z0-9_]+$/.test(profile.fruitBlock)) {
       const previous = seenFruitBlocks.get(profile.fruitBlock);
@@ -649,9 +654,8 @@ export function validateCropProfiles(profiles = CROP_PROFILES) {
     }
     if (profile.spreading !== true && profile.fruitBlock !== undefined) fail("unexpected_fruitBlock");
     if (profile.spreading === true && profile.category !== "spreading_vegetable") fail("spreading_category_mismatch");
-    if (profile.pickable === true && profile.category !== "pickable_vegetable") fail("pickable_category_mismatch");
-    if (profile.supportRequired === true && profile.twoBlock !== true) fail("support_requires_twoBlock");
-    if (profile.pickable === true && profile.twoBlock === true) fail("pickable_cannot_be_twoBlock");
+    if (profile.pickable === true && !["pickable_vegetable", "vegetable"].includes(profile.category)) fail("pickable_category_mismatch");
+    if (profile.pickable === true && profile.twoBlock === true && profile.requiresStick !== true) fail("pickable_twoBlock_requiresStick");
     if (profile.spreading === true && profile.pickable === true) fail("spreading_cannot_be_pickable");
   }
   return errors;

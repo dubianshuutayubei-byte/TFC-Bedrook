@@ -236,7 +236,7 @@ test("crop journal recovery can finish an upper-half write after a partial block
  const end=runtime.indexOf("\nfunction cropTick(block)",start);
  const section=runtime.slice(start,end);
  assert.match(section,/if\(upperBlock\.isAir\)upperBlock\.setType\("tfc:crop"\)/);
- assert.match(section,/if\(upperBlock\.typeId!=="tfc:crop"\|\|upperBlock\.permutation\.getState\("tfc:part"\)!=="upper"[\s\S]*?upperBlock\.setPermutation/);
+ assert.match(section,/if\(!upperBlock\.isAir&&!\(upperBlock\.typeId==="tfc:crop"[\s\S]*?upperBlock\.setPermutation/);
 });
 
 
@@ -247,8 +247,8 @@ test("crop journal replay validates persisted values before writing world state"
  assert.match(section,/journal\.version!==1/);
  assert.match(section,/journal\.soil\[key\]>=0&&journal\.soil\[key\]<=100/);
  assert.match(section,/journal\.absorbed\[key\]>=0/);
- assert.match(section,/!CROP_PROFILES\[journal\.cropType\]/);
- assert.match(section,/journal\.age>\(CROP_PROFILES\[journal\.cropType\]\?\.growthStages\?\?4\)-1/);
+ assert.match(section,/profile=CROP_PROFILES\[cropType\];[\s\S]*?if\(!profile\)return false/);
+ assert.match(section,/journal\.age>profile\.growthStages-1/);
 });
 
 
@@ -424,9 +424,8 @@ test("crop tick caches the soil block for soil, water and support checks",()=>{
  const tick=runtime.slice(start,end);
  assert.ok(start>=0&&end>start,"crop tick function must exist");
  assert.equal(tick.split("block.below()").length-1,1,"crop tick should resolve the soil block once");
- assert.ok(tick.includes("evaluateCropNearbyRequirements(soilBlock,profile.requiresWater,profile.supportRequired)"));
+ assert.ok(tick.includes("evaluateCropNearbyRequirements(soilBlock,profile.requiresWater)"));
  assert.ok(tick.includes("nearby.hasWater"));
- assert.ok(tick.includes("nearby.hasSupport"));
 });
 
 test("crop block ticking remains randomized and avoids per-tick crop simulation",()=>{
@@ -677,14 +676,14 @@ test("paired crop cleanup requires the expected upper or lower part, not only a 
 
 test("crop journal validates soil and paired upper block before writing persistent state",()=>{
  const start=runtime.indexOf("function applyCropTickJournal(block,journal){");
- const end=runtime.indexOf("\\nfunction cropTick(block)",start);
+ const end=runtime.indexOf("\nfunction cropTick(block)",start);
  const section=runtime.slice(start,end);
  const preflight=section.indexOf("let soilBlock,upperBlock=null");
  const writes=section.indexOf("const writes=[");
  const firstWrite=section.indexOf("for(const [stateKey,value] of writes)");
  assert.ok(preflight>=0&&writes>preflight&&firstWrite>writes);
  assert.match(section,/if\(!soilBlock\)return false/);
- assert.match(section,/upperBlock\.typeId!=="tfc:crop"\|\|upperBlock\.permutation\.getState\("tfc:part"\)!=="upper"/);
+ assert.match(section,/if\(!upperBlock\.isAir&&!\(upperBlock\.typeId==="tfc:crop"[\s\S]*?upperBlock\.setPermutation/);
 });
 
 
@@ -696,10 +695,9 @@ test("crop nutrient demand totals are precomputed once instead of reduced on eve
 });
 
 
-test("agriculture neighborhood scans reuse fixed offset tables and TFC water-source range",()=>{
+test("agriculture neighborhood scans use water offsets without adjacent trellis scans",()=>{
  assert.match(runtime,/const SOIL_WATER_SCAN_OFFSETS=TFC_FARMLAND_WATER_SCAN_OFFSETS/);
  assert.match(runtime,/const CROP_WATER_SCAN_OFFSETS=Object\.freeze\(/);
- assert.match(runtime,/const CROP_SUPPORT_SCAN_OFFSETS=Object\.freeze\(/);
  const waterStart=runtime.indexOf("function hasTfcHydratingWaterSource(block){");
  const waterEnd=runtime.indexOf("function effectiveFarmlandHydration",waterStart);
  const waterSection=runtime.slice(waterStart,waterEnd);
@@ -707,14 +705,9 @@ test("agriculture neighborhood scans reuse fixed offset tables and TFC water-sou
  assert.match(waterSection,/for\(const offset of SOIL_WATER_SCAN_OFFSETS\)/);
  assert.match(waterSection,/isFreshWaterBlock\(nearby\)/);
  assert.match(runtime,/for\(const offset of CROP_WATER_SCAN_OFFSETS\)/);
- assert.match(runtime,/const isSupportOffset=offset\.y>=0&&\(offset\.y<=1\)/);
+ assert.doesNotMatch(runtime,/CROP_SUPPORT_SCAN_OFFSETS|hasCropSupport|isSupportOffset|tfc:trellis/);
  assert.doesNotMatch(runtime,/for\(const dy of \[0,-1,1\]\)/);
- const supportStart=runtime.indexOf("function hasCropSupport(block){");
- const supportEnd=runtime.indexOf("\\nasync function farmlandInteract",supportStart);
- const supportSection=runtime.slice(supportStart,supportEnd);
- assert.doesNotMatch(supportSection,/for\(const \[dx,dz\] of/);
 });
-
 test("crop tick carries the soil weather clock through its nutrient journal",()=>{
  const start=runtime.indexOf("function cropTick(block){");
  const end=runtime.indexOf("function fireTick",start);
@@ -728,14 +721,14 @@ test("crop tick carries the soil weather clock through its nutrient journal",()=
 
 test("crop journal skips unchanged dynamic properties without changing deletion semantics",()=>{
  const helperStart=runtime.indexOf("function writeWorldStateIfChanged(key,value){");
- const helperEnd=runtime.indexOf("\\n",helperStart);
+ const helperEnd=runtime.indexOf("\n",helperStart);
  const helper=runtime.slice(helperStart,helperEnd);
  assert.ok(helperStart>=0&&helperEnd>helperStart);
  assert.ok(helper.includes("world.getDynamicProperty(key)===serialized"));
  assert.ok(helper.includes("world.setDynamicProperty(key,serialized)"));
  assert.ok(helper.includes("value===null?undefined:JSON.stringify(value)"));
  const journalStart=runtime.indexOf("function applyCropTickJournal(block,journal){");
- const journalEnd=runtime.indexOf("\\nfunction cropTick(block)",journalStart);
+ const journalEnd=runtime.indexOf("\nfunction cropTick(block)",journalStart);
  const journal=runtime.slice(journalStart,journalEnd);
  assert.ok(journal.includes("writeWorldStateIfChanged(stateKey,value)"));
  assert.ok(!journal.includes("writeWorldState(stateKey,value)"));
@@ -743,7 +736,7 @@ test("crop journal skips unchanged dynamic properties without changing deletion 
 
 test("unchanged-state write optimization is isolated to crop journal replay",()=>{
  const helperStart=runtime.indexOf("function writeWorldStateIfChanged(key,value){");
- const helperEnd=runtime.indexOf("\\n",helperStart);
+ const helperEnd=runtime.indexOf("\n",helperStart);
  const before=runtime.slice(0,helperStart);
  const after=runtime.slice(helperEnd);
  assert.ok(before.includes("function writeWorldState(key,value){"));
@@ -804,21 +797,21 @@ test("legacy crop spread metadata remains included in diagnostics and break clea
  assert.match(runtime,/crop_spread_used/);
 });
 
-test("crop water and trellis requirements share one bounded neighborhood scan",()=>{
- const start=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport){");
+test("crop water requirements use one bounded neighborhood scan without fake trellis dependencies",()=>{
+ const start=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater){");
  const end=runtime.indexOf("\nasync function farmlandInteract",start);
  const helper=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.ok(helper.includes("for(const offset of CROP_WATER_SCAN_OFFSETS)"));
- assert.ok(helper.includes("isSupportOffset&&nearby.typeId===\"tfc:trellis\""));
- assert.ok(helper.includes("if(hasWater&&hasSupport)break"));
+ assert.ok(helper.includes("if(hasWater)break"));
  assert.ok(helper.includes("minecraft:flowing_water"));
+ assert.doesNotMatch(helper,/tfc:trellis|hasSupport/);
  assert.doesNotMatch(runtime,/hasFreshWaterAdjacent\(|hasCropSupport\(/);
 });
 test("planting, crop inspection, and crop ticks use the shared nearby-requirement scan",()=>{
- assert.ok(runtime.includes("evaluateCropNearbyRequirements(block,seedProfile.requiresWater,seedProfile.supportRequired)"));
- assert.ok(runtime.includes("evaluateCropNearbyRequirements(block.below(),profile.requiresWater,profile.supportRequired)"));
- assert.ok(runtime.includes("evaluateCropNearbyRequirements(soilBlock,profile.requiresWater,profile.supportRequired)"));
+ assert.ok(runtime.includes("evaluateCropNearbyRequirements(block,seedProfile.requiresWater)"));
+ assert.ok(runtime.includes("evaluateCropNearbyRequirements(block.below(),profile.requiresWater)"));
+ assert.ok(runtime.includes("evaluateCropNearbyRequirements(soilBlock,profile.requiresWater)"));
 });
 
 test("agriculture tick profiling samples one in 64 callbacks without changing tick handlers",()=>{
@@ -1017,16 +1010,16 @@ test("berry bush spreading only selects destinations with suitable local climate
  assert.match(section,/if\(candidateClimate\.suitable\)candidates\.push\(target\)/);
 });
 
-test("crop planting validates measured space, fresh water and trellis support before consuming a seed",()=>{
+test("crop planting validates space and fresh water while climbing sticks are optional",()=>{
  const start=runtime.indexOf("async function farmlandInteract(player,block){");
  const end=runtime.indexOf("\nfunction currentTemperatureC",start);
  const section=runtime.slice(start,end);
- const requirements=section.indexOf("evaluateCropNearbyRequirements(block,seedProfile.requiresWater,seedProfile.supportRequired)");
- const validation=section.indexOf("evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:isRice?hasRiceWater:nearby.hasWater,hasSupport:nearby.hasSupport})");
+ const requirements=section.indexOf("evaluateCropNearbyRequirements(block,seedProfile.requiresWater)");
+ const validation=section.indexOf("evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:isRice?hasRiceWater:nearby.hasWater})");
  const consume=section.indexOf("if(take(player,seedProfile.seed,1))");
  assert.ok(start>=0&&end>start);
  assert.ok(requirements>=0&&validation>requirements&&consume>validation,"all measured planting requirements must be checked before seed consumption");
- assert.match(section,/const availableSpace=isRice\?\(hasRiceWater\?1:0\):top\?\.isAir\?\(seedProfile\.twoBlock\?\(top\.above\(\)\?\.isAir\?2:1\):1\):0/);
+ assert.match(section,/const availableSpace=isRice\?\(hasRiceWater\?1:0\):top\?\.isAir\?\(seedProfile\.twoBlock&&!seedProfile\.requiresStick\?\(top\.above\(\)\?\.isAir\?2:1\):1\):0/);
  assert.match(section,/if\(!planting\.suitable\)\{[\s\S]*?return;\}if\(take\(player,seedProfile\.seed,1\)\)/);
 });
 
@@ -1071,4 +1064,39 @@ test("crop growth, spreading, and status use TFC effective farmland hydration",(
  assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},\{\.\.\.soil,hydration:cropHydration\}\)/);
  assert.match(runtime,/if\(cropHydration<profile\.minHydration\|\|cropHydration>profile\.maxHydration\)/);
  assert.match(runtime,/soil\.waterSourcePresent===null\?hasTfcHydratingWaterSource\(block\):soil\.waterSourcePresent/);
+});
+
+test("climbing crop stick placement creates a matching upper crop and rolls back failed placement",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/if\(profile\.requiresStick===true&&held\?\.typeId==="minecraft:stick"\)/);
+ assert.match(section,/if\(!take\(player,"minecraft:stick",1\)\)return/);
+ assert.match(section,/upper\.setPermutation\(upper\.permutation\.withState\("tfc:crop_type",cropType\)/);
+ assert.match(section,/block\.setPermutation\(block\.permutation\.withState\("tfc:has_stick",true\)\)/);
+ assert.match(section,/const refunded=give\(player,"minecraft:stick",1\)/);
+});
+
+test("creative players can install climbing crop sticks without consuming inventory",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ assert.match(section,/creative=player\.getGameMode\?\.\(\)==="creative"/);
+ assert.match(section,/if\(!creative&&!take\(player,"minecraft:stick",1\)\)return/);
+ assert.match(section,/const refunded=creative\|\|give\(player,"minecraft:stick",1\)/);
+});
+
+test("pickable climbing tomato regrowth synchronizes both halves and rolls both ages back",()=>{
+ const resetStart=runtime.indexOf("function prepareCropHarvestReset(block,nextAge){");
+ const resetEnd=runtime.indexOf("async function cropInteractUnlocked",resetStart);
+ const reset=runtime.slice(resetStart,resetEnd);
+ const interactStart=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const interactEnd=runtime.indexOf("async function cropInteract(player,clicked)",interactStart);
+ const interact=runtime.slice(interactStart,interactEnd);
+ assert.ok(resetStart>=0&&resetEnd>resetStart&&interactStart>=0&&interactEnd>interactStart);
+ assert.match(reset,/profile\?\.pickable===true&&profile\.requiresStick===true/);
+ assert.match(reset,/climbingUpper\.setPermutation\(climbingUpper\.permutation\.withState\("tfc:age",previousUpperAge\)\)/);
+ assert.match(reset,/climbingUpper\.setPermutation\(climbingUpper\.permutation\.withState\("tfc:age",nextAge\)\)/);
+ assert.match(interact,/const regrowthAge=Math\.max\(profile\.bottomStages\?\?0,Math\.floor\(\(profile\.growthStages-1\)\*0\.45\)\)/);
 });

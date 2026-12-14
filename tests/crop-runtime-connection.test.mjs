@@ -14,7 +14,7 @@ test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
   assert.match(runtime,/const cropHydration=effectiveCropHydration\(block,soilBlock,soil\)/);
   assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},\{\.\.\.soil,hydration:cropHydration\}\)/);
   assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
-  assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<maxAge/);
+  assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSpace&&age<maxAge/);
   assert.match(runtime,/block\.getLightLevel\(\)/);
   assert.match(runtime,/cropCanGrow=growing&&canCropGrowAtLightLevel\(cropLightLevel\)/);
   assert.match(runtime,/if\(!lifecycle\.expired&&cropCanGrow&&age<maxAge\)/);
@@ -53,20 +53,20 @@ test("crop harvest yield is based on accumulated nutrient quality",()=>{
 });
 
 test("maize requires two blocks of space, grows an upper segment and harvests from either segment",()=>{
- assert.match(runtime,/seedProfile\.twoBlock\?\(top\.above\(\)\?\.isAir\?2:1\):1/);
+ assert.match(runtime,/seedProfile\.twoBlock&&!seedProfile\.requiresStick\?\(top\.above\(\)\?\.isAir\?2:1\):1/);
  assert.match(runtime,/withState\("tfc:part","lower"\)/);
  assert.match(runtime,/if\(block\.permutation\.getState\("tfc:part"\)==="upper"\)return/);
- assert.match(runtime,/const upperBlock=profile\.twoBlock&&age<profile\.bottomStages\?block\.above\(\):null/);
- assert.match(runtime,/const hasSpace=!profile\.twoBlock\|\|age>=profile\.bottomStages\|\|upperBlock\?\.isAir===true/);
+ assert.match(runtime,/const upperBlock=profile\.twoBlock\?block\.above\(\):null/);
+ assert.match(runtime,/const hasSpace=!profile\.twoBlock\|\|\(profile\.requiresStick\?\(!hasStick\|\|upperPresent\|\|upperBlock\?\.isAir===true\):\(age>=profile\.bottomStages\|\|upperBlock\?\.isAir===true\)\)/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<profile.bottomStages&&nextAge>=profile.bottomStages/);
  assert.match(runtime,/withState\("tfc:part","upper"\)/);
  assert.match(runtime,/clicked\.permutation\.getState\("tfc:part"\)==="upper"\?clicked\.below\(\):clicked/);
 });
 
 test("rice, climbing crops and peppers enforce their special growth rules",()=>{
- assert.match(runtime,/function evaluateCropNearbyRequirements\(block,requiresWater,requiresSupport\)/);
- assert.match(runtime,/const nearby=evaluateCropNearbyRequirements\(soilBlock,profile\.requiresWater,profile\.supportRequired\)/);
- assert.match(runtime,/const hasWater=profile\.requiresWater&&cropType==="rice"\?isFreshWaterloggedCrop\(block\):nearby\.hasWater,hasSupport=nearby\.hasSupport/);
+ assert.match(runtime,/function evaluateCropNearbyRequirements\(block,requiresWater\)/);
+ assert.match(runtime,/const nearby=evaluateCropNearbyRequirements\(soilBlock,profile\.requiresWater\)/);
+ assert.match(runtime,/const hasWater=profile\.requiresWater&&cropType==="rice"\?isFreshWaterloggedCrop\(block\):nearby\.hasWater/);
  assert.match(runtime,/if\(profile\.pickable\)/);
  assert.match(runtime,/block\.setPermutation\(block\.permutation\.withState\("tfc:age",nextAge\)\)/);
 });
@@ -306,7 +306,7 @@ test("generated crop data mirrors canonical profile categories and item referenc
   assert.equal(data[id].category,profile.category,id+" category mirror");
   assert.equal(data[id].seed,profile.seed,id+" seed mirror");
   assert.equal(data[id].harvest,profile.harvest,id+" harvest mirror");
-  for(const field of ["twoBlock","supportRequired","requiresWater","spreading","fruitBlock","pickable"]){
+  for(const field of ["twoBlock","requiresStick","requiresWater","spreading","fruitBlock","pickable","firstHarvestAge"]){
    assert.deepEqual(data[id][field],profile[field],id+" "+field+" mirror");
   }
  }
@@ -331,7 +331,7 @@ test("crop harvest aborts before mutation when any saved crop metadata cannot be
 test("TFC crop seasonal rules are connected to planting, growth, and harvest runtime paths",()=>{
  assert.ok(runtime.includes('import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs"') || runtime.includes('import { evaluateCropSeason, getCropSeasonFromMonthIndex } from "./core/crop-season-cycle-service.mjs"'));
  assert.match(runtime,/const season=getCropSeasonFromMonthIndex\(getTfcCalendarDate\(world\.getDay\(\)\)\.monthIndex\);const seasonEvaluation=evaluateCropSeason\(seedProfile,season\);if\(!seasonEvaluation\.canPlant\)/);
- assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<maxAge/);
+ assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSpace&&age<maxAge/);
  assert.match(runtime,/const canHarvest=canHarvestCrop\(profile,age\)&&seasonEvaluation\.canHarvest/);
  assert.match(runtime,/現在の季節は成長休止期間です/);
  assert.match(runtime,/現在の季節は収穫期間外です/);
@@ -345,7 +345,7 @@ test("seasonal dormancy pauses actual growth but retains TFC nutrient uptake and
  
  assert.match(section,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
  assert.match(section,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(section,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<maxAge/);
+ assert.match(section,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSpace&&age<maxAge/);
 });
 
 test("harvest rechecks the live TFC season after the asynchronous status form closes",()=>{
@@ -408,8 +408,18 @@ test("direct crop block-break drops also respect the live harvest season",()=>{
 });
 
 test("crop maturity and two-block thresholds are derived from official per-crop stage counts",()=>{
- assert.match(runtime,/const maxAge=profile\.growthStages-1/);
+ assert.match(runtime,/const maxAge=profile\.requiresStick&&!hasStick\?profile\.bottomStages-1:profile\.growthStages-1/);
  assert.match(runtime,/calculateCropGrowthAllocation\(age,progress,growthPoints,maxAge,100\)/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<profile\.bottomStages&&nextAge>=profile\.bottomStages/);
- assert.match(runtime,/journal\.age>\(CROP_PROFILES\[journal\.cropType\]\?\.growthStages\?\?4\)-1/);
+ assert.match(runtime,/journal\.age>profile\.growthStages-1/);
+});
+
+test("climbing crops use a consumed wooden stick to unlock upper growth",()=>{
+ assert.match(runtime,/if\(profile\.requiresStick===true&&held\?\.typeId==="minecraft:stick"\)/);
+ assert.match(runtime,/withState\("tfc:has_stick",true\)/);
+ assert.match(runtime,/const hasStick=profile\.requiresStick===true&&block\.permutation\.getState\("tfc:has_stick"\)===true/);
+ assert.match(runtime,/const maxAge=profile\.requiresStick&&!hasStick\?profile\.bottomStages-1:profile\.growthStages-1/);
+ assert.equal(CROP_PROFILES.tomato.pickable,true);
+ assert.equal(CROP_PROFILES.tomato.requiresStick,true);
+ assert.equal(CROP_PROFILES.tomato.bottomStages,4);
 });

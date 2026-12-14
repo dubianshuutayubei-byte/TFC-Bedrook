@@ -239,16 +239,16 @@ test("crop planting requirements are checked before seed consumption", () => {
   assert.deepEqual(evaluateCropPlantingConditions({ twoBlock: true }, { availableSpace: 1 }), {
     suitable: false, failures: ["insufficient_space"], requiredSpace: 2
   });
-  assert.deepEqual(evaluateCropPlantingConditions({ requiresWater: true, supportRequired: true }, {
-    availableSpace: 1, hasFreshWater: false, hasSupport: false
+  assert.deepEqual(evaluateCropPlantingConditions({ requiresWater: true, requiresStick: true, twoBlock: true, bottomStages: 4 }, {
+    availableSpace: 1, hasFreshWater: false
   }), {
-    suitable: false, failures: ["fresh_water_required", "support_required"], requiredSpace: 1
+    suitable: false, failures: ["fresh_water_required"], requiredSpace: 1
   });
   assert.equal(evaluateCropPlantingConditions({ requiresWater: true }, {
     availableSpace: 1, hasFreshWater: true
   }).suitable, true);
-  assert.equal(evaluateCropPlantingConditions({ supportRequired: true }, {
-    availableSpace: 1, hasSupport: true
+  assert.equal(evaluateCropPlantingConditions({ requiresStick: true, twoBlock: true, bottomStages: 4 }, {
+    availableSpace: 1
   }).suitable, true);
 });
 
@@ -256,18 +256,15 @@ test("all 29 crop profiles use their own official growth stage for harvest readi
  assert.equal(Object.keys(CROP_PROFILES).length,29);
  for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
   const matureAge=profile.growthStages-1;
+  const firstHarvestAge=profile.firstHarvestAge??matureAge;
   const specialModes=[profile.spreading===true,profile.pickable===true].filter(Boolean).length;
   assert.ok(specialModes<=1,cropId+" cannot be both spreading and pickable");
   assert.ok(Number.isInteger(profile.growthStages)&&profile.growthStages>=2&&profile.growthStages<=8,cropId+" growth stages");
   if(profile.spreading===true){
    assert.equal(canHarvestCrop(profile,matureAge),false,cropId+" fruiting parent must not be directly harvested");
-  }else if(profile.pickable===true){
-   assert.equal(canHarvestCrop(profile,matureAge-2),false,cropId+" pickable crop must not yield before its first fruit stage");
-   assert.equal(canHarvestCrop(profile,matureAge-1),true,cropId+" pickable crop must yield its first fruit one stage before maturity");
-   assert.equal(canHarvestCrop(profile,matureAge),true,cropId+" pickable crop must yield mature fruit at final stage");
   }else{
-   assert.equal(canHarvestCrop(profile,matureAge-1),false,cropId+" must not yield before its final stage");
-   assert.equal(canHarvestCrop(profile,matureAge),true,cropId+" must yield at its final stage");
+   assert.equal(canHarvestCrop(profile,firstHarvestAge-1),false,cropId+" must not yield before its first harvest stage");
+   assert.equal(canHarvestCrop(profile,firstHarvestAge),true,cropId+" must yield at its first harvest stage");
   }
  }
 });
@@ -288,33 +285,34 @@ test("all crop nutrient profiles use consistent NPK demand and soil-effect direc
  }
 });
 
-test("every two-block crop profile requires two clear planting spaces",()=>{
- const twoBlockCrops=Object.entries(CROP_PROFILES).filter(([,profile])=>profile.twoBlock===true);
- assert.ok(twoBlockCrops.length>0);
- for(const [cropId,profile] of twoBlockCrops){
-  assert.deepEqual(evaluateCropPlantingConditions(profile,{availableSpace:1,hasFreshWater:true,hasSupport:true}),{
-   suitable:false,failures:["insufficient_space"],requiredSpace:2
-  },cropId+" must reject a one-block planting gap");
-  assert.deepEqual(evaluateCropPlantingConditions(profile,{availableSpace:2,hasFreshWater:true,hasSupport:true}),{
-   suitable:true,failures:[],requiredSpace:2
-  },cropId+" must accept a two-block planting gap");
+test("non-climbing double crops need two planting spaces while climbing crops can start without a stick",()=>{
+ const doubleCrops=Object.entries(CROP_PROFILES).filter(([,profile])=>profile.twoBlock===true);
+ const climbing=doubleCrops.filter(([,profile])=>profile.requiresStick===true);
+ const ordinary=doubleCrops.filter(([,profile])=>profile.requiresStick!==true);
+ assert.ok(climbing.length>0&&ordinary.length>0);
+ for(const [cropId,profile] of ordinary){
+  assert.deepEqual(evaluateCropPlantingConditions(profile,{availableSpace:1}),{suitable:false,failures:["insufficient_space"],requiredSpace:2},cropId+" needs two planting spaces");
+  assert.deepEqual(evaluateCropPlantingConditions(profile,{availableSpace:2}),{suitable:true,failures:[],requiredSpace:2},cropId+" accepts two planting spaces");
+ }
+ for(const [cropId,profile] of climbing){
+  assert.deepEqual(evaluateCropPlantingConditions(profile,{availableSpace:1}),{suitable:true,failures:[],requiredSpace:1},cropId+" can be planted before a stick is installed");
  }
 });
 
-test("water-dependent and trellis-dependent crop requirements match the crop catalogue",()=>{
+test("water-dependent and stick-supported crop requirements match the TFC catalogue",()=>{
  const waterCrops=Object.entries(CROP_PROFILES).filter(([,profile])=>profile.requiresWater===true).map(([id])=>id).sort();
- const supportCrops=Object.entries(CROP_PROFILES).filter(([,profile])=>profile.supportRequired===true).map(([id])=>id).sort();
+ const climbingCrops=Object.entries(CROP_PROFILES).filter(([,profile])=>profile.requiresStick===true).map(([id])=>id).sort();
  assert.deepEqual(waterCrops,["rice"]);
- assert.deepEqual(supportCrops,["green_beans","tomato"]);
- for(const cropId of supportCrops){
-  assert.equal(CROP_PROFILES[cropId].twoBlock,true,cropId+" trellis crop must use a two-block growth space");
- }
+ assert.deepEqual(climbingCrops,["green_beans","tomato"]);
  assert.equal(evaluateCropPlantingConditions(CROP_PROFILES.rice,{availableSpace:1,hasFreshWater:false}).failures.includes("fresh_water_required"),true);
  assert.equal(evaluateCropPlantingConditions(CROP_PROFILES.rice,{availableSpace:1,hasFreshWater:true}).suitable,true);
- for(const cropId of supportCrops){
-  assert.equal(evaluateCropPlantingConditions(CROP_PROFILES[cropId],{availableSpace:2,hasSupport:false}).failures.includes("support_required"),true,cropId+" must reject missing trellis");
-  assert.equal(evaluateCropPlantingConditions(CROP_PROFILES[cropId],{availableSpace:2,hasSupport:true}).suitable,true,cropId+" must accept adjacent trellis");
+ for(const cropId of climbingCrops){
+  assert.equal(CROP_PROFILES[cropId].twoBlock,true,cropId+" must be a two-block climbing crop");
+  assert.equal(evaluateCropPlantingConditions(CROP_PROFILES[cropId],{availableSpace:1}).suitable,true,cropId+" can be planted without a stick");
  }
+ assert.equal(CROP_PROFILES.tomato.pickable,true,"tomato is a pickable climbing crop");
+ assert.equal(CROP_PROFILES.red_bell_pepper.firstHarvestAge,5);
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.firstHarvestAge,5);
 });
 
 test("soil elapsed time uses the in-game clock and safely handles first update or clock rollback",()=>{
@@ -651,7 +649,7 @@ test("all crop profiles define valid climate, seed, harvest, and planting requir
   assert.match(profile.harvest, /^tfc:[a-z0-9_]+$/, cropId + " harvest item identifier");
   assert.equal(typeof profile.twoBlock === "undefined" || typeof profile.twoBlock === "boolean", true, cropId + " twoBlock flag");
   assert.equal(typeof profile.requiresWater === "undefined" || typeof profile.requiresWater === "boolean", true, cropId + " water flag");
-  assert.equal(typeof profile.supportRequired === "undefined" || typeof profile.supportRequired === "boolean", true, cropId + " support flag");
+  assert.equal(typeof profile.requiresStick === "undefined" || typeof profile.requiresStick === "boolean", true, cropId + " stick flag");
   assert.equal(typeof profile.spreading === "undefined" || typeof profile.spreading === "boolean", true, cropId + " spreading flag");
   if (profile.fruitBlock !== undefined) assert.match(profile.fruitBlock, /^tfc:[a-z0-9_]+$/, cropId + " fruit block identifier");
   for (const nutrient of Object.keys(profile.nutrientDemand ?? {})) assert.ok(nutrientKeys.has(nutrient), cropId + " demand nutrient " + nutrient);
@@ -798,6 +796,7 @@ test("crop block exposes valid lifecycle, health, and vertical-part states",()=>
  const cropBlock=JSON.parse(readFileSync(join(root,"packs/behavior_pack/blocks/crop.json"),"utf8"))["minecraft:block"];
  const states=cropBlock.description.states;
  assert.deepEqual(states["tfc:age"],[0,1,2,3,4,5,6,7]);
+ assert.deepEqual(states["tfc:has_stick"],[false,true]);
  assert.deepEqual(states["tfc:part"],["lower","upper"]);
  assert.deepEqual(states["tfc:condition"],["healthy","dead"]);
  assert.equal(cropBlock.components["tfc:crop_growth"] instanceof Object,true);

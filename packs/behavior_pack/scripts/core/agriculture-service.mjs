@@ -359,12 +359,11 @@ export function evaluateCropPlantingConditions(profile = {}, environment = {}) {
   profile = asRecord(profile);
   environment = asRecord(environment);
   const failures = [];
-  const requiredSpace = profile.twoBlock === true ? 2 : 1;
+  const requiredSpace = profile.twoBlock === true && profile.requiresStick !== true ? 2 : 1;
   // Runtime callers always provide measured space; pure-service callers without an environment use the required default.
   const availableSpace = Math.max(0, Math.floor(finiteOr(environment.availableSpace, requiredSpace)));
   if (availableSpace < requiredSpace) failures.push("insufficient_space");
   if (profile.requiresWater === true && environment.hasFreshWater !== true) failures.push("fresh_water_required");
-  if (profile.supportRequired === true && environment.hasSupport !== true) failures.push("support_required");
   return { suitable: failures.length === 0, failures, requiredSpace };
 }
 
@@ -400,8 +399,8 @@ export function canHarvestCrop(profile = {}, ageInput = 0) {
   const age = Math.max(0, Math.floor(finiteOr(ageInput, 0)));
   if (profile.spreading === true) return false;
   const stages = Number.isInteger(profile.growthStages) && profile.growthStages >= 2 ? profile.growthStages : 4;
-  // TFC pickable crops produce their first fruit one stage before full maturity.
-  return age >= stages - (profile.pickable === true ? 2 : 1);
+  const firstHarvestAge = Number.isInteger(profile.firstHarvestAge) ? profile.firstHarvestAge : stages - 1;
+  return age >= firstHarvestAge;
 }
 
 
