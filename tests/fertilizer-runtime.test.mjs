@@ -32,7 +32,7 @@ test("breaking a firepit produces wood ash",()=>{
 
 test("sylvite powder is a registered potassium fertilizer",()=>{
  assert.ok(FERTILIZER_PROFILES["tfc:powder/sylvite"]);
- assert.match(runtime,/"tfc:powder\/sylvite":\{name:"シルバイト粉末",nutrients:\{potassium:50\}\}/);
+ assert.deepEqual(FERTILIZER_PROFILES["tfc:powder/sylvite"],{name:"シルバイト粉末",nutrients:{potassium:50}});
  const profile=data.fertilizers.find(x=>x.id==="tfc:powder/sylvite");
  assert.deepEqual(profile.nutrients,{nitrogen:0,phosphorus:0,potassium:50});
  const catalog=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/item-catalog.json"),"utf8"));
@@ -116,8 +116,8 @@ test("guano and shellfish fertilizer values match official TFC 1.21.x",()=>{
  assert.deepEqual(guano.nutrients,{nitrogen:40,phosphorus:50,potassium:10});
  const shellfish=data.fertilizers.find(x=>x.id==="tfc:shellfish");
  assert.deepEqual(shellfish.nutrients,{nitrogen:0,phosphorus:15,potassium:0});
- assert.match(runtime,/"tfc:groundcover\/guano":\{name:"グアノ",nutrients:\{nitrogen:40,phosphorus:50,potassium:10\}\}/);
- assert.match(runtime,/"tfc:shellfish":\{name:"貝類",nutrients:\{phosphorus:15\}\}/);
+ assert.deepEqual(FERTILIZER_PROFILES["tfc:groundcover/guano"],{name:"グアノ",nutrients:{nitrogen:40,phosphorus:50,potassium:10}});
+ assert.deepEqual(FERTILIZER_PROFILES["tfc:shellfish"],{name:"貝類",nutrients:{phosphorus:15}});
  const guanoItem=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items/groundcover_guano.json"),"utf8"));
  assert.equal(guanoItem["minecraft:item"].description.identifier,"tfc:groundcover/guano");
  const shellfishItem=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items/shellfish.json"),"utf8"));
