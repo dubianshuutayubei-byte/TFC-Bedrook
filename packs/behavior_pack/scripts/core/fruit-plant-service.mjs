@@ -29,25 +29,34 @@ export function createFruitPlantState(plantId, { day = 0, fruitCount = 0, lastPr
   };
 }
 
-export function advanceFruitPlantState(state, currentDay, { climateSuitable = true } = {}) {
+export function advanceFruitPlantState(state, currentDay, { climateSuitable = true, climateSuitableForDay } = {}) {
   if (!validateFruitPlantState(state)) return { ok: false, state, reason: "invalid_state" };
   const day = Number(currentDay);
   if (!Number.isFinite(day) || day < 0) return { ok: false, state, reason: "invalid_day" };
+  if (climateSuitableForDay !== undefined && typeof climateSuitableForDay !== "function") return { ok: false, state, reason: "invalid_climate_resolver" };
   const wholeDay = Math.floor(day);
   if (wholeDay < state.lastProcessedDay) return { ok: false, state, reason: "time_reversed" };
-  let lifecycle = climateSuitable ? state.lifecycle : "dormant";
-  let fruitCount = climateSuitable && lifecycle === "fruiting" ? Math.max(FRUIT_PLANT_PROFILES[state.plantId].harvestYield ?? 1, clampCount(state.fruitCount)) : 0;
+  let lifecycle = state.lifecycle;
+  let fruitCount = lifecycle === "fruiting" ? Math.max(FRUIT_PLANT_PROFILES[state.plantId].harvestYield ?? 1, clampCount(state.fruitCount)) : 0;
+  const resolveClimate = simulatedDay => climateSuitableForDay
+    ? climateSuitableForDay(simulatedDay) === true
+    : climateSuitable === true;
   for (let simulatedDay = state.lastProcessedDay + 1; simulatedDay <= wholeDay; simulatedDay++) {
+    const dayClimateSuitable = resolveClimate(simulatedDay);
     let expected = getFruitPlantLifecycle(state.plantId, Math.floor((simulatedDay % 96) / 8));
     if (!expected) return { ok: false, state, reason: "invalid_lifecycle" };
     // A harvested plant must regrow before another fruit can appear, even if its calendar month remains fruiting.
     const lastHarvestDay = Number.isInteger(state.lastHarvestDay) ? state.lastHarvestDay : -1;
     if (expected === "fruiting" && lastHarvestDay >= 0 && simulatedDay - lastHarvestDay < 8) expected = "healthy";
-    const nextLifecycle = climateSuitable ? lifecycleStep(lifecycle, expected) : "dormant";
+    const nextLifecycle = dayClimateSuitable ? lifecycleStep(lifecycle, expected) : "dormant";
     if (!nextLifecycle) return { ok: false, state, reason: "invalid_lifecycle" };
     if (nextLifecycle === "dormant") fruitCount = 0;
     else if (nextLifecycle === "fruiting") fruitCount = Math.max(FRUIT_PLANT_PROFILES[state.plantId].harvestYield ?? 1, fruitCount);
     lifecycle = nextLifecycle;
+  }
+  if (wholeDay === state.lastProcessedDay && !resolveClimate(wholeDay)) {
+    lifecycle = "dormant";
+    fruitCount = 0;
   }
   return {
     ok: true,
