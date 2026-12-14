@@ -10,19 +10,18 @@ import { fileURLToPath } from "node:url";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 
-test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
-  assert.match(runtime,/const cropHydration=effectiveCropHydration\(block,soilBlock,soil\)/);
-  assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},\{\.\.\.soil,hydration:cropHydration\}\)/);
-  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
-  assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSpace&&age<maxAge/);
-  assert.match(runtime,/block\.getLightLevel\(\)/);
-  assert.match(runtime,/cropCanGrow=growing&&canCropGrowAtLightLevel\(cropLightLevel\)/);
-  assert.match(runtime,/if\(!lifecycle\.expired&&cropCanGrow&&age<maxAge\)/);
-  assert.match(runtime,/requirements\.push\("光量: 12以上"\)/);
-  assert.match(runtime,/光量が不足しています（12以上必要）/);
-  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
+test("in-world wheat growth uses historical TFC climate endpoints and soil suitability",()=>{
+ assert.match(runtime,/function currentTemperatureC\(y=63,biomeId="minecraft:plains",z=0,calendarDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000\)/);
+ assert.match(runtime,/function temperatureAt\(dimension,location,calendarDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000\)/);
+ assert.match(runtime,/const startEvaluation=evaluateCropGrowth\(profile,\{temperatureC:startTemperature\},\{\.\.\.soil,hydration:startHydration\}\)/);
+ assert.match(runtime,/const endEvaluation=evaluateCropGrowth\(profile,\{temperatureC:endTemperature\},\{\.\.\.soil,hydration:endHydration\}\)/);
+ assert.match(runtime,/const growing=startEvaluation\.suitable&&endEvaluation\.suitable&&startSeasonEvaluation\.canGrow&&endSeasonEvaluation\.canGrow&&hasWater&&hasSpace&&nextAge<maxAge/);
+ assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,intervalHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/block\.getLightLevel\(\)/);
+ assert.match(runtime,/cropCanGrow=growing&&canCropGrowAtLightLevel\(cropLightLevel\)&&growthMultiplier>0/);
+ assert.match(runtime,/if\(cropCanGrow&&nextAge<maxAge&&growthDelta>0\)/);
+ assert.match(runtime,/advanceCropGrowthProgress\(progress,growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
 });
-
 test("declared Bedrock Script API version supports crop light sampling",()=>{
  const manifest=JSON.parse(readFileSync(join(root,"packs/behavior_pack/manifest.json"),"utf8"));
  const dependency=manifest.dependencies.find(entry=>entry.module_name==="@minecraft/server");
@@ -328,26 +327,26 @@ test("crop harvest aborts before mutation when any saved crop metadata cannot be
  assert.doesNotMatch(helper,/catch\{return \[kind,undefined\]\}/);
 });
 
-test("TFC crop seasonal rules are connected to planting, growth, and harvest runtime paths",()=>{
+test("TFC crop seasonal rules are connected to planting, historical growth, and harvest runtime paths",()=>{
  assert.ok(runtime.includes('import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs"') || runtime.includes('import { evaluateCropSeason, getCropSeasonFromMonthIndex } from "./core/crop-season-cycle-service.mjs"'));
  assert.match(runtime,/const season=getCropSeasonFromMonthIndex\(getTfcCalendarDate\(world\.getDay\(\)\)\.monthIndex\);const seasonEvaluation=evaluateCropSeason\(seedProfile,season\);if\(!seasonEvaluation\.canPlant\)/);
- assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSpace&&age<maxAge/);
+ assert.match(runtime,/const startSeasonEvaluation=evaluateCropSeason\(profile,startSeason\)/);
+ assert.match(runtime,/const endSeasonEvaluation=evaluateCropSeason\(profile,endSeason\)/);
+ assert.match(runtime,/const growing=startEvaluation\.suitable&&endEvaluation\.suitable&&startSeasonEvaluation\.canGrow&&endSeasonEvaluation\.canGrow&&hasWater&&hasSpace&&nextAge<maxAge/);
  assert.match(runtime,/const canHarvest=canHarvestCrop\(profile,age\)&&seasonEvaluation\.canHarvest/);
  assert.match(runtime,/現在の季節は成長休止期間です/);
  assert.match(runtime,/現在の季節は収穫期間外です/);
 });
-
 test("seasonal dormancy pauses actual growth but retains TFC nutrient uptake and expiry potential",()=>{
  const start=runtime.indexOf("function cropTick(block){");
  const end=runtime.indexOf("function fireTick(block)",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- 
- assert.match(section,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
- assert.match(section,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(section,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSpace&&age<maxAge/);
+ assert.match(section,/advanceCropNutrientCycle\(soil,profile,intervalHours,growthDelta,absorbed\)/);
+ assert.match(section,/calculateCropTotalGrowthDelta\(intervalHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(section,/const growing=startEvaluation\.suitable&&endEvaluation\.suitable&&startSeasonEvaluation\.canGrow&&endSeasonEvaluation\.canGrow&&hasWater&&hasSpace&&nextAge<maxAge/);
+ assert.match(section,/if\(lifecycle\.expired\)\{expired=true;break;\}/);
 });
-
 test("harvest rechecks the live TFC season after the asynchronous status form closes",()=>{
  const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
  const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
@@ -409,11 +408,11 @@ test("direct crop block-break drops also respect the live harvest season",()=>{
 
 test("crop maturity and two-block thresholds are derived from official per-crop stage counts",()=>{
  assert.match(runtime,/const maxAge=profile\.requiresStick&&!hasStick\?profile\.bottomStages-1:profile\.growthStages-1/);
- assert.match(runtime,/calculateCropGrowthAllocation\(age,progress,growthPoints,maxAge,100\)/);
+ assert.match(runtime,/calculateCropGrowthAllocation\(nextAge,progress,growthPoints,maxAge,100\)/);
+ assert.match(runtime,/nextAge=Math\.min\(maxAge,nextAge\+growth\.stagesAdvanced\)/);
  assert.match(runtime,/createUpper:profile\.twoBlock&&age<profile\.bottomStages&&nextAge>=profile\.bottomStages/);
  assert.match(runtime,/journal\.age>profile\.growthStages-1/);
 });
-
 test("climbing crops use a consumed wooden stick to unlock upper growth",()=>{
  assert.match(runtime,/if\(profile\.requiresStick===true&&held\?\.typeId==="minecraft:stick"\)/);
  assert.match(runtime,/withState\("tfc:has_stick",true\)/);
