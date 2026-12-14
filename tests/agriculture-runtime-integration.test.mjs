@@ -1044,7 +1044,7 @@ test("crop growth, spreading, and status use TFC effective farmland hydration",(
  assert.match(runtime,/const substrateBlockId=block\.below\(\)\?\.typeId/);
   assert.match(runtime,/return calculateFarmlandHydration\(rainHydration,hasWater,getSoilHydrationMultiplier\(substrateBlockId\)\)/);
  assert.match(runtime,/const cropSoil=\{\.\.\.candidateSoil,hydration:effectiveFarmlandHydration\(below,candidateSoil\)\}/);
- assert.match(runtime,/const cropHydration=effectiveFarmlandHydration\(soilBlock,soil\)/);
+ assert.match(runtime,/const cropHydration=effectiveCropHydration\(block,soilBlock,soil\)/);
  assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},\{\.\.\.soil,hydration:cropHydration\}\)/);
  assert.match(runtime,/if\(cropHydration<profile\.minHydration\|\|cropHydration>profile\.maxHydration\)/);
  assert.match(runtime,/soil\.waterSourcePresent===null\?hasTfcHydratingWaterSource\(block\):soil\.waterSourcePresent/);
