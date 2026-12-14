@@ -98,3 +98,30 @@ The crop registration audit found that both red and yellow bell pepper crop prof
 ## Two-block crop break resolution
 
 The agriculture service now owns the pure break-resolution contract for two-block crops. It normalizes the anchor position, expected counterpart part, counterpart match, and harvest stage for either lower-half or upper-half breaks. Runtime cleanup uses this result so the crop anchor and harvest age are derived consistently. Automated tests cover both break directions and reject unrelated or malformed neighboring blocks. Actual block removal remains subject to Bedrock in-game integration testing.
+
+
+## Crop nutrient scale and official NPK parity
+
+TFC crop definitions use signed N/P/K values: positive values are consumed by the crop, while negative values are returned to the soil. `CropHelpers` applies the `1/(12 calendar days)` consumption constant and uses `IFarmland.produceNutrients` for negative values. That return path applies the official `0.3 + 0.7 × nutrientSatisfaction` factor and multiplies by actual crop growth.
+
+Bedrook soil stores N/P/K on a 0–100 scale. Crop profile `nutrientEffects` store the signed official values as fractions of 100, so the runtime must multiply positive return effects by 100 before applying growth, soil-fertility, and the TFC baseline factor. This conversion was missing, making soil restoration up to 100 times too small. Three cover-crop profiles were also pre-scaled by an extra 0.3; those values now match the official signed crop data.
+
+Regression coverage checks the baseline return for wheat and canola, plus the official NPK parity table for all crop profiles. Source references:
+- `src/main/java/net/dries007/tfc/common/blocks/crop/CropHelpers.java`
+- `src/main/java/net/dries007/tfc/common/blockentities/IFarmland.java`
+- `resources/constants.py`
+
+Node tests and Bedrock 26.60 in-game verification remain pending.
+
+## NPK restoration unit correction
+
+The official TFC crop definitions store signed nutrient values on a 0–100 scale, while TFC farmland normalizes its internal nutrient stock to 0–1. Bedrook stores soil stock on a 0–100 scale but keeps crop-profile `nutrientEffects` as the signed TFC value divided by 100. The runtime now converts the positive return fraction back to Bedrock soil units before applying growth, soil grade, and the official `0.3 + 0.7 × satisfaction` factor.
+
+This corrects a 100× under-application of soil restoration. Alfalfa, canola, and radish also had an extra 0.3 scaling in their profile effects; those values now match the official TFC crop definitions. The parity audit compared all 29 crop profiles against `resources/constants.py` for growth stages, temperature/hydration ranges, NPK demand, and signed NPK effects with no remaining differences.
+
+Source references:
+- `src/main/java/net/dries007/tfc/common/blocks/crop/CropHelpers.java`
+- `src/main/java/net/dries007/tfc/common/blockentities/IFarmland.java`
+- `resources/constants.py`
+
+Node tests and Bedrock 26.60 in-game verification remain pending.

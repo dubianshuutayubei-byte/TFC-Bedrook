@@ -282,10 +282,11 @@ export function advanceCropNutrientCycle(soilInput, profileInput = {}, elapsedHo
     totalAvailable += Math.min(stock, capacity);
   }
   const satisfaction = growth <= 0 || totalRequired <= 0 ? 0 : clamp(totalConsumed / totalRequired, 0, 1);
-  // Positive profile effects replenish soil; negative effects are represented by demand/uptake above.
+  // Profile effects are signed TFC nutrient values normalized by 100; soil state is stored on a 0..100 scale.
+  // TFC's negative crop values return nutrients using the same 0.3 + 0.7*satisfaction factor.
   for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
     const supplyEfficiency = 0.3 + 0.7 * satisfaction;
-    const supplied = Math.max(0, finiteOr(effects[nutrient], 0)) * growth * multiplier * supplyEfficiency;
+    const supplied = Math.max(0, finiteOr(effects[nutrient], 0)) * 100 * growth * multiplier * supplyEfficiency;
     soil[nutrient] = clamp(soil[nutrient] + supplied, 0, 100);
   }
   return { soil, absorbed, consumed, required, available, satisfaction, totalConsumed, totalRequired, totalAvailable };
