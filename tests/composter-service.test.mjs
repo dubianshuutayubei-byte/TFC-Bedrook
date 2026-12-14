@@ -41,24 +41,30 @@ test("poisoned compost is rotten and produces rotten compost only from balanced 
   assert.equal(output.itemId,"tfc:rotten_compost");
   assert.equal(output.amount,2);
   assert.equal(output.state.green,0);
-  assert.equal(addCompostInput(state,"tfc:vegetable").accepted,false);
-  assert.equal(addCompostInput(state,"minecraft:bone_meal").accepted,false);
+  const plant=addCompostInput(state,"tfc:vegetable");
+  assert.equal(plant.accepted,true);
+  assert.equal(plant.state.rotten,true,"plant matter must not clear the rotten flag");
+  assert.equal(plant.state.green,16);
+  assert.equal(addCompostInput(plant.state,"minecraft:bone_meal").accepted,false);
 });
 
-test("rotten compost rejects every later input without consuming or changing state",()=>{
+test("rotten compost accepts plant matter but cannot be un-rotted or poisoned again",()=>{
   let state=createComposterState({green:8,brown:8});
   state=addCompostInput(state,"minecraft:bone").state;
-  const before=structuredClone(state);
   const green=addCompostInput(state,"tfc:vegetable",{nowTick:500});
-  const brown=addCompostInput(state,"minecraft:oak_leaves",{nowTick:500});
-  const poison=addCompostInput(state,"minecraft:bone_meal",{nowTick:500});
-  assert.equal(green.accepted,false);
-  assert.equal(brown.accepted,false);
+  const brown=addCompostInput(green.state,"minecraft:oak_leaves",{nowTick:500});
+  const poison=addCompostInput(brown.state,"minecraft:bone_meal",{nowTick:500});
+  assert.equal(green.accepted,true);
+  assert.equal(green.state.green,12);
+  assert.equal(brown.accepted,true);
+  assert.equal(brown.state.brown,9);
+  assert.equal(brown.state.rotten,true);
   assert.equal(poison.accepted,false);
-  assert.equal(green.reason,"rotten");
-  assert.deepEqual(green.state,before);
-  assert.deepEqual(brown.state,before);
-  assert.deepEqual(poison.state,before);
+  assert.equal(poison.reason,"rotten");
+  assert.deepEqual(poison.state,brown.state);
+  const full=addCompostInput(createComposterState({green:16,brown:16,rotten:true}),"tfc:vegetable");
+  assert.equal(full.accepted,false);
+  assert.equal(full.reason,"full");
 });
 
 test("compost maturation uses TFC rainfall and adjacent composter modifiers",()=>{
@@ -119,15 +125,18 @@ test("compost poisoning uses meat and bone inputs and cannot be reversed",()=>{
   }
 });
 
-test("compost input refuses a tier that would overfill the remaining capacity",()=>{
+test("compost input caps high- and medium-tier additions at remaining capacity",()=>{
  const state=createComposterState({green:14,brown:0});
- const result=addCompostInput(state,"tfc:vegetable",{nowTick:500});
- assert.equal(result.accepted,false);
- assert.equal(result.reason,"full");
- assert.deepEqual(result.state,state);
+ const high=addCompostInput(state,"tfc:vegetable",{nowTick:500});
+ assert.equal(high.accepted,true);
+ assert.equal(high.state.green,16);
  const medium=addCompostInput(state,"tfc:grain",{nowTick:500});
  assert.equal(medium.accepted,true);
  assert.equal(medium.state.green,16);
+ const full=addCompostInput(high.state,"tfc:grain",{nowTick:600});
+ assert.equal(full.accepted,false);
+ assert.equal(full.reason,"full");
+ assert.deepEqual(full.state,high.state);
 });
 test("ready state requires both material channels to be full",()=>{
  assert.equal(createComposterState({green:16,brown:15,ready:true}).ready,false);
