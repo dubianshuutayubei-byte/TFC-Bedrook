@@ -392,7 +392,7 @@ function giveCropOutputs(player,outputs){
    const current=plans.get(index)?.amount??stack.amount;
    const capacity=Math.max(0,stack.maxAmount-current);
    const amount=Math.min(capacity,remaining);
-   if(amount>0){plans.set(index,{kind:"existing",stack,amount:current+amount,originalAmount:stack.amount});remaining-=amount;}
+   if(amount>0){plans.set(index,{kind:"existing",stack,amount:current+amount,originalAmount:stack.amount,originalLore:[...lore]});remaining-=amount;}
   }
   for(let index=0;index<slots.length&&remaining>0;index++){
    if(slots[index]!==undefined&&slots[index]!==null)continue;
@@ -409,14 +409,21 @@ function giveCropOutputs(player,outputs){
  try{
   for(const [index,plan] of plans){
    applied.push([index,plan]);
-   if(plan.kind==="existing"){plan.stack.amount=plan.amount;container.setItem(index,plan.stack);}
-   else container.setItem(index,new ItemStack(plan.id,plan.amount));
+   if(plan.kind==="existing"){
+    plan.stack.amount=plan.amount;
+    if(FOOD_DECAY_PROFILES[plan.stack.typeId]!==undefined)plan.stack.setLore(writeStackFreshness(plan.originalLore,100,system.currentTick));
+    container.setItem(index,plan.stack);
+   }else{
+    const stack=new ItemStack(plan.id,plan.amount);
+    if(FOOD_DECAY_PROFILES[plan.id]!==undefined)stack.setLore(writeStackFreshness([],100,system.currentTick));
+    container.setItem(index,stack);
+   }
   }
   return true;
  }catch(error){
   let rollbackComplete=true;
   for(const [index,plan] of applied.reverse()){
-   try{if(plan.kind==="existing"){plan.stack.amount=plan.originalAmount;container.setItem(index,plan.stack);}else container.setItem(index,undefined);}
+   try{if(plan.kind==="existing"){plan.stack.amount=plan.originalAmount;plan.stack.setLore(plan.originalLore);container.setItem(index,plan.stack);}else container.setItem(index,undefined);}
    catch(rollbackError){rollbackComplete=false;console.warn("[TFC-Bedrook] crop harvest inventory rollback failed:",index,rollbackError);}
   }
   console.warn("[TFC-Bedrook] crop harvest delivery failed:",error);
