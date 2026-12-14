@@ -1540,26 +1540,22 @@ function isFreshWaterloggedCrop(block){
   return !/(?:^|:)(?:deep_)?(?:cold_|lukewarm_|warm_|frozen_)?ocean$/.test(biomeId);
  }catch{return false;}
 }
-function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport){
- if(!requiresWater&&!requiresSupport)return {hasWater:true,hasSupport:true};
+function evaluateCropNearbyRequirements(block,requiresWater){
+ if(!requiresWater)return {hasWater:true};
  const l=block.location;
- let hasWater=!requiresWater,hasSupport=!requiresSupport;
+ let hasWater=false;
  for(const offset of CROP_WATER_SCAN_OFFSETS){
-  const isSupportOffset=offset.y>=0&&(offset.y<=1)&&((Math.abs(offset.x)===1&&offset.z===0)||(Math.abs(offset.z)===1&&offset.x===0));
-  if((!hasWater&&!requiresWater)||(!hasSupport&&!isSupportOffset))continue;
   try{
    const nearby=block.dimension.getBlock({x:l.x+offset.x,y:l.y+offset.y,z:l.z+offset.z});
-   if(!nearby)continue;
-   if(!hasWater&&(nearby.typeId==="minecraft:water"||nearby.typeId==="minecraft:flowing_water"))hasWater=true;
-   if(!hasSupport&&isSupportOffset&&nearby.typeId==="tfc:trellis")hasSupport=true;
+   if(nearby&&(nearby.typeId==="minecraft:water"||nearby.typeId==="minecraft:flowing_water"))hasWater=true;
   }catch{}
-  if(hasWater&&hasSupport)break;
+  if(hasWater)break;
  }
- return {hasWater,hasSupport};
+ return {hasWater};
 }
 async function farmlandInteract(player,block){if(!player||!block)return;if(!recoverPendingCropJournalAboveSoil(block)){player.sendMessage("§e作物データの復旧中です。少し待ってからもう一度操作してください。");return;}const held=inv(player)?.getItem(player.selectedSlotIndex);const soil=readSoil(block);
 const seedProfile=Object.values(CROP_PROFILES).find(profile=>profile.seed===held?.typeId);
-if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const isRice=cropType==="rice";const top=block.above();const plantingWaterBlockId=isRice?top?.typeId:null;const hasRiceWater=isRice&&isFreshWaterBlock(top)&&top.above()?.isAir===true;const availableSpace=isRice?(hasRiceWater?1:0):top?.isAir?(seedProfile.twoBlock&&!seedProfile.requiresStick?(top.above()?.isAir?2:1):1):0;const nearby=evaluateCropNearbyRequirements(block,seedProfile.requiresWater,false);const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);const seasonEvaluation=evaluateCropSeason(seedProfile,season);if(!seasonEvaluation.canPlant){player.sendMessage("§cこの作物は現在の季節には植え付けできません。");return;}const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:isRice?hasRiceWater:nearby.hasWater,hasSupport:nearby.hasSupport});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):reason==="fresh_water_required"?"§cこの作物には近くの淡水が必要です。":"§cこの作物には隣接する支柱（TFCトレリス）が必要です。");return;}if(take(player,seedProfile.seed,1)){
+if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILES[key]===seedProfile);const isRice=cropType==="rice";const top=block.above();const plantingWaterBlockId=isRice?top?.typeId:null;const hasRiceWater=isRice&&isFreshWaterBlock(top)&&top.above()?.isAir===true;const availableSpace=isRice?(hasRiceWater?1:0):top?.isAir?(seedProfile.twoBlock&&!seedProfile.requiresStick?(top.above()?.isAir?2:1):1):0;const nearby=evaluateCropNearbyRequirements(block,seedProfile.requiresWater);const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);const seasonEvaluation=evaluateCropSeason(seedProfile,season);if(!seasonEvaluation.canPlant){player.sendMessage("§cこの作物は現在の季節には植え付けできません。");return;}const planting=evaluateCropPlantingConditions(seedProfile,{availableSpace,hasFreshWater:isRice?hasRiceWater:nearby.hasWater});if(!planting.suitable){const reason=planting.failures[0];player.sendMessage(reason==="insufficient_space"?(seedProfile.twoBlock?"§cこの作物には2ブロック分の空間が必要です。":"§c耕作土の上に空間が必要です。"):"§cこの作物には近くの淡水が必要です。");return;}if(take(player,seedProfile.seed,1)){
  let cropPlaced=false;
  try{
   top.setType("tfc:crop");cropPlaced=true;
@@ -1766,7 +1762,7 @@ async function cropInteractUnlocked(player,clicked){
  if(!seasonEvaluation.canHarvest&&age>=profile.growthStages-1)failures.push("現在の季節は収穫期間外です");
  if(temperature<profile.minTemperatureC||temperature>profile.maxTemperatureC)failures.push("気温が適正範囲外");
  if(cropHydration<profile.minHydration||cropHydration>profile.maxHydration)failures.push("土壌水分が適正範囲外");
- const nearby=evaluateCropNearbyRequirements(block.below(),profile.requiresWater,false);
+ const nearby=evaluateCropNearbyRequirements(block.below(),profile.requiresWater);
  if(profile.requiresWater&&!nearby.hasWater)failures.push("近くに淡水がない");
  
  const canHarvest=canHarvestCrop(profile,age)&&seasonEvaluation.canHarvest;
@@ -1959,7 +1955,7 @@ function cropTick(block){
   return;
  }
  let soil,soilBlock;try{soilBlock=block.below();if(!soilBlock)return;soil=readSoil(soilBlock);}catch{return;}
- const nearby=evaluateCropNearbyRequirements(soilBlock,profile.requiresWater,false);
+ const nearby=evaluateCropNearbyRequirements(soilBlock,profile.requiresWater);
  const hasWater=profile.requiresWater&&cropType==="rice"?isFreshWaterloggedCrop(block):nearby.hasWater;
  const hasStick=profile.requiresStick===true&&block.permutation.getState("tfc:has_stick")===true;
  const maxAge=profile.requiresStick&&!hasStick?profile.bottomStages-1:profile.growthStages-1;
