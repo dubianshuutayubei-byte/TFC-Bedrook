@@ -26,9 +26,6 @@ const SOIL_WATER_SCAN_OFFSETS=TFC_FARMLAND_WATER_SCAN_OFFSETS;
 const CROP_WATER_SCAN_OFFSETS=Object.freeze(
  [-1,0,1].flatMap(dx=>[-1,0,1].flatMap(dz=>dx||dz?[-1,0,1].map(dy=>({x:dx,y:dy,z:dz})):[]))
 );
-const CROP_SUPPORT_SCAN_OFFSETS=Object.freeze(
- [[1,0],[-1,0],[0,1],[0,-1]].flatMap(([x,z])=>[0,1].map(y=>({x,y,z})))
-);
 import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscapeImpulse, getNearestFaunaCandidate } from "./core/fauna-ecology-service.mjs";
 import { hasFaunaDiet, hasFaunaDietItem } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, isFaunaSocialSpecies } from "./core/fauna-social-service.mjs";
