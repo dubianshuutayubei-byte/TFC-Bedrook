@@ -118,6 +118,7 @@ test("crop profile validator rejects invalid crop growth stage metadata",()=>{
  assert.ok(validateCropProfiles({wheat:{...CROP_PROFILES.wheat,growthStages:1}}).includes("wheat:invalid_growthStages"));
  assert.ok(validateCropProfiles({maize:{...CROP_PROFILES.maize,bottomStages:6}}).includes("maize:invalid_bottomStages"));
  assert.ok(validateCropProfiles({wheat:{...CROP_PROFILES.wheat,bottomStages:2}}).includes("wheat:unexpected_bottomStages"));
+ assert.ok(validateCropProfiles({red_bell_pepper:{...CROP_PROFILES.red_bell_pepper,firstHarvestAge:7}}).includes("red_bell_pepper:invalid_firstHarvestAge"));
 });
 
 test("crop profile validator accepts optional season windows and rejects malformed or duplicate seasons", () => {
