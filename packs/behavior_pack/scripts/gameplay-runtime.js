@@ -1927,9 +1927,10 @@ function cropTick(block){
  const healthy=evaluation.healthy;
  let cropLightLevel=null;try{cropLightLevel=block.getLightLevel();}catch{}
  const lightSuitable=canCropGrowAtLightLevel(cropLightLevel);
+ let simulatedSoil={...soil};
  let progress=readCropNumber(block,"crop_progress",0,0,99.999999);
  const initialProgress=progress;
- let nextAge=age,totalGrowthPoints=0,activeGrowthHours=0,weightedGrowthHours=0;
+ let nextAge=age,totalGrowthPoints=0,activeGrowthHours=0;
  // Re-simulate offline crop growth in historical day slices. TFC seasonal
  // temperature, rainfall hydration, and planting/growing windows can change
  // while a chunk is unloaded; applying today's climate to the whole interval
@@ -1942,9 +1943,9 @@ function cropTick(block){
   if(segmentEnd<=cursorDay)break;
   const midpoint=(cursorDay+segmentEnd)/2;
   const segmentHours=(segmentEnd-cursorDay)*24;
-  const segmentHydration=effectiveCropHydration(block,soilBlock,soil,midpoint);
+  const segmentHydration=effectiveCropHydration(block,soilBlock,simulatedSoil,midpoint);
   const segmentTemperature=temperatureAt(block.dimension,block.location,midpoint);
-  const segmentEvaluation=evaluateCropGrowth(profile,{temperatureC:segmentTemperature},{...soil,hydration:segmentHydration});
+  const segmentEvaluation=evaluateCropGrowth(profile,{temperatureC:segmentTemperature},{...simulatedSoil,hydration:segmentHydration});
   const segmentSeason=getCropSeasonFromMonthIndex(getTfcCalendarDate(Math.floor(midpoint)).monthIndex);
   const segmentSeasonEvaluation=evaluateCropSeason(profile,segmentSeason);
   const segmentCanGrow=segmentEvaluation.suitable&&segmentSeasonEvaluation.canGrow&&hasWater&&hasSupport&&hasSpace&&lightSuitable;
@@ -1956,7 +1957,7 @@ function cropTick(block){
     const points=pointsPerHour*growthHours;
     totalGrowthPoints+=points;
     activeGrowthHours+=growthHours;
-    weightedGrowthHours+=growthHours*segmentEvaluation.growthMultiplier;
+    simulatedSoil.hydration=Math.max(0,simulatedSoil.hydration-2*segmentEvaluation.growthMultiplier*growthHours);
     const growth=advanceCropGrowthProgress(progress,segmentEvaluation.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*growthHours);
     progress=growth.progress;
     nextAge=Math.min(maxAge,nextAge+growth.stagesAdvanced);
@@ -1984,7 +1985,7 @@ function cropTick(block){
  if(!lifecycle.expired&&cropCanGrow&&age<maxAge){
   const accumulated=accumulateCropYieldQuality(quality,weight,calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta),growthDelta);
   quality=accumulated.quality;weight=accumulated.weight;
-  soil.hydration=Math.max(0,soil.hydration-2*weightedGrowthHours);
+  soil.hydration=simulatedSoil.hydration;
  }
  const update={
   version:1,soil,absorbed:nutrientCycle.absorbed,expiry:lifecycle.expiry,expired:lifecycle.expired,
