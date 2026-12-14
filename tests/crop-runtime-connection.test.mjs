@@ -22,7 +22,7 @@ test("in-world wheat growth uses historical TFC climate endpoints and soil suita
  assert.match(runtime,/block\.getLightLevel\(\)/);
  assert.match(runtime,/cropCanGrow=growing&&canCropGrowAtLightLevel\(cropLightLevel\)&&growthMultiplier>0/);
  assert.match(runtime,/if\(cropCanGrow&&nextAge<maxAge&&growthDelta>0\)/);
- assert.match(runtime,/advanceCropGrowthProgress\(progress,growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
+ assert.match(runtime,/advanceCropGrowthProgress\(progress,growthMultiplier,growthPointsPerHour\*activeGrowthHours\)/);
 });
 test("declared Bedrock Script API version supports crop light sampling",()=>{
  const manifest=JSON.parse(readFileSync(join(root,"packs/behavior_pack/manifest.json"),"utf8"));
