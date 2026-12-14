@@ -28,12 +28,12 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes('registerCustomComponent("tfc:fruit_plant"'));
   assert.ok(runtime.includes("function fruitPlantTick(block,params={})"));
   assert.ok(runtime.includes("function fruitPlantInteract(player,block,params={})"));
-  assert.ok(runtime.includes("function fruitPlantClimate(block,plantId)"));
+  assert.ok(runtime.includes("function fruitPlantClimate(block,plantId,calendarDay=world.getDay())"));
   assert.ok(runtime.includes("evaluateFruitPlantClimate(plantId,{temperatureC,hydration})"));
   assert.ok(runtime.includes("adjustTfcAverageTemperatureForElevation(block.location.y,biomeClimate.meanAnnualTempC)"));
   assert.ok(runtime.includes("composterBiomeRainfallFallbackMm(biomeId)/10"));
   assert.ok(runtime.includes("regionalRainfallNearBlock(block)"));
-  assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable})"));
+  assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitableForDay:day=>fruitPlantClimate(block,plantId,day).suitable})"));
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable})"));
   assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),harvestYield)"));
   assert.ok(runtime.includes("give(player,profile.product,harvestYield)"));
