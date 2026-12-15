@@ -409,7 +409,7 @@ function giveCropOutputs(player,outputs){
     const stack=actualSlots[index];
     stack.amount=operation.amount;
     container.setItem(index,stack);
-   }else container.setItem(index,new ItemStack(operation.id,operation.amount));
+   }else container.setItem(index,createOutputStack(operation.id,operation.amount));
   }
   return true;
  }catch(error){
