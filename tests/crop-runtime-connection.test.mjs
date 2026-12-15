@@ -344,7 +344,7 @@ test("seasonal dormancy pauses actual growth but retains TFC nutrient uptake and
  assert.ok(start>=0&&end>start);
  
  assert.match(section,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
- assert.match(section,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(section,/calculateCropTotalGrowthDelta\(activeGrowthHours\/576,growthNutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(section,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSpace&&age<maxAge/);
 });
 
@@ -431,6 +431,14 @@ test("climbing crops use a consumed wooden stick to unlock upper growth",()=>{
 
 test("crop yield growth window excludes elapsed time after maturity",()=>{
  assert.match(runtime,/const activeGrowthHours=cropCanGrow\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
- assert.match(runtime,/calculateCropTotalGrowthDelta\(activeGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(activeGrowthHours\/576,growthNutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.doesNotMatch(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+});
+
+
+test("crop yield quality uses only nutrients from the active growth window",()=>{
+ assert.match(runtime,/const growthNutrientCycle=advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/const nutrientCycle=advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/calculateCropNutrientSatisfaction\(growthNutrientCycle\.totalAvailable,growthNutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
+ assert.match(runtime,/soil=nutrientCycle\.soil/);
 });
