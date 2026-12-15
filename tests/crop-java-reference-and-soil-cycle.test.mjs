@@ -119,3 +119,29 @@ test("all crop profiles resolve to registered crop states, seed items, harvest i
   }
  }
 });
+
+
+test("zero-demand cover crops receive full soil-restoration efficiency",()=>{
+ for(const crop of ["alfalfa","canola","radish"]){
+  const profile=CROP_PROFILES[crop];
+  assert.deepEqual(profile.nutrientDemand,{});
+  const initial=createSoilState({nitrogen:40,phosphorus:40,potassium:40});
+  const result=advanceCropNutrientCycle(initial,profile,288,0.5);
+  assert.equal(result.satisfaction,1,crop+" has no nutrient demand to be unsatisfied");
+  for(const nutrient of ["nitrogen","phosphorus","potassium"]){
+   const expected=40+Math.max(0,profile.nutrientEffects[nutrient]??0)*0.5;
+   assert.ok(Math.abs(result.soil[nutrient]-expected)<1e-9,crop+" full "+nutrient+" restoration");
+  }
+ }
+});
+
+test("zero-demand cover crops do not restore soil while no growth occurs",()=>{
+ const profile=CROP_PROFILES.alfalfa;
+ const initial=createSoilState({nitrogen:40,phosphorus:40,potassium:40});
+ const result=advanceCropNutrientCycle(initial,profile,288,0);
+ assert.equal(result.satisfaction,0);
+ assert.deepEqual(
+  [result.soil.nitrogen,result.soil.phosphorus,result.soil.potassium],
+  [40,40,40]
+ );
+});
