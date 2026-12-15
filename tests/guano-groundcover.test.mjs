@@ -17,7 +17,7 @@ test("guano is a registered placeable groundcover block", () => {
   assert.equal(block.components["minecraft:material_instances"]["*"].texture, "tfc_groundcover_guano");
 });
 
-test("guano cave generation resolves through a floor-attached search chain", () => {
+test("guano cave generation resolves through a sparse floor-attached search chain", () => {
   const single = readJson("packs/behavior_pack/features/guano_single_feature.json")["minecraft:single_block_feature"];
   const search = readJson("packs/behavior_pack/features/guano_search_feature.json")["minecraft:search_feature"];
   const scatter = readJson("packs/behavior_pack/features/guano_scatter_feature.json")["minecraft:scatter_feature"];
@@ -27,9 +27,17 @@ test("guano cave generation resolves through a floor-attached search chain", () 
   assert.ok(single.may_attach_to.bottom.includes("minecraft:stone"));
   assert.equal(search.places_feature, "tfc:guano_single_feature");
   assert.equal(search.search_axis, "-y");
+  assert.deepEqual(search.search_volume.min, [0, -12, 0]);
+  assert.deepEqual(search.search_volume.max, [0, 0, 0]);
   assert.equal(scatter.places_feature, "tfc:guano_search_feature");
+  assert.equal(scatter.distribution.iterations, 24);
+  assert.deepEqual(scatter.distribution.x.extent, [-4, 4]);
+  assert.deepEqual(scatter.distribution.y.extent, [0, 1]);
+  assert.deepEqual(scatter.distribution.z.extent, [-4, 4]);
   assert.equal(rule.description.places_feature, "tfc:guano_scatter_feature");
   assert.equal(rule.conditions.placement_pass, "underground_pass");
+  assert.equal(rule.distribution.scatter_chance.numerator, 1);
+  assert.equal(rule.distribution.scatter_chance.denominator, 5000);
 });
 
 test("guano groundcover texture and Japanese block name are registered", () => {

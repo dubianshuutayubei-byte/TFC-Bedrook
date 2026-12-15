@@ -12,28 +12,19 @@
       "iterations": 1,
       "scatter_chance": {
         "numerator": 1,
-        "denominator": 8
+        "denominator": 5000
       },
       "x": {
         "distribution": "uniform",
-        "extent": [
-          0,
-          15
-        ]
+        "extent": [0, 15]
       },
       "y": {
         "distribution": "uniform",
-        "extent": [
-          12,
-          48
-        ]
+        "extent": [12, 48]
       },
       "z": {
         "distribution": "uniform",
-        "extent": [
-          0,
-          15
-        ]
+        "extent": [0, 15]
       }
     }
   }
