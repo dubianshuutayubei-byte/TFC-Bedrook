@@ -84,3 +84,18 @@ test("generates a runnable Node test source for an agriculture profile", () => {
   assert.match(source, /apple profile/);
   assert.match(source, /"fruit"/);
 });
+
+test("requires all soil-effect nutrients and strict namespaced item IDs", () => {
+  const profile = {
+    crop: {
+      minTemperatureC: 0, maxTemperatureC: 20, minHydration: 10, maxHydration: 90,
+      nutrientDemand: {},
+      nutrientEffects: { nitrogen: -1 },
+      seed: "not-a-valid-id", harvest: "tfc:harvest", category: "cereal"
+    }
+  };
+  const errors = validateAgricultureProfile("crop", profile);
+  assert.ok(errors.some(error => error.includes("nutrientEffects.phosphorus is required")));
+  assert.ok(errors.some(error => error.includes("nutrientEffects.potassium is required")));
+  assert.ok(errors.some(error => error.includes("seed must be a valid namespaced item ID")));
+});
