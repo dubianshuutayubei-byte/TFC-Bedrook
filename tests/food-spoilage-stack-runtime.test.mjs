@@ -33,3 +33,12 @@ test("newly created food outputs start with full freshness and a concrete origin
  assert.match(section,/writeStackFreshness\(stack\.getLore\(\),100,system\.currentTick\)/);
  assert.ok(runtime.indexOf("const FOOD_DECAY_PROFILES=")<start,"food decay profiles are initialized before output factory");
 });
+
+test("crop harvest delivery uses the freshness-aware output stack factory for new slots",()=>{
+ const start=runtime.indexOf("function giveCropOutputs(player,outputs)");
+ const end=runtime.indexOf("\\nfunction fillWaterVessel",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"crop harvest delivery helper exists");
+ assert.match(section,/container\\.setItem\\(index,createOutputStack\\(operation\\.id,operation\\.amount\\)\\)/);
+ assert.doesNotMatch(section,/container\\.setItem\\(index,new ItemStack\\(operation\\.id,operation\\.amount\\)\\)/);
+});
