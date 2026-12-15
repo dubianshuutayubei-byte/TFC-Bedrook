@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import vm from "node:vm";
+import { extractInlineScripts } from "./html-inline-script-parser.mjs";
 
 const roots = ["packs", "tools", "tests"];
 const extensions = new Set([".js", ".mjs", ".cjs"]);
@@ -46,7 +47,7 @@ for (const file of htmlFiles.sort()) {
   const html = await fs.readFile(file, "utf8");
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   for (let index = 0; index < scripts.length; index += 1) {
-    const source = scripts[index][1];
+    const source = scripts[index];
     if (!source.trim()) continue;
     inlineScriptsChecked += 1;
     try {
