@@ -83,8 +83,8 @@ function normalizePath(file){
  return p;
 }
 async function loadFiles(list){
- filesByPath.clear();parsed.clear();issues=[];lastReport=null;
- const selected=[...list].filter(f=>/\.(json|lang)$/i.test(f.name));
+ filesByPath.clear();parsed.clear();langCache.clear();issues=[];lastReport=null;
+ const selected=[...list].filter(f=>/\.(json|lang|js|mjs|cjs)$/i.test(f.name));
  for(const f of selected){const p=normalizePath(f);filesByPath.set(p,f);}
  const jsonFiles=[...filesByPath.entries()].filter(([p])=>p.endsWith(".json"));
  let ok=0;
