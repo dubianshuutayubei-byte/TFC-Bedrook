@@ -434,3 +434,11 @@ test("crop yield growth window excludes elapsed time after maturity",()=>{
  assert.match(runtime,/calculateCropTotalGrowthDelta\(activeGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.doesNotMatch(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
 });
+
+
+test("crop yield quality uses only nutrients from the active growth window",()=>{
+ assert.match(runtime,/const growthNutrientCycle=advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/const nutrientCycle=advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/calculateCropNutrientSatisfaction\(growthNutrientCycle\.totalAvailable,growthNutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
+ assert.match(runtime,/soil=nutrientCycle\.soil/);
+});
