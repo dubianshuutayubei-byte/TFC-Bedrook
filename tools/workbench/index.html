@@ -46,7 +46,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 32px;color:var(--muted);fon
 <div class="stat"><b id="warningCount">—</b><span>警告</span></div>
 </div>
 <p id="auditStatus" class="note">ファイルを読み込んで監査を開始してください。</p>
-<div class="actions" style="margin-top:14px"><button id="exportBtn" disabled>監査レポートJSONを保存</button><button id="clearBtn">読み込みをリセット</button></div>
+<div class="actions" style="margin-top:14px"><button id="exportBtn" disabled>監査レポートJSONを保存</button><button id="promptBtn" disabled>AI修正指示をコピー</button><button id="clearBtn">読み込みをリセット</button></div>
 </section>
 <section class="panel">
 <h2>3. 検出された問題</h2>
@@ -155,7 +155,7 @@ function runAudit(){
  lastReport={tool:"TFC-Bedrook HTML Dev Workbench",generatedAt:new Date().toISOString(),summary:{files:filesByPath.size,jsonParsed:jsonCount,errors,warnings,items:itemIds.size,blocks:blockIds.size,entities:entityIds.size,spawnRules:spawnIds.length,recipes:[...parsed.keys()].filter(p=>p.includes("/recipes/")&&p.endsWith(".json")).length},issues};
  $("errorCount").textContent=String(errors);$("warningCount").textContent=String(warnings);
  $("auditStatus").textContent=errors===0?"構造監査でエラーは見つかりませんでした。警告と実機検証は別途確認してください。":"エラー "+errors+" 件、警告 "+warnings+" 件。修正後に再監査してください。";
- $("exportBtn").disabled=false;renderIssues();
+ $("exportBtn").disabled=false;$("promptBtn").disabled=false;renderIssues();
 }
 const langCache=new Map();
 function awaitTextCache(path){return langCache.get(path)||"";}
@@ -173,7 +173,13 @@ $("filesInput").addEventListener("change",e=>loadFiles(e.target.files));
 $("analyzeBtn").addEventListener("click",async()=>{await readLangIfNeeded();runAudit();});
 $("severityFilter").addEventListener("change",renderIssues);$("searchInput").addEventListener("input",renderIssues);
 $("exportBtn").addEventListener("click",()=>{if(lastReport)download("tfc-bedrook-audit-report.json",JSON.stringify(lastReport,null,2),"application/json");});
-$("clearBtn").addEventListener("click",()=>{filesByPath.clear();parsed.clear();issues=[];lastReport=null;$("folderInput").value="";$("filesInput").value="";$("fileCount").textContent="0";$("jsonCount").textContent="0";$("errorCount").textContent="—";$("warningCount").textContent="—";$("analyzeBtn").disabled=true;$("exportBtn").disabled=true;$("loadStatus").textContent="まだファイルは読み込まれていません。";$("auditStatus").textContent="ファイルを読み込んで監査を開始してください。";$("issues").innerHTML='<div class="empty">監査結果はここに表示されます。</div>';});
+$("promptBtn").addEventListener("click",async()=>{
+ if(!lastReport)return;
+ const prompt="あなたはMinecraft Bedrock 26.60向けTFC-Bedrookの保守担当です。以下の監査レポートを読み、既存実装と公式TFC仕様を確認して、関連ファイル・テスト・ドキュメントをまとめて修正してください。\n\n制約:\n- まず既存コードと参照資料を調べ、同じ機能を重複実装しない。\n- 根拠のない仕様を追加しない。\n- 修正前に再現テストを追加し、修正後に関連テストを実行する。\n- Bedrock実機で未確認のものを検証済みと呼ばない。\n- 地形生成は他の非地形機能が完了するまで変更しない。\n- 複数ファイルの変更は機能単位にまとめ、差分を確認する。\n\n監査レポート:\n"+JSON.stringify(lastReport,null,2);
+ try{await navigator.clipboard.writeText(prompt);$("auditStatus").textContent="AI修正指示をクリップボードへコピーしました。";}
+ catch{download("tfc-bedrook-ai-fix-prompt.txt",prompt,"text/plain");$("auditStatus").textContent="コピー機能が使えないため、AI修正指示をテキストファイルで保存しました。";}
+});
+$("clearBtn").addEventListener("click",()=>{filesByPath.clear();parsed.clear();issues=[];lastReport=null;$("folderInput").value="";$("filesInput").value="";$("fileCount").textContent="0";$("jsonCount").textContent="0";$("errorCount").textContent="—";$("warningCount").textContent="—";$("analyzeBtn").disabled=true;$("exportBtn").disabled=true;$("promptBtn").disabled=true;$("loadStatus").textContent="まだファイルは読み込まれていません。";$("auditStatus").textContent="ファイルを読み込んで監査を開始してください。";$("issues").innerHTML='<div class="empty">監査結果はここに表示されます。</div>';});
 </script>
 </body>
 </html>
