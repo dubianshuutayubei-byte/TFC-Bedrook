@@ -108,6 +108,9 @@
     },
     "tfc_rock_raw_marble": {
       "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_lobster_trap": {
+      "textures": "textures/blocks/tfc_lobster_trap"
     }
   }
 }
