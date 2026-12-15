@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -29,6 +29,8 @@ test("mussel texture and Japanese names are registered", () => {
   const lang = readFileSync(join(root, "packs/resource_pack/texts/ja_JP.lang"), "utf8");
   assert.ok(itemAtlas.tfc_groundcover_mussel);
   assert.ok(terrainAtlas.tfc_groundcover_mussel);
+  assert.ok(existsSync(join(root, "packs/resource_pack/textures/items/tfc_groundcover_mussel.png")));
+  assert.ok(existsSync(join(root, "packs/resource_pack/textures/blocks/tfc_groundcover_mussel.png")));
   assert.match(lang, /^item\.tfc:groundcover\/mussel\.name=ムール貝$/m);
   assert.match(lang, /^tile\.tfc:groundcover\/mussel\.name=ムール貝$/m);
 });
