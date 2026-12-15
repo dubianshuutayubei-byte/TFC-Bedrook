@@ -72,6 +72,17 @@ test("every canonical fertilizer profile has a valid NPK vector and a registered
  assert.equal(ids.size,data.fertilizers.length);
 });
 
+test("runtime fertilizer registry contains exactly the canonical fertilizer IDs",()=>{
+ const marker="const FERTILIZER_PROFILES=Object.freeze(";
+ const start=runtime.indexOf(marker);
+ const end=runtime.indexOf("\nfor(const profile of Object.values(FERTILIZER_PROFILES))",start);
+ assert.ok(start>=0&&end>start,"runtime fertilizer registry must be present and bounded");
+ const section=runtime.slice(start,end);
+ const runtimeIds=[...section.matchAll(/"([^"]+)":\{name:/g)].map(match=>match[1]).sort();
+ const canonicalIds=data.fertilizers.map(profile=>profile.id).sort();
+ assert.deepEqual(runtimeIds,canonicalIds,"runtime must not omit or expose fertilizers absent from the canonical catalog");
+});
+
 test("runtime fertilizer application table stays synchronized with canonical fertilizer data",()=>{
  for(const profile of data.fertilizers){
   const nutrientEntries=Object.entries(profile.nutrients).filter(([,value])=>value!==0);
