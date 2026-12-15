@@ -23,3 +23,13 @@ test("player status UI displays inventory stack freshness rather than player-lev
  assert.match(ui,/Math\.min\(\.\.\.values\)/);
  assert.doesNotMatch(ui,/FOOD_FRESHNESS_KEY/);
 });
+
+test("newly created food outputs start with full freshness and a concrete origin tick",()=>{
+ const start=runtime.indexOf("function createOutputStack(id,amount=1)");
+ const end=runtime.indexOf("\nfunction tickMetalHeat",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"food output stack factory exists");
+ assert.match(section,/hasOwnProperty\.call\(FOOD_DECAY_PROFILES,id\)/);
+ assert.match(section,/writeStackFreshness\(stack\.getLore\(\),100,system\.currentTick\)/);
+ assert.ok(runtime.indexOf("const FOOD_DECAY_PROFILES=")<start,"food decay profiles are initialized before output factory");
+});
