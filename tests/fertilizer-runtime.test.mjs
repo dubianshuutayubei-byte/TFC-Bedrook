@@ -134,3 +134,7 @@ test("guano and shellfish fertilizer values match official TFC 1.21.x",()=>{
  assert.ok(foods.foods.some(x=>x.id==="shellfish"&&x.baseDecayPerHour===0.022&&x.decayModifier===5));
  assert.match(runtime,/"tfc:shellfish":0\.022/);
 });
+
+test("fertilizer feedback only lists nutrients supplied by the selected fertilizer",()=>{
+ assert.match(runtime,/Object\.entries\(fertilizer\.nutrients\)\.filter\(\(\[,value\]\)=>value>0\)\.map\(\(\[name,value\]\)=>name\+" \+"\+value\)/);
+});
