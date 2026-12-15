@@ -1,0 +1,21 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tfc:lobster_trap",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "tfc_lobster_trap",
+      "minecraft:display_name": {
+        "value": "ロブスタートラップ"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:block_placer": {
+        "block": "tfc:lobster_trap"
+      }
+    }
+  }
+}
