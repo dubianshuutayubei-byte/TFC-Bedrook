@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<title>TFC-Bedrook 開発ワークベンチ</title>
+<style>
+:root{color-scheme:dark;--bg:#101923;--panel:#192633;--panel2:#213342;--line:#34495a;--text:#edf4f8;--muted:#a9bac7;--green:#56d69a;--red:#ff7777;--yellow:#ffd166;--blue:#80c7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101923,#132332 65%,#101923);color:var(--text);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:26px max(18px,calc((100vw - 1120px)/2));border-bottom:1px solid var(--line);background:#101923dd}
+h1{font-size:clamp(24px,4vw,34px);margin:0 0 6px}h2{font-size:19px;margin:0 0 12px}p{margin:6px 0;color:var(--muted)}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 60px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px;box-shadow:0 8px 28px #0002}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,.file-button{border:1px solid #557086;background:#263d50;color:var(--text);padding:11px 15px;border-radius:10px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+button.primary{background:#176c53;border-color:#299b76}button:disabled{opacity:.45;cursor:not-allowed}input[type=file]{max-width:100%;color:var(--muted)}input[type=search],select{background:#101923;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:42px}
+.note{font-size:13px;color:var(--muted)}.privacy{color:var(--green);font-weight:650}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:var(--panel2);border:1px solid var(--line);padding:13px;border-radius:12px}.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:var(--muted)}
+.issue{padding:13px 14px;border:1px solid var(--line);border-radius:11px;margin:9px 0;background:#13202b}.issue.error{border-left:4px solid var(--red)}.issue.warning{border-left:4px solid var(--yellow)}.issue.info{border-left:4px solid var(--blue)}.issue strong{display:block;margin-bottom:4px}.issue code{font-size:12px;color:#b8dfff;overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:700;margin-right:6px}.pill.error{background:#5c292e;color:#ffd9dc}.pill.warning{background:#59451e;color:#ffe8a8}.pill.ok{background:#174c3b;color:#baf8d9}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+footer{max-width:1120px;margin:0 auto;padding:0 16px 32px;color:var(--muted);font-size:12px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px}header{padding:20px 16px}}
+</style>
+</head>
+<body>
+<header><h1>TFC-Bedrook 開発ワークベンチ</h1><p>iPad / iPhone対応・ローカルファイル監査ツール</p></header>
+<main>
+<section class="panel">
+<h2>1. プロジェクトを読み込む</h2>
+<p>GitHubからダウンロードして展開した TFC-Bedrook フォルダを選択してください。フォルダ選択が使えない場合は、BP / RP のJSONファイルを複数選択できます。</p>
+<div class="actions">
+<label class="file-button" for="folderInput">フォルダを選択</label>
+<input id="folderInput" type="file" webkitdirectory directory multiple hidden>
+<label class="file-button" for="filesInput">ファイルを複数選択</label>
+<input id="filesInput" type="file" accept=".json,.lang" multiple>
+<button id="analyzeBtn" class="primary" disabled>監査を実行</button>
+</div>
+<p id="loadStatus" class="note">まだファイルは読み込まれていません。</p>
+<p class="privacy">プライバシー：選択したファイルはこのブラウザ内だけで処理します。サーバーへアップロードしません。</p>
+</section>
+<section class="panel">
+<h2>2. 監査サマリー</h2>
+<div class="stats">
+<div class="stat"><b id="fileCount">0</b><span>読み込んだファイル</span></div>
+<div class="stat"><b id="jsonCount">0</b><span>JSON解析成功</span></div>
+<div class="stat"><b id="errorCount">—</b><span>エラー</span></div>
+<div class="stat"><b id="warningCount">—</b><span>警告</span></div>
+</div>
+<p id="auditStatus" class="note">ファイルを読み込んで監査を開始してください。</p>
+<div class="actions" style="margin-top:14px"><button id="exportBtn" disabled>監査レポートJSONを保存</button><button id="clearBtn">読み込みをリセット</button></div>
+</section>
+<section class="panel">
+<h2>3. 検出された問題</h2>
+<div class="toolbar">
+<select id="severityFilter"><option value="all">すべて表示</option><option value="error">エラーのみ</option><option value="warning">警告のみ</option><option value="info">情報のみ</option></select>
+<input id="searchInput" type="search" placeholder="ファイル名・ID・内容を検索">
+</div>
+<div id="issues"><div class="empty">監査結果はここに表示されます。</div></div>
+</section>
+<section class="panel">
+<h2>4. このツールが確認する内容</h2>
+<ul>
+<li>JSONの構文エラーとmanifestの基本構造</li>
+<li>Pack / Module UUIDの重複、UUID依存の参照先</li>
+<li>アイテム・ブロック・EntityのID重複</li>
+<li>Spawn RuleとEntityの対応</li>
+<li>レシピ出力・入力のカスタムID参照</li>
+<li>アイテム / ブロックのテクスチャAtlas参照</li>
+<li>日本語翻訳キーの不足</li>
+</ul>
+<p class="note">これは開発補助の簡易監査です。既存の npm run verify / GitHub Actions の代替ではありません。ゲーム内挙動・Bedrock実機互換性も保証しません。</p>
+</section>
+</main>
+<footer>TFC-Bedrook / HTML Dev Workbench · ローカル監査のみ · APIトークンやGitHubログイン情報を入力しないでください。</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let filesByPath=new Map(),parsed=new Map(),issues=[],lastReport=null;
+const isUuid=v=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
+function normalizePath(file){
+ let p=(file.webkitRelativePath||file.name).replace(/\\/g,"/").replace(/^\.\//,"");
+ const parts=p.split("/");const i=parts.lastIndexOf("packs");
+ if(i>=0)return parts.slice(i).join("/");
+ return p;
+}
+async function loadFiles(list){
+ filesByPath.clear();parsed.clear();issues=[];lastReport=null;
+ const selected=[...list].filter(f=>/\.(json|lang)$/i.test(f.name));
+ for(const f of selected){const p=normalizePath(f);filesByPath.set(p,f);}
+ const jsonFiles=[...filesByPath.entries()].filter(([p])=>p.endsWith(".json"));
+ let ok=0;
+ await Promise.all(jsonFiles.map(async([p,f])=>{try{parsed.set(p,{data:JSON.parse(await f.text()),error:null});ok++;}catch(e){parsed.set(p,{data:null,error:e.message});}}));
+ $("fileCount").textContent=String(filesByPath.size);$("jsonCount").textContent=String(ok);
+ $("errorCount").textContent="—";$("warningCount").textContent="—";$("exportBtn").disabled=true;
+ $("analyzeBtn").disabled=jsonFiles.length===0;
+ $("loadStatus").textContent=filesByPath.size+"ファイルを読み込みました（JSON "+jsonFiles.length+"件、日本語lang等 "+(filesByPath.size-jsonFiles.length)+"件）。";
+ $("auditStatus").textContent="監査を実行できます。";
+ $("issues").innerHTML='<div class="empty">「監査を実行」を押してください。</div>';
+}
+function add(severity,title,path,detail){issues.push({severity,title,path,detail});}
+function getJson(path){return parsed.get(path)?.data;}
+function findPath(suffix){return [...parsed.keys()].find(p=>p.endsWith(suffix));}
+function runAudit(){
+ issues=[];
+ for(const [p,r] of parsed)if(r.error)add("error","JSON構文エラー",p,r.error);
+ const manifestPaths=[...parsed.keys()].filter(p=>p.endsWith("/manifest.json")||p==="manifest.json");
+ const uuidOwners=new Map(),headerIds=new Set(),dependencies=[];
+ for(const p of manifestPaths){
+  const m=getJson(p);if(!m)continue;
+  if(!m.format_version||!m.header||!Array.isArray(m.modules)){add("error","manifestの基本項目不足",p,"format_version / header / modules が必要です。");continue;}
+  const h=m.header.uuid;
+  if(!isUuid(h))add("error","header UUIDが不正",p,String(h??"未設定"));
+  else{headerIds.add(h);if(uuidOwners.has(h))add("error","UUID重複",p,h+" は "+uuidOwners.get(h)+" と重複");else uuidOwners.set(h,p+" header");}
+  for(let i=0;i<m.modules.length;i++){
+   const mod=m.modules[i];if(!isUuid(mod.uuid))add("error","module UUIDが不正",p,"modules["+i+"]");
+   else if(uuidOwners.has(mod.uuid))add("error","UUID重複",p,mod.uuid+" は "+uuidOwners.get(mod.uuid)+" と重複");
+   else uuidOwners.set(mod.uuid,p+" modules["+i+"]");
+   if(!mod.type)add("error","module type不足",p,"modules["+i+"] にtypeがありません。");
+   if(mod.entry){const base=p.slice(0,p.lastIndexOf("/")+1);const target=base+mod.entry.replace(/^\.\//,"");if(!filesByPath.has(target))add("error","Script entryが見つからない",p,"参照先: "+target);}
+  }
+  for(const d of m.dependencies||[])if(d.uuid)dependencies.push({uuid:d.uuid,path:p});
+ }
+ for(const d of dependencies)if(!headerIds.has(d.uuid))add("error","Pack UUID依存先が見つからない",d.path,d.uuid);
+ const itemIds=new Map(),blockIds=new Map(),entityIds=new Set(),spawnIds=[];
+ const collect=(folder,key,map,type)=>{for(const [p,data] of parsed){if(!p.includes("/"+folder+"/")||!p.endsWith(".json")||!data.data)continue;const id=data.data[key]?.description?.identifier;if(!id){add("error",type+" IDがない",p,key+" の description.identifier");continue;}if(map.has(id))add("error",type+" ID重複",p,id+" は "+map.get(id)+" と重複");else map.set(id,p);}};
+ collect("items","minecraft:item",itemIds,"Item");collect("blocks","minecraft:block",blockIds,"Block");
+ for(const [p,r] of parsed){if(!p.includes("/entities/")||!r.data)continue;const id=r.data["minecraft:entity"]?.description?.identifier;if(id)entityIds.add(id);}
+ for(const [p,r] of parsed){if(!p.includes("/spawn_rules/")||!r.data)continue;const id=r.data["minecraft:spawn_rules"]?.description?.identifier;if(id){spawnIds.push({id,path:p});if(!entityIds.has(id))add("error","Spawn Ruleに対応Entityがない",p,id);}}
+ const itemAtlas=getJson(findPath("textures/item_texture.json")||"")?.texture_data||{};
+ const blockAtlas=getJson(findPath("textures/terrain_texture.json")||"")?.texture_data||{};
+ const langPath=findPath("texts/ja_JP.lang");const langText=langPath?filesByPath.get(langPath):null;let langKeys=new Set();
+ if(langText){const text=awaitTextCache(langPath);for(const line of text.split(/\r?\n/)){if(line&&!line.trim().startsWith("#")&&line.includes("="))langKeys.add(line.slice(0,line.indexOf("=")).trim());}}
+ for(const [p,r] of parsed){
+  if(!r.data)continue;
+  if(p.includes("/items/")&&p.endsWith(".json")){
+   const d=r.data["minecraft:item"];const id=d?.description?.identifier;const icon=d?.components?.["minecraft:icon"];const key=typeof icon==="string"?icon:icon?.texture;
+   if(key&&Object.keys(itemAtlas).length&&!itemAtlas[key])add("error","Item texture Atlas参照切れ",p,id+" → "+key);
+   if(id&&langText&&!langKeys.has("item."+id+".name"))add("warning","日本語Item名が未登録",p,"item."+id+".name");
+   const placed=d?.components?.["minecraft:block_placer"]?.block;if(placed&&!blockIds.has(placed))add("error","Block Placer参照切れ",p,id+" → "+placed);
+  }
+  if(p.includes("/blocks/")&&p.endsWith(".json")){
+   const d=r.data["minecraft:block"];const id=d?.description?.identifier;
+   for(const [slot,mat] of Object.entries(d?.components?.["minecraft:material_instances"]||{}))if(mat?.texture&&Object.keys(blockAtlas).length&&!blockAtlas[mat.texture])add("error","Block texture Atlas参照切れ",p,id+" / "+slot+" → "+mat.texture);
+   if(id&&langText&&!langKeys.has("tile."+id+".name"))add("warning","日本語Block名が未登録",p,"tile."+id+".name");
+  }
+  if(p.includes("/recipes/")&&p.endsWith(".json")){
+   const type=Object.keys(r.data).find(k=>k.startsWith("minecraft:recipe_"));const recipe=r.data[type];if(!recipe)continue;
+   const outputs=[recipe.result,recipe.results].flat().filter(Boolean);
+   for(const o of outputs){const id=o.item||o.id;if(typeof id==="string"&&id.startsWith("tfc:")&&!itemIds.has(id))add("error","レシピ出力Itemが未登録",p,id);}
+   const inputs=[];for(const v of Object.values(recipe.key||{})){if(Array.isArray(v))inputs.push(...v);else inputs.push(v);}for(const v of recipe.ingredients||[])inputs.push(v);
+   for(const v of inputs){const id=v?.item||v?.tag;if(typeof id==="string"&&id.startsWith("tfc:")&&!itemIds.has(id)&&!blockIds.has(id))add("warning","レシピ入力IDを定義から確認できない",p,id);}
+  }
+ }
+ const errors=issues.filter(x=>x.severity==="error").length,warnings=issues.filter(x=>x.severity==="warning").length;
+ const jsonCount=[...parsed.values()].filter(x=>x.data).length;
+ lastReport={tool:"TFC-Bedrook HTML Dev Workbench",generatedAt:new Date().toISOString(),summary:{files:filesByPath.size,jsonParsed:jsonCount,errors,warnings,items:itemIds.size,blocks:blockIds.size,entities:entityIds.size,spawnRules:spawnIds.length,recipes:[...parsed.keys()].filter(p=>p.includes("/recipes/")&&p.endsWith(".json")).length},issues};
+ $("errorCount").textContent=String(errors);$("warningCount").textContent=String(warnings);
+ $("auditStatus").textContent=errors===0?"構造監査でエラーは見つかりませんでした。警告と実機検証は別途確認してください。":"エラー "+errors+" 件、警告 "+warnings+" 件。修正後に再監査してください。";
+ $("exportBtn").disabled=false;renderIssues();
+}
+const langCache=new Map();
+function awaitTextCache(path){return langCache.get(path)||"";}
+async function readLangIfNeeded(){const p=findPath("texts/ja_JP.lang");if(p&&filesByPath.has(p)&&!langCache.has(p))langCache.set(p,await filesByPath.get(p).text());}
+function renderIssues(){
+ const severity=$("severityFilter").value,query=$("searchInput").value.trim().toLowerCase();
+ const shown=issues.filter(x=>(severity==="all"||x.severity===severity)&&(!query||(x.title+" "+x.path+" "+x.detail).toLowerCase().includes(query)));
+ const root=$("issues");root.replaceChildren();
+ if(!shown.length){const div=document.createElement("div");div.className="empty";div.textContent="該当する問題はありません。";root.append(div);return;}
+ for(const x of shown){const div=document.createElement("article");div.className="issue "+x.severity;const label=document.createElement("span");label.className="pill "+x.severity;label.textContent=x.severity==="error"?"ERROR":x.severity==="warning"?"WARNING":"INFO";const strong=document.createElement("strong");strong.append(label,document.createTextNode(x.title));const code=document.createElement("code");code.textContent=x.path;const detail=document.createElement("p");detail.textContent=x.detail;div.append(strong,code,detail);root.append(div);}
+}
+function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$("folderInput").addEventListener("change",e=>loadFiles(e.target.files));
+$("filesInput").addEventListener("change",e=>loadFiles(e.target.files));
+$("analyzeBtn").addEventListener("click",async()=>{await readLangIfNeeded();runAudit();});
+$("severityFilter").addEventListener("change",renderIssues);$("searchInput").addEventListener("input",renderIssues);
+$("exportBtn").addEventListener("click",()=>{if(lastReport)download("tfc-bedrook-audit-report.json",JSON.stringify(lastReport,null,2),"application/json");});
+$("clearBtn").addEventListener("click",()=>{filesByPath.clear();parsed.clear();issues=[];lastReport=null;$("folderInput").value="";$("filesInput").value="";$("fileCount").textContent="0";$("jsonCount").textContent="0";$("errorCount").textContent="—";$("warningCount").textContent="—";$("analyzeBtn").disabled=true;$("exportBtn").disabled=true;$("loadStatus").textContent="まだファイルは読み込まれていません。";$("auditStatus").textContent="ファイルを読み込んで監査を開始してください。";$("issues").innerHTML='<div class="empty">監査結果はここに表示されます。</div>';});
+</script>
+</body>
+</html>
