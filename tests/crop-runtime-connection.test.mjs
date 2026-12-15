@@ -397,7 +397,7 @@ test("standard crop yield matches TFC's 6-to-10 loot range and nutrient multipli
 
 test("interactive harvest returns one matching seed for non-pickable crops",()=>{
  const start=runtime.indexOf("async function cropInteractUnlocked");
- const end=runtime.indexOf("\\nasync function cropInteract(",start);
+ const end=runtime.indexOf("\nasync function cropInteract(,start);
  assert.ok(start>=0&&end>start,"crop interaction handler must exist");
  const section=runtime.slice(start,end);
  assert.match(section,/const delivery=giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)/);
@@ -405,7 +405,7 @@ test("interactive harvest returns one matching seed for non-pickable crops",()=>
 });
 test("crop seed output is delivered through the same atomic inventory transaction as produce",()=>{
  const start=runtime.indexOf("function giveCropOutputs(player,outputs)");
- const end=runtime.indexOf("\\nfunction ",start+20);
+ const end=runtime.indexOf( "\nfunction ",start+20);
  const section=runtime.slice(start,end<0?undefined:end);
  assert.ok(start>=0,"atomic crop output delivery helper must exist");
  assert.match(section,/planCropOutputDelivery\(snapshots,outputs,maxStackSizes\)/);
