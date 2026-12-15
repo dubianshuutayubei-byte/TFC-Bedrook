@@ -329,4 +329,5 @@ Animal Husbandry、Anvils、Aqueducts、Armor、Armor Trims、Barrels、Bellows�
 - Guano is represented as thin groundcover on the surface, not as a full cube.
 - Preserve the official fertilizer profile: nitrogen 0.4, phosphorus 0.5, potassium 0.1.
 - The Bedrock block uses a 1-pixel-high custom geometry and a dedicated terrain-atlas key. Its current visual alias reuses the existing farmland texture pending an original guano texture asset.
-- Cave-floor natural generation is intentionally deferred until a reliable floor-support placement condition can be implemented and validated; a generic underground scatter must not place guano inside solid rock or unsupported air.
+- Initial cave generation uses the underground pass, replaces air only, and requires one of the 21 registered raw-rock blocks directly beneath the placement position. This limits generation to supported cave-floor-like locations instead of scattering through solid rock or unsupported air.
+- Exact generation density and Bedrock 26.60 in-game placement behavior still require validation.
