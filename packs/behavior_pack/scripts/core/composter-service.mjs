@@ -12,7 +12,8 @@ const GREEN_HIGH = new Set([
   "tfc:vegetable", "tfc:fruit", "tfc:beet", "tfc:cabbage", "tfc:carrot",
   "tfc:garlic", "tfc:onion", "tfc:squash", "tfc:potato", "tfc:lentils",
   "tfc:soybean", "tfc:peanuts", "tfc:cassava", "tfc:green_beans", "tfc:pumpkin",
-  "tfc:melon", "tfc:tomato", "tfc:green_bell_pepper", "tfc:red_bell_pepper", "tfc:yellow_bell_pepper", "tfc:radish", "tfc:sugarcane"
+  "tfc:melon", "tfc:tomato", "tfc:green_bell_pepper", "tfc:red_bell_pepper", "tfc:yellow_bell_pepper", "tfc:radish", "tfc:sugarcane",
+  "tfc:food/cranberry", "tfc:food/banana", "tfc:food/blackberry", "tfc:food/raspberry", "tfc:food/blueberry", "tfc:food/elderberry", "tfc:food/snowberry", "tfc:food/bunchberry", "tfc:food/gooseberry", "tfc:food/cloudberry", "tfc:food/strawberry", "tfc:food/wintergreen_berry", "tfc:food/cherry", "tfc:food/green_apple", "tfc:food/lemon", "tfc:food/olive", "tfc:food/orange", "tfc:food/peach", "tfc:food/plum", "tfc:food/red_apple"
 ]);
 const BROWN_LOW = new Set([
   "minecraft:oak_leaves", "minecraft:spruce_leaves", "minecraft:birch_leaves",
