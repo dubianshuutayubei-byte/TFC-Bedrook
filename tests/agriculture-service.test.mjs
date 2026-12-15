@@ -498,6 +498,19 @@ test("capped lifetime uptake still uses TFC soil availability in yield satisfact
  assert.equal(calculateCropNutrientSatisfaction(result.totalAvailable,result.totalRequired,0.5,0.5),1);
 });
 
+test("signed crop effects distinguish nutrient depletion from soil restoration",()=>{
+ const cereal=advanceCropNutrientCycle(
+  {nitrogen:50,phosphorus:20,potassium:20},
+  {nutrientDemand:{nitrogen:100},nutrientEffects:{nitrogen:-1}},24,1
+ );
+ assert.ok(cereal.soil.nitrogen<50,"negative nitrogen effect must not be treated as a soil return");
+ const legume=advanceCropNutrientCycle(
+  {nitrogen:50,phosphorus:20,potassium:20},
+  {nutrientEffects:{nitrogen:1}},24,1
+ );
+ assert.ok(legume.soil.nitrogen>50,"positive nitrogen effect must replenish soil");
+});
+
 test("crop nutrient cycle consumes over elapsed time but replenishes only during active growth",()=>{
  const profile={nutrientDemand:{nitrogen:100},nutrientEffects:{phosphorus:0.5}};
  const result=advanceCropNutrientCycle({nitrogen:50,phosphorus:20,potassium:10},profile,24,1);
