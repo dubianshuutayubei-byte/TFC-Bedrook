@@ -31,7 +31,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 32px;color:var(--muted);fon
 <label class="file-button" for="folderInput">フォルダを選択</label>
 <input id="folderInput" type="file" webkitdirectory directory multiple hidden>
 <label class="file-button" for="filesInput">ファイルを複数選択</label>
-<input id="filesInput" type="file" accept=".json,.lang" multiple>
+<input id="filesInput" type="file" accept=".json,.lang,.js,.mjs,.cjs" multiple>
 <button id="analyzeBtn" class="primary" disabled>監査を実行</button>
 </div>
 <p id="loadStatus" class="note">まだファイルは読み込まれていません。</p>
@@ -92,7 +92,7 @@ async function loadFiles(list){
  $("fileCount").textContent=String(filesByPath.size);$("jsonCount").textContent=String(ok);
  $("errorCount").textContent="—";$("warningCount").textContent="—";$("exportBtn").disabled=true;
  $("analyzeBtn").disabled=jsonFiles.length===0;
- $("loadStatus").textContent=filesByPath.size+"ファイルを読み込みました（JSON "+jsonFiles.length+"件、日本語lang等 "+(filesByPath.size-jsonFiles.length)+"件）。";
+ $("loadStatus").textContent=filesByPath.size+"ファイルを読み込みました（JSON "+jsonFiles.length+"件、Script等 "+(filesByPath.size-jsonFiles.length)+"件）。";
  $("auditStatus").textContent="監査を実行できます。";
  $("issues").innerHTML='<div class="empty">「監査を実行」を押してください。</div>';
 }
