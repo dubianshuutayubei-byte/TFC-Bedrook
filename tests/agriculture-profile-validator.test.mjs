@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { createAgricultureDraft, validateAgricultureProfile } from "../tools/workbench/agriculture-profile-validator.mjs";
 
 test("validates crop profiles using the canonical data fields", () => {
@@ -56,4 +57,17 @@ test("rejects invalid root data and unknown kinds", () => {
   assert.ok(validateAgricultureProfile("crop", []).length > 0);
   assert.ok(validateAgricultureProfile("unknown", {}).length > 0);
   assert.throws(() => createAgricultureDraft("crop", "!!!"));
+});
+
+test("validates the complete canonical agriculture catalogues", async () => {
+  const readJson = async relative => JSON.parse(await readFile(new URL(relative, import.meta.url), "utf8"));
+  const crops = await readJson("../packs/behavior_pack/data/crops.json");
+  const fertilizers = await readJson("../packs/behavior_pack/data/fertilizer-profiles.json");
+  const fruits = await readJson("../packs/behavior_pack/data/fruit-plants.json");
+  assert.equal(Object.keys(crops).length, 29);
+  assert.equal(fertilizers.fertilizers.length, 7);
+  assert.equal(Object.keys(fruits).length, 20);
+  assert.deepEqual(validateAgricultureProfile("crop", crops), []);
+  assert.deepEqual(validateAgricultureProfile("fertilizer", fertilizers), []);
+  assert.deepEqual(validateAgricultureProfile("fruit", fruits), []);
 });
