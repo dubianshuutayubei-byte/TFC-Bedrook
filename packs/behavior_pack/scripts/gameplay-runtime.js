@@ -222,6 +222,8 @@ function createOutputStack(id,amount=1){
  const stack=new ItemStack(id,amount);
  const profile=HEATED_METAL_PROFILES[id];
  if(profile)stack.setDynamicProperties({[ITEM_TEMPERATURE_KEY]:profile.initialTemperatureC,[ITEM_HEAT_TICK_KEY]:system.currentTick});
+ // Newly created food starts at full freshness with an explicit origin tick.
+ if(Object.prototype.hasOwnProperty.call(FOOD_DECAY_PROFILES,id))stack.setLore(writeStackFreshness(stack.getLore(),100,system.currentTick));
  return stack;
 }
 function tickMetalHeat(player,nowTick){
