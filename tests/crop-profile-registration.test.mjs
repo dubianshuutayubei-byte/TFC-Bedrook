@@ -5,6 +5,7 @@ import { CROP_PROFILES, validateCropProfiles } from "../packs/behavior_pack/scri
 
 const cropBlock = JSON.parse(readFileSync(new URL("../packs/behavior_pack/blocks/crop.json", import.meta.url), "utf8"));
 const registeredTypes = cropBlock["minecraft:block"].description.states["tfc:crop_type"];
+const cropData = JSON.parse(readFileSync(new URL("../packs/behavior_pack/data/crops.json", import.meta.url), "utf8"));
 
 test("all crop profiles are represented in the Bedrock crop block state", () => {
   const names = Object.keys(CROP_PROFILES);
@@ -159,4 +160,9 @@ test("crop profile validator treats omitted, null and empty season lists as unre
   if(seasons!==undefined) profile.plantingSeasons=seasons;
   assert.deepEqual(validateCropProfiles({wheat:profile}),[]);
  }
+});
+
+
+test("runtime crop JSON stays in sync with the canonical crop profile catalogue", () => {
+  assert.deepEqual(cropData, CROP_PROFILES);
 });
