@@ -284,3 +284,19 @@ test("every custom barrel recipe output resolves to a registered item definition
   assert.equal(definition?.description?.identifier,id,id+" item definition must declare the exact output ID");
  }
 });
+
+test("every barrel food input resolves to a registered item definition",()=>{
+ const root=join(dirname(fileURLToPath(import.meta.url)),"..");
+ const source=readFileSync(join(root,"packs/behavior_pack/scripts/core/barrel-service.mjs"),"utf8");
+ const start=source.indexOf("const FOOD_INPUTS = new Set([");
+ const end=source.indexOf("]);",start);
+ assert.ok(start>=0&&end>start,"barrel food input registry exists");
+ const ids=[...source.slice(start,end).matchAll(/"(tfc:[^"]+)"/g)].map(match=>match[1]);
+ for(const id of ids){
+  const file=id.slice("tfc:".length).replaceAll("/","_")+".json";
+  const path=join(root,"packs/behavior_pack/items",file);
+  assert.ok(existsSync(path),id+" must have an item definition");
+  const definition=JSON.parse(readFileSync(path,"utf8"))["minecraft:item"];
+  assert.equal(definition?.description?.identifier,id,id+" item definition must declare the exact input ID");
+ }
+});
