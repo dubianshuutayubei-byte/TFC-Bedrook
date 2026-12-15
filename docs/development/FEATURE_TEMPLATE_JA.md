@@ -1,31 +1,38 @@
 # TFC Bedrook 機能追加テンプレート
 
-新機能の土台はリポジトリ直下で次のコマンドから生成できます。
+通常機能の土台：
 
 ```sh
 npm run scaffold:feature -- --name soil-cycle
 ```
 
-## 自動生成される4ファイル
+## 農業プロフィールの下書き生成
 
-| ファイル | 用途 |
+```sh
+npm run scaffold:feature -- --name wheat --kind crop
+npm run scaffold:feature -- --name bone-meal --kind fertilizer
+npm run scaffold:feature -- --name red-apple --kind fruit
+```
+
+| kind | 生成される下書き |
 |---|---|
-| `packs/behavior_pack/scripts/core/<feature>-service.mjs` | Bedrock APIに依存しない純粋ロジック |
-| `tests/<feature>-service.test.mjs` | 単体テスト |
-| `tests/<feature>-runtime-integration.test.mjs` | Runtime接続テストのTODO |
-| `docs/development/generated/<feature>-checklist.md` | 実装・監査・検証チェックリスト |
+| `crop` | 作物プロフィール（気温・水分・NPK・種・収穫物） |
+| `fertilizer` | 肥料プロフィール（ID・NPK・入手元） |
+| `fruit` | 果樹・ベリー植物プロフィール（種類・産物・12か月の生育周期） |
 
-生成器は既存ファイルを上書きしません。また、Registry・Runtime・ゲームデータへの自動登録もしません。これは既存の登録経路を飛ばしたり、重複したServiceを作ったりしないための仕様です。
+農業kindを指定すると、通常の4ファイルに加えて `docs/development/generated/` にJSON下書きを作ります。数値・種類・季節は `null` / `TODO` のままです。これは意図的な未確定値であり、ゲームに読み込ませる完成データではありません。TFC 1.21.xの根拠を確認してから埋め、既存のcanonical dataとRuntime側のミラーを同時に更新してください。
+
+生成器は既存ファイルを上書きせず、Registry・Runtime・ゲームデータへの自動登録もしません。重複登録を避けるための仕様です。
 
 ## 作業手順
 
 1. 小文字ケバブケースの機能名でテンプレートを生成する。
-2. 既存ID・Service・Registry・Runtime・データ定義を全文検索し、重複を確認する。
+2. 既存ID・Service・Registry・Runtime・データ定義を検索し、重複を確認する。
 3. Java版TFC 1.21.xの仕様と監査資料を確認する。推測値は公式値として扱わない。
 4. 純粋ロジックをServiceへ実装し、Bedrock API呼び出しを混ぜない。
 5. 正常系・境界値・異常系を単体テストにする。
-6. World / Entity / Blockイベントが必要な場合だけRuntimeへ接続し、生成されたTODOテストを実テストへ置き換える。
-7. canonical dataとミラー・生成データがある場合は同時に更新する。
+6. 必要な場合だけRuntimeへ接続し、生成されたTODOテストを実テストへ置き換える。
+7. canonical dataとミラー・生成データを同時に更新する。
 8. 参照監査、API互換性、構文、全テストを実行する。
 9. 進捗・仕様書・プレイヤー向け説明書を更新する。
 10. Bedrock 26.60実機で起動・操作・再起動後の保存を確認する。未確認を「動作確認済み」と書かない。
