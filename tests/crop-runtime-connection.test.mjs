@@ -122,7 +122,7 @@ test("dead crop breaking returns one seed when immature and one to three when ma
  const end=runtime.indexOf('\n  }\n  const seeds=',start);
  const section=runtime.slice(start,end);
  assert.ok(section.includes("if(cropExpired)"));
- assert.ok(section.includes("const seedCount=harvestAge>=3?1+Math.floor(Math.random()*3):1"));
+ assert.match(section,/const seedCount=harvestAge>=profile\.growthStages-1\?1\+Math\.floor\(Math\.random\(\)\*3\):1/);
  assert.ok(section.includes("spawnBreakDrop(player,profile.seed,seedCount,event.block.location)"));
  assert.ok(section.indexOf("for(const kind of cropStateKinds)")<section.indexOf("if(cropExpired)"),"crop lifecycle metadata is cleared before drop resolution");
 });
