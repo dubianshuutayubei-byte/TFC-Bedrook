@@ -90,7 +90,7 @@ async function loadFiles(list){
  let ok=0;
  await Promise.all(jsonFiles.map(async([p,f])=>{try{parsed.set(p,{data:JSON.parse(await f.text()),error:null});ok++;}catch(e){parsed.set(p,{data:null,error:e.message});}}));
  $("fileCount").textContent=String(filesByPath.size);$("jsonCount").textContent=String(ok);
- $("errorCount").textContent="—";$("warningCount").textContent="—";$("exportBtn").disabled=true;
+ $("errorCount").textContent="—";$("warningCount").textContent="—";$("exportBtn").disabled=true;$("promptBtn").disabled=true;
  $("analyzeBtn").disabled=jsonFiles.length===0;
  $("loadStatus").textContent=filesByPath.size+"ファイルを読み込みました（JSON "+jsonFiles.length+"件、Script等 "+(filesByPath.size-jsonFiles.length)+"件）。";
  $("auditStatus").textContent="監査を実行できます。";
@@ -147,7 +147,7 @@ function runAudit(){
    const outputs=[recipe.result,recipe.results].flat().filter(Boolean);
    for(const o of outputs){const id=o.item||o.id;if(typeof id==="string"&&id.startsWith("tfc:")&&!itemIds.has(id))add("error","レシピ出力Itemが未登録",p,id);}
    const inputs=[];for(const v of Object.values(recipe.key||{})){if(Array.isArray(v))inputs.push(...v);else inputs.push(v);}for(const v of recipe.ingredients||[])inputs.push(v);
-   for(const v of inputs){const id=v?.item||v?.tag;if(typeof id==="string"&&id.startsWith("tfc:")&&!itemIds.has(id)&&!blockIds.has(id))add("warning","レシピ入力IDを定義から確認できない",p,id);}
+   for(const v of inputs){const id=v?.item;if(typeof id==="string"&&id.startsWith("tfc:")&&!itemIds.has(id)&&!blockIds.has(id))add("warning","レシピ入力Itemを定義から確認できない",p,id);}
   }
  }
  const errors=issues.filter(x=>x.severity==="error").length,warnings=issues.filter(x=>x.severity==="warning").length;
