@@ -15,7 +15,8 @@ function validateNutrients(value, label, errors, { optional = false } = {}) {
     if (!optional) errors.push(label + " must be an object");
     return;
   }
-  if (!optional) for (const nutrient of NUTRIENTS) if (!Object.hasOwn(value, nutrient)) errors.push(label + "." + nutrient + " is required");\n  for (const [key, amount] of Object.entries(value)) {
+  if (!optional) for (const nutrient of NUTRIENTS) if (!Object.hasOwn(value, nutrient)) errors.push(label + "." + nutrient + " is required");
+  for (const [key, amount] of Object.entries(value)) {
     if (!NUTRIENTS.includes(key)) errors.push(label + "." + key + " is not a supported nutrient");
     else if (!Number.isFinite(amount)) errors.push(label + "." + key + " must be a finite number");
   }
