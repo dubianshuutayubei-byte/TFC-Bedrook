@@ -1,7 +1,8 @@
 const CROP_CATEGORIES = new Set(["cereal", "legume", "vegetable", "spreading_vegetable", "pickable_vegetable", "cover", "misc"]);
 const FRUIT_KINDS = new Set(["waterlogged_berry_bush", "banana_plant", "spreading_berry_bush", "stationary_berry_bush", "fruit_tree"]);
 const FRUIT_STAGES = new Set(["dormant", "healthy", "flowering", "fruiting"]);
-const NUTRIENTS = ["nitrogen", "phosphorus", "potassium"];\nconst isNamespacedId = value => typeof value === "string" && /^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(value);
+const NUTRIENTS = ["nitrogen", "phosphorus", "potassium"];
+const isNamespacedId = value => typeof value === "string" && /^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(value);
 
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
