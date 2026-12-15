@@ -12,7 +12,7 @@ header,main,footer{max-width:1000px;margin:auto;padding:18px}header{border-botto
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
 p,.muted{color:var(--muted)}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 button,.file{background:#263d50;border:1px solid #557086;color:var(--text);border-radius:9px;padding:10px 14px;min-height:44px;font-weight:650;cursor:pointer}
-button.primary{background:#176c53;border-color:#299b76}button:disabled{opacity:.4}
+button.primary{background:#176c53;border-color:#299b76}button:disabled{opacity:.4}\n.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.form-grid .wide{grid-column:1/-1}.month-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.month-grid select{width:100%}#testSource{min-height:230px}@media(max-width:500px){.month-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 select,input,textarea{background:#101923;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;max-width:100%}
 textarea{width:100%;min-height:52vh;resize:vertical;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
 label{display:block;color:var(--muted);font-size:13px}.field{display:grid;gap:5px;min-width:150px}
@@ -43,7 +43,7 @@ a{color:#80c7ff}@media(max-width:600px){header,main,footer{padding:14px}.panel{p
 </div>
 </section>
 <section class="panel">
-<h2>3. 検査結果</h2>
+<h2>5. 検査結果</h2>
 <div id="result" class="idle">JSONを読み込むか下書きを作成してください。</div>
 </section>
 <section class="panel">
@@ -60,18 +60,87 @@ a{color:#80c7ff}@media(max-width:600px){header,main,footer{padding:14px}.panel{p
 </main>
 <footer class="note">TFC-Bedrook · Local-only editor · API tokenやパスワードを入力しないでください。</footer>
 <script>
-import("./agriculture-profile-validator.mjs").then(({ validateAgricultureProfile, createAgricultureDraft }) => {
+import("./agriculture-profile-validator.mjs").then(({ validateAgricultureProfile, createAgricultureDraft, findDuplicateAgricultureIds, createAgricultureTestSource }) => {
 const $ = id => document.getElementById(id);
 let lastValid = false;
 function show(message, state = "idle") { $("result").className = state; $("result").textContent = message; }
-function parseEditor() {
+
+const monthNames = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+const stageOptions = ["dormant","healthy","flowering","fruiting"];
+$("lifecycleFields").innerHTML = monthNames.map((month,index) => '<label class="field">'+month+'<select id="life'+index+'">'+stageOptions.map(stage=>'<option value="'+stage+'">'+stage+'</option>').join("")+'</select></label>').join("");
+function showForm() {
+  $("cropForm").hidden = $("kind").value !== "crop";
+  $("fertilizerForm").hidden = $("kind").value !== "fertilizer";
+  $("fruitForm").hidden = $("kind").value !== "fruit";
+}
+function numberValue(id) {
+  const value = $(id).value.trim();
+  return value === "" ? null : Number(value);
+}
+function formProfile() {
+  const kind = $("kind").value;
+  if (kind === "crop") {
+    const id = $("cropId").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+    const demand = {};
+    for (const [key,field] of [["nitrogen","cropDemandN"],["phosphorus","cropDemandP"],["potassium","cropDemandK"]]) if ($(field).value.trim() !== "") demand[key] = numberValue(field);
+    return { [id]: {
+      minTemperatureC:numberValue("cropMinTemp"), maxTemperatureC:numberValue("cropMaxTemp"),
+      minHydration:numberValue("cropMinHydration"), maxHydration:numberValue("cropMaxHydration"),
+      nutrientDemand:demand,
+      nutrientEffects:{nitrogen:numberValue("cropEffectN"),phosphorus:numberValue("cropEffectP"),potassium:numberValue("cropEffectK")},
+      seed:$("cropSeed").value.trim(), harvest:$("cropHarvest").value.trim(), category:$("cropCategory").value
+    }};
+  }
+  if (kind === "fertilizer") return {
+    schemaVersion:1,
+    fertilizers:[{id:$("fertId").value.trim(),name:$("fertName").value.trim(),nutrients:{nitrogen:numberValue("fertN"),phosphorus:numberValue("fertP"),potassium:numberValue("fertK")},source:$("fertSource").value.trim()}],
+    notes:["フォーム生成下書き。数値と入手方法は公式資料で確認する。"]
+  };
+  const id = $("fruitId").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+  const kindValue = $("fruitKind").value;
+  const profile = {kind:kindValue,product:"tfc:food/"+id,lifecycle:monthNames.map((_,index)=>$("life"+index).value)};
+  if (kindValue === "banana_plant") profile.harvestYield = numberValue("fruitYield");
+  if (kindValue === "spreading_berry_bush") profile.maxHeight = numberValue("fruitHeight");
+  if (kindValue === "fruit_tree") profile.growthDays = numberValue("fruitGrowth");
+  return {[id]:profile};
+}
+let existingCatalog = null;
+$("catalogInput").addEventListener("change",async event=>{
+  const file=event.target.files?.[0]; if(!file)return;
+  try { existingCatalog=JSON.parse(await file.text()); show("既存カタログを読み込みました。次の検査からID重複も確認します。","ok"); }
+  catch(error){existingCatalog=null;show("カタログJSONを読み込めません: "+error.message,"bad");}
+});
+$("buildFromForm").addEventListener("click",()=>{
+  try {
+    const data=formProfile();
+    $("editor").value=JSON.stringify(data,null,2);
+    lastValid=false;$("export").disabled=true;$("downloadTest").disabled=true;
+    $("testSource").value="";
+    show("フォームからJSONを作成しました。内容を確認して検査してください。","idle");
+    $("editor").scrollIntoView({behavior:"smooth",block:"start"});
+  } catch(error){show("フォーム内容を確認してください: "+error.message,"bad");}
+});
+$("generateTest").addEventListener("click",()=>{
+  if(!validate())return;
+  const data=JSON.parse($("editor").value);
+  $("testSource").value=createAgricultureTestSource($("kind").value,data,"generated "+$("kind").value+" agriculture profile");
+  $("downloadTest").disabled=false;
+});
+$("downloadTest").addEventListener("click",()=>{
+  if(!$("testSource").value)return;
+  const blob=new Blob([$("testSource").value],{type:"text/javascript"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="agriculture-profile.generated.test.mjs";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+\nfunction parseEditor() {
   try { return { data: JSON.parse($("editor").value), error: null }; }
   catch (error) { return { data: null, error: error.message }; }
 }
 function validate() {
   const parsed = parseEditor();
   if (parsed.error) { lastValid = false; $("export").disabled = true; show("JSON構文エラー: " + parsed.error, "bad"); return false; }
-  const errors = validateAgricultureProfile($("kind").value, parsed.data);
+  const errors = validateAgricultureProfile($("kind").value, parsed.data);\n  if (existingCatalog) { const duplicates=findDuplicateAgricultureIds($("kind").value,parsed.data,existingCatalog); for (const id of duplicates) errors.push("既存カタログとIDが重複: "+id); }
   lastValid = errors.length === 0;
   $("export").disabled = !lastValid;
   show(errors.length ? "修正が必要です（" + errors.length + "件）\n\n" + errors.map((e, i) => (i + 1) + ". " + e).join("\n") : "形式チェック成功。\n\n注意：ID登録・参照整合性・TFC公式値・Bedrock実機動作は別途確認してください。", errors.length ? "bad" : "ok");
@@ -98,8 +167,8 @@ $("format").addEventListener("click", () => {
   validate();
 });
 $("validate").addEventListener("click", validate);
-$("editor").addEventListener("input", () => { lastValid = false; $("export").disabled = true; });
-$("kind").addEventListener("change", () => { lastValid = false; $("export").disabled = true; });
+$("editor").addEventListener("input", () => { lastValid = false; $("export").disabled = true; $("downloadTest").disabled=true; });
+$("kind").addEventListener("change", () => { lastValid = false; $("export").disabled = true; $("downloadTest").disabled=true; showForm(); });\nshowForm();
 $("export").addEventListener("click", () => {
   if (!lastValid || !validate()) return;
   const blob = new Blob([JSON.stringify(JSON.parse($("editor").value), null, 2) + "\n"], { type: "application/json" });
