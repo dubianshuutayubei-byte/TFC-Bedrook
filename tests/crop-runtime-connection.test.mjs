@@ -382,8 +382,12 @@ test("pickable crop yield follows TFC's one-to-five plus random bonus formula",(
 });
 
 test("bell peppers yield green fruit before maturity and their colored fruit at full maturity",()=>{
- assert.match(runtime,/const harvestItem=currentAge>=3\?"tfc:"\+cropType:profile\.harvest/);
- assert.match(runtime,/const harvestItem=pickable&&harvestAge>=3\?"tfc:"\+cropType:profile\.harvest/);
+ assert.equal(CROP_PROFILES.red_bell_pepper.growthStages,7);
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.growthStages,7);
+ assert.equal(CROP_PROFILES.red_bell_pepper.firstHarvestAge,5);
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.firstHarvestAge,5);
+ assert.match(runtime,/const harvestItem=currentAge>=profile\.growthStages-1\?"tfc:"\+cropType:profile\.harvest/);
+ assert.match(runtime,/const harvestItem=pickable&&harvestAge>=profile\.growthStages-1\?"tfc:"\+cropType:profile\.harvest/);
  assert.match(runtime,/calculatePickableCropYield\(currentQuality\)/);
 });
 
