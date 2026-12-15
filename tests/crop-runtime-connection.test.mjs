@@ -427,3 +427,10 @@ test("climbing crops use a consumed wooden stick to unlock upper growth",()=>{
  assert.equal(CROP_PROFILES.tomato.requiresStick,true);
  assert.equal(CROP_PROFILES.tomato.bottomStages,4);
 });
+
+
+test("crop yield growth window excludes elapsed time after maturity",()=>{
+ assert.match(runtime,/const activeGrowthHours=cropCanGrow\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(activeGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.doesNotMatch(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+});
