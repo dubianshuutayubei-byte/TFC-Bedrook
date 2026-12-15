@@ -59,8 +59,8 @@ a{color:#80c7ff}@media(max-width:600px){header,main,footer{padding:14px}.panel{p
 </section>
 </main>
 <footer class="note">TFC-Bedrook · Local-only editor · API tokenやパスワードを入力しないでください。</footer>
-<script type="module">
-import { validateAgricultureProfile, createAgricultureDraft } from "./agriculture-profile-validator.mjs";
+<script>
+import("./agriculture-profile-validator.mjs").then(({ validateAgricultureProfile, createAgricultureDraft }) => {
 const $ = id => document.getElementById(id);
 let lastValid = false;
 function show(message, state = "idle") { $("result").className = state; $("result").textContent = message; }
@@ -107,6 +107,7 @@ $("export").addEventListener("click", () => {
   link.href = url; link.download = "tfc-" + $("kind").value + "-profile-edited.json"; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+}).catch(error => { document.getElementById("result").textContent = "検証モジュールを読み込めません: " + error.message; });
 </script>
 </body>
 </html>
