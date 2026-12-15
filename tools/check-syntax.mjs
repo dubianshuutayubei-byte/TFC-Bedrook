@@ -44,7 +44,7 @@ for (const file of files) {
 }
 for (const file of htmlFiles.sort()) {
   const html = await fs.readFile(file, "utf8");
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   for (let index = 0; index < scripts.length; index += 1) {
     const source = scripts[index][1];
     if (!source.trim()) continue;
