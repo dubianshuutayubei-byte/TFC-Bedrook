@@ -15,7 +15,9 @@ if (typeof name !== "string" || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name)) {
   const pascal = name.split("-").map(part => part[0].toUpperCase() + part.slice(1)).join("");
   const outputs = [
     ["templates/feature/service.mjs.tpl", `packs/behavior_pack/scripts/core/${name}-service.mjs`],
-    ["templates/feature/service.test.mjs.tpl", `tests/${name}-service.test.mjs`]
+    ["templates/feature/service.test.mjs.tpl", `tests/${name}-service.test.mjs`],
+    ["templates/feature/runtime-integration.test.mjs.tpl", `tests/${name}-runtime-integration.test.mjs`],
+    ["templates/feature/implementation-checklist.md.tpl", `docs/development/generated/${name}-checklist.md`]
   ];
   try {
     const planned = [];
@@ -33,6 +35,7 @@ if (typeof name !== "string" || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name)) {
     }
     console.log("Created feature scaffold:");
     for (const item of planned) console.log(`- ${item.relativePath}`);
+    console.log("Next: replace TODOs, connect existing registries/runtime, then run npm run verify.");
   } catch (error) {
     console.error(`Scaffold failed: ${error.message}`);
     process.exitCode = 1;
