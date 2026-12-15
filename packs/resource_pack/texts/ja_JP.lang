@@ -691,3 +691,5 @@ item.tfc:shellfish.name=貝類
 item.tfc:groundcover/guano.name=グアノ
 item.tfc:lobster_trap.name=ロブスタートラップ
 tile.tfc:lobster_trap.name=ロブスタートラップ
+item.tfc:groundcover/mussel.name=ムール貝
+tile.tfc:groundcover/mussel.name=ムール貝

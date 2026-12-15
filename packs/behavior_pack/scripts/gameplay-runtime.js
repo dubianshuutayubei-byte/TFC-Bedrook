@@ -2908,7 +2908,7 @@ event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{}),onBreak:a=>fruitTreeSaplingBreak(a.block)});
 
 const LOBSTER_TRAP_SPECIES=Object.freeze(["tfc:isopod","tfc:lobster","tfc:crayfish","tfc:horseshoe_crab"]);
-const LOBSTER_TRAP_BAIT=Object.freeze(["minecraft:cod","minecraft:salmon"]);
+const LOBSTER_TRAP_BAIT=Object.freeze(["minecraft:cod","minecraft:salmon","tfc:groundcover/mussel"]);
 function lobsterTrapKey(block){return posKey(block,"lobster_trap");}
 function lobsterTrapWaterNearby(block){
  const offsets=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
@@ -2933,7 +2933,7 @@ function lobsterTrapInteract(player,block){
   player.sendMessage("§aロブスタートラップに餌を入れました。最大3回捕獲できます。");
   return;
  }
- if(held){player.sendMessage("§7餌には生のタラかサケを使えます。");return;}
+ if(held){player.sendMessage("§7餌には生のタラ・サケ、またはムール貝を使えます。");return;}
  const catches=Array.isArray(state.catches)?state.catches:[];
  if(state.status==="delivering"){
   writeWorldState(key,{baitUsesRemaining:Math.max(0,Number(state.baitUsesRemaining)||0),catches:[]});
@@ -2956,7 +2956,7 @@ function lobsterTrapInteract(player,block){
   return;
  }
  if(state.baitUsesRemaining>0){player.sendMessage("§e餌を入れた罠です。水中の貝類が近づくと自動で捕獲します。");return;}
- player.sendMessage("§7空のロブスタートラップです。生のタラかサケを入れてください。");
+ player.sendMessage("§7空のロブスタートラップです。生のタラ・サケ、またはムール貝を入れてください。");
 }
 function lobsterTrapTick(block){
  try{

@@ -111,6 +111,9 @@
     },
     "tfc_lobster_trap": {
       "textures": "textures/blocks/tfc_lobster_trap"
+    },
+    "tfc_groundcover_mussel": {
+      "textures": "textures/blocks/tfc_groundcover_mussel"
     }
   }
 }
