@@ -2935,12 +2935,22 @@ function lobsterTrapInteract(player,block){
  }
  if(held){player.sendMessage("§7餌には生のタラかサケを使えます。");return;}
  const catches=Array.isArray(state.catches)?state.catches:[];
+ if(state.status==="delivering"){
+  writeWorldState(key,{baitUsesRemaining:Math.max(0,Number(state.baitUsesRemaining)||0),catches:[]});
+  player.sendMessage("§e前回の回収処理を復旧しました。インベントリの貝類を確認してください。");
+  return;
+ }
  if(catches.length){
+  const pending={baitUsesRemaining:Math.max(0,Number(state.baitUsesRemaining)||0),catches,status:"delivering"};
+  if(!writeWorldState(key,pending)){player.sendMessage("§c回収状態を保存できませんでした。捕獲物は罠に残っています。");return;}
   const outputs=[["tfc:shellfish",catches.length]];
-  if(!giveCropOutputs(player,outputs)){player.sendMessage("§cインベントリに空きがありません。捕獲物は罠に残っています。");return;}
-  if(!writeWorldState(key,{baitUsesRemaining:Math.max(0,Number(state.baitUsesRemaining)||0),catches:[]})){
-   // Avoid duplicating catches if persistence fails after delivery: retain a recovery warning and do not re-deliver.
-   console.warn("[TFC-Bedrook] lobster trap retrieval state save failed:",key);
+  if(!giveCropOutputs(player,outputs)){
+   writeWorldState(key,{baitUsesRemaining:pending.baitUsesRemaining,catches});
+   player.sendMessage("§cインベントリに空きがありません。捕獲物は罠に残っています。");return;
+  }
+  if(!writeWorldState(key,{baitUsesRemaining:pending.baitUsesRemaining,catches:[]})){
+   console.warn("[TFC-Bedrook] lobster trap retrieval finalization deferred:",key);
+   player.sendMessage("§e貝類は渡しました。回収状態の確定は次回操作時に復旧します。");return;
   }
   player.sendMessage("§a貝類を"+catches.length+"個回収しました。");
   return;
