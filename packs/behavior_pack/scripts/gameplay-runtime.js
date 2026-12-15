@@ -2585,6 +2585,12 @@ world.afterEvents.playerPlaceBlock.subscribe(event=>{
 });
 world.afterEvents.playerBreakBlock.subscribe(event=>{
  const brokenId=event.brokenBlockPermutation?.type?.id,player=event.player;if(!player)return;
+ if(brokenId==="tfc:lobster_trap"){
+  const key="tfc:lobster_trap:"+player.dimension.id+":"+Math.floor(event.block.location.x)+","+Math.floor(event.block.location.y)+","+Math.floor(event.block.location.z);
+  const trapState=readWorldState(key,{catches:[]}),stored=Array.isArray(trapState.catches)?trapState.catches.length:0;
+  if(stored>0)spawnBreakDrop(player,"tfc:shellfish",stored,event.block.location);
+  writeWorldState(key,null);
+ }
  if(TFC_PLANTABLE_FRUIT_BUSH_BLOCKS.includes(brokenId)){try{player.dimension.spawnItem(new ItemStack(brokenId,1),event.block.location);world.setDynamicProperty(posKey(event.block,"fruit_plant_state"),undefined);}catch(error){console.warn("[TFC-Bedrook] fruit bush break cleanup/drop failed:",brokenId,error);}}
  if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(brokenId)){try{world.setDynamicProperty(posKey(event.block,"fruit_plant_state"),undefined);}catch(error){console.warn("[TFC-Bedrook] fruit tree leaf state cleanup failed:",brokenId,error);}}
  try{
@@ -2900,7 +2906,73 @@ function fruitPlantInteract(player,block,params={}){
 
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{}),onBreak:a=>fruitTreeSaplingBreak(a.block)});
+
+const LOBSTER_TRAP_SPECIES=Object.freeze(["tfc:isopod","tfc:lobster","tfc:crayfish","tfc:horseshoe_crab"]);
+const LOBSTER_TRAP_BAIT=Object.freeze(["minecraft:cod","minecraft:salmon"]);
+function lobsterTrapKey(block){return posKey(block,"lobster_trap");}
+function lobsterTrapWaterNearby(block){
+ const offsets=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+ let water=0;
+ for(const [dx,dy,dz] of offsets){
+  try{const adjacent=block.dimension.getBlock({x:block.location.x+dx,y:block.location.y+dy,z:block.location.z+dz});if(adjacent&&isWaterBlock(adjacent))water++;}catch{}
+ }
+ return water>=3;
+}
+function lobsterTrapInteract(player,block){
+ if(!player||player.typeId!=="minecraft:player"||!block)return;
+ const key=lobsterTrapKey(block),state=readWorldState(key,{baitUsesRemaining:0,catches:[]});
+ const container=inv(player),held=container?.getItem(player.selectedSlotIndex);
+ if(held&&LOBSTER_TRAP_BAIT.includes(held.typeId)){
+  if(state.baitUsesRemaining>0||state.catches.length>0){player.sendMessage("§e餌または捕獲物が残っています。先に回収してください。");return;}
+  if(!take(player,held.typeId,1)){player.sendMessage("§c餌を消費できませんでした。");return;}
+  if(!writeWorldState(key,{baitUsesRemaining:3,catches:[]})){
+   give(player,held.typeId,1);
+   player.sendMessage("§c罠の状態を保存できなかったため、餌を返却しました。");
+   return;
+  }
+  player.sendMessage("§aロブスタートラップに餌を入れました。最大3回捕獲できます。");
+  return;
+ }
+ if(held){player.sendMessage("§7餌には生のタラかサケを使えます。");return;}
+ const catches=Array.isArray(state.catches)?state.catches:[];
+ if(catches.length){
+  const outputs=[["tfc:shellfish",catches.length]];
+  if(!giveCropOutputs(player,outputs)){player.sendMessage("§cインベントリに空きがありません。捕獲物は罠に残っています。");return;}
+  if(!writeWorldState(key,{baitUsesRemaining:Math.max(0,Number(state.baitUsesRemaining)||0),catches:[]})){
+   // Avoid duplicating catches if persistence fails after delivery: retain a recovery warning and do not re-deliver.
+   console.warn("[TFC-Bedrook] lobster trap retrieval state save failed:",key);
+  }
+  player.sendMessage("§a貝類を"+catches.length+"個回収しました。");
+  return;
+ }
+ if(state.baitUsesRemaining>0){player.sendMessage("§e餌を入れた罠です。水中の貝類が近づくと自動で捕獲します。");return;}
+ player.sendMessage("§7空のロブスタートラップです。生のタラかサケを入れてください。");
+}
+function lobsterTrapTick(block){
+ try{
+  const key=lobsterTrapKey(block),state=readWorldState(key,{baitUsesRemaining:0,catches:[]});
+  const catches=Array.isArray(state.catches)?state.catches:[];
+  const baitUsesRemaining=Math.max(0,Math.floor(Number(state.baitUsesRemaining)||0));
+  if(baitUsesRemaining<=0||catches.length>=6||!lobsterTrapWaterNearby(block))return;
+  for(const species of LOBSTER_TRAP_SPECIES){
+   const nearby=block.dimension.getEntities({type:species,location:block.location,maxDistance:5});
+   const target=nearby.find(entity=>{
+    try{
+     const pos=entity.location;
+     const habitat=entity.dimension.getBlock({x:Math.floor(pos.x),y:Math.floor(pos.y),z:Math.floor(pos.z)});
+     return habitat&&isWaterBlock(habitat);
+    }catch{return false;}
+   });
+   if(!target)continue;
+   const next={baitUsesRemaining:Math.max(0,baitUsesRemaining-1),catches:[...catches,species]};
+   if(!writeWorldState(key,next))return;
+   try{target.remove();}catch(error){writeWorldState(key,state);console.warn("[TFC-Bedrook] lobster trap catch removal failed:",species,error);return;}
+   return;
+  }
+ }catch(error){console.warn("[TFC-Bedrook] lobster trap tick failed:",error);}
+}
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
+event.blockComponentRegistry.registerCustomComponent("tfc:lobster_trap_interaction",{onPlayerInteract:a=>lobsterTrapInteract(a.player,a.block),onTick:a=>lobsterTrapTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:composter_tick",{onTick:a=>composterTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:barrel_interaction",{onPlayerInteract:a=>{if(a.player)void barrelInteract(a.player,a.block);},onBreak:a=>dropBarrelContents(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:barrel_tick",{onTick:a=>barrelTick(a.block)});
