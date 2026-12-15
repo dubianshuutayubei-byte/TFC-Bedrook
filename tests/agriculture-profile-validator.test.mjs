@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createAgricultureDraft, validateAgricultureProfile } from "../tools/workbench/agriculture-profile-validator.mjs";
+import { createAgricultureDraft, createAgricultureTestSource, findDuplicateAgricultureIds, validateAgricultureProfile } from "../tools/workbench/agriculture-profile-validator.mjs";
 
 test("validates crop profiles using the canonical data fields", () => {
   const data = {
@@ -70,4 +70,17 @@ test("validates the complete canonical agriculture catalogues", async () => {
   assert.deepEqual(validateAgricultureProfile("crop", crops), []);
   assert.deepEqual(validateAgricultureProfile("fertilizer", fertilizers), []);
   assert.deepEqual(validateAgricultureProfile("fruit", fruits), []);
+});
+
+test("detects duplicate IDs against an existing catalogue", () => {
+  assert.deepEqual(findDuplicateAgricultureIds("crop", { wheat: {}, barley: {} }, { wheat: {}, maize: {} }), ["wheat"]);
+  assert.deepEqual(findDuplicateAgricultureIds("fertilizer", { fertilizers: [{ id: "tfc:compost" }, { id: "tfc:ash" }] }, { fertilizers: [{ id: "tfc:compost" }] }), ["tfc:compost"]);
+});
+
+test("generates a runnable Node test source for an agriculture profile", () => {
+  const source = createAgricultureTestSource("fruit", { apple: { product: "tfc:food/apple" } }, "apple profile");
+  assert.match(source, /node:test/);
+  assert.match(source, /validateAgricultureProfile/);
+  assert.match(source, /apple profile/);
+  assert.match(source, /"fruit"/);
 });
