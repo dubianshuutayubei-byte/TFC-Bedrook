@@ -2963,7 +2963,7 @@ function lobsterTrapTick(block){
   const key=lobsterTrapKey(block),state=readWorldState(key,{baitUsesRemaining:0,catches:[]});
   const catches=Array.isArray(state.catches)?state.catches:[];
   const baitUsesRemaining=Math.max(0,Math.floor(Number(state.baitUsesRemaining)||0));
-  if(baitUsesRemaining<=0||catches.length>=6||!lobsterTrapWaterNearby(block))return;
+  if(state.status==="delivering"||baitUsesRemaining<=0||catches.length>=6||!lobsterTrapWaterNearby(block))return;
   for(const species of LOBSTER_TRAP_SPECIES){
    const nearby=block.dimension.getEntities({type:species,location:block.location,maxDistance:5});
    const target=nearby.find(entity=>{
