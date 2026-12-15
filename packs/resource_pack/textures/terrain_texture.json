@@ -110,7 +110,7 @@
       "textures": "textures/blocks/tfc_pottery"
     },
     "tfc_groundcover_guano": {
-      "textures": "textures/blocks/tfc_crop"
+      "textures": "textures/blocks/tfc_groundcover_guano"
     }
   }
 }
