@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -36,5 +36,7 @@ test("guano groundcover texture and Japanese block name are registered", () => {
   const atlas = readJson("packs/resource_pack/textures/terrain_texture.json").texture_data;
   const lang = readFileSync(join(root, "packs/resource_pack/texts/ja_JP.lang"), "utf8");
   assert.ok(atlas.tfc_groundcover_guano);
+  assert.ok(existsSync(join(root, "packs/resource_pack/textures/blocks/tfc_groundcover_guano.png")));
+  assert.ok(existsSync(join(root, "packs/resource_pack/textures/items/tfc_groundcover_guano.png")));
   assert.match(lang, /^tile\.tfc:groundcover\/guano\.name=グアノ$/m);
 });
