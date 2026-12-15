@@ -1,7 +1,7 @@
 const CROP_CATEGORIES = new Set(["cereal", "legume", "vegetable", "spreading_vegetable", "pickable_vegetable", "cover", "misc"]);
 const FRUIT_KINDS = new Set(["waterlogged_berry_bush", "banana_plant", "spreading_berry_bush", "stationary_berry_bush", "fruit_tree"]);
 const FRUIT_STAGES = new Set(["dormant", "healthy", "flowering", "fruiting"]);
-const NUTRIENTS = ["nitrogen", "phosphorus", "potassium"];
+const NUTRIENTS = ["nitrogen", "phosphorus", "potassium"];\nconst isNamespacedId = value => typeof value === "string" && /^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(value);
 
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -14,7 +14,7 @@ function validateNutrients(value, label, errors, { optional = false } = {}) {
     if (!optional) errors.push(label + " must be an object");
     return;
   }
-  for (const [key, amount] of Object.entries(value)) {
+  if (!optional) for (const nutrient of NUTRIENTS) if (!Object.hasOwn(value, nutrient)) errors.push(label + "." + nutrient + " is required");\n  for (const [key, amount] of Object.entries(value)) {
     if (!NUTRIENTS.includes(key)) errors.push(label + "." + key + " is not a supported nutrient");
     else if (!Number.isFinite(amount)) errors.push(label + "." + key + " must be a finite number");
   }
@@ -32,8 +32,8 @@ export function validateAgricultureProfile(type, data) {
       if (!numericRange(profile.minHydration, 0, 100) || !numericRange(profile.maxHydration, 0, 100) || profile.minHydration > profile.maxHydration) errors.push(at + ": invalid hydration range (0-100)");
       validateNutrients(profile.nutrientDemand, at + ".nutrientDemand", errors, { optional: true });
       validateNutrients(profile.nutrientEffects, at + ".nutrientEffects", errors);
-      if (typeof profile.seed !== "string" || !profile.seed.includes(":")) errors.push(at + ": seed must be a namespaced item ID");
-      if (typeof profile.harvest !== "string" || !profile.harvest.includes(":")) errors.push(at + ": harvest must be a namespaced item ID");
+      if (!isNamespacedId(profile.seed)) errors.push(at + ": seed must be a valid namespaced item ID");
+      if (!isNamespacedId(profile.harvest)) errors.push(at + ": harvest must be a valid namespaced item ID");
       if (!CROP_CATEGORIES.has(profile.category)) errors.push(at + ": unknown category");
     }
     return errors;
@@ -45,7 +45,7 @@ export function validateAgricultureProfile(type, data) {
     for (const [index, profile] of data.fertilizers.entries()) {
       const at = "fertilizers[" + index + "]";
       if (!isRecord(profile)) { errors.push(at + " must be an object"); continue; }
-      if (typeof profile.id !== "string" || !profile.id.includes(":")) errors.push(at + ".id must be a namespaced item ID");
+      if (!isNamespacedId(profile.id)) errors.push(at + ".id must be a valid namespaced item ID");
       else if (ids.has(profile.id)) errors.push(at + ".id is duplicated: " + profile.id);
       else ids.add(profile.id);
       if (typeof profile.name !== "string" || !profile.name.trim()) errors.push(at + ".name is required");
