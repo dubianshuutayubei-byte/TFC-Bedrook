@@ -306,7 +306,7 @@ test("generated crop data mirrors canonical profile categories and item referenc
   assert.equal(data[id].category,profile.category,id+" category mirror");
   assert.equal(data[id].seed,profile.seed,id+" seed mirror");
   assert.equal(data[id].harvest,profile.harvest,id+" harvest mirror");
-  for(const field of ["twoBlock","requiresStick","requiresWater","spreading","fruitBlock","pickable","firstHarvestAge"]){
+  for(const field of ["twoBlock","requiresStick","requiresWater","spreading","fruitBlock","pickable","firstHarvestAge","growthStages","bottomStages"]){
    assert.deepEqual(data[id][field],profile[field],id+" "+field+" mirror");
   }
  }
