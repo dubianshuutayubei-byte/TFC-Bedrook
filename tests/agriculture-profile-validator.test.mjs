@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createAgricultureDraft, validateAgricultureProfile } from "../tools/workbench/agriculture-profile-validator.mjs";
+
+test("validates crop profiles using the canonical data fields", () => {
+  const data = {
+    wheat: {
+      minTemperatureC: -7, maxTemperatureC: 22, minHydration: 15, maxHydration: 85,
+      nutrientDemand: { nitrogen: 100 },
+      nutrientEffects: { nitrogen: -1, phosphorus: 0.3, potassium: 0.3 },
+      seed: "tfc:crop_seed", harvest: "tfc:grain", category: "cereal"
+    }
+  };
+  assert.deepEqual(validateAgricultureProfile("crop", data), []);
+  data.wheat.maxHydration = 120;
+  assert.ok(validateAgricultureProfile("crop", data).some(error => error.includes("hydration")));
+});
+
+test("validates fertilizer schema, all three nutrients, and duplicate IDs", () => {
+  const data = {
+    schemaVersion: 1,
+    fertilizers: [
+      { id: "tfc:compost", name: "堆肥", nutrients: { nitrogen: 20, phosphorus: 0, potassium: 20 }, source: "コンポスター" }
+    ]
+  };
+  assert.deepEqual(validateAgricultureProfile("fertilizer", data), []);
+  data.fertilizers.push({ ...data.fertilizers[0] });
+  const errors = validateAgricultureProfile("fertilizer", data);
+  assert.ok(errors.some(error => error.includes("duplicated")));
+});
+
+test("validates fruit lifecycle length and special plant requirements", () => {
+  const lifecycle = ["dormant", "healthy", "healthy", "flowering", "flowering", "fruiting", "dormant", "dormant", "dormant", "dormant", "dormant", "dormant"];
+  const data = {
+    cherry: { kind: "fruit_tree", product: "tfc:food/cherry", growthDays: 8, lifecycle },
+    banana: { kind: "banana_plant", product: "tfc:food/banana", harvestYield: 3, lifecycle }
+  };
+  assert.deepEqual(validateAgricultureProfile("fruit", data), []);
+  data.banana.lifecycle.pop();
+  const errors = validateAgricultureProfile("fruit", data);
+  assert.ok(errors.some(error => error.includes("12 valid monthly stages")));
+});
+
+test("creates intentionally incomplete drafts for all three agriculture types", () => {
+  const crop = createAgricultureDraft("crop", "sweet-corn");
+  assert.ok(crop.sweet_corn);
+  assert.equal(crop.sweet_corn.minTemperatureC, null);
+  const fertilizer = createAgricultureDraft("fertilizer", "bone-meal");
+  assert.equal(fertilizer.fertilizers[0].id, "tfc:bone_meal");
+  const fruit = createAgricultureDraft("fruit", "red-apple");
+  assert.equal(fruit.red_apple.lifecycle.length, 12);
+  assert.deepEqual(validateAgricultureProfile("fruit", fruit).filter(error => error.includes("product")), []);
+});
+
+test("rejects invalid root data and unknown kinds", () => {
+  assert.ok(validateAgricultureProfile("crop", []).length > 0);
+  assert.ok(validateAgricultureProfile("unknown", {}).length > 0);
+  assert.throws(() => createAgricultureDraft("crop", "!!!"));
+});
