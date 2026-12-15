@@ -19,8 +19,8 @@ test("ocean shellfish do not spawn in rivers", () => {
   }
 });
 
-test("crayfish are restricted to freshwater rivers and lakes", () => {
-  assert.deepEqual(biomeTags("crayfish"), ["lake", "river"]);
+test("crayfish stay on the verified river tag until a custom lake biome exists", () => {
+  assert.deepEqual(biomeTags("crayfish"), ["river"]);
   assert.ok(readRule("crayfish").conditions[0]["minecraft:spawns_underwater"]);
 });
 
