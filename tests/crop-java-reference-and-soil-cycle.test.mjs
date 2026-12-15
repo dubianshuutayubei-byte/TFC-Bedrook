@@ -119,4 +119,3 @@ test("all crop profiles resolve to registered crop states, seed items, harvest i
   }
  }
 });
-
