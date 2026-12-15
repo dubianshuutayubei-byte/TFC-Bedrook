@@ -39,3 +39,35 @@ test("feature scaffold rejects invalid names and refuses overwrites", async () =
     assert.match(second.stderr, /Refusing to overwrite/);
   } finally { await rm(temp, { recursive: true, force: true }); }
 });
+
+test("agriculture kinds generate parseable JSON drafts with the requested profile ID", async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "tfc-scaffold-agri-"));
+  try {
+    for (const kind of ["crop", "fertilizer", "fruit"]) {
+      const result = spawnSync(process.execPath, [generator, "--name", "red-apple", "--kind", kind, "--root", temp], { encoding: "utf8" });
+      assert.equal(result.status, 0, result.stderr);
+      const file = path.join(temp, "docs/development/generated", `red-apple-${kind}-profile.draft.json`);
+      const draft = JSON.parse(await readFile(file, "utf8"));
+      if (kind === "crop") {
+        assert.ok(draft.red_apple);
+        assert.equal(draft.red_apple.seed, "tfc:red_apple_seed");
+        assert.equal(draft.red_apple.minTemperatureC, null);
+      } else if (kind === "fertilizer") {
+        assert.equal(draft.fertilizers[0].id, "tfc:red_apple");
+        assert.equal(draft.fertilizers[0].nutrients.nitrogen, null);
+      } else {
+        assert.ok(draft.red_apple);
+        assert.equal(draft.red_apple.product, "tfc:food/red_apple");
+        assert.equal(draft.red_apple.lifecycle.length, 12);
+      }
+    }
+  } finally { await rm(temp, { recursive: true, force: true }); }
+});
+
+test("feature scaffold rejects unknown agriculture kinds", async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "tfc-scaffold-kind-"));
+  try {
+    const result = spawnSync(process.execPath, [generator, "--name", "wheat", "--kind", "animal", "--root", temp], { encoding: "utf8" });
+    assert.equal(result.status, 2);
+  } finally { await rm(temp, { recursive: true, force: true }); }
+});
