@@ -9,7 +9,7 @@
 3. GitHub Pagesで公開されたワークベンチを開く。
 4. 「フォルダを選択」で展開したTFC-Bedrookフォルダを選ぶ。フォルダ選択が使えない場合はBP / RP内のJSON・lang・JSファイルを複数選択する。
 5. 「監査を実行」を押し、エラー・警告を確認する。
-6. 「監査レポートJSONを保存」で結果を出力し、AIに渡して修正候補の整理に使う。
+6. 「監査レポートJSONを保存」で結果を出力するか、「AI修正指示をコピー」でレポート付きの修正依頼文をコピーする。
 
 ## GitHub Pagesの初回設定
 リポジトリの Settings → Pages → Build and deployment → Source で「GitHub Actions」を一度選択する。以後、mainへワークベンチ関連ファイルが反映されると専用Workflowが自動公開する。
