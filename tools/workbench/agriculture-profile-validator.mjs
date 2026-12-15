@@ -95,3 +95,26 @@ export function createAgricultureDraft(type, id) {
   };
   throw new Error("Unknown profile type: " + type);
 }
+
+export function findDuplicateAgricultureIds(type, candidate, existing) {
+  const getIds = (kind, data) => {
+    if (!isRecord(data)) return [];
+    if (kind === "fertilizer") return Array.isArray(data.fertilizers) ? data.fertilizers.map(item => item?.id).filter(id => typeof id === "string") : [];
+    return Object.keys(data);
+  };
+  const existingIds = new Set(getIds(type, existing));
+  return getIds(type, candidate).filter(id => existingIds.has(id));
+}
+
+export function createAgricultureTestSource(type, data, testName = "generated agriculture profile") {
+  const serialized = JSON.stringify(data, null, 2);
+  return `import test from "node:test";
+import assert from "node:assert/strict";
+import { validateAgricultureProfile } from "../tools/workbench/agriculture-profile-validator.mjs";
+
+test(${JSON.stringify(testName)}, () => {
+  const profile = ${serialized};
+  assert.deepEqual(validateAgricultureProfile(${JSON.stringify(type)}, profile), []);
+});
+`;
+}
