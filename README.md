@@ -4,6 +4,8 @@ Minecraft Bedrock Edition 26.60 向けに TerraFirmaCraft（TFC）Java 1.21.1-4.
 
 ## 高速開発
 
+- [iPad用HTML開発ワークベンチ](docs/development/HTML_WORKBENCH_JA.md)（ファイル監査・農業データ編集）
+
 - [高速開発フロー（無料構成）](docs/development/FAST_WORKFLOW_JA.md)
 
 ## 開発方針
