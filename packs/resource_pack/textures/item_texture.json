@@ -391,6 +391,9 @@
     },
     "tfc_shellfish": {
       "textures": "textures/items/tfc_meat_raw"
+    },
+    "tfc_lobster_trap": {
+      "textures": "textures/items/tfc_lobster_trap"
     }
   }
 }
