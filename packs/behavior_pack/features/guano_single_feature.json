@@ -1,0 +1,50 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "tfc:guano_single_feature"
+    },
+    "places_block": "tfc:groundcover/guano",
+    "enforce_placement_rules": true,
+    "enforce_survivability_rules": true,
+    "may_replace": [
+      "minecraft:air"
+    ],
+    "may_attach_to": {
+      "bottom": [
+        "minecraft:stone",
+        "minecraft:deepslate",
+        "minecraft:tuff",
+        "minecraft:calcite",
+        "minecraft:dirt",
+        "minecraft:grass_block",
+        "minecraft:gravel",
+        "minecraft:sand",
+        "minecraft:red_sand",
+        "minecraft:sandstone",
+        "minecraft:red_sandstone",
+        "tfc:rock/raw/granite",
+        "tfc:rock/raw/diorite",
+        "tfc:rock/raw/gabbro",
+        "tfc:rock/raw/shale",
+        "tfc:rock/raw/claystone",
+        "tfc:rock/raw/limestone",
+        "tfc:rock/raw/conglomerate",
+        "tfc:rock/raw/dolomite",
+        "tfc:rock/raw/chert",
+        "tfc:rock/raw/chalk",
+        "tfc:rock/raw/tuff",
+        "tfc:rock/raw/rhyolite",
+        "tfc:rock/raw/basalt",
+        "tfc:rock/raw/andesite",
+        "tfc:rock/raw/dacite",
+        "tfc:rock/raw/quartzite",
+        "tfc:rock/raw/slate",
+        "tfc:rock/raw/phyllite",
+        "tfc:rock/raw/schist",
+        "tfc:rock/raw/gneiss",
+        "tfc:rock/raw/marble"
+      ]
+    }
+  }
+}
