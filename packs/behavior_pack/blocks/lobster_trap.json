@@ -28,7 +28,8 @@
           200
         ],
         "looping": true
-      }
+      },
+      "minecraft:loot": "loot_tables/blocks/lobster_trap.json"
     }
   }
 }
