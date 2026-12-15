@@ -323,3 +323,10 @@ Animal Husbandry、Anvils、Aqueducts、Armor、Armor Trims、Barrels、Bellows�
 - [Dye](https://terrafirmacraft.github.io/Field-Guide/20/en_us/mechanics/dye.html)
 - [Composter](https://terrafirmacraft.github.io/Field-Guide/20/en_us/mechanics/composter.html)
 - [Fertilizers](https://terrafirmacraft.github.io/Field-Guide/20/en_us/mechanics/fertilizers.html)
+
+
+## 14. Guano Groundcover
+- Guano is represented as thin groundcover on the surface, not as a full cube.
+- Preserve the official fertilizer profile: nitrogen 0.4, phosphorus 0.5, potassium 0.1.
+- The Bedrock block uses a 1-pixel-high custom geometry and a dedicated terrain-atlas key. Its current visual alias reuses the existing farmland texture pending an original guano texture asset.
+- Cave-floor natural generation is intentionally deferred until a reliable floor-support placement condition can be implemented and validated; a generic underground scatter must not place guano inside solid rock or unsupported air.
