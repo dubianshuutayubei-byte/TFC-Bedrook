@@ -122,7 +122,7 @@ test("dead crop breaking returns one seed when immature and one to three when ma
  const end=runtime.indexOf('\n  }\n  const seeds=',start);
  const section=runtime.slice(start,end);
  assert.ok(section.includes("if(cropExpired)"));
- assert.ok(section.includes("const seedCount=harvestAge>=3?1+Math.floor(Math.random()*3):1"));
+ assert.match(section,/const seedCount=harvestAge>=profile\.growthStages-1\?1\+Math\.floor\(Math\.random\(\)\*3\):1/);
  assert.ok(section.includes("spawnBreakDrop(player,profile.seed,seedCount,event.block.location)"));
  assert.ok(section.indexOf("for(const kind of cropStateKinds)")<section.indexOf("if(cropExpired)"),"crop lifecycle metadata is cleared before drop resolution");
 });
@@ -306,7 +306,7 @@ test("generated crop data mirrors canonical profile categories and item referenc
   assert.equal(data[id].category,profile.category,id+" category mirror");
   assert.equal(data[id].seed,profile.seed,id+" seed mirror");
   assert.equal(data[id].harvest,profile.harvest,id+" harvest mirror");
-  for(const field of ["twoBlock","requiresStick","requiresWater","spreading","fruitBlock","pickable","firstHarvestAge"]){
+  for(const field of ["twoBlock","requiresStick","requiresWater","spreading","fruitBlock","pickable","firstHarvestAge","growthStages","bottomStages"]){
    assert.deepEqual(data[id][field],profile[field],id+" "+field+" mirror");
   }
  }
@@ -382,8 +382,12 @@ test("pickable crop yield follows TFC's one-to-five plus random bonus formula",(
 });
 
 test("bell peppers yield green fruit before maturity and their colored fruit at full maturity",()=>{
- assert.match(runtime,/const harvestItem=currentAge>=3\?"tfc:"\+cropType:profile\.harvest/);
- assert.match(runtime,/const harvestItem=pickable&&harvestAge>=3\?"tfc:"\+cropType:profile\.harvest/);
+ assert.equal(CROP_PROFILES.red_bell_pepper.growthStages,7);
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.growthStages,7);
+ assert.equal(CROP_PROFILES.red_bell_pepper.firstHarvestAge,5);
+ assert.equal(CROP_PROFILES.yellow_bell_pepper.firstHarvestAge,5);
+ assert.match(runtime,/const harvestItem=currentAge>=profile\.growthStages-1\?"tfc:"\+cropType:profile\.harvest/);
+ assert.match(runtime,/const harvestItem=pickable&&harvestAge>=profile\.growthStages-1\?"tfc:"\+cropType:profile\.harvest/);
  assert.match(runtime,/calculatePickableCropYield\(currentQuality\)/);
 });
 
