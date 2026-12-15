@@ -202,3 +202,13 @@ test("every custom-breeding runtime profile has explicit maturity and gestation 
   assert.match(line,/"?gestationDays"?:/ ,id+" must define gestation");
  }
 });
+
+
+test("birth retry finds token-matched offspring even after the child wanders beyond the birth radius",()=>{
+ const from=runtime.indexOf("const birthToken=String(entity.id)");
+ const to=runtime.indexOf("if(!baby){",from);
+ const lookup=runtime.slice(from,to);
+ assert.match(lookup,/const candidates=entity\.dimension\.getEntities\(\{type:offspringEntityType\}\)/);
+ assert.match(lookup,/candidates\.find\(candidate=>candidate\.getDynamicProperty\("tfc:birth_token"\)===birthToken\)/);
+ assert.doesNotMatch(lookup,/location:entity\.location|maxDistance/);
+});

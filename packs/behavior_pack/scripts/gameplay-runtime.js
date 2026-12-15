@@ -2249,8 +2249,10 @@ function animalTick(entity){
      // Reuse an already-created offspring if a retry follows an interrupted parent save.
      let baby=null;
      try{
-      const nearby=entity.dimension.getEntities({type:offspringEntityType,location:entity.location,maxDistance:8});
-      baby=nearby.find(candidate=>candidate.getDynamicProperty("tfc:birth_token")===birthToken)??null;
+      // A child may wander away before a retry after the parent counter save fails.
+      // Search the dimension by type so the stable token remains authoritative at any distance.
+      const candidates=entity.dimension.getEntities({type:offspringEntityType});
+      baby=candidates.find(candidate=>candidate.getDynamicProperty("tfc:birth_token")===birthToken)??null;
      }catch(error){console.warn("[TFC-Bedrook] birth duplicate check unavailable; delivery deferred:",error);break;}
      if(!baby){
       baby=entity.dimension.spawnEntity(offspringEntityType,birthLocation);
