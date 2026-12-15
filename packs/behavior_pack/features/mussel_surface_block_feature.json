@@ -1,0 +1,12 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "tfc:mussel_surface_block_feature"
+    },
+    "places_block": "tfc:groundcover/mussel",
+    "may_replace": [
+      "minecraft:air"
+    ]
+  }
+}
