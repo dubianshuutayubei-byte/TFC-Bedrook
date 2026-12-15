@@ -1982,7 +1982,7 @@ function cropTick(block){
  // remains gated by actual growthDelta inside advanceCropNutrientCycle.
  const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed);
  const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0;
- const totalGrowthDelta=calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
+ const totalGrowthDelta=calculateCropTotalGrowthDelta(activeGrowthHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
  const activeGrowthTotalDelta=totalGrowthDelta;
  soil=nutrientCycle.soil;
  let quality=readCropNumber(block,"crop_quality",1,0,1);
