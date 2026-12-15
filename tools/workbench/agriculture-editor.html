@@ -133,14 +133,16 @@ $("downloadTest").addEventListener("click",()=>{
   link.href=url;link.download="agriculture-profile.generated.test.mjs";link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
-\nfunction parseEditor() {
+
+function parseEditor() {
   try { return { data: JSON.parse($("editor").value), error: null }; }
   catch (error) { return { data: null, error: error.message }; }
 }
 function validate() {
   const parsed = parseEditor();
   if (parsed.error) { lastValid = false; $("export").disabled = true; show("JSON構文エラー: " + parsed.error, "bad"); return false; }
-  const errors = validateAgricultureProfile($("kind").value, parsed.data);\n  if (existingCatalog) { const duplicates=findDuplicateAgricultureIds($("kind").value,parsed.data,existingCatalog); for (const id of duplicates) errors.push("既存カタログとIDが重複: "+id); }
+  const errors = validateAgricultureProfile($("kind").value, parsed.data);
+  if (existingCatalog) { const duplicates=findDuplicateAgricultureIds($("kind").value,parsed.data,existingCatalog); for (const id of duplicates) errors.push("既存カタログとIDが重複: "+id); }
   lastValid = errors.length === 0;
   $("export").disabled = !lastValid;
   show(errors.length ? "修正が必要です（" + errors.length + "件）\n\n" + errors.map((e, i) => (i + 1) + ". " + e).join("\n") : "形式チェック成功。\n\n注意：ID登録・参照整合性・TFC公式値・Bedrock実機動作は別途確認してください。", errors.length ? "bad" : "ok");
@@ -168,7 +170,8 @@ $("format").addEventListener("click", () => {
 });
 $("validate").addEventListener("click", validate);
 $("editor").addEventListener("input", () => { lastValid = false; $("export").disabled = true; $("downloadTest").disabled=true; });
-$("kind").addEventListener("change", () => { lastValid = false; $("export").disabled = true; $("downloadTest").disabled=true; showForm(); });\nshowForm();
+$("kind").addEventListener("change", () => { lastValid = false; $("export").disabled = true; $("downloadTest").disabled=true; showForm(); });
+showForm();
 $("export").addEventListener("click", () => {
   if (!lastValid || !validate()) return;
   const blob = new Blob([JSON.stringify(JSON.parse($("editor").value), null, 2) + "\n"], { type: "application/json" });
