@@ -1977,9 +1977,10 @@ function cropTick(block){
  const activeGrowthHours=cropCanGrow?Math.min(elapsedHours,hoursToMaturity):0;
  const matureElapsedHours=growing?Math.max(0,elapsedHours-hoursToMaturity):0;
  const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
- // TFC consumes nutrients for the full elapsed interval while the crop exists,
- // regardless of season, climate, hydration, light, or maturity. Soil production
- // remains gated by actual growthDelta inside advanceCropNutrientCycle.
+ // Soil depletion follows the full interval while the crop exists, including
+ // time after maturity. Harvest quality only considers nutrients required during
+ // the active growth window, so post-maturity upkeep cannot lower the yield.
+ const growthNutrientCycle=advanceCropNutrientCycle(soil,profile,activeGrowthHours,growthDelta,absorbed);
  const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed);
  const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0;
  const totalGrowthDelta=calculateCropTotalGrowthDelta(activeGrowthHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
@@ -1990,7 +1991,7 @@ function cropTick(block){
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=maxAge,matureElapsedHours,totalGrowthDelta,growthDelta});
  let nextAge=age;
  if(!lifecycle.expired&&cropCanGrow&&age<maxAge){
-  const accumulated=accumulateCropYieldQuality(quality,weight,calculateCropNutrientSatisfaction(nutrientCycle.totalAvailable,nutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta),growthDelta);
+  const accumulated=accumulateCropYieldQuality(quality,weight,calculateCropNutrientSatisfaction(growthNutrientCycle.totalAvailable,growthNutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta),growthDelta);
   quality=accumulated.quality;weight=accumulated.weight;
   const growth=advanceCropGrowthProgress(progress,evaluation.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours);
   progress=growth.progress;
