@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:search_feature": {
+    "description": {
+      "identifier": "tfc:guano_search_feature"
+    },
+    "places_feature": "tfc:guano_single_feature",
+    "search_volume": {
+      "min": [
+        0,
+        -8,
+        0
+      ],
+      "max": [
+        0,
+        0,
+        0
+      ]
+    },
+    "search_axis": "-y",
+    "required_successes": 1
+  }
+}
