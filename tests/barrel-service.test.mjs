@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import {
@@ -10,6 +10,10 @@ import {
 } from "../packs/behavior_pack/scripts/core/barrel-service.mjs";
 import { FRUIT_PLANT_PROFILES } from "../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
+
+const root=join(dirname(fileURLToPath(import.meta.url)),"..");
+const itemDir=join(root,"packs/behavior_pack/items");
+const edibleIds=new Set(readdirSync(itemDir).filter(name=>name.endsWith(".json")).map(name=>JSON.parse(readFileSync(join(itemDir,name),"utf8"))["minecraft:item"]).filter(item=>item.components?.["tfc:consume_food"]).map(item=>item.description.identifier));
 
 test("barrel accepts compatible fluid up to 1000 mB",()=>{
  const state=addBarrelFluid(createBarrelState(),"tfc:brine",250).state;
