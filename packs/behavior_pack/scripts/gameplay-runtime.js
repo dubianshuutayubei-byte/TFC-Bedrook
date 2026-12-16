@@ -1332,7 +1332,11 @@ async function barrelInteractUnlocked(player,block){
   if(!held){player.sendMessage("§e加工材料を手に持ってください。");return;}
   if(BARREL_FLUID_VESSELS[held.typeId]){player.sendMessage("§e液体入り土器は「液体入り土器を投入」から入れてください。");return;}
   const lore=held.getLore?.()??[];
-  const result=addBarrelItem(state,{id:held.typeId,amount:1,traits:readBarrelTraits(lore),freshness:readStackFreshness(lore).freshness,freshnessTick:now});
+  const heldFreshness=FOOD_DECAY_PROFILES[held.typeId]!==undefined
+   ?advanceStackFreshness(lore,now,{temperatureC:temperatureAt(player.dimension,player.location),baseDecayPerHour:FOOD_DECAY_PROFILES[held.typeId]})
+   :null;
+  if(heldFreshness?.food.spoiled){player.sendMessage("§c腐敗した食品は樽に投入できません。");return;}
+  const result=addBarrelItem(state,{id:held.typeId,amount:1,traits:readBarrelTraits(lore),freshness:heldFreshness?.food.freshness??readStackFreshness(lore).freshness,freshnessTick:now});
   if(!result.ok){player.sendMessage("§c投入できません: "+result.reason);return;}
   if(!writeWorldState(key,result.state)){player.sendMessage("§c樽の保存に失敗しました。");return;}
   if(!take(player,held.typeId,1)){writeWorldState(key,state);player.sendMessage("§c材料を取り出せず投入を取り消しました。");return;}
