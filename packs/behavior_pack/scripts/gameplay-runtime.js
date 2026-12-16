@@ -785,7 +785,9 @@ async function smallVesselUseUnlocked(player){
   if(choice.canceled||choice.selection>=candidates.length)return;
   const chosen=candidates[choice.selection],held=container.getItem(chosen.index);
   if(!held||held.typeId!==chosen.item.typeId||held.amount!==chosen.item.amount){player.sendMessage("§eインベントリが変化したため収納を中止しました。");return;}
-  const inserted=insertSmallVesselItem(state,{id:held.typeId,amount:held.amount,lore:held.getLore?.()??[],freshness:readStackFreshness(held.getLore?.()??[]).freshness},Date.now());
+  const prepared=prepareFoodForVessel(held,temperatureAt(player.dimension,player.location));
+  if(!prepared){player.sendMessage("§cこの食品の鮮度を読み取れません。収納を中止しました。");return;}
+  const inserted=insertSmallVesselItem(state,prepared,Date.now());
   if(!inserted.ok){player.sendMessage(inserted.reason==="full"?"§c小型壺が満杯です。":"§cこのアイテムは収納できません。");return;}
   if(!writeSmallVesselState(player,vesselSlot,inserted.state)){player.sendMessage("§c小型壺の保存に失敗しました。アイテムは消費していません。");return;}
   try{
@@ -885,6 +887,16 @@ function vesselSlotLabel(slot,index){
  const name=ITEM_LABELS[slot.id]??slot.id.replace(/^tfc:/,"").replaceAll("_"," ");
  return (index+1)+". "+name+" ×"+slot.amount+(FOOD_DECAY_PROFILES[slot.id]!==undefined?"（鮮度 "+Math.round(slot.freshness??100)+"%）":"");
 }
+function prepareFoodForVessel(stack,temperatureC){
+ if(!stack)return null;
+ let lore=[];try{lore=stack.getLore?.()??[];}catch{}
+ if(stack.typeId==="tfc:spoiled_food")return{id:"tfc:spoiled_food",amount:stack.amount,lore:[],freshness:100};
+ const baseDecayPerHour=FOOD_DECAY_PROFILES[stack.typeId];
+ if(baseDecayPerHour===undefined)return null;
+ const advanced=advanceStackFreshness(lore,system.currentTick,{temperatureC,baseDecayPerHour});
+ if(advanced.food.spoiled)return{id:"tfc:spoiled_food",amount:stack.amount,lore:[],freshness:100};
+ return{id:stack.typeId,amount:stack.amount,lore:advanced.lore,freshness:advanced.food.freshness};
+}
 function sealLargeVesselWithClaySeal(player,block){
  if(!player||!block)return;
  if(containerInteractionLocks.has(largeVesselKey(block))){player.sendMessage("§e大型壺は別のプレイヤーが操作中です。");return;}
@@ -919,7 +931,9 @@ async function largeVesselInteractUnlocked(player,block){
   if(!held){player.sendMessage("§e収納したいアイテムを手に持ってください。");return;}
   if(!FOOD_DECAY_PROFILES[held.typeId]&&held.typeId!=="tfc:spoiled_food"){player.sendMessage("§c大型食品壺には食品だけを収納できます。");return;}
   const oldState=state;
-  const inserted=insertLargeVesselItem(state,{id:held.typeId,amount:held.amount,lore:held.getLore?.()??[],freshness:readStackFreshness(held.getLore?.()??[]).freshness},now);
+  const prepared=prepareFoodForVessel(held,temperature);
+  if(!prepared){player.sendMessage("§cこの食品の鮮度を読み取れません。収納を中止しました。");return;}
+  const inserted=insertLargeVesselItem(state,prepared,now);
   if(!inserted.ok){player.sendMessage(inserted.reason==="full"?"§c大型壺が満杯です。":"§c収納できません。");return;}
   if(!writeWorldState(key,inserted.state)){player.sendMessage("§c壺の保存に失敗しました。アイテムは消費していません。");return;}
   if(!take(player,held.typeId,held.amount)){writeWorldState(key,oldState);player.sendMessage("§c手持ちアイテムを取り出せませんでした。収納を取り消しました。");return;}
