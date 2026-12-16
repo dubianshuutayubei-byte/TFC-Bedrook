@@ -282,7 +282,8 @@ test("all-crops achievement remembers each official seed acquired over time", ()
   assert.ok(runtime.includes("function recordCropSeedCriteria(player,acquiredItemId=null)"));
   assert.ok(runtime.includes('player.setDynamicProperty(CROP_SEEDS_SEEN_KEY,serialized)'));
   assert.ok(runtime.includes('TFC_ALL_CROP_SEED_ITEMS.every(id=>seen.has(id))'));
-  assert.ok(runtime.includes('world.afterEvents.entityPickupItem.subscribe(event=>{const player=event.entity;if(player?.typeId==="minecraft:player")recordCropSeedCriteria(player,event.itemStack?.typeId??null);})'));
+  assert.ok(runtime.includes('world.afterEvents.entityPickupItem.subscribe(event=>{'));
+ assert.ok(runtime.includes('for(const stack of event.items??[])recordCropSeedCriteria(player,stack?.typeId??null)'));
   assert.ok(runtime.includes("recordCropSeedCriteria(player);"));
 });
 
