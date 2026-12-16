@@ -2489,6 +2489,11 @@ world.afterEvents.entityDie.subscribe(event=>{
  const entity=event.deadEntity;
  if(!entity)return;
  const killer=event.damageSource?.damagingEntity;
+ // Official TFC 1.21.x: shellfish critters yield one shellfish only when killed by a player.
+ if(killer?.typeId==="minecraft:player"&&["tfc:isopod","tfc:lobster","tfc:horseshoe_crab"].includes(entity.typeId)){
+  try{entity.dimension.spawnItem(new ItemStack("tfc:shellfish",1),entity.location);}
+  catch(error){console.warn("[TFC-Bedrook] shellfish loot drop failed:",entity.typeId,error);}
+ }
  if(killer?.typeId==="minecraft:player"&&ANIMAL_PROFILES[entity.typeId]){
   recordAchievement(killer,"world.hunter");
   if(entity.typeId==="tfc:octopoteuthis")recordAchievement(killer,"world.glow_hunter");
