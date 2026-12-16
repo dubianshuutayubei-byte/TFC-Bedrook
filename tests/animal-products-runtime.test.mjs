@@ -112,7 +112,7 @@ test("item delivery rolls back partial inventory additions when dropped remainde
 });
 
 test("milk delivery failure retains the production cooldown to prevent duplicate output",()=>{
- const start=runtime.indexOf("const milkDelivery=giveCropOutputs(player,[[");
+ const start=runtime.indexOf("const milkDelivery=giveCropOutputs");
  const end=runtime.indexOf('player.sendMessage("§a乳を採取しました。")',start);
  const block=runtime.slice(start,end);
  assert.match(block,/production cooldown retained to prevent duplicate output/);
