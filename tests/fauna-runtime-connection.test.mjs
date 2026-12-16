@@ -346,7 +346,7 @@ test("milk collection saves product cooldown before issuing the milk item",()=>{
  const start=runtime.indexOf("if(profile.dairy&&held.typeId");
  const end=runtime.indexOf('if(held.typeId==="tfc:water_vessel")',start);
  const milk=runtime.slice(start,end);
- assert.ok(milk.indexOf("saveAnimal(entity,productState)")<milk.indexOf('give(player,"tfc:milk_bottle",1)'));
+ assert.ok(milk.indexOf("saveAnimal(entity,productState)")<milk.indexOf("const milkDelivery=giveCropOutputs(player,[[\"tfc:milk_bottle\",1]])"));
  assert.match(milk,/setDynamicProperty\("tfc:milk_transaction",JSON\.stringify\(\{version:1,productState\}\)\)/);
  assert.match(milk,/if\(!saveAnimal\(entity,productState\)\)/);
  assert.ok(milk.indexOf("setDynamicProperty(\"tfc:milk_transaction\"")<milk.indexOf("saveAnimal(entity,productState)"));
