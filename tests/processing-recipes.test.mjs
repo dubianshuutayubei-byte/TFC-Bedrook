@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PROCESSING_RECIPES, getStationRecipes, validateProcessingRecipes } from "../packs/behavior_pack/scripts/core/processing-recipes.mjs";
+import { FRUIT_PLANT_PROFILES } from "../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs";
 
 test("canonical station recipes are valid and unique",()=>{
-  assert.deepEqual(validateProcessingRecipes(),{count:41});
+  assert.deepEqual(validateProcessingRecipes(),{count:60});
 });
 test("pit kiln exposes both vessel and ingot-mold firing",()=>{
   const ids=getStationRecipes("pit_kiln").map(r=>r.id);
@@ -48,7 +49,12 @@ test("tin and bronze alloy stages are available",()=>{
 test("drying rack preserves meat, fruit and vegetables",()=>{
  const recipes=getStationRecipes("drying_rack");
  assert.ok(recipes.some(r=>r.id==="tfc:dried_meat"));
- assert.ok(recipes.some(r=>r.id==="tfc:dried_fruit"));
+ assert.ok(recipes.some(r=>r.outputs["tfc:dried_fruit"]));
+ for(const [plantId,profile] of Object.entries(FRUIT_PLANT_PROFILES)){
+  const fruitRecipe=recipes.find(r=>r.id==="tfc:dried_"+plantId);
+  assert.ok(fruitRecipe,plantId+" drying recipe");
+  assert.deepEqual(fruitRecipe.inputs,{[profile.product]:1});
+ }
  assert.ok(recipes.some(r=>r.id==="tfc:dried_vegetables"));
  assert.ok(recipes.some(r=>r.inputs["tfc:carrot"]));
  assert.equal(recipes.find(r=>r.id==="tfc:dried_meat").inputs["tfc:raw_meat"],1);
