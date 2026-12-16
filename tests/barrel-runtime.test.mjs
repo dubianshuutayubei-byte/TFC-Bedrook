@@ -79,5 +79,6 @@ test("barrel food that reaches zero freshness becomes spoiled food in persistent
  assert.ok(section.includes('item.id="tfc:spoiled_food"'));
  assert.ok(section.includes("item.traits=[]"));
  assert.ok(section.includes("item.freshness=100"));
- assert.ok(section.indexOf('item.id="tfc:spoiled_food"')<section.indexOf("item.freshnessTick=nowTick"));
+ const spoiledAt=section.indexOf('item.id="tfc:spoiled_food"');
+ assert.ok(spoiledAt>=0&&section.indexOf("item.freshnessTick=nowTick",spoiledAt)>spoiledAt);
 });
