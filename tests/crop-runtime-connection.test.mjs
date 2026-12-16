@@ -342,8 +342,8 @@ test("seasonal dormancy pauses crop growth, nutrient uptake, and expiry potentia
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(section,/const seasonalGrowthHours=seasonEvaluation\.canGrow\?elapsedHours:0/);
- assert.match(section,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
- assert.match(section,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(section,/calculateCropNutrientSimulation\(\{soilInput:soil,profile,seasonalHours:seasonalGrowthHours,activeGrowthHours,growthDelta,absorbed/);
+ assert.match(section,/nutrientSimulation\.totalGrowthDelta/);
  assert.match(section,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
 });
 
