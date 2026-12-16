@@ -5,9 +5,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import {
- BARREL_RECIPES,validateBarrelRecipeCatalog,addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,
+ BARREL_RECIPES,FOOD_INPUTS,validateBarrelRecipeCatalog,addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,
  createBarrelState,removeBarrelItem,findBarrelRecipe,startBarrelJob,toggleBarrelSeal
 } from "../packs/behavior_pack/scripts/core/barrel-service.mjs";
+import { FRUIT_PLANT_PROFILES } from "../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs";
 
 test("barrel accepts compatible fluid up to 1000 mB",()=>{
  const state=addBarrelFluid(createBarrelState(),"tfc:brine",250).state;
@@ -282,5 +283,18 @@ test("every custom barrel recipe output resolves to a registered item definition
   assert.ok(existsSync(path),id+" must have an item definition");
   const definition=JSON.parse(readFileSync(path,"utf8"))["minecraft:item"];
   assert.equal(definition?.description?.identifier,id,id+" item definition must declare the exact output ID");
+ }
+});
+
+
+test("all fruit-tree and berry harvests can be brined and pickled in barrels",()=>{
+ for(const [plantId,profile] of Object.entries(FRUIT_PLANT_PROFILES)){
+  const product=profile.product;
+  assert.ok(FOOD_INPUTS.has(product),plantId+" harvest must be a barrel food input");
+  const fresh={id:product,amount:1,freshness:100,freshnessTick:0};
+  const brineState=createBarrelState({item:fresh,fluidId:"tfc:brine",fluidAmount:125,sealed:true});
+  assert.equal(findBarrelRecipe(brineState)?.id,"tfc:brine_food",plantId+" brining recipe");
+  const pickleState=createBarrelState({item:{...fresh,traits:["brined"]},fluidId:"tfc:vinegar",fluidAmount:125,sealed:true});
+  assert.equal(findBarrelRecipe(pickleState)?.id,"tfc:pickle_food",plantId+" pickling recipe");
  }
 });
