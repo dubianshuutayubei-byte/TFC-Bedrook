@@ -24,7 +24,7 @@ test("player pickup transfers elapsed ground time into the matching inventory st
 });
 
 test("pickup integration uses the documented after-event items collection",()=>{
- assert.match(runtime,/world\.afterEvents\.entityPickupItem\.subscribe\(event=>\{/);
+ assert.match(runtime,/world\.afterEvents\.entityItemPickup\.subscribe\(event=>\{/);
  assert.match(runtime,/for\(const stack of event\.items\?\?\[\]\)recordCropSeedCriteria/);
  assert.doesNotMatch(runtime,/event\.itemStack\?\.typeId/);
 });
