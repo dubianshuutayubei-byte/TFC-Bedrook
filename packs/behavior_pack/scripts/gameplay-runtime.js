@@ -2449,8 +2449,11 @@ async function animalInteract(player,entity){
   try{entity.setDynamicProperty("tfc:milk_transaction",JSON.stringify({version:1,productState}));}
   catch(error){if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);player.sendMessage("§e採取記録を保存できないため、乳の採取を延期しました。");return;}
   if(!saveAnimal(entity,productState)){try{entity.setDynamicProperty("tfc:milk_transaction","");}catch{}if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);player.sendMessage("§e動物データを保存できないため、乳の採取を延期しました。");return;}
-  if(!give(player,"tfc:milk_bottle",1)){
-   if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);
+  const milkDelivery=giveCropOutputs(player,[["tfc:milk_bottle",1]]);
+  if(milkDelivery!==true){
+   if(milkDelivery===false){
+    if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);
+   }else console.warn("[TFC-Bedrook] milk delivery rollback uncertain; glass bottle refund withheld to prevent duplicate output:",entity.id);
    console.warn("[TFC-Bedrook] milk delivery failed; production cooldown retained to prevent duplicate output:",entity.id);
    player.sendMessage("§e乳の受け渡しに失敗しました。重複防止のため今回の産出記録は維持されます。");
    return;
