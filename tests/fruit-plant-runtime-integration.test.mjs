@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { FRUIT_PLANT_PROFILES } from "../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs";
 
 const root = new URL("../", import.meta.url);
 const runtime = readFileSync(new URL("packs/behavior_pack/scripts/gameplay-runtime.js", root), "utf8");
