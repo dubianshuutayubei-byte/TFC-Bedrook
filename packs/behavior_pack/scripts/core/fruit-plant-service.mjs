@@ -75,7 +75,7 @@ export function harvestFruitPlant(state, currentDay, amount = 1) {
 }
 
 export function validateFruitPlantState(state) {
-  if (!state || ![1, 2].includes(state.version) || !FRUIT_PLANT_PROFILES[state.plantId]) return false;
+  if (!state || ![1, 2, 3].includes(state.version) || !FRUIT_PLANT_PROFILES[state.plantId]) return false;
   return LIFECYCLE_ORDER.includes(state.lifecycle)
     && Number.isInteger(state.fruitCount) && state.fruitCount >= 0 && state.fruitCount <= MAX_FRUIT_COUNT
     && (state.lifecycle === "fruiting" ? state.fruitCount >= 1 : state.fruitCount === 0)
