@@ -49,7 +49,7 @@ export const FOOD_INPUTS = new Set([
  "tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:grain","tfc:beet","tfc:cabbage","tfc:carrot",
  "tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:tomato","tfc:green_beans","tfc:radish",
  "tfc:melon","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","tfc:lentils","tfc:soybean",
- "tfc:peanuts","tfc:cassava","tfc:pumpkin","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper",
+ "tfc:peanuts","tfc:cassava","tfc:pumpkin","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper","tfc:shellfish",
  ...Object.values(FRUIT_PLANT_PROFILES).map(profile=>profile.product)
 ]);
 const FLUID_MIXES = Object.freeze([
