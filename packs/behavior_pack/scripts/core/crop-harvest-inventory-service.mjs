@@ -1,6 +1,6 @@
 /**
  * Build a complete crop-harvest inventory delivery plan without mutating slots.
- * Slot records are snapshots: { typeId, amount, maxAmount, hasLore } or null.
+ * Slot records are snapshots: { typeId, amount, maxAmount, hasLore } or null. hasLore excludes freshness-only metadata.
  */
 export function planCropOutputDelivery(slots, outputs, maxStackSizes = {}) {
   if (!Array.isArray(slots) || !Array.isArray(outputs) || !maxStackSizes || typeof maxStackSizes !== "object") {
