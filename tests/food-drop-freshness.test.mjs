@@ -48,3 +48,11 @@ test("already-aged food keeps its original freshness clock when dropped",()=>{
 test("new food output stacks start their freshness clock at creation time",()=>{
  assert.match(runtime,/function createOutputStack\(id,amount=1\)\{[\s\S]*?Object\.hasOwn\(FOOD_DECAY_PROFILES,id\)[\s\S]*?writeStackFreshness\(\[\],100,system\.currentTick\)/);
 });
+
+
+test("timed station jobs capture edible input freshness and restore it to food outputs",()=>{
+ assert.match(runtime,/function captureStationFoodFreshness\(player,inputs,nowTick\)/);
+ assert.match(runtime,/foodFreshness=captureStationFoodFreshness\(player,recipe\.inputs,system\.currentTick\)/);
+ assert.match(runtime,/foodFreshness===null\?\{\}:\{foodFreshness\}/);
+ assert.match(runtime,/FOOD_DECAY_PROFILES\[id\]!==undefined&&job\.foodFreshness!==undefined\)output\.setLore\(writeStackFreshness\(\[\],job\.foodFreshness,system\.currentTick\)\)/);
+});
