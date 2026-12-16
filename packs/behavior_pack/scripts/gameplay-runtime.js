@@ -1219,7 +1219,11 @@ function advanceBarrelFoodFreshness(state,block,nowTick){
   if(nowTick<=lastTick)continue;
   const lore=writeStackFreshness(writeBarrelTraits([],item.traits),item.freshness,lastTick);
   const result=advanceStackFreshness(lore,nowTick,{temperatureC,baseDecayPerHour:FOOD_DECAY_PROFILES[item.id]*(state.sealed?0.5:1)});
-  item.freshness=result.food.freshness;
+  if(result.food.spoiled){
+   item.id="tfc:spoiled_food";
+   item.traits=[];
+   item.freshness=100;
+  }else item.freshness=result.food.freshness;
   item.freshnessTick=nowTick;
   changed=true;
  }
