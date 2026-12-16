@@ -2769,7 +2769,7 @@ function fruitPlantInteract(player,block,params={}){
  const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
- let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
+ let state=raw===null?createFruitPlantState(plantId,{day:world.getDay(),climateSuitable:climate.suitable}):raw;
  if(!state){player.sendMessage("§c果樹データを初期化できません。");return;}
  const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){player.sendMessage("§e果樹データを確認できません。");return;}
