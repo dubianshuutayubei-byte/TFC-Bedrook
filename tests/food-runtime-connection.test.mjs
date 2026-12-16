@@ -68,3 +68,14 @@ test("every edible item is connected to one canonical food profile",()=>{
   assert.deepEqual(missing,[],"edible items without canonical profiles");
   assert.deepEqual(mismatched,[],"food item components differ from canonical nutrition profiles");
 });
+
+
+test("freshly collected milk is delivered through the freshness-aware inventory path",()=>{
+ const start=runtime.indexOf('const milkDelivery=giveCropOutputs(player,[["tfc:milk_bottle",1]])');
+ const end=runtime.indexOf('try{entity.setDynamicProperty("tfc:milk_transaction","")}',start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(section.includes("if(milkDelivery!==true)"));
+ assert.ok(section.includes("if(milkDelivery===false)"),"only a confirmed rollback may refund the glass bottle");
+ assert.ok(section.includes("milk delivery rollback uncertain; glass bottle refund withheld"));
+});
