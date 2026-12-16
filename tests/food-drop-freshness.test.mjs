@@ -43,3 +43,8 @@ test("already-aged food keeps its original freshness clock when dropped",()=>{
  const result=advanceStackFreshness(original,77000,{temperatureC:20,baseDecayPerHour:10});
  assert.equal(result.food.freshness,50);
 });
+
+
+test("new food output stacks start their freshness clock at creation time",()=>{
+ assert.match(runtime,/function createOutputStack\(id,amount=1\)\{[\s\S]*?Object\.hasOwn\(FOOD_DECAY_PROFILES,id\)[\s\S]*?writeStackFreshness\(\[\],100,system\.currentTick\)/);
+});
