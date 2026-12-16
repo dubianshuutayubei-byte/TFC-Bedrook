@@ -425,3 +425,26 @@ test("all fruit plant products and placed blocks have matching Bedrock registrat
   }
  }
 });
+
+test("fruit plants do not retroactively grow through days when the last observed climate was unsuitable", () => {
+  const initial = createFruitPlantState("cherry", { day: 32, climateSuitable: true });
+  const cold = advanceFruitPlantState(initial, 33, { climateSuitable: false });
+  assert.equal(cold.state.lifecycle, "dormant");
+  assert.equal(cold.state.lastClimateSuitable, false);
+  const warmedAfterGap = advanceFruitPlantState(cold.state, 40, { climateSuitable: true });
+  assert.equal(warmedAfterGap.ok, true);
+  assert.equal(warmedAfterGap.state.lifecycle, "healthy", "only the current day may use the newly suitable climate");
+  assert.equal(warmedAfterGap.state.fruitCount, 0);
+  assert.equal(warmedAfterGap.state.lastClimateSuitable, true);
+});
+
+test("fruit-tree maturity uses the climate recorded for the day the growth threshold was reached", () => {
+  const sapling = createFruitTreeSaplingState("cherry", { plantedDay: 0, climateSuitable: true });
+  const sevenDays = advanceFruitTreeSaplingState(sapling, 7, { climateSuitable: false });
+  assert.equal(sevenDays.state.accumulatedGrowthDays, 7);
+  assert.equal(sevenDays.state.status, "growing");
+  assert.equal(sevenDays.state.lastClimateSuitable, false);
+  const skippedPastThreshold = advanceFruitTreeSaplingState(sevenDays.state, 9, { climateSuitable: true });
+  assert.equal(skippedPastThreshold.state.accumulatedGrowthDays, 8);
+  assert.equal(skippedPastThreshold.state.status, "dead", "the threshold day was processed under the previously observed unsuitable climate");
+});
