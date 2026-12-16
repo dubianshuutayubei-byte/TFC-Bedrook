@@ -1,3 +1,5 @@
+import { FRUIT_PLANT_PROFILES } from "./fruit-plant-profiles.mjs";
+
 export const BARREL_CAPACITY_MB = 1000;
 export const BARREL_RECIPES = Object.freeze([
  Object.freeze({id:"tfc:jute_fiber",inputType:"tfc:jute",fluidId:"tfc:water",fluidAmount:200,requiredTraits:[],forbiddenTraits:[],outputType:"tfc:jute_fiber",outputItemAmount:1,durationTicks:7200,requiresSeal:true}),
@@ -43,7 +45,7 @@ export function validateBarrelRecipeCatalog(recipes=BARREL_RECIPES) {
  return errors;
 }
 
-const FOOD_INPUTS = new Set([
+export const FOOD_INPUTS = new Set([
  "tfc:raw_meat","tfc:fish","tfc:vegetable","tfc:fruit","tfc:beet","tfc:cabbage","tfc:carrot",
  "tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:tomato","tfc:green_beans","tfc:radish",
  "tfc:melon","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","tfc:lentils","tfc:soybean",
