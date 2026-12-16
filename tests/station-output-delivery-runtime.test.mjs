@@ -32,3 +32,11 @@ test("station output drops enter the same dropped-food freshness clock",()=>{
  assert.ok(initializer.includes("entity.setDynamicProperty(FOOD_DROP_LAST_TICK_KEY,stored.lastTick??system.currentTick)"));
  assert.match(runtime,/entitySpawn\.subscribe\(entity=>initializeDroppedFoodFreshness\(entity\)\)/);
 });
+
+test("recoverable drops fail closed when entity reconciliation cannot be queried",()=>{
+ const start=runtime.indexOf("function hasRecoverableDrop(dimension,location,token)");
+ const end=runtime.indexOf("\nfunction dropBatchId",start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes("catch(error){console.warn(\"[TFC-Bedrook] drop reconciliation query failed:\",error);return null;}"));
+ assert.ok(section.includes("if(existing===null)return false;"),"unknown drop state must not create a possible duplicate");
+});
