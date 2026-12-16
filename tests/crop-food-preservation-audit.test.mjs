@@ -33,6 +33,20 @@ test("every edible crop harvest item has a matching canonical freshness and nutr
  assert.deepEqual(missing,[]);
 });
 
+test("every canonical food profile is reachable by a runtime item freshness profile",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ const start=runtime.indexOf("const FOOD_DECAY_PROFILES={");
+ const end=runtime.indexOf("};",start);
+ assert.ok(start>=0&&end>start,"runtime food decay catalogue exists");
+ const decay=JSON.parse(runtime.slice(start+"const FOOD_DECAY_PROFILES=".length,end+1));
+ const runtimeAliases={milk:"tfc:milk_bottle"};
+ const missing=foodDb.foods.filter(profile=>{
+  const itemId=runtimeAliases[profile.id]??("tfc:"+profile.id);
+  return !Number.isFinite(decay[itemId])||decay[itemId]<0;
+ }).map(profile=>profile.id);
+ assert.deepEqual(missing,[],"all food profiles must decay in inventory and food containers");
+});
+
 test("every edible crop harvest has a runtime freshness decay profile",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  const start=runtime.indexOf("const FOOD_DECAY_PROFILES={");
