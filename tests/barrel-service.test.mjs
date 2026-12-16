@@ -9,6 +9,7 @@ import {
  createBarrelState,removeBarrelItem,findBarrelRecipe,startBarrelJob,toggleBarrelSeal
 } from "../packs/behavior_pack/scripts/core/barrel-service.mjs";
 import { FRUIT_PLANT_PROFILES } from "../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs";
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 
 test("barrel accepts compatible fluid up to 1000 mB",()=>{
  const state=addBarrelFluid(createBarrelState(),"tfc:brine",250).state;
@@ -296,5 +297,13 @@ test("all fruit-tree and berry harvests can be brined and pickled in barrels",()
   assert.equal(findBarrelRecipe(brineState)?.id,"tfc:brine_food",plantId+" brining recipe");
   const pickleState=createBarrelState({item:{...fresh,traits:["brined"]},fluidId:"tfc:vinegar",fluidAmount:125,sealed:true});
   assert.equal(findBarrelRecipe(pickleState)?.id,"tfc:pickle_food",plantId+" pickling recipe");
+ }
+});
+
+
+test("every edible crop harvest can enter barrel preservation",()=>{
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  if(!edibleIds.has(profile.harvest))continue;
+  assert.ok(FOOD_INPUTS.has(profile.harvest),cropId+" harvest "+profile.harvest+" must be a barrel food input");
  }
 });
