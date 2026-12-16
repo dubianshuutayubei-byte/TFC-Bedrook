@@ -220,6 +220,7 @@ const FOOD_DECAY_PROFILES={"tfc:raw_meat":0.16,"tfc:cooked_meat":0.12,"tfc:shell
 const ITEM_TEMPERATURE_KEY="tfc:temperature_c",ITEM_HEAT_TICK_KEY="tfc:heat_updated_tick";
 function createOutputStack(id,amount=1){
  const stack=new ItemStack(id,amount);
+ if(Object.hasOwn(FOOD_DECAY_PROFILES,id))stack.setLore(writeStackFreshness([],100,system.currentTick));
  const profile=HEATED_METAL_PROFILES[id];
  if(profile)stack.setDynamicProperties({[ITEM_TEMPERATURE_KEY]:profile.initialTemperatureC,[ITEM_HEAT_TICK_KEY]:system.currentTick});
  return stack;
