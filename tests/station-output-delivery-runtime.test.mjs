@@ -11,11 +11,14 @@ test("station output is marked delivered only after a dropped item entity is cre
  const start=runtime.indexOf("function completeStationJob(key,dimension,location)");
  const end=runtime.indexOf("\nfunction recoverPlayerStationJobs",start);
  const section=runtime.slice(start,end);
- const spawn=section.indexOf("const dropped=dimension.spawnItem(createOutputStack(id,n),location)");
- const guard=section.indexOf("if(!dropped)throw new Error",spawn);
+ const token=section.indexOf("const token=stationOutputToken(key,id)");
+ const spawn=section.indexOf("spawnRecoverableDrop({dimension,location},createOutputStack(id,n),token)",token);
+ const guard=section.indexOf("if(!spawnRecoverableDrop",token);
  const mark=section.indexOf("job=markStationOutputDelivered(job,id)",spawn);
  assert.ok(start>=0&&end>start,"station completion handler exists");
- assert.ok(spawn>=0&&guard>spawn&&mark>guard,"failed spawn must be rejected before the output is marked delivered");
+ assert.ok(token>=0&&spawn>token&&guard>token&&mark>guard,"failed or unconfirmed spawn must be rejected before the output is marked delivered");
+ assert.ok(section.includes("if(!writeWorldState(key,job))throw new Error"),"delivery acknowledgement must be persisted before moving to the next output");
+ assert.ok(runtime.includes("function stationOutputToken(key,itemId)"),"each job output must have a stable idempotency token");
  assert.ok(section.includes("markStationJobRecoverable(job)"),"failed output remains recoverable");
 });
 
@@ -23,7 +26,8 @@ test("station output drops enter the same dropped-food freshness clock",()=>{
  const start=runtime.indexOf("function initializeDroppedFoodFreshness(entity)");
  const end=runtime.indexOf("\nfunction applyDroppedFoodFreshness",start);
  const initializer=runtime.slice(start,end);
- assert.ok(runtime.includes("dimension.spawnItem(createOutputStack(id,n),location)"));
+ assert.ok(runtime.includes("spawnRecoverableDrop({dimension,location},createOutputStack(id,n),token)"));
+ assert.ok(runtime.includes("function spawnRecoverableDrop(block,stack,token)"));
  assert.ok(initializer.includes("FOOD_DECAY_PROFILES[stack?.typeId]===undefined"));
  assert.ok(initializer.includes("entity.setDynamicProperty(FOOD_DROP_LAST_TICK_KEY,stored.lastTick??system.currentTick)"));
  assert.match(runtime,/entitySpawn\.subscribe\(entity=>initializeDroppedFoodFreshness\(entity\)\)/);
