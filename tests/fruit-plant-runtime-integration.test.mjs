@@ -291,3 +291,16 @@ test("new fruit plant runtime state is initialized with its observed local clima
   assert.ok(tick.includes(expected), "tick initializes new plant with local climate");
   assert.ok(interact.includes(expected), "interaction initializes new plant with local climate");
 });
+
+
+test("every fruit plant harvest product is registered as a canonical food item", () => {
+  const itemRoot = new URL("../packs/behavior_pack/items/", import.meta.url);
+  for (const [plantId, profile] of Object.entries(FRUIT_PLANT_PROFILES)) {
+    const relative = profile.product.replace(/^tfc:/, "").replaceAll("/", "_") + ".json";
+    const path = new URL(relative, itemRoot);
+    assert.equal(existsSync(path), true, plantId + " harvest product item file missing: " + relative);
+    const item = JSON.parse(readFileSync(path, "utf8"))["minecraft:item"];
+    assert.equal(item.description.identifier, profile.product, plantId + " product identifier");
+    assert.equal(item.components["tfc:consume_food"]?.itemId, profile.product, plantId + " food freshness/consumption bridge");
+  }
+});
