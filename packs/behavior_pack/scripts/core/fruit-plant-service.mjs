@@ -17,7 +17,9 @@ export function createFruitPlantState(plantId, { day = 0, fruitCount = 0, lastPr
   const id = String(plantId ?? "");
   if (!FRUIT_PLANT_PROFILES[id]) return null;
   const safeDay = Number.isFinite(Number(day)) ? Math.max(0, Math.floor(Number(day))) : 0;
-  const lifecycle = getFruitPlantLifecycle(id, Math.floor((safeDay % 96) / 8));
+  const calendarLifecycle = getFruitPlantLifecycle(id, Math.floor((safeDay % 96) / 8));
+  // A newly observed plant must not begin fruiting when its local climate is unsuitable.
+  const lifecycle = climateSuitable === false ? "dormant" : calendarLifecycle;
   const safeCount = clampCount(fruitCount);
   return {
     version: 3,
@@ -81,7 +83,8 @@ export function validateFruitPlantState(state) {
     && (state.lifecycle === "fruiting" ? state.fruitCount >= 1 : state.fruitCount === 0)
     && Number.isInteger(state.lastProcessedDay) && state.lastProcessedDay >= 0
     && (state.lastHarvestDay === undefined || Number.isInteger(state.lastHarvestDay) && state.lastHarvestDay >= -1 && state.lastHarvestDay <= state.lastProcessedDay)
-    && (state.lastClimateSuitable === undefined || typeof state.lastClimateSuitable === "boolean");
+    && (state.lastClimateSuitable === undefined || typeof state.lastClimateSuitable === "boolean")
+    && (state.lastClimateSuitable !== false || state.lifecycle === "dormant");
 }
 
 export function createFruitTreeSaplingState(treeId, { plantedDay = 0, climateSuitable = true } = {}) {
