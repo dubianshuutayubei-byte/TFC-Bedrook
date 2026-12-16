@@ -2528,7 +2528,7 @@ export function initializeGameplay(){
    system.run(()=>applyDroppedFoodFreshness(player,itemId,amount,lore,lastTick,dimension,location));
   }catch(error){console.warn("[TFC-Bedrook] dropped food pickup capture deferred:",error);}
  });
- world.afterEvents.entityPickupItem.subscribe(event=>{
+ world.afterEvents.entityItemPickup.subscribe(event=>{
   const player=event.entity;
   if(player?.typeId==="minecraft:player")for(const stack of event.items??[])recordCropSeedCriteria(player,stack?.typeId??null);
  });
