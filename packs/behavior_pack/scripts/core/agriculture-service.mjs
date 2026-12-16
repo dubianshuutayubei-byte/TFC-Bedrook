@@ -255,6 +255,41 @@ export function advanceCropNutrientCycle(soilInput, profileInput = {}, elapsedHo
   return { soil, absorbed, consumed, required, available, satisfaction, totalConsumed, totalRequired, totalAvailable };
 }
 
+
+/**
+ * Coordinate the two views of one crop interval:
+ * - soilCycle is committed exactly once to soil and absorbed-nutrient state;
+ * - yieldCycle measures nutrient satisfaction only during actual growth.
+ *
+ * Seasonal dormancy pauses nutrient uptake. Climate, water, support and light
+ * can pause growth while the crop remains in its growing season, so soilCycle
+ * still consumes the elapsed-time nutrient budget. Positive NPK effects are
+ * scaled by growthDelta and therefore never accrue during a blocked interval.
+ */
+export function calculateCropNutrientSimulation({
+  soilInput,
+  profile = {},
+  seasonalHours = 0,
+  activeGrowthHours = 0,
+  growthDelta = 0,
+  absorbed = {},
+  nutrientsForGrowth = 0
+} = {}) {
+  const seasonalElapsed = Math.max(0, finiteOr(seasonalHours, 0));
+  const activeElapsed = Math.min(seasonalElapsed, Math.max(0, finiteOr(activeGrowthHours, 0)));
+  const actualGrowth = Math.max(0, finiteOr(growthDelta, 0));
+  const soilCycle = advanceCropNutrientCycle(soilInput, profile, seasonalElapsed, actualGrowth, absorbed);
+  const yieldCycle = advanceCropNutrientCycle(soilInput, profile, activeElapsed, actualGrowth, absorbed);
+  return {
+    soil: soilCycle.soil,
+    absorbed: soilCycle.absorbed,
+    soilCycle,
+    yieldCycle,
+    totalGrowthDelta: calculateCropTotalGrowthDelta(seasonalElapsed / 576, soilCycle.totalConsumed, nutrientsForGrowth),
+    activeGrowthTotalDelta: calculateCropTotalGrowthDelta(activeElapsed / 576, yieldCycle.totalConsumed, nutrientsForGrowth)
+  };
+}
+
 export function applyCropNutrientEffects(soilInput, effects = {}, intensity = 1) {
   effects = asRecord(effects);
   const soil = createSoilState(soilInput);
