@@ -294,6 +294,13 @@ test("crop harvest output delivery uses a pure all-or-nothing planner before inv
  assert.match(helper,/const applied=\[\]/);
  assert.match(helper,/for\(const operation of applied\.reverse\(\)\)/);
  assert.match(helper,/operation\.originalAmount/);
+ assert.match(helper,/mergeStackFreshness\(/);
+ assert.match(helper,/writeStackFreshness\(\[\],100,system\.currentTick\)/);
+ assert.match(helper,/stack\.setLore\(merged\.lore\)/);
+ assert.match(helper,/addedAmount/);
+ assert.match(helper,/hasUnrelatedLore/);
+ assert.match(helper,/stack\.setLore\(snapshots\[operation\.index\]\?\.lore\?\?\[\]\)/);
+ assert.match(helper,/output\.setLore\(writeStackFreshness\(\[\],100,system\.currentTick\)\)/);
  assert.match(helper,/let rollbackComplete=true/);
  assert.match(helper,/return rollbackComplete\?false:null/);
  assert.match(helper,/crop harvest inventory snapshot failed/);
