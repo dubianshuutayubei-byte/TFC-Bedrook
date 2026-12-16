@@ -279,3 +279,15 @@ test("fruit harvest commits the lifecycle before delivery and restores it when d
   assert.ok(successSync > rollback, "successful delivery syncs the harvested lifecycle");
   assert.ok(interact.slice(delivery, successSync).includes("syncFruitPlantBlock(block,state)"), "rollback restores the visible ripe state");
 });
+
+
+test("new fruit plant runtime state is initialized with its observed local climate", () => {
+  const tickStart = runtime.indexOf("function fruitPlantTick(block,params={})");
+  const interactStart = runtime.indexOf("function fruitPlantInteract(player,block,params={})");
+  const registryStart = runtime.indexOf('event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant"');
+  const tick = runtime.slice(tickStart, interactStart);
+  const interact = runtime.slice(interactStart, registryStart);
+  const expected = "createFruitPlantState(plantId,{day:world.getDay(),climateSuitable:climate.suitable})";
+  assert.ok(tick.includes(expected), "tick initializes new plant with local climate");
+  assert.ok(interact.includes(expected), "interaction initializes new plant with local climate");
+});
