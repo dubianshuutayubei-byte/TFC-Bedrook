@@ -54,7 +54,7 @@ export function advanceFruitPlantState(state, currentDay, { climateSuitable = tr
   }
   return {
     ok: true,
-    changed: lifecycle !== state.lifecycle || wholeDay !== state.lastProcessedDay || fruitCount !== state.fruitCount,
+    changed: lifecycle !== state.lifecycle || wholeDay !== state.lastProcessedDay || fruitCount !== state.fruitCount || state.lastClimateSuitable !== (climateSuitable !== false),
     state: { ...state, version: 3, lifecycle: wholeDay === state.lastProcessedDay && !climateSuitable ? "dormant" : lifecycle, fruitCount: (wholeDay === state.lastProcessedDay && !climateSuitable) ? 0 : fruitCount, lastProcessedDay: wholeDay, lastClimateSuitable: climateSuitable !== false }
   };
 }
@@ -129,7 +129,7 @@ export function advanceFruitTreeSaplingState(state, currentDay, { climateSuitabl
     }
   }
   const next = { ...state, version: 2, accumulatedGrowthDays: accumulated, status, lastProcessedDay: wholeDay, lastClimateSuitable: climateSuitable !== false };
-  return { ok: true, changed: status !== state.status || accumulated !== state.accumulatedGrowthDays || wholeDay !== state.lastProcessedDay, state: next };
+  return { ok: true, changed: status !== state.status || accumulated !== state.accumulatedGrowthDays || wholeDay !== state.lastProcessedDay || state.lastClimateSuitable !== (climateSuitable !== false), state: next };
 }
 
 export function validateFruitTreeSaplingState(state) {
