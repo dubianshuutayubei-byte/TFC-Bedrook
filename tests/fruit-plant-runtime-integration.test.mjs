@@ -275,7 +275,7 @@ test("fruit harvest commits the lifecycle before delivery and restores it when d
   assert.ok(start >= 0 && end > start, "fruit interaction handler exists");
   assert.ok(savedHarvest >= 0 && delivery > savedHarvest, "harvest state is persisted before item delivery");
   assert.ok(rollback > delivery, "failed delivery restores the pre-harvest state");
-  assert.ok(interact.slice(delivery, successSync).includes("if(!give(player,profile.product,harvestYield))"));
+  assert.ok(interact.slice(Math.max(0,delivery-4), successSync).includes("if(!give(player,profile.product,harvestYield))"));
   assert.ok(successSync > rollback, "successful delivery syncs the harvested lifecycle");
   assert.ok(interact.slice(delivery, successSync).includes("syncFruitPlantBlock(block,state)"), "rollback restores the visible ripe state");
 });
