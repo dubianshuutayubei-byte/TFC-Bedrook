@@ -9,7 +9,7 @@ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runti
 
 test("cow milk requires an adult female meeting health and needs thresholds",()=>{
  assert.match(runtime,/requiredSex:"female",minimumAgeDays:profile\.adultAgeDays,minimumHealth:40,maximumHunger:60,maximumThirst:60/);
- assert.match(runtime,/give\(player,"tfc:milk_bottle",1\)/);
+ assert.ok(runtime.includes('giveCropOutputs(player,[["tfc:milk_bottle",1]])'));
  assert.match(runtime,/recordProduct\(state,currentDay,\{maxUses:profile\.maxUses\?\?Infinity,oldDayDelay:1\+Math\.floor\(Math\.random\(\)\*5\)\}\)/);
 });
 
@@ -112,11 +112,12 @@ test("item delivery rolls back partial inventory additions when dropped remainde
 });
 
 test("milk delivery failure retains the production cooldown to prevent duplicate output",()=>{
- const start=runtime.indexOf('if(!give(player,"tfc:milk_bottle",1))');
+ const start=runtime.indexOf('const milkDelivery=giveCropOutputs(player,[["tfc:milk_bottle",1]])');
  const end=runtime.indexOf('player.sendMessage("§a乳を採取しました。")',start);
  const block=runtime.slice(start,end);
  assert.match(block,/production cooldown retained to prevent duplicate output/);
- assert.match(block,/give\(player,"minecraft:glass_bottle",1\)/);
+ assert.match(block,/if\(milkDelivery===false\)[\s\S]*give\(player,"minecraft:glass_bottle",1\)/);
+ assert.match(block,/milk delivery rollback uncertain; glass bottle refund withheld/);
  assert.doesNotMatch(block,/saveAnimal\(entity,state\)/);
 });
 
