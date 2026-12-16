@@ -263,3 +263,19 @@ test("all eight fruit tree species have distinct valid canopy layouts", async ()
   assert.throws(() => getFruitTreeStructureLayout("unknown"), RangeError);
   assert.ok(runtime.includes("getFruitTreeStructureLayout(treeId)"));
 });
+
+test("fruit harvest commits the lifecycle before delivery and restores it when delivery fails", () => {
+  const start = runtime.indexOf("function fruitPlantInteract(player,block,params={})");
+  const end = runtime.indexOf("\nevent.blockComponentRegistry.registerCustomComponent", start);
+  const interact = runtime.slice(start, end);
+  const savedHarvest = interact.indexOf("writeWorldState(key,harvested.state)");
+  const delivery = interact.indexOf("give(player,profile.product,harvestYield)");
+  const rollback = interact.indexOf("writeWorldState(key,state)", delivery);
+  const successSync = interact.indexOf("syncFruitPlantBlock(block,harvested.state)", delivery);
+  assert.ok(start >= 0 && end > start, "fruit interaction handler exists");
+  assert.ok(savedHarvest >= 0 && delivery > savedHarvest, "harvest state is persisted before item delivery");
+  assert.ok(rollback > delivery, "failed delivery restores the pre-harvest state");
+  assert.ok(interact.slice(delivery, successSync).includes("if(!give(player,profile.product,harvestYield))"));
+  assert.ok(successSync > rollback, "successful delivery syncs the harvested lifecycle");
+  assert.ok(interact.slice(delivery, successSync).includes("syncFruitPlantBlock(block,state)"), "rollback restores the visible ripe state");
+});
