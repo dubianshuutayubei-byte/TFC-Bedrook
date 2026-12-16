@@ -576,6 +576,35 @@ function tickFoodFreshness(player,nowTick){
  const container=inv(player);if(!container)return;
  tickFoodContainerFreshness(container,player.dimension,player.location,nowTick);
 }
+const FOOD_DROP_LAST_TICK_KEY="tfc:food_drop_last_tick";
+function initializeDroppedFoodFreshness(entity){
+ if(!entity||entity.typeId!=="minecraft:item")return;
+ try{
+  const stack=entity.getComponent("minecraft:item")?.itemStack;
+  if(FOOD_DECAY_PROFILES[stack?.typeId]===undefined)return;
+  const existing=Number(entity.getDynamicProperty(FOOD_DROP_LAST_TICK_KEY));
+  if(Number.isFinite(existing)&&existing>=0)return;
+  const stored=readStackFreshness(stack.getLore?.()??[]);
+  entity.setDynamicProperty(FOOD_DROP_LAST_TICK_KEY,stored.lastTick??system.currentTick);
+ }catch(error){console.warn("[TFC-Bedrook] dropped food clock initialization deferred:",error);}
+}
+function applyDroppedFoodFreshness(player,itemId,amount,sourceLore,lastTick,dimension,location){
+ const container=inv(player),rate=FOOD_DECAY_PROFILES[itemId];
+ if(!container||rate===undefined||!Number.isInteger(amount)||amount<1)return false;
+ try{
+  const nowTick=system.currentTick,temperatureC=temperatureAt(dimension,location);
+  const previous=readStackFreshness(sourceLore);
+  const seededLore=previous.lastTick===undefined?writeStackFreshness(sourceLore,100,lastTick):sourceLore;
+  const result=advanceStackFreshness(seededLore,nowTick,{temperatureC,baseDecayPerHour:rate});
+  const sourceKey=JSON.stringify(sourceLore);
+  for(let slot=0;slot<container.size;slot++){
+   const stack=container.getItem(slot);if(!stack||stack.typeId!==itemId||stack.amount<amount)continue;
+   if(JSON.stringify(stack.getLore?.()??[])!==sourceKey)continue;
+   stack.setLore(result.lore);container.setItem(slot,stack);return true;
+  }
+ }catch(error){console.warn("[TFC-Bedrook] dropped food freshness transfer deferred:",itemId,error);}
+ return false;
+}
 function posKey(block,kind){const l=block.location;return "tfc:"+kind+":"+block.dimension.id+":"+Math.floor(l.x)+","+Math.floor(l.y)+","+Math.floor(l.z);}
 function readWorldState(key,fallback){try{const raw=world.getDynamicProperty(key);return typeof raw==="string"?JSON.parse(raw):fallback;}catch{return fallback;}}
 function writeWorldState(key,value){try{world.setDynamicProperty(key,value===null?undefined:JSON.stringify(value));return true;}catch(error){console.warn("[TFC-Bedrook] world state save:",error);return false;}}
@@ -2484,7 +2513,25 @@ function tickNearbyFaunaEcology(){
 
 export function initializeGameplay(){
  loadTrackedFoodContainers();world.afterEvents.weatherChange.subscribe(event=>{const key=normalizeDimensionId(event.dimension?.id);if(key)WEATHER_BY_DIMENSION.set(key,normalizeWeather(event.newWeather));});
- world.afterEvents.entityPickupItem.subscribe(event=>{const player=event.entity;if(player?.typeId==="minecraft:player")recordCropSeedCriteria(player,event.itemStack?.typeId??null);});
+ world.afterEvents.entitySpawn.subscribe(event=>initializeDroppedFoodFreshness(event.entity));
+ world.afterEvents.entityLoad.subscribe(event=>initializeDroppedFoodFreshness(event.entity));
+ world.beforeEvents.entityItemPickup.subscribe(event=>{
+  const player=event.entity,dropped=event.item;
+  if(player?.typeId!=="minecraft:player"||dropped?.typeId!=="minecraft:item")return;
+  try{
+   const stack=dropped.getComponent("minecraft:item")?.itemStack,itemId=stack?.typeId;
+   if(FOOD_DECAY_PROFILES[itemId]===undefined)return;
+   const lore=stack.getLore?.()??[],stored=readStackFreshness(lore);
+   const rawTick=dropped.getDynamicProperty(FOOD_DROP_LAST_TICK_KEY);
+   const lastTick=Number.isFinite(Number(rawTick))?Math.max(0,Number(rawTick)):(stored.lastTick??system.currentTick);
+   const dimension=dropped.dimension,location={...dropped.location},amount=stack.amount;
+   system.run(()=>applyDroppedFoodFreshness(player,itemId,amount,lore,lastTick,dimension,location));
+  }catch(error){console.warn("[TFC-Bedrook] dropped food pickup capture deferred:",error);}
+ });
+ world.afterEvents.entityPickupItem.subscribe(event=>{
+  const player=event.entity;
+  if(player?.typeId==="minecraft:player")for(const stack of event.items??[])recordCropSeedCriteria(player,stack?.typeId??null);
+ });
 world.afterEvents.entityDie.subscribe(event=>{
  const entity=event.deadEntity;
  if(!entity)return;
