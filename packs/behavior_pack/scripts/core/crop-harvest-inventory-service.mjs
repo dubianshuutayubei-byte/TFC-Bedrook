@@ -30,8 +30,10 @@ export function planCropOutputDelivery(slots, outputs, maxStackSizes = {}) {
         plans.set(index, {
           kind: "existing",
           index,
+          id,
           amount: current + amount,
-          originalAmount: previous?.originalAmount ?? stack.amount
+          originalAmount: previous?.originalAmount ?? stack.amount,
+          addedAmount: (previous?.addedAmount ?? 0) + amount
         });
         remaining -= amount;
       }
