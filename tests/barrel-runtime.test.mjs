@@ -82,3 +82,15 @@ test("barrel food that reaches zero freshness becomes spoiled food in persistent
  const spoiledAt=section.indexOf('item.id="tfc:spoiled_food"');
  assert.ok(spoiledAt>=0&&section.indexOf("item.freshnessTick=nowTick",spoiledAt)>spoiledAt);
 });
+
+
+test("barrel insertion advances held food freshness before storing its timestamp",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ const start=runtime.indexOf("if(response.selection===0){",runtime.indexOf("async function barrelInteractUnlocked"));
+ const end=runtime.indexOf("if(response.selection===1){",start);
+ const section=runtime.slice(start,end);
+ assert.ok(section.includes("advanceStackFreshness(lore,now"));
+ assert.ok(section.includes("if(heldFreshness?.food.spoiled)"));
+ assert.ok(section.includes("freshness:heldFreshness?.food.freshness??readStackFreshness(lore).freshness"));
+ assert.ok(section.includes("freshnessTick:now"));
+});
