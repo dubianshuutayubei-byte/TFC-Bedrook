@@ -56,3 +56,10 @@ test("timed station jobs capture edible input freshness and restore it to food o
  assert.match(runtime,/foodFreshness===null\?\{\}:\{foodFreshness\}/);
  assert.match(runtime,/FOOD_DECAY_PROFILES\[id\]!==undefined&&job\.foodFreshness!==undefined\)output\.setLore\(writeStackFreshness\(\[\],job\.foodFreshness,system\.currentTick\)\)/);
 });
+
+
+test("station processing rejects spoiled food inputs before consuming ingredients",()=>{
+ assert.match(runtime,/function hasSpoiledStationFoodInput\(player,inputs,nowTick\)/);
+ assert.match(runtime,/if\(advanced\.food\.spoiled\)return true/);
+ assert.match(runtime,/if\(hasSpoiledStationFoodInput\(player,recipe\.inputs,system\.currentTick\)\)\{player\.sendMessage\("§c腐敗した食品は加工材料に使用できません。"\);return;\}/);
+});
