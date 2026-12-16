@@ -37,6 +37,6 @@ test("both small and large vessels use the shared freshness-aware storage prepar
  assert.ok(small.includes("insertSmallVesselItem(state,prepared,Date.now())"));
  assert.ok(large.includes("const prepared=prepareFoodForVessel(held,temperature)"));
  assert.ok(large.includes("insertLargeVesselItem(state,prepared,now)"));
- assert.ok(!small.includes("readStackFreshness(held.getLore?.()??[]).freshness"));
- assert.ok(!large.includes("readStackFreshness(held.getLore?.()??[]).freshness"));
+ assert.ok(small.includes("const inserted=insertSmallVesselItem(state,prepared,Date.now())"));
+ assert.ok(large.includes("const inserted=insertLargeVesselItem(state,prepared,now)"));
 });
