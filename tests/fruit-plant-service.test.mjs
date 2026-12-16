@@ -42,7 +42,9 @@ test("seasonal transitions are deterministic and dormant plants clear fruit", ()
 });
 
 test("harvest requires the fruiting season and available fruit", () => {
-  const ripe = createFruitPlantState("cherry", { day: 40, fruitCount: 3 });
+  const cherryFruitingMonth = FRUIT_PLANT_PROFILES.cherry.lifecycle.indexOf("fruiting");
+  assert.ok(cherryFruitingMonth >= 0, "cherry profile has a fruiting month");
+  const ripe = createFruitPlantState("cherry", { day: cherryFruitingMonth * 8, fruitCount: 3 });
   const harvested = harvestFruitPlant(ripe, 40, 2);
   assert.equal(harvested.ok, true);
   assert.equal(harvested.harvested, 2);
