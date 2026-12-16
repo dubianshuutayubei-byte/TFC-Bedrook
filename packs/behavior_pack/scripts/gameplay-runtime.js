@@ -682,7 +682,8 @@ function completeStationJob(key,dimension,location){
  let job=readWorldState(key,null);if(!isStationJobDue(job))return false;
  try{
   for(const [id,n] of getPendingStationOutputs(job)){
-   dimension.spawnItem(createOutputStack(id,n),location);
+   const dropped=dimension.spawnItem(createOutputStack(id,n),location);
+   if(!dropped)throw new Error("station output spawn returned no item entity: "+id);
    job=markStationOutputDelivered(job,id);
    writeWorldState(key,job);
   }
