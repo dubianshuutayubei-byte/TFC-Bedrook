@@ -296,7 +296,7 @@ test("new fruit plant runtime state is initialized with its observed local clima
 test("every fruit plant harvest product is registered as a canonical food item", () => {
   const itemRoot = new URL("../packs/behavior_pack/items/", import.meta.url);
   for (const [plantId, profile] of Object.entries(FRUIT_PLANT_PROFILES)) {
-    const relative = profile.product.replace(/^tfc:/, "").replaceAll("/", "_") + ".json";
+    const relative = profile.product.split("/").pop() + ".json";
     const path = new URL(relative, itemRoot);
     assert.equal(existsSync(path), true, plantId + " harvest product item file missing: " + relative);
     const item = JSON.parse(readFileSync(path, "utf8"))["minecraft:item"];
