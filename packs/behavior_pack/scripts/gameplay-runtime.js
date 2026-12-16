@@ -6,7 +6,7 @@ import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
+import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, calculateCropNutrientSimulation, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { planCropOutputDelivery } from "./core/crop-harvest-inventory-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs";
@@ -1893,12 +1893,12 @@ function cropTick(block){
  const matureElapsedHours=growing?Math.max(0,elapsedHours-hoursToMaturity):0;
  const seasonalGrowthHours=seasonEvaluation.canGrow?elapsedHours:0;
  const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
- const nutrientCycle=advanceCropNutrientCycle(soil,profile,seasonalGrowthHours,growthDelta,absorbed);
- const growthNutrientCycle=advanceCropNutrientCycle(soil,profile,activeGrowthHours,growthDelta,absorbed);
- const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0;
- const totalGrowthDelta=calculateCropTotalGrowthDelta(seasonalGrowthHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
- const activeGrowthTotalDelta=calculateCropTotalGrowthDelta(activeGrowthHours/576,growthNutrientCycle.totalConsumed,nutrientsForGrowth);
- soil=nutrientCycle.soil;
+ const nutrientSimulation=calculateCropNutrientSimulation({soilInput:soil,profile,seasonalHours:seasonalGrowthHours,activeGrowthHours,growthDelta,absorbed,nutrientsForGrowth:CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0});
+ const nutrientCycle=nutrientSimulation.soilCycle;
+ const growthNutrientCycle=nutrientSimulation.yieldCycle;
+ const totalGrowthDelta=nutrientSimulation.totalGrowthDelta;
+ const activeGrowthTotalDelta=nutrientSimulation.activeGrowthTotalDelta;
+ soil=nutrientSimulation.soil;
  let quality=readCropNumber(block,"crop_quality",1,0,1);
  let weight=readCropNumber(block,"crop_yield_weight",0,0,1000000);
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=3,matureElapsedHours,totalGrowthDelta,growthDelta});
