@@ -38,7 +38,7 @@ test("crop tick recovers a pending journal before simulating another growth inte
   const tick=extract("cropTick","fireTick");
   const recovery=tick.indexOf("if(pendingResult.present)");
   const ageRead=tick.indexOf('getState("tfc:age")');
-  const simulation=tick.indexOf("advanceCropNutrientCycle(");
+  const simulation=tick.indexOf("calculateCropNutrientSimulation(");
   assert.ok(recovery>=0,"pending journal recovery branch must exist");
   assert.ok(ageRead>recovery,"recovery must run before reading crop stage");
   assert.ok(simulation>recovery,"recovery must run before another simulation");
