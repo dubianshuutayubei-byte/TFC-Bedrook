@@ -678,6 +678,23 @@ const FUELS={
 "minecraft:dark_oak_log":{id:"dark_oak_log",duration:1750,temperatureC:700}
 };
 
+function captureStationFoodFreshness(player,inputs,nowTick){
+ const required=new Map(Object.entries(inputs??{}).filter(([id])=>FOOD_DECAY_PROFILES[id]!==undefined));
+ if(!required.size)return null;
+ const remaining=new Map(required),samples=[],container=inv(player);
+ if(!container)return null;
+ const environment={temperatureC:temperatureAt(player.dimension,player.location)};
+ for(let slot=0;slot<container.size;slot++){
+  const stack=container.getItem(slot);if(!stack)continue;
+  const need=remaining.get(stack.typeId)??0;if(need<=0)continue;
+  const amount=Math.min(need,stack.amount),rate=FOOD_DECAY_PROFILES[stack.typeId];
+  const advanced=advanceStackFreshness(stack.getLore?.()??[],nowTick,{...environment,baseDecayPerHour:rate});
+  samples.push({freshness:advanced.food.freshness,amount});remaining.set(stack.typeId,need-amount);
+ }
+ if([...remaining.values()].some(amount=>amount>0))return null;
+ const total=samples.reduce((sum,sample)=>sum+sample.amount,0);
+ return total?samples.reduce((sum,sample)=>sum+sample.freshness*sample.amount,0)/total:null;
+}
 function stationJobKey(block){return posKey(block,"station_job");}
 function stationOutputToken(key,itemId){
  let hash=2166136261;
@@ -689,7 +706,9 @@ function completeStationJob(key,dimension,location){
  try{
   for(const [id,n] of getPendingStationOutputs(job)){
    const token=stationOutputToken(key,id);
-   if(!spawnRecoverableDrop({dimension,location},createOutputStack(id,n),token))throw new Error("station output spawn could not be confirmed: "+id);
+   const output=createOutputStack(id,n);
+   if(FOOD_DECAY_PROFILES[id]!==undefined&&job.foodFreshness!==undefined)output.setLore(writeStackFreshness([],job.foodFreshness,system.currentTick));
+   if(!spawnRecoverableDrop({dimension,location},output,token))throw new Error("station output spawn could not be confirmed: "+id);
    job=markStationOutputDelivered(job,id);
    if(!writeWorldState(key,job))throw new Error("station output delivery state could not be saved: "+id);
   }
@@ -1468,8 +1487,9 @@ async function station(player,id,block){
  if(!["anvil","drying_rack","composter","quern","smokehouse"].includes(id)&&!canProcessAtTemperature(state,recipe.minimumTemperatureC)){player.sendMessage("§c温度不足です。");return;}
  for(const [itemId,amount] of Object.entries(recipe.inputs)){if(count(player,itemId)<amount){player.sendMessage("§c材料不足: "+itemId+" ×"+amount);return;}}
  const consumedInputs={};
+ const foodFreshness=captureStationFoodFreshness(player,recipe.inputs,system.currentTick);
  for(const [itemId,amount] of Object.entries(recipe.inputs)){if(!take(player,itemId,amount)){for(const [rollbackId,rollbackAmount] of Object.entries(consumedInputs))give(player,rollbackId,rollbackAmount);player.sendMessage("§c材料の取り出しに失敗したため、投入済み材料を返却しました。");return;}consumedInputs[itemId]=amount;}
- const now=Date.now(),job={status:"running",recipeId:recipe.id,outputs:recipe.outputs,playerId:player.id,startedAt:now,endsAt:now+recipe.durationTicks*50,dimensionId:block.dimension.id,location:{x:block.location.x,y:block.location.y,z:block.location.z}};
+ const now=Date.now(),job={status:"running",recipeId:recipe.id,outputs:recipe.outputs,...(foodFreshness===null?{}:{foodFreshness}),playerId:player.id,startedAt:now,endsAt:now+recipe.durationTicks*50,dimensionId:block.dimension.id,location:{x:block.location.x,y:block.location.y,z:block.location.z}};
  if(!writeWorldState(key,job)){for(const [rollbackId,rollbackAmount] of Object.entries(consumedInputs))give(player,rollbackId,rollbackAmount);player.sendMessage("§c加工状態を保存できなかったため、材料を返却しました。");return;}
  player.sendMessage("§e加工を開始しました。途中退出後もジョブを保存します。");
  scheduleStationJob(key,block.dimension,block.location,recipe.durationTicks);
