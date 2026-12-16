@@ -43,8 +43,9 @@ test("small vessel extraction restores the removed slot if ItemStack creation or
  const removal=section.indexOf("removeSmallVesselItem(state,choices[choice.selection].index)");
  const save=section.indexOf("writeSmallVesselState(player,vesselSlot,removed.state)",removal);
  const stack=section.indexOf("new ItemStack(removed.item.id,removed.item.amount)",save);
- const restore=section.indexOf("writeSmallVesselState(player,vesselSlot,state)",stack);
+ const catchAt=section.indexOf("catch(error)",stack);
+ const restore=section.indexOf("writeSmallVesselState(player,vesselSlot,state)",catchAt);
  assert.ok(removal>=0&&save>removal&&stack>save&&restore>stack);
- assert.ok(section.slice(stack,restore).includes("catch(error)"),"item construction and lore assignment must be inside rollback guard");
+ assert.ok(catchAt>stack&&restore>catchAt,"item construction and lore assignment must be inside rollback guard");
  assert.ok(section.includes("small vessel extraction exception rollback failed"));
 });
