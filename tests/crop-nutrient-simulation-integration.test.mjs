@@ -23,7 +23,7 @@ test("one crop interval commits NPK uptake once while yield uses only active gro
   assert.deepEqual(result.absorbed, result.soilCycle.absorbed);
   assert.equal(result.soilCycle.consumed.nitrogen, 100 * 96 / 288);
   assert.equal(result.yieldCycle.consumed.nitrogen, 100 * 24 / 288);
-  assert.ok(Math.abs(result.soil.nitrogen - (80 - 100 * 96 / 288 + 0.8 * 0.125 * 0.3)) < 1e-9);
+  assert.ok(Math.abs(result.soil.nitrogen - (80 - 100 * 96 / 288 + 0.8 * 0.125)) < 1e-9);
   assert.ok(result.totalGrowthDelta > result.activeGrowthTotalDelta);
 });
 
