@@ -693,8 +693,8 @@ test("crop tick carries the soil weather clock through its nutrient journal",()=
  const end=runtime.indexOf("function fireTick",start);
  const section=runtime.slice(start,end);
  assert.ok(section.includes("soil=readSoil(soilBlock)"));
- assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,seasonalGrowthHours,growthDelta,absorbed)"));
- assert.ok(section.includes("soil=nutrientCycle.soil"));
+ assert.ok(section.includes("const nutrientSimulation=calculateCropNutrientSimulation({soilInput:soil,profile,seasonalHours:seasonalGrowthHours,activeGrowthHours,growthDelta,absorbed,nutrientsForGrowth:CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0})"));
+ assert.ok(section.includes("soil=nutrientSimulation.soil"));
  assert.ok(section.includes("version:1,soil,absorbed:nutrientCycle.absorbed"));
  assert.ok(section.includes("if(!applyCropTickJournal(block,update))"));
 });
@@ -925,7 +925,7 @@ test("crop tick persists soil nutrient depletion and crop uptake in one recovera
  assert.ok(start>=0&&end>start);
  assert.match(tick,/calculateCropNutrientSimulation\(\{soilInput:soil,profile,seasonalHours:seasonalGrowthHours,activeGrowthHours,growthDelta,absorbed/);
  assert.match(tick,/calculateCropNutrientSimulation\(/);
- assert.match(tick,/soil=nutrientCycle\.soil/);
+ assert.match(tick,/soil=nutrientSimulation\.soil/);
  assert.match(tick,/absorbed:nutrientCycle\.absorbed/);
  assert.match(tick,/soil,absorbed:nutrientCycle\.absorbed/);
  assert.match(tick,/writeWorldState\(journalKey,update\)/);
