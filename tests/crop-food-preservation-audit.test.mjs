@@ -33,6 +33,21 @@ test("every edible crop harvest item has a matching canonical freshness and nutr
  assert.deepEqual(missing,[]);
 });
 
+test("every edible crop harvest has a runtime freshness decay profile",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ const start=runtime.indexOf("const FOOD_DECAY_PROFILES={");
+ const end=runtime.indexOf("};",start);
+ assert.ok(start>=0&&end>start,"runtime food decay catalogue exists");
+ const decay=JSON.parse(runtime.slice(start+"const FOOD_DECAY_PROFILES=".length,end+1));
+ const missing=[];
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  if(!edibleIds.has(profile.harvest))continue;
+  const rate=decay[profile.harvest];
+  if(!Number.isFinite(rate)||rate<0)missing.push({cropId,harvest:profile.harvest,rate});
+ }
+ assert.deepEqual(missing,[],"edible crop harvests must decay in player inventory and food containers");
+});
+
 test("drying, salting and smoking station outputs are registered as preserved food",()=>{
  const routes=[
   ...PROCESSING_RECIPES.drying_rack,
