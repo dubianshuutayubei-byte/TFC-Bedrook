@@ -2860,12 +2860,14 @@ function fruitPlantInteract(player,block,params={}){
  const harvested=harvestFruitPlant(state,world.getDay(),harvestYield);
  if(!harvested.ok){player.sendMessage("§eまだ収穫できません。");return;}
  if(!writeWorldState(key,harvested.state)){player.sendMessage("§c収穫状態の保存に失敗しました。");return;}
- if(!give(player,profile.product,harvestYield)){
+ const delivery=giveCropOutputs(player,[[profile.product,harvestYield]]);
+ if(delivery===false){
   if(!writeWorldState(key,state))console.warn("[TFC-Bedrook] fruit harvest rollback failed:",key);
   syncFruitPlantBlock(block,state);
   player.sendMessage("§cインベントリに空きがないため収穫できません。");
   return;
  }
+ if(delivery===null)console.warn("[TFC-Bedrook] fruit harvest delivery state uncertain; keeping harvested lifecycle:",key);
  syncFruitPlantBlock(block,harvested.state);
  player.sendMessage("§a"+profile.product+"を"+harvestYield+"個収穫しました。");
 }
