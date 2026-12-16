@@ -366,7 +366,7 @@ test("legacy fruit plant saves without lastHarvestDay remain migratable",()=>{
  assert.equal(validateFruitPlantState(legacy),true);
  const migrated=advanceFruitPlantState(legacy,41);
  assert.equal(migrated.ok,true);
- assert.equal(migrated.state.version,2);
+ assert.equal(migrated.state.version,3);
  assert.equal(validateFruitPlantState(migrated.state),true);
 });
 
