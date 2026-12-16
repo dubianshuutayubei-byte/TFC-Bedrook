@@ -311,3 +311,13 @@ test("every edible crop harvest can enter barrel preservation",()=>{
   assert.ok(FOOD_INPUTS.has(profile.harvest),cropId+" harvest "+profile.harvest+" must be a barrel food input");
  }
 });
+
+
+test("registered shellfish food can be preserved with brine and vinegar",()=>{
+ assert.ok(edibleIds.has("tfc:shellfish"),"shellfish must be an edible item");
+ assert.ok(FOOD_INPUTS.has("tfc:shellfish"),"shellfish must be accepted as a barrel food input");
+ const brine=createBarrelState({item:{id:"tfc:shellfish",amount:1,freshness:100},fluidId:"tfc:brine",fluidAmount:125,sealed:true});
+ assert.equal(findBarrelRecipe(brine)?.id,"tfc:brine_food");
+ const pickled=createBarrelState({item:{id:"tfc:shellfish",amount:1,freshness:100,traits:["brined"]},fluidId:"tfc:vinegar",fluidAmount:125,sealed:true});
+ assert.equal(findBarrelRecipe(pickled)?.id,"tfc:pickle_food");
+});
