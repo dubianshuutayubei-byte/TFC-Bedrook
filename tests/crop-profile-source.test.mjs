@@ -14,6 +14,8 @@ test("crops.json is the canonical source mirrored by the Bedrock runtime module"
 
 test("every crop profile seed and harvest item is registered with its canonical identifier",()=>{
  const items=join(root,"packs/behavior_pack/items");
+ const foodData=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/food-profiles.json"),"utf8"));
+ const foodIds=new Set(foodData.foods.map(food=>food.id));
  for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
   for(const [role,itemId] of [["seed",profile.seed],["harvest",profile.harvest]]){
    assert.ok(typeof itemId==="string"&&itemId.startsWith("tfc:"),cropId+" "+role+" item id");
@@ -21,6 +23,11 @@ test("every crop profile seed and harvest item is registered with its canonical 
    assert.equal(existsSync(file),true,cropId+" "+role+" item file missing: "+file);
    const item=JSON.parse(readFileSync(file,"utf8"))["minecraft:item"];
    assert.equal(item.description.identifier,itemId,cropId+" "+role+" item identifier");
+   if(role==="harvest"){
+    const foodComponent=item.components?.["tfc:consume_food"];
+    assert.equal(Boolean(foodComponent),foodIds.has(itemId.split("/").pop().replace(/^food\\//,"")),cropId+" harvest food registration must match food catalogue");
+    if(foodComponent)assert.equal(foodComponent.itemId,itemId,cropId+" harvest food item bridge");
+   }
   }
  }
 });
