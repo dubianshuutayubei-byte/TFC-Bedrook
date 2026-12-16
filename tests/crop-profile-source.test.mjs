@@ -25,7 +25,7 @@ test("every crop profile seed and harvest item is registered with its canonical 
    assert.equal(item.description.identifier,itemId,cropId+" "+role+" item identifier");
    if(role==="harvest"){
     const foodComponent=item.components?.["tfc:consume_food"];
-    assert.equal(Boolean(foodComponent),foodIds.has(itemId.split("/").pop().replace(/^food\\//,"")),cropId+" harvest food registration must match food catalogue");
+    assert.equal(Boolean(foodComponent),foodIds.has(itemId.split(":").pop().split("/").pop()),cropId+" harvest food registration must match food catalogue");
     if(foodComponent)assert.equal(foodComponent.itemId,itemId,cropId+" harvest food item bridge");
    }
   }
