@@ -448,3 +448,22 @@ test("fruit-tree maturity uses the climate recorded for the day the growth thres
   assert.equal(skippedPastThreshold.state.accumulatedGrowthDays, 8);
   assert.equal(skippedPastThreshold.state.status, "dead", "the threshold day was processed under the previously observed unsuitable climate");
 });
+
+
+test("new fruit plants initialize dormant when their observed climate is unsuitable", () => {
+  for (const [plantId, profile] of Object.entries(FRUIT_PLANT_PROFILES)) {
+    const fruitingMonth = profile.lifecycle.indexOf("fruiting");
+    if (fruitingMonth < 0) continue;
+    const day = fruitingMonth * 8;
+    const state = createFruitPlantState(plantId, { day, fruitCount: 4, climateSuitable: false });
+    assert.equal(state.lifecycle, "dormant", plantId + " unsuitable initial climate suppresses seasonal fruiting");
+    assert.equal(state.fruitCount, 0, plantId + " no fruit is initialized in unsuitable climate");
+    assert.equal(state.lastClimateSuitable, false, plantId + " climate observation persisted");
+    assert.equal(validateFruitPlantState(state), true, plantId + " valid dormant initial state");
+  }
+});
+
+test("fruit plant validator rejects fruiting states marked with unsuitable climate", () => {
+  const ripe = createFruitPlantState("cherry", { day: 40, fruitCount: 3 });
+  assert.equal(validateFruitPlantState({ ...ripe, lastClimateSuitable: false }), false);
+});
