@@ -812,19 +812,25 @@ async function smallVesselUseUnlocked(player){
   const removed=removeSmallVesselItem(state,choices[choice.selection].index);
   if(!removed.ok)return;
   if(container.getItem(vesselSlot)?.typeId!=="tfc:small_vessel"){player.sendMessage("§c小型壺が手元からなくなりました。");return;}
-  const stack=new ItemStack(removed.item.id,removed.item.amount);
-  const lore=FOOD_DECAY_PROFILES[removed.item.id]!==undefined
-   ?writeStackFreshness(removed.item.lore??[],removed.item.freshness??100,system.currentTick)
-   :(removed.item.lore??[]);
-  if(lore.length)stack.setLore(lore);
   if(!writeSmallVesselState(player,vesselSlot,removed.state)){
    player.sendMessage("§c小型壺の保存に失敗しました。食品は取り出していません。");return;
   }
-  if(!deliverBarrelStack(player,stack)){
-   if(!writeSmallVesselState(player,vesselSlot,state))console.warn("[TFC-Bedrook] small vessel extraction rollback failed:",vesselSlot);
-   player.sendMessage("§c搬出に失敗しました。食品は小型壺に戻しました。");return;
+  try{
+   const stack=new ItemStack(removed.item.id,removed.item.amount);
+   const lore=FOOD_DECAY_PROFILES[removed.item.id]!==undefined
+    ?writeStackFreshness(removed.item.lore??[],removed.item.freshness??100,system.currentTick)
+    :(removed.item.lore??[]);
+   if(lore.length)stack.setLore(lore);
+   if(!deliverBarrelStack(player,stack)){
+    if(!writeSmallVesselState(player,vesselSlot,state))console.warn("[TFC-Bedrook] small vessel extraction rollback failed:",vesselSlot);
+    player.sendMessage("§c搬出に失敗しました。食品は小型壺に戻しました。");return;
+   }
+   player.sendMessage("§a"+(ITEM_LABELS[removed.item.id]??removed.item.id)+"を取り出しました。");return;
+  }catch(error){
+   if(!writeSmallVesselState(player,vesselSlot,state))console.warn("[TFC-Bedrook] small vessel extraction exception rollback failed:",vesselSlot,error);
+   player.sendMessage("§c取り出しに失敗しました。壺の内容を復元しました。");
+   console.warn("[TFC-Bedrook] small vessel extraction failed:",error);return;
   }
-  player.sendMessage("§a"+(ITEM_LABELS[removed.item.id]??removed.item.id)+"を取り出しました。");return;
  }
 }
 async function smallVesselUse(player){
