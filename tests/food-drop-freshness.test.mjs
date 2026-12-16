@@ -30,16 +30,16 @@ test("pickup integration uses the documented after-event items collection",()=>{
 });
 
 test("food dropped without prior lore decays from its entity spawn tick",()=>{
- const spawnedAt=1000, pickedAt=72001000;
+ const spawnedAt=1000, pickedAt=73000;
  const seeded=writeStackFreshness([],100,spawnedAt);
  const result=advanceStackFreshness(seeded,pickedAt,{temperatureC:20,baseDecayPerHour:10});
- assert.equal(result.elapsedTicks,72000000);
+ assert.equal(result.elapsedTicks,72000);
  assert.equal(readStackFreshness(result.lore).lastTick,pickedAt);
  assert.equal(result.food.freshness,90);
 });
 
 test("already-aged food keeps its original freshness clock when dropped",()=>{
  const original=writeStackFreshness([],60,5000);
- const result=advanceStackFreshness(original,72005000,{temperatureC:20,baseDecayPerHour:10});
+ const result=advanceStackFreshness(original,77000,{temperatureC:20,baseDecayPerHour:10});
  assert.equal(result.food.freshness,50);
 });
