@@ -678,6 +678,21 @@ const FUELS={
 "minecraft:dark_oak_log":{id:"dark_oak_log",duration:1750,temperatureC:700}
 };
 
+function hasSpoiledStationFoodInput(player,inputs,nowTick){
+ const remaining=new Map(Object.entries(inputs??{}).filter(([id])=>FOOD_DECAY_PROFILES[id]!==undefined));
+ if(!remaining.size)return false;
+ const container=inv(player);if(!container)return false;
+ const temperatureC=temperatureAt(player.dimension,player.location);
+ for(let slot=0;slot<container.size;slot++){
+  const stack=container.getItem(slot);if(!stack)continue;
+  const need=remaining.get(stack.typeId)??0;if(need<=0)continue;
+  const amount=Math.min(need,stack.amount);
+  const advanced=advanceStackFreshness(stack.getLore?.()??[],nowTick,{temperatureC,baseDecayPerHour:FOOD_DECAY_PROFILES[stack.typeId]});
+  if(advanced.food.spoiled)return true;
+  remaining.set(stack.typeId,need-amount);
+ }
+ return false;
+}
 function captureStationFoodFreshness(player,inputs,nowTick){
  const required=new Map(Object.entries(inputs??{}).filter(([id])=>FOOD_DECAY_PROFILES[id]!==undefined));
  if(!required.size)return null;
@@ -1490,6 +1505,7 @@ async function station(player,id,block){
  if(recipe.alloyId){const matches=findMatchingAlloys(recipe.metalInputs,{recipes:[{id:recipe.alloyId,components:recipe.alloyComponents}]});if(!matches.includes(recipe.alloyId)){player.sendMessage("§c合金の配合比が範囲外です。");return;}}
  if(!["anvil","drying_rack","composter","quern","smokehouse"].includes(id)&&!canProcessAtTemperature(state,recipe.minimumTemperatureC)){player.sendMessage("§c温度不足です。");return;}
  for(const [itemId,amount] of Object.entries(recipe.inputs)){if(count(player,itemId)<amount){player.sendMessage("§c材料不足: "+itemId+" ×"+amount);return;}}
+ if(hasSpoiledStationFoodInput(player,recipe.inputs,system.currentTick)){player.sendMessage("§c腐敗した食品は加工材料に使用できません。");return;}
  const consumedInputs={};
  const foodFreshness=captureStationFoodFreshness(player,recipe.inputs,system.currentTick);
  for(const [itemId,amount] of Object.entries(recipe.inputs)){if(!take(player,itemId,amount)){for(const [rollbackId,rollbackAmount] of Object.entries(consumedInputs))give(player,rollbackId,rollbackAmount);player.sendMessage("§c材料の取り出しに失敗したため、投入済み材料を返却しました。");return;}consumedInputs[itemId]=amount;}
