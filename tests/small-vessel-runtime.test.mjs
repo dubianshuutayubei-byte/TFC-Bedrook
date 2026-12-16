@@ -44,8 +44,7 @@ test("small vessel extraction restores the removed slot if ItemStack creation or
  const save=section.indexOf("writeSmallVesselState(player,vesselSlot,removed.state)",removal);
  const stack=section.indexOf("new ItemStack(removed.item.id,removed.item.amount)",save);
  const catchAt=section.indexOf("catch(error)",stack);
- const restore=section.indexOf("writeSmallVesselState(player,vesselSlot,state)",catchAt);
- assert.ok(removal>=0&&save>removal&&stack>save&&restore>stack);
- assert.ok(catchAt>stack&&restore>catchAt,"item construction and lore assignment must be inside rollback guard");
+ assert.ok(removal>=0&&save>removal&&stack>save&&catchAt>stack);
+ assert.match(section,/catch\\(error\\)\\{\\s*if\\(!writeSmallVesselState\\(player,vesselSlot,state\\)\\)console\\.warn\\("\\[TFC-Bedrook\\] small vessel extraction exception rollback failed:/);
  assert.ok(section.includes("small vessel extraction exception rollback failed"));
 });
