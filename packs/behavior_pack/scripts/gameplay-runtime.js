@@ -678,14 +678,19 @@ const FUELS={
 };
 
 function stationJobKey(block){return posKey(block,"station_job");}
+function stationOutputToken(key,itemId){
+ let hash=2166136261;
+ for(const char of key+"|"+itemId)hash=Math.imul(hash^char.charCodeAt(0),16777619);
+ return "tfc_station_"+(hash>>>0).toString(36);
+}
 function completeStationJob(key,dimension,location){
  let job=readWorldState(key,null);if(!isStationJobDue(job))return false;
  try{
   for(const [id,n] of getPendingStationOutputs(job)){
-   const dropped=dimension.spawnItem(createOutputStack(id,n),location);
-   if(!dropped)throw new Error("station output spawn returned no item entity: "+id);
+   const token=stationOutputToken(key,id);
+   if(!spawnRecoverableDrop({dimension,location},createOutputStack(id,n),token))throw new Error("station output spawn could not be confirmed: "+id);
    job=markStationOutputDelivered(job,id);
-   writeWorldState(key,job);
+   if(!writeWorldState(key,job))throw new Error("station output delivery state could not be saved: "+id);
   }
   writeWorldState(key,null);
   const player=world.getAllPlayers().find(p=>p.id===job.playerId);
