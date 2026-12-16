@@ -2,7 +2,7 @@ import { ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { deserializePlayerState, serializePlayerState } from "./core/player-state-service.mjs";
 import { consumeFood } from "./core/food-service.mjs";
-import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "./core/food-stack-service.mjs";
+import { readStackFreshness, advanceStackFreshness, writeStackFreshness, mergeStackFreshness } from "./core/food-stack-service.mjs";
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
@@ -384,9 +384,11 @@ function giveCropOutputs(player,outputs){
   actualSlots=Array.from({length:container.size},(_,index)=>container.getItem(index));
   snapshots=actualSlots.map(stack=>{
    if(!stack)return null;
-   let hasLore=true;
-   try{hasLore=stack.getLore().length>0;}catch{}
-   return {typeId:stack.typeId,amount:stack.amount,maxAmount:stack.maxAmount,hasLore};
+   let lore=[];try{lore=stack.getLore()??[];}catch{}
+   const hasUnrelatedLore=lore.some(line=>typeof line!=="string"||(!line.startsWith("§0TFCFRESH:")&&!line.startsWith("鮮度: ")));
+   const freshness=readStackFreshness(lore).freshness;
+   const spoiledFood=FOOD_DECAY_PROFILES[stack.typeId]!==undefined&&freshness<=0;
+   return {typeId:stack.typeId,amount:stack.amount,maxAmount:stack.maxAmount,hasLore:hasUnrelatedLore||spoiledFood,lore:[...lore]};
   });
  }catch(error){console.warn("[TFC-Bedrook] crop harvest inventory snapshot failed:",error);return false;}
  const maxStackSizes={};
@@ -404,10 +406,23 @@ function giveCropOutputs(player,outputs){
    const {index}=operation;
    applied.push(operation);
    if(operation.kind==="existing"){
-    const stack=actualSlots[index];
+    const stack=actualSlots[index],rate=FOOD_DECAY_PROFILES[stack.typeId];
+    if(rate!==undefined){
+     const merged=mergeStackFreshness(
+      stack.getLore?.()??[],operation.originalAmount,
+      writeStackFreshness([],100,system.currentTick),operation.addedAmount,
+      system.currentTick,{temperatureC:temperatureAt(player.dimension,player.location),baseDecayPerHour:rate}
+     );
+     if(!merged.ok)throw new Error("crop harvest freshness merge rejected: "+merged.reason);
+     stack.setLore(merged.lore);
+    }
     stack.amount=operation.amount;
     container.setItem(index,stack);
-   }else container.setItem(index,new ItemStack(operation.id,operation.amount));
+   }else{
+    const output=new ItemStack(operation.id,operation.amount);
+    if(FOOD_DECAY_PROFILES[operation.id]!==undefined&&operation.id!=="tfc:spoiled_food")output.setLore(writeStackFreshness([],100,system.currentTick));
+    container.setItem(index,output);
+   }
   }
   return true;
  }catch(error){
@@ -417,6 +432,7 @@ function giveCropOutputs(player,outputs){
     if(operation.kind==="existing"){
      const stack=actualSlots[operation.index];
      stack.amount=operation.originalAmount;
+     stack.setLore(snapshots[operation.index]?.lore??[]);
      container.setItem(operation.index,stack);
     }else container.setItem(operation.index,undefined);
    }catch(rollbackError){rollbackComplete=false;console.warn("[TFC-Bedrook] crop harvest inventory rollback failed:",operation.index,rollbackError);}
