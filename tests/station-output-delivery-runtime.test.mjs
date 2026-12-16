@@ -30,7 +30,8 @@ test("station output drops enter the same dropped-food freshness clock",()=>{
  assert.ok(runtime.includes("function spawnRecoverableDrop(block,stack,token)"));
  assert.ok(initializer.includes("FOOD_DECAY_PROFILES[stack?.typeId]===undefined"));
  assert.ok(initializer.includes("entity.setDynamicProperty(FOOD_DROP_LAST_TICK_KEY,stored.lastTick??system.currentTick)"));
- assert.match(runtime,/entitySpawn\.subscribe\(entity=>initializeDroppedFoodFreshness\(entity\)\)/);
+ assert.ok(runtime.includes("world.afterEvents.entitySpawn.subscribe(event=>initializeDroppedFoodFreshness(event.entity))"));
+ assert.ok(runtime.includes("world.afterEvents.entityLoad.subscribe(event=>initializeDroppedFoodFreshness(event.entity))"));
 });
 
 test("recoverable drops fail closed when entity reconciliation cannot be queried",()=>{
