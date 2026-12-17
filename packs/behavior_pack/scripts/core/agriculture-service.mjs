@@ -133,7 +133,7 @@ export function calculateCropGrowthPoints(profile, environment, soilInput, elaps
   return { ...evaluation, growthPoints: hours * rate * evaluation.growthMultiplier };
 }
 
-export function advanceSoilDay(input,options={}){const {rainfallMm=0,evaporation=2,nutrientLeaching=0.2}=asRecord(options);const soil=createSoilState(input);soil.hydration=clamp(soil.hydration+Math.max(0,finiteOr(rainfallMm,0))-Math.max(0,finiteOr(evaporation,0)),0,100);for(const key of ["nitrogen","phosphorus","potassium"])soil[key]=clamp(soil[key]-Math.max(0,finiteOr(nutrientLeaching,0)),0,100);return soil;}
+export function advanceSoilDay(input,options={}){const {rainfallMm=0,evaporation=2,nutrientLeaching=0}=asRecord(options);const soil=createSoilState(input);soil.hydration=clamp(soil.hydration+Math.max(0,finiteOr(rainfallMm,0))-Math.max(0,finiteOr(evaporation,0)),0,100);for(const key of ["nitrogen","phosphorus","potassium"])soil[key]=clamp(soil[key]-Math.max(0,finiteOr(nutrientLeaching,0)),0,100);return soil;}
 export function applySoilCompost(input, options = {}) {
   const compost = options && typeof options === "object" ? options : {};
   return applyFertilizer(input, {

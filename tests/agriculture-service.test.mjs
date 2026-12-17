@@ -92,6 +92,11 @@ test("soil loses moisture and nutrients over time but rainfall restores hydratio
   assert.equal(next.hydration,43);
   assert.equal(next.nitrogen,49);
 });
+test("daily soil update does not leach nutrients without an explicit rate",()=>{
+  const next=advanceSoilDay({hydration:40,nitrogen:50,phosphorus:60,potassium:70},{rainfallMm:5,evaporation:2});
+  assert.equal(next.hydration,43);
+  assert.deepEqual([next.nitrogen,next.phosphorus,next.potassium],[50,60,70]);
+});
 test("compost replenishes nitrogen and potassium with no phosphorus",()=>{
   const next=applySoilCompost({nitrogen:10,phosphorus:10,potassium:10});
   assert.equal(next.nitrogen,30);
