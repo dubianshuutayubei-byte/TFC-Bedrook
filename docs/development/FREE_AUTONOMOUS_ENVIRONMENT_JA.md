@@ -24,3 +24,19 @@ GitHub Actionsの `schedule` はデフォルトブランチ上のworkflowだけ�
 
 ## 手動実行
 GitHubリポジトリ → Actions → TFC-Bedrook Free Autonomous Maintenance → Run workflow。
+
+## Copilotの定期自動起動に関する公式制約（2026-12-17確認）
+
+GitHub公式ドキュメントでは、Copilot cloud agentのAutomations（スケジュール・イベント・APIによる自動起動）は、Copilot Pro / Pro+ / Max / Business / Enterpriseが対象で、プライベートまたは内部リポジトリでのみ利用できる。公開リポジトリでは利用できず、Copilot Freeも対象プランに含まれない。
+
+このリポジトリは公開リポジトリのため、現状の「無料優先・公開リポジトリ」の条件を維持したまま、公式Copilot Automationsで2時間ごとにAIコーディングを自動起動することはできない。
+
+現実的な運用は次のとおり。
+1. GitHub Actionsの定期ワークフローは、検査・安全な整形・ビルド・レポートを担当する。
+2. AIによる実装はCopilotのセッションまたはIssue割当から開始する。利用可能なプラン・利用枠に従う。
+3. Copilotの変更は専用ブランチとPRに限定し、人が差分・テスト結果を確認する。
+4. PATなどの個人トークンを追加して自動起動を無理に実装しない。利用制限・承認待ち・認証エラーでは停止する。
+
+公式資料：
+- https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/create-automations
+- https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-on-github
