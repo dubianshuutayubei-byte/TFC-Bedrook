@@ -1,10 +1,10 @@
 # 無料自律メンテナンス環境
 
 ## 目的
-iPad / iPhone からGitHubを使い、毎晩の検証・安全な既存整形・ビルド・結果保存を自動実行する。変更とレポートは `automation/free-autonomous-dev` ブランチだけに保存し、`main` は直接変更しない。
+iPad / iPhone からGitHubを使い、2時間ごとの検証・安全な既存整形・ビルド・結果保存を自動実行する。変更とレポートは `automation/free-autonomous-dev` ブランチだけに保存し、`main` は直接変更しない。
 
 ## 現在の自動処理
-1. 毎日21:20（日本時間）に起動する。
+1. 2時間ごとに起動する（UTC基準。日本時間でも2時間間隔）。
 2. Node.js 22で開発依存をインストールする。
 3. 既存の `npm run fix` を実行する。
 4. `npm run verify` でJSON、manifest、API型、参照整合性、各種テストを検証する。
