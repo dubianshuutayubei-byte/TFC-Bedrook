@@ -54,3 +54,44 @@ test("unknown crop ids and invalid climate samples never produce wild crop match
 test("wild crop habitat rules are independent of farmland hydration", () => {
   assert.equal(isWildCropSuitableForClimate("rice", 20, 300), true);
 });
+
+
+test("all 29 wild-crop habitat bounds match the official TFC 1.21 Field Guide table", () => {
+  const expected = {
+    cassava: [10.4, 40, 260, 500],
+    green_beans: [-4, 19.4, 150, 410],
+    lentils: [-7.6, 19.4, 75, 190],
+    peanuts: [12.2, 40, 130, 360],
+    soybean: [-9.4, 15.8, 160, 410],
+    barley: [-9.4, 17.6, 70, 310],
+    oat: [-9.4, 15.8, 140, 400],
+    rye: [-9.4, 8.6, 100, 350],
+    maize: [-9.4, 23, 300, 500],
+    wheat: [-9.4, 15.8, 100, 400],
+    rice: [8.6, 40, 200, 500],
+    beet: [-13, 23, 70, 300],
+    cabbage: [-13, 23, 60, 280],
+    carrot: [-13, 23, 100, 400],
+    garlic: [-5.8, 15.8, 60, 310],
+    onion: [-7.6, 21.2, 100, 390],
+    potato: [-9.4, 15.8, 200, 420],
+    squash: [-9.4, 19.4, 90, 390],
+    tomato: [1.4, 40, 120, 390],
+    red_bell_pepper: [12.2, 40, 190, 450],
+    yellow_bell_pepper: [12.2, 40, 190, 450],
+    pumpkin: [-9.4, 23, 120, 390],
+    melon: [5, 40, 200, 500],
+    canola: [-13, 3.2, 120, 320],
+    radish: [-11.2, 6.8, 190, 410],
+    alfalfa: [-14.8, 5, 240, 480],
+    jute: [1.4, 19.4, 100, 410],
+    papyrus: [12.2, 40, 310, 500],
+    sugarcane: [17.6, 40, 160, 500]
+  };
+  assert.deepEqual(Object.keys(WILD_CROP_HABITATS).sort(), Object.keys(expected).sort());
+  for (const [cropId, [minTemperatureC, maxTemperatureC, minRainfallMm, maxRainfallMm]] of Object.entries(expected)) {
+    assert.deepEqual(WILD_CROP_HABITATS[cropId], {
+      minTemperatureC, maxTemperatureC, minRainfallMm, maxRainfallMm
+    }, cropId + " must match the Field Guide table");
+  }
+});
