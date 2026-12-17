@@ -92,6 +92,20 @@ test("soil loses moisture and nutrients over time but rainfall restores hydratio
   assert.equal(next.hydration,43);
   assert.equal(next.nitrogen,49);
 });
+
+test("soil day does not leach NPK unless an explicit leaching rate is configured",()=>{
+  const initial={hydration:50,nitrogen:60,phosphorus:40,potassium:30};
+  for(const options of [undefined,{},null]){
+    const next=advanceSoilDay(initial,options);
+    assert.equal(next.nitrogen,60);
+    assert.equal(next.phosphorus,40);
+    assert.equal(next.potassium,30);
+  }
+  const configured=advanceSoilDay(initial,{nutrientLeaching:0.5});
+  assert.equal(configured.nitrogen,59.5);
+  assert.equal(configured.phosphorus,39.5);
+  assert.equal(configured.potassium,29.5);
+});
 test("compost replenishes nitrogen and potassium with no phosphorus",()=>{
   const next=applySoilCompost({nitrogen:10,phosphorus:10,potassium:10});
   assert.equal(next.nitrogen,30);
