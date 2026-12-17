@@ -1,0 +1,115 @@
+name: TFC-Bedrook Free Autonomous Maintenance
+
+on:
+  schedule:
+    # Every two hours (GitHub Actions cron is UTC).
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tfc-free-autonomous-maintenance
+  cancel-in-progress: false
+
+jobs:
+  maintenance:
+    name: Two-hour validation, safe fixes, and report
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout the dedicated automation branch
+        uses: actions/checkout@v4
+        with:
+          ref: automation/free-autonomous-dev
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install development dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Run safe format fixes
+        id: fix
+        continue-on-error: true
+        run: npm run fix
+
+      - name: Run full verification
+        id: verify
+        continue-on-error: true
+        run: npm run verify
+
+      - name: Build add-on and verify package
+        id: build
+        if: steps.verify.outcome == 'success'
+        continue-on-error: true
+        run: node tools/build-pack.mjs && npm run verify:build
+
+      - name: Build reference graph
+        id: graph
+        if: steps.verify.outcome == 'success'
+        continue-on-error: true
+        run: npm run audit:graph
+
+      - name: Write maintenance report
+        if: always()
+        env:
+          FIX_RESULT: ${{ steps.fix.outcome }}
+          VERIFY_RESULT: ${{ steps.verify.outcome }}
+          BUILD_RESULT: ${{ steps.build.outcome }}
+          GRAPH_RESULT: ${{ steps.graph.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p automation/reports
+          {
+            echo "# 自動メンテナンス結果"
+            echo
+            echo "- 実行日時: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo "- 対象ブランチ: automation/free-autonomous-dev"
+            echo "- 起動元コミット: ${COMMIT_SHA}"
+            echo "- 安全な自動整形: ${FIX_RESULT}"
+            echo "- 全検証: ${VERIFY_RESULT}"
+            echo "- アドオンビルド: ${BUILD_RESULT}"
+            echo "- 参照グラフ: ${GRAPH_RESULT}"
+            echo "- 実行ログ: ${RUN_URL}"
+            echo
+            echo "## 判定"
+            if [ "${VERIFY_RESULT}" = "success" ] && [ "${BUILD_RESULT}" = "success" ]; then
+              echo "静的検証とパッケージ検証は成功。Minecraft実機での動作確認は別途必要。"
+            else
+              echo "検証に失敗、または一部工程が未実行。上記の実行ログを確認すること。"
+            fi
+            echo
+            echo "## 自動化の範囲"
+            echo "この無料ワークフローは、検査・既存の安全な整形・ビルド・結果保存を自動実行する。LLMによる新機能の設計やコード生成は行わない。"
+          } > automation/reports/latest.md
+
+      - name: Commit validated changes and report to the dedicated branch
+        if: always()
+        env:
+          VERIFY_RESULT: ${{ steps.verify.outcome }}
+          BUILD_RESULT: ${{ steps.build.outcome }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${VERIFY_RESULT}" = "success" ] && [ "${BUILD_RESULT}" = "success" ]; then
+            git add -A
+          else
+            git add automation/reports/latest.md
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(automation): nightly maintenance report"
+            git push origin HEAD:automation/free-autonomous-dev
+          else
+            echo "No changes to commit."
+          fi
+
+      - name: Fail the run if validation failed
+        if: steps.verify.outcome != 'success' || steps.build.outcome != 'success'
+        run: exit 1

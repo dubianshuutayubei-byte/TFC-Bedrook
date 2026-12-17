@@ -120,6 +120,7 @@ GitHub ActionsでJSON・manifestの静的検査、JavaScript構文検査、Node.
 ## 無料の開発環境（iPad / iPhone）
 
 - [開発環境セットアップ手順（日本語）](docs/development/SETUP_JA.md)
+- [無料自律メンテナンス環境（毎晩の自動検証・ビルド）](docs/development/FREE_AUTONOMOUS_ENVIRONMENT_JA.md)
 - Node.js 22 / 24で検証する。開発時のみ公式Bedrock Script API型定義とTypeScriptを導入し、アドオン本体の依存関係とは分離する。
 - `npm install` 後、`npm run verify` でJSON・manifest・Script API型・参照関係・Node.js単体テストを一括検査する。
 - `npm run audit:graph` でアイテム・ブロック・レシピ・Entity・Spawn Ruleの参照グラフを生成する。
