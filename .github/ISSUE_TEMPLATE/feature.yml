@@ -1,0 +1,30 @@
+name: 機能追加・改善
+description: TFC仕様に沿った新機能または既存機能の改善
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目的・プレイヤー体験
+      description: 何を実現するか
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 仕様根拠
+      description: Field Guideの章・URL。未確認なら「未確認」
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 完了条件
+      placeholder: "- [ ] 正常系\n- [ ] 境界値\n- [ ] 異常値\n- [ ] 保存・再起動"
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: 既存機能・互換性への影響
+  - type: textarea
+    id: performance
+    attributes:
+      label: パフォーマンス上の懸念
