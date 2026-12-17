@@ -2,8 +2,8 @@ name: TFC-Bedrook Free Autonomous Maintenance
 
 on:
   schedule:
-    # 21:20 JST every day (GitHub Actions cron is UTC).
-    - cron: "20 12 * * *"
+    # Every two hours (GitHub Actions cron is UTC).
+    - cron: "0 */2 * * *"
   workflow_dispatch:
 
 permissions:
