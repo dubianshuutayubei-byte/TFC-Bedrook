@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-17",
+  "policy": {
+    "terrainGeneration": "deferred_until_all_non_terrain_systems_complete",
+    "autoMerge": false,
+    "requireBedrock26_60RuntimeTest": true
+  },
+  "tasks": [
+    {
+      "id": "agri-028",
+      "issue": 28,
+      "area": "農業",
+      "title": "水没した稲の成長判定へ水分100を適用",
+      "status": "implemented_in_open_pr",
+      "priority": "high",
+      "dependsOn": [],
+      "notes": "実装はPR #25側で確認。main未反映。差分・テスト・CIの再確認が必要。"
+    },
+    {
+      "id": "agri-032",
+      "issue": 32,
+      "area": "農業",
+      "title": "非成長季にも既存作物のNPK吸収を維持",
+      "status": "needs_reference_audit",
+      "priority": "high",
+      "dependsOn": [],
+      "notes": "Field Guide/Java実装との照合後に修正判断。"
+    },
+    {
+      "id": "agri-033",
+      "issue": 33,
+      "area": "農業",
+      "title": "枯死作物の専用表示と破壊処理を整合",
+      "status": "audited_gap",
+      "priority": "high",
+      "dependsOn": [],
+      "notes": "枯死状態の専用表示が不足。成熟度・上下ブロック・ドロップを保持。"
+    },
+    {
+      "id": "agri-034",
+      "issue": 34,
+      "area": "農業",
+      "title": "果樹苗の季節判定と成長タイマーを公式仕様へ整合",
+      "status": "needs_reference_audit",
+      "priority": "medium",
+      "dependsOn": [],
+      "notes": "カレンダー経過時間と季節ゲートの単位を公式実装で確定する。"
+    },
+    {
+      "id": "agri-031",
+      "issue": 31,
+      "area": "農業",
+      "title": "果実植物のチャンク未読込期間の気候履歴を安全に再現",
+      "status": "audited_gap",
+      "priority": "medium",
+      "dependsOn": [],
+      "notes": "過去の日ごとの気候を現在値で代用しない設計が必要。"
+    },
+    {
+      "id": "agri-030",
+      "issue": 30,
+      "area": "農業",
+      "title": "堆肥の成熟進捗を気候変化後も保持",
+      "status": "audited_gap",
+      "priority": "medium",
+      "dependsOn": [],
+      "notes": "蓄積作業量と環境更新時刻を保持する案を検討。"
+    },
+    {
+      "id": "agri-029",
+      "issue": 29,
+      "area": "農業",
+      "title": "堆肥・果実植物の地域降雨データ接続",
+      "status": "audited_gap",
+      "priority": "medium",
+      "dependsOn": [],
+      "notes": "地域気候データを優先し、近似値は明示的なfallbackに限定。"
+    },
+    {
+      "id": "agri-npk-88",
+      "issue": null,
+      "area": "農業",
+      "title": "土壌NPKの既定溶脱率をゼロに統一",
+      "status": "implemented_in_open_pr",
+      "priority": "high",
+      "dependsOn": [],
+      "notes": "PR #88で修正・CI成功。PR #86との重複を整理し、未マージ。"
+    }
+  ]
+}
