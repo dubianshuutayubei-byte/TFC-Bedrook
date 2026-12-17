@@ -36,8 +36,10 @@ test("wild crop climate lookup returns every crop suitable for the supplied regi
   assert.ok(crops.includes("green_beans"));
   assert.ok(crops.includes("wheat"));
   assert.ok(crops.includes("rice"));
-  assert.ok(crops.includes("sugarcane"));
-  assert.equal(crops.includes("canola"), false);
+  assert.equal(crops.includes("sugarcane"), false);
+  const warmClimateCrops = getWildCropsForClimate(20, 350);
+  assert.ok(warmClimateCrops.includes("sugarcane"));
+  assert.equal(warmClimateCrops.includes("canola"), false);
   assert.deepEqual(crops, getWildCropsForClimate(15, 350));
 });
 
