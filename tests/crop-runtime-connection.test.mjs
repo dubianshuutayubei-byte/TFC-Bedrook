@@ -372,6 +372,19 @@ test("rice requires a single block of fresh water and remains waterlogged throug
 });
 
 
+test("waterlogged fresh-water rice uses 100 crop hydration without draining farmland moisture",()=>{
+ const start=runtime.indexOf("function cropTick(block){");
+ const end=runtime.indexOf("function fireTick(block)",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/const waterloggedRice=profile\.requiresWater&&cropType==="rice"&&isFreshWaterloggedCrop\(block\)/);
+ assert.match(section,/const hasWater=profile\.requiresWater&&cropType==="rice"\?waterloggedRice:nearby\.hasWater/);
+ assert.match(section,/const cropSoil=waterloggedRice\?\{\.\.\.soil,hydration:100\}:soil/);
+ assert.match(section,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},cropSoil\)/);
+ assert.match(section,/if\(!waterloggedRice\)soil\.hydration=Math\.max/);
+ assert.match(section,/isFreshWaterloggedCrop\(block\)/);
+ assert.match(section,/const nearby=evaluateCropNearbyRequirements\(soilBlock,profile\.requiresWater,profile\.supportRequired\)/);
+});
 test("pickable crop yield follows TFC's one-to-five plus random bonus formula",()=>{
  assert.equal(calculatePickableCropYield(0,0),1);
  assert.equal(calculatePickableCropYield(0,0.99),2);
