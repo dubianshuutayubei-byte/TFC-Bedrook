@@ -49,7 +49,7 @@ test("dropped animal feed is freshness-checked at the animal location before it 
  const pickupStart=runtime.indexOf("function consumeDroppedAnimalFood");
  const pickupEnd=runtime.indexOf("function findNearbyNestBox",pickupStart);
  const pickup=runtime.slice(pickupStart,pickupEnd);
- assert.match(pickup,/isAnimalFoodSpoiled\(stack,dropped\)/);
+ assert.match(pickup,/isAnimalFoodSpoiled\\(stack,dropped\\.dimension,dropped\\.location\\)/);
  assert.ok(pickup.indexOf("isAnimalFoodSpoiled(stack,dropped.dimension,dropped.location)")<pickup.indexOf("grazeAnimal(state"),"spoiled feed must be rejected before applying hunger relief");
 });
 test("freshness lookup failures fail closed instead of granting animal feed",()=>{
