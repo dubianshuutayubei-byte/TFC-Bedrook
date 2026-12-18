@@ -14,7 +14,7 @@ test("TFC mammal livestock uses shared breeding while hybrid mules remain non-br
  assert.match(mule,/customBreeding:false/);
  const chicken=runtime.split("\n").find(line=>line.includes('"tfc:chicken":{'))??"";
  assert.match(chicken,/customBreeding:false/);
- assert.match(runtime,/if\(!profile\.feedItems\.includes\(held\.typeId\)\)return;/);
+ assert.match(runtime,/if\(!getAnimalFeedItems\(profile\)\.includes\(held\.typeId\)\)return;/);
  assert.match(runtime,/if\(profile\.customBreeding&&state\.sex==="female"/);
 });
 test("custom deer retains its own pregnancy and birth cycle",()=>{
@@ -113,8 +113,8 @@ test("animal age initialization reads the Bedrock baby component and uses verifi
 });
 
 test("animal status UI only advertises manual feeding for species with configured food items",()=>{
- assert.match(runtime,/const feedHint=profile\.feedItems\.length\?/);
- assert.match(runtime,/給餌可能: .*profile\.feedItems\.map/);
+ assert.match(runtime,/const availableFeedItems=getAnimalFeedItems\(profile\)/);
+ assert.match(runtime,/給餌可能: .*availableFeedItems\.map/);
  assert.match(runtime,/この種への手動給餌は未対応です/);
 });
 
