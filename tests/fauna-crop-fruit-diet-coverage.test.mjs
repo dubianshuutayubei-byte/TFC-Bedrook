@@ -41,7 +41,9 @@ test("vegetable crop harvests are accepted by species whose official diet includ
  }
 });
 
-test("pickable bell pepper crops deliver their registered canonical harvest item",()=>{\n assert.match(runtime,/const harvestItem=profile\\.harvest;/);\n});\n\ntest("manual and dropped-food feeding share the same expanded species diet",()=>{
+test("pickable bell pepper crops deliver their registered canonical harvest item",()=>{
+ assert.match(runtime,/const harvestItem=profile\.harvest;/);
+});\n\ntest("manual and dropped-food feeding share the same expanded species diet",()=>{
  assert.match(runtime,/function getAnimalFeedItems\(profile\)\{\s*return hasFaunaDiet\(profile\.speciesId\)\?getFaunaDietItems\(profile\.speciesId\):\(profile\.feedItems\?\?\[\]\);/);
  assert.match(runtime,/if\(!getAnimalFeedItems\(profile\)\.includes\(held\.typeId\)\)return;/);
  assert.match(runtime,/if\(getAnimalFeedItems\(profile\)\.includes\(held\?\.typeId\)\)/);
