@@ -152,7 +152,7 @@ test("birth delivery defers when parent birth counters cannot be persisted",()=>
  const end=runtime.indexOf("if(state.lifeStage===\"juvenile\"",start);
  const birth=runtime.slice(start,end);
  assert.match(birth,/if\(!saveAnimal\(entity,state\)\)\{console\.warn\(.*legacy birth count recovery deferred/s);
- assert.match(birth,/state\.birthsRemaining-=1;\s*if\(!saveAnimal\(entity,state\)\)\{state\.birthsRemaining\+=1;.*break;/s);
+ assert.match(birth,/state\\.birthsRemaining-=1;\\s*const previousBirthState=\\{\\.\\.\\.state\\};[\\s\\S]*?if\\(state\\.birthsRemaining===0\\)[\\s\\S]*?if\\(!saveAnimal\\(entity,state\\)\\)\\{state=previousBirthState;.*break;/s);
 });
 
 test("token-matched hatchling with missing animal state is reconstructed before egg consumption",()=>{
