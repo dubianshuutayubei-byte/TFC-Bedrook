@@ -2560,7 +2560,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
       const quality=cropQuality;
       const pickable=profile.pickable===true;
       const amount=pickable?calculatePickableCropYield(Number.isFinite(quality)?quality:1):calculateStandardCropYield(Number.isFinite(quality)?quality:1);
-      const harvestItem=profile.harvest;
+      const harvestItem=pickable&&harvestAge>=3?"tfc:"+cropType:profile.harvest;
       spawnBreakDrop(player,harvestItem,amount,event.block.location);
      }
      // Seeds are a baseline drop even when the crop is immature or pickable.
