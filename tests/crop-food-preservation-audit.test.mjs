@@ -62,15 +62,17 @@ test("every edible crop harvest has a runtime freshness decay profile",()=>{
  assert.deepEqual(missing,[],"edible crop harvests must decay in player inventory and food containers");
 });
 
-test("drying, salting and smoking station outputs are registered as preserved food",()=>{
+test("every drying and smoking station output is a registered edible food with preservation metadata",()=>{
  const routes=[
   ...PROCESSING_RECIPES.drying_rack,
   ...PROCESSING_RECIPES.smokehouse
- ].filter(recipe=>recipe.outputs && Object.keys(recipe.outputs).some(id=>foodIds.has(id)));
+ ];
  assert.ok(routes.length>=5);
  for(const recipe of routes){
   for(const id of Object.keys(recipe.outputs)){
-   if(!foodIds.has(id))continue;
+   assert.ok(itemIds.has(id),recipe.id+" output item is registered: "+id);
+   assert.ok(edibleIds.has(id),recipe.id+" output is edible: "+id);
+   assert.ok(foodIds.has(id),recipe.id+" output has a freshness profile: "+id);
    const profile=foodDb.foods.find(food=>"tfc:"+food.id===id);
    assert.ok(profile,recipe.id+" output profile");
    assert.ok(["dried","salted","smoked"].includes(profile.preservation),recipe.id+" must produce a preservation profile");
