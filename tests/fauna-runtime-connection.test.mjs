@@ -168,7 +168,7 @@ test("animal dropped-food pickup consumes one item and preserves the remainder o
  const pickup=runtime.slice(start,end);
  assert.match(pickup,/if\(stack\.amount>1\)/);
  assert.match(pickup,/new ItemStack\(stack\.typeId,stack\.amount-1\)/);
- assert.match(pickup,/entity\.dimension\.spawnItem\(new ItemStack\(stack\.typeId,stack\.amount-1\),dropped\.location\)/);
+ assert.match(pickup,/remainderStack\.setLore\(stack\.getLore\(\)\)/);\n assert.match(pickup,/entity\.dimension\.spawnItem\(remainderStack,dropped\.location\)/);
  assert.match(pickup,/dropped\.kill\(\)/);
 });
 
@@ -326,9 +326,11 @@ test("dropped animal food is persisted before the item entity is consumed",()=>{
  const start=runtime.indexOf("function consumeDroppedAnimalFood");
  const end=runtime.indexOf("function findNearbyNestBox",start);
  const pickup=runtime.slice(start,end);
- const save=pickup.indexOf("saveAnimal(entity,fedState)");
- const kill=pickup.indexOf("dropped.kill()");
- assert.ok(save>=0&&kill>save,"animal feeding state must be saved before dropped food is removed");
+ const feedStart=pickup.indexOf("const fedState=grazeAnimal");
+ const save=pickup.indexOf("saveAnimal(entity,fedState)",feedStart);
+ const kill=pickup.indexOf("dropped.kill()",save);
+ assert.ok(feedStart>=0&&save>feedStart&&kill>save,"animal feeding state must be saved before edible dropped food is removed");
+ assert.match(pickup,/if\(freshness\.food\.spoiled\)[\s\S]*?dropped\.kill\(\)/);
  assert.match(pickup,/if\(!saveAnimal\(entity,fedState\)\)\{try\{remainder\?\.remove\(\);\}catch\{\}return state;\}/);
 });
 
