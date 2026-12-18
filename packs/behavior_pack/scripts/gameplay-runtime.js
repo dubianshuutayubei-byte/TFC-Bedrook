@@ -2125,7 +2125,17 @@ async function nestBoxInteract(player,block){
   if(!result.egg){player.sendMessage("§e卵の状態が変わりました。もう一度確認してください。");return;}
   const next={...current,eggs:result.state.eggs};
   if(!writeWorldState(key,next)){player.sendMessage("§c巣箱の状態を更新できませんでした。");return;}
-  block.dimension.spawnItem(new ItemStack("minecraft:egg",1),{x:block.location.x+0.5,y:block.location.y+1,z:block.location.z+0.5});
+  try{
+   const dropped=block.dimension.spawnItem(new ItemStack("minecraft:egg",1),{x:block.location.x+0.5,y:block.location.y+1,z:block.location.z+0.5});
+   if(!dropped)throw new Error("egg item spawn returned no entity");
+  }catch(deliveryError){
+   // The egg was removed before delivery to prevent duplicate collection.
+   // Restore the authoritative nest snapshot if Bedrock cannot create the item.
+   if(!writeWorldState(key,current))console.warn("[TFC-Bedrook] nest egg delivery rollback failed; egg remains reserved in the recovery log:",key,deliveryError);
+   player.sendMessage("§e卵を渡せなかったため、巣箱への返却を試みました。");
+   console.warn("[TFC-Bedrook] nest egg delivery failed:",key,deliveryError);
+   return;
+  }
   player.sendMessage("§a卵を回収しました。");
  }catch(error){player.sendMessage("§e巣箱UIまたは卵の回収に失敗しました。");console.warn("[TFC-Bedrook] nest box collection failed:",error);}
 }
