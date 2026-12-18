@@ -151,6 +151,8 @@ test("domestic and tameable fauna diets follow official Java 1.21.1 food-tag cat
       assert.ok(!actual.includes("tfc:spoiled_food"), entityId + " must not accept spoiled food as a TFC diet item");
     }
   }
+  const horseDiet = getFaunaDietItems("horse");
+  for (const species of ["donkey","mule"]) assert.deepEqual(getFaunaDietItems(species), horseDiet, species + " must inherit the complete horse food tag");
   const turtleDiet = audit.diets.find(diet => diet.species.includes("turtle"));
   assert.deepEqual(turtleDiet.bedrockFeedItems, ["tfc:food/dried_kelp", "tfc:food/dried_seaweed"]);
   assert.ok(!("missingBedrockItems" in turtleDiet), "official turtle feed items must be registered in the Bedrock pack");
