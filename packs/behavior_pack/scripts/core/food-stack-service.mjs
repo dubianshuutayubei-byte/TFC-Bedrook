@@ -9,7 +9,8 @@ export function readStackPreservation(lore=[]){
  try{
   const traits=JSON.parse(marker.slice(BARREL_TRAIT_MARKER.length));
   if(!Array.isArray(traits))return "none";
-  if(traits.includes("pickled")||traits.includes("preserved_in_vinegar"))return "pickled";
+  // Preserve the strongest active TFC trait when processing stages coexist.
+  if(traits.includes("preserved_in_vinegar")||traits.includes("pickled"))return "pickled";
   if(traits.includes("brined"))return "salted";
  }catch{}
  return "none";
