@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getFaunaDietItems, getFaunaDietSpecies, hasFaunaDietItem } from "../packs/behavior_pack/scripts/core/fauna-diet-service.mjs";
@@ -35,6 +35,7 @@ test("vegetable crop harvests are accepted by species whose official diet includ
  for(const [crop,profile] of vegetableCrops){
   for(const species of vegetableSpecies){
    const harvestItem=profile.harvest;
+   assert.ok(registeredItems.has(harvestItem),"crop harvest item is registered: "+harvestItem);
    assert.ok(hasFaunaDietItem(species,harvestItem),species+" must accept "+harvestItem+" harvested from "+crop);
   }
  }
