@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { FRUIT_PLANT_PROFILES } from "../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs";
 
 const root = new URL("../", import.meta.url);
 const runtime = readFileSync(new URL("packs/behavior_pack/scripts/gameplay-runtime.js", root), "utf8");
@@ -279,4 +280,29 @@ test("fruit harvest commits the lifecycle before delivery and restores it when d
   assert.ok(interact.slice(delivery, successSync).includes("if(delivery===null)"), "uncertain partial rollback must not restore the ripe plant and risk duplicate harvest");
   assert.ok(successSync > rollback, "successful delivery syncs the harvested lifecycle");
   assert.ok(interact.slice(delivery, successSync).includes("syncFruitPlantBlock(block,state)"), "rollback restores the visible ripe state");
+});
+
+
+test("new fruit plant runtime state is initialized with its observed local climate", () => {
+  const tickStart = runtime.indexOf("function fruitPlantTick(block,params={})");
+  const interactStart = runtime.indexOf("function fruitPlantInteract(player,block,params={})");
+  const registryStart = runtime.indexOf('event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant"');
+  const tick = runtime.slice(tickStart, interactStart);
+  const interact = runtime.slice(interactStart, registryStart);
+  const expected = "createFruitPlantState(plantId,{day:world.getDay(),climateSuitable:climate.suitable})";
+  assert.ok(tick.includes(expected), "tick initializes new plant with local climate");
+  assert.ok(interact.includes(expected), "interaction initializes new plant with local climate");
+});
+
+
+test("every fruit plant harvest product is registered as a canonical food item", () => {
+  const itemRoot = new URL("../packs/behavior_pack/items/", import.meta.url);
+  for (const [plantId, profile] of Object.entries(FRUIT_PLANT_PROFILES)) {
+    const relative = profile.product.split("/").pop() + ".json";
+    const path = new URL(relative, itemRoot);
+    assert.equal(existsSync(path), true, plantId + " harvest product item file missing: " + relative);
+    const item = JSON.parse(readFileSync(path, "utf8"))["minecraft:item"];
+    assert.equal(item.description.identifier, profile.product, plantId + " product identifier");
+    assert.equal(item.components["tfc:consume_food"]?.itemId, profile.product, plantId + " food freshness/consumption bridge");
+  }
 });

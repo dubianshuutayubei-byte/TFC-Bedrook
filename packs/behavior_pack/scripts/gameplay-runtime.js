@@ -2827,7 +2827,7 @@ function fruitTreeSaplingTick(block,params={}){
  const climate=fruitPlantClimate(block,treeId);
  const key=posKey(block,"fruit_tree_sapling_state");
  const raw=readWorldState(key,null);
- let state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()}):raw;
+ let state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay(),climateSuitable:climate.suitable}):raw;
  if(!validateFruitTreeSaplingState(state)||state.treeId!==treeId){
   console.warn("[TFC-Bedrook] fruit tree sapling state invalid:",key);return;
  }
@@ -2902,7 +2902,7 @@ function fruitPlantTick(block,params={}){
  const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
- let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
+ let state=raw===null?createFruitPlantState(plantId,{day:world.getDay(),climateSuitable:climate.suitable}):raw;
  if(!state){console.warn("[TFC-Bedrook] fruit plant state initialization failed:",key);return;}
  const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){console.warn("[TFC-Bedrook] fruit plant state update rejected:",key,advanced.reason);return;}
@@ -2920,7 +2920,7 @@ function fruitPlantInteract(player,block,params={}){
  const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
- let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
+ let state=raw===null?createFruitPlantState(plantId,{day:world.getDay(),climateSuitable:climate.suitable}):raw;
  if(!state){player.sendMessage("§c果樹データを初期化できません。");return;}
  const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){player.sendMessage("§e果樹データを確認できません。");return;}
