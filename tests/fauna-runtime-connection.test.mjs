@@ -14,7 +14,7 @@ test("TFC mammal livestock uses shared breeding while hybrid mules remain non-br
  assert.match(mule,/customBreeding:false/);
  const chicken=runtime.split("\n").find(line=>line.includes('"tfc:chicken":{'))??"";
  assert.match(chicken,/customBreeding:false/);
- assert.match(runtime,/if\(!profile\.feedItems\.includes\(held\.typeId\)\)return;/);
+ assert.match(runtime,/const acceptedFeed=hasFaunaDiet\(profile\.speciesId\)\?hasFaunaDietItem\(profile\.speciesId,held\.typeId\):\(profile\.feedItems\?\?\[\]\)\.includes\(held\.typeId\)/);
  assert.match(runtime,/if\(profile\.customBreeding&&state\.sex==="female"/);
 });
 test("custom deer retains its own pregnancy and birth cycle",()=>{
@@ -113,7 +113,7 @@ test("animal age initialization reads the Bedrock baby component and uses verifi
 });
 
 test("animal status UI only advertises manual feeding for species with configured food items",()=>{
- assert.match(runtime,/const feedHint=profile\.feedItems\.length\?/);
+ assert.match(runtime,/const manualFeedItems=hasFaunaDiet\(profile\.speciesId\)\?getFaunaDietItems\(profile\.speciesId\):\(profile\.feedItems\?\?\[\]\)/);\n assert.match(runtime,/const feedHint=manualFeedItems\.length\?/);
  assert.match(runtime,/給餌可能: .*profile\.feedItems\.map/);
  assert.match(runtime,/この種への手動給餌は未対応です/);
 });
@@ -468,4 +468,11 @@ test("birth retry reconstructs only absent offspring state and preserves corrupt
  assert.match(runtime,/let restoredBabyState=animalState\(baby\)/);
  assert.match(runtime,/rawBabyState!==undefined&&rawBabyState!==null&&rawBabyState!==""\)throw new Error\("offspring state is corrupt; delivery deferred without overwrite"\)/);
  assert.match(runtime,/restoredBabyState=createAnimalOffspringState\(state,offspringSpecies,recoveredSex,currentDay\)/);
+});
+
+test("manual feeding and animal status UI use the same official TFC diet as dropped-food pickup",()=>{
+ assert.match(runtime,/import \{ hasFaunaDiet, hasFaunaDietItem, getFaunaDietItems \} from "\.\/core\/fauna-diet-service\.mjs"/);
+ assert.match(runtime,/const acceptedFeed=hasFaunaDiet\(profile\.speciesId\)\?hasFaunaDietItem\(profile\.speciesId,held\.typeId\):\(profile\.feedItems\?\?\[\]\)\.includes\(held\.typeId\)/);
+ assert.match(runtime,/const manualFeedItems=hasFaunaDiet\(profile\.speciesId\)\?getFaunaDietItems\(profile\.speciesId\):\(profile\.feedItems\?\?\[\]\)/);
+ assert.match(runtime,/hasFaunaDietItem\(profile\.speciesId,stack\.typeId\)/);
 });
