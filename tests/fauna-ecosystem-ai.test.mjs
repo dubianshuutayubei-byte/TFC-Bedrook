@@ -269,6 +269,7 @@ import { getFaunaDietItems, hasFaunaDiet, hasFaunaDietItem, getFaunaDietSpecies 
 const officialFoodTags=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-animal-food-tags-1.21.1-4.2.16.json"),"utf8"));
 
 test("Bedrock animal diets exactly mirror all explicit official TFC food-tag equivalents",()=>{
+ const registeredTfcItems=new Set(readdirSync(join(root,"packs/behavior_pack/items")).filter(name=>name.endsWith(".json")).map(name=>JSON.parse(readFileSync(join(root,"packs/behavior_pack/items",name),"utf8"))["minecraft:item"]?.description?.identifier).filter(Boolean));
  const expected={};
  for(const diet of officialFoodTags.diets)for(const species of diet.species)expected[species]=[...new Set(diet.bedrockFeedItems)];
  assert.deepEqual([...getFaunaDietSpecies()].sort(),Object.keys(expected).sort());
@@ -277,8 +278,7 @@ test("Bedrock animal diets exactly mirror all explicit official TFC food-tag equ
   for(const itemId of items){
    assert.ok(itemId.startsWith("minecraft:")||itemId.startsWith("tfc:"),species+" has an unqualified item ID: "+itemId);
    if(itemId.startsWith("tfc:")){
-    const file=join(root,"packs/behavior_pack/items",itemId.slice(4).replaceAll("/", "_")+".json");
-    assert.ok(existsSync(file),species+" references missing TFC feed item "+itemId);
+    assert.ok(registeredTfcItems.has(itemId),species+" references missing TFC feed item "+itemId);
    }
   }
  }
