@@ -616,7 +616,6 @@ test("lifespan death remains terminal and records the old-age cause",()=>{
 
 
 test("natural grazing records recent feeding time for livestock readiness without granting familiarity",()=>{
- const {grazeAnimal,canBreed}=await import("../packs/behavior_pack/scripts/core/fauna-service.mjs");
  const currentTime=12.5;
  const male=grazeAnimal({species:"cow",sex:"male",ageDays:200,lifeStage:"adult",familiarity:40,hunger:60,lastBreedAt:10},{hungerReduction:15,currentTime});
  const female=grazeAnimal({species:"cow",sex:"female",ageDays:200,lifeStage:"adult",familiarity:40,hunger:60,lastBreedAt:10},{hungerReduction:15,currentTime});
