@@ -59,8 +59,8 @@ test("freshness lookup failures fail closed instead of granting animal feed",()=
 });
 
 test("manual feeding rejects spoiled food before removing the held item",()=>{
- const start=runtime.indexOf("const acceptedFeed=");
- const end=runtime.indexOf("const currentDay=world.getDay(),currentTime=currentAnimalDay(),isHungry=canFeedAnimal",start);
+ const start=runtime.indexOf("async function animalInteract(player,entity){");
+ const end=runtime.indexOf("function runFaunaSocialCohesion",start);
  const handler=runtime.slice(start,end);
  assert.match(handler,/if\(isAnimalFoodSpoiled\(held,player\.dimension,player\.location\)\)/);
  assert.match(handler,/腐敗した食品は動物の餌にできません/);
