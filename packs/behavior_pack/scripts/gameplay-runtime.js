@@ -2435,6 +2435,15 @@ async function animalInteract(player,entity){
   return;
  }
  if(!getAnimalFeedItems(profile).includes(held.typeId))return;
+ const decayRate=FOOD_DECAY_PROFILES[held.typeId];
+ if(decayRate!==undefined){
+  try{
+   const freshness=advanceStackFreshness(held.getLore?.()??[],system.currentTick,{temperatureC:temperatureAt(player.dimension,player.location),baseDecayPerHour:decayRate});
+   held.setLore(freshness.lore);
+   inv(player)?.setItem(player.selectedSlotIndex,held);
+   if(freshness.food.spoiled){player.sendMessage("§eこの餌は腐敗しているため、動物には与えられません。");return;}
+  }catch(error){console.warn("[TFC-Bedrook] manual animal feed freshness update deferred:",error);player.sendMessage("§e餌の鮮度を確認できないため、給餌を延期しました。");return;}
+ }
  const currentDay=world.getDay(),currentTime=currentAnimalDay(),isHungry=canFeedAnimal(state,currentTime);
  if(!isHungry){player.sendMessage("§e前回の給餌から24時間が経過していません。");return;}
  if(!take(player,held.typeId,1))return;
