@@ -280,7 +280,7 @@ const FRUIT_HARVEST_ITEMS = Object.freeze([
 ]);
 const VEGETABLE_HARVEST_ITEMS = Object.freeze([
  "tfc:potato","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion",
- "tfc:squash","tfc:tomato","tfc:green_bell_pepper","tfc:red_bell_pepper","tfc:yellow_bell_pepper","tfc:pumpkin","tfc:melon"
+ "tfc:squash","tfc:tomato","tfc:green_bell_pepper","tfc:pumpkin","tfc:melon"
 ]);
 
 // The generic diet tags are Bedrook's equivalents of TFC food tags. Actual crop
