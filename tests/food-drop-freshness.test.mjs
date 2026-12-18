@@ -71,3 +71,10 @@ test("station food freshness advances through processing and preservation output
  assert.match(runtime,/advanceStackFreshness\(freshnessLore,system\.currentTick,\{temperatureC:temperatureAt\(dimension,location\),baseDecayPerHour:FOOD_DECAY_PROFILES\[id\]\}\)/);
  assert.match(runtime,/preservationOutput\?100:job\.foodFreshness/);
 });
+
+test("crop and fruit block harvest drops initialize freshness through the shared output factory",()=>{
+ assert.match(runtime,/function spawnBreakDrop\(player,id,amount,location\)\{[\s\S]*?spawnItem\(createOutputStack\(id,amount\),location\)/);
+ assert.match(runtime,/if\(brokenId==="tfc:pumpkin_fruit"\)spawnBreakDrop\(player,"tfc:pumpkin",1,event\.block\.location\)/);
+ assert.match(runtime,/if\(brokenId==="tfc:melon_fruit"\)spawnBreakDrop\(player,"tfc:melon",1,event\.block\.location\)/);
+ assert.match(runtime,/spawnBreakDrop\(player,harvestItem,amount,event\.block\.location\)/);
+});
