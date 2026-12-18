@@ -58,6 +58,17 @@ test("manual and dropped-food feeding share the same expanded species diet",()=>
  assert.match(runtime,/hasFaunaDietItem\(profile\.speciesId,stack\.typeId\)/);
 });
 
+test("every concrete expanded animal feed item is registered",()=>{
+ for(const species of getFaunaDietSpecies()){
+  for(const itemId of getFaunaDietItems(species)){
+   if(itemId.startsWith("tfc:")){
+    const file=join(root,"packs/behavior_pack/items",itemId.slice(4).replaceAll("/","_")+".json");
+    assert.ok(registeredItems.has(itemId),species+" references unregistered expanded feed "+itemId);
+   }
+  }
+ }
+});
+
 test("expanded diets contain no duplicate item IDs",()=>{
  for(const species of getFaunaDietSpecies()){
   const items=getFaunaDietItems(species);
