@@ -613,3 +613,18 @@ test("lifespan death remains terminal and records the old-age cause",()=>{
  assert.equal(normalized.lifeStage,"dead");
  assert.equal(normalized.deathReason,"old_age");
 });
+
+test("final offspring commit persists cleared pregnancy state atomically with zero remaining births",()=>{
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ const start=runtime.indexOf("while(state.birthsRemaining>0)");
+ const end=runtime.indexOf("}catch(error){console.warn(\"[TFC-Bedrook] animal birth deferred:\"",start);
+ assert.ok(start>=0&&end>start,"birth delivery loop must exist");
+ const section=runtime.slice(start,end);
+ const decrement=section.indexOf("state.birthsRemaining-=1;");
+ const completion=section.indexOf("if(state.birthsRemaining===0)",decrement);
+ const commit=section.indexOf("saveAnimal(entity,state)",completion);
+ assert.ok(decrement>=0&&completion>decrement&&commit>completion,"terminal pregnancy state must be cleared before parent commit");
+ assert.match(section,/previousBirthState=\{\.\.\.state\}/,"failed parent commit must restore the in-memory retry state");
+ assert.match(section,/pregnancyDays=0;state\.fertilized=false;state\.pregnancyOffspringSpecies=null;state\.pregnancyOffspringEntityType=null;state\.birthsTotal=0/);
+});
