@@ -12,7 +12,11 @@ export function createNestBoxState(input={}){
   })): [];
   const priorIds=Array.isArray(input.laidEggIds)?input.laidEggIds.map(id=>String(id)).filter(Boolean):[];
   // Active egg IDs must remain in the dedupe window even when legacy data contains duplicates.
-  const laidEggIds=[...new Set([...priorIds,...eggs.map(egg=>egg.id)])].slice(-256);
+  const activeIds=[...new Set(eggs.map(egg=>egg.id))];
+  const activeSet=new Set(activeIds);
+  const recentHistory=[...new Set(priorIds)].filter(id=>!activeSet.has(id)).slice(-256);
+  // Never evict an active egg token: failed laying transactions may retry after collection.
+  const laidEggIds=[...recentHistory,...activeIds];
   return {eggs,laidEggIds};
 }
 
