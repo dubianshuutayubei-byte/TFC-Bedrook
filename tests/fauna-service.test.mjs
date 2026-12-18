@@ -7,15 +7,19 @@ test("needs and age advance",()=>{const a=advanceAnimalNeeds(createAnimalState({
 test("matured juvenile remains juvenile while Bedrock still reports the baby component",()=>{const baby=initializeAnimalLifeStage({species:"chicken",ageDays:10,lifeStage:"juvenile"},{isBaby:true,adultAgeDays:10});assert.equal(baby.lifeStage,"juvenile");const grown=initializeAnimalLifeStage({species:"chicken",ageDays:10,lifeStage:"juvenile"},{isBaby:false,adultAgeDays:10});assert.equal(grown.lifeStage,"adult");});
 test("feeding and watering reduce needs",()=>{const a=feedAnimal({hunger:80,thirst:50},10);assert.equal(a.hunger,45);assert.equal(waterAnimal(a,20).thirst,25);});
 
-test("natural grazing does not start the manual feeding cooldown",()=>{
+test("natural grazing does not start or extend the manual feeding cooldown",()=>{
  const grazed=grazeAnimal({species:"cow",hunger:50,lastManualFedAt:-1},{hungerReduction:15,currentTime:12});
  assert.equal(grazed.lastFedAt,12);
  assert.equal(grazed.lastManualFedAt,-1);
  assert.equal(canFeedAnimal(grazed,12.1),true);
 });
-test("manual feeding cooldown is independent from later passive grazing",()=>{
- const manuallyFed=feedAnimal({species:"cow",hunger:80,lastManualFedAt:-1},{},0);
- assert.equal(manuallyFed.lastManualFedAt,-1);
+test("manual feeding cooldown is retained when the animal later grazes naturally",()=>{
+ const manuallyFed=feedAnimal({species:"cow",hunger:80,lastManualFedAt:-1},0,0,{currentTime:12});
+ assert.equal(manuallyFed.lastManualFedAt,12);
+ assert.equal(canFeedAnimal(manuallyFed,12.5),false);
+ const grazed=grazeAnimal(manuallyFed,{hungerReduction:5,currentTime:13});
+ assert.equal(grazed.lastManualFedAt,12);
+ assert.equal(canFeedAnimal(grazed,13.1),true);
 });
 
 test("breeding requires opposite-sex adults, familiarity, recent feeding and calendar cooldown",()=>{const p={adultAgeDays:10,requiredFamiliarity:30,breedingCooldownDays:1,currentDay:10,currentTime:10.5};const a={species:"deer",sex:"male",ageDays:20,lifeStage:"adult",familiarity:30,lastFedDay:10,lastFedAt:10.25,lastBreedAt:9};const b={...a,sex:"female"};assert.equal(canBreed(a,b,p),true);assert.equal(canBreed({...a,lastFedAt:9.4},b,p),false);assert.equal(canBreed({...a,lastBreedAt:10},b,p),false);assert.equal(canBreed({...a,fertilized:true},b,p),false);const started=beginPregnancy(b,a,p);assert.equal(started.started,true);assert.equal(started.animal.fertilized,true);assert.equal(started.animal.lastBreedAt,10.5);assert.equal(started.animal.lastFedDay,10);assert.equal(started.animal.lastFedAt,10.25);});
