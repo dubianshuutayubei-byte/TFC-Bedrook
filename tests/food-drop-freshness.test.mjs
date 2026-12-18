@@ -53,7 +53,7 @@ test("new food output stacks start their freshness clock at creation time",()=>{
 test("timed station jobs capture edible input freshness and restore it to food outputs",()=>{
  assert.match(runtime,/function captureStationFoodFreshness\(player,inputs,nowTick\)/);
  assert.match(runtime,/foodFreshness=captureStationFoodFreshness\(player,recipe\.inputs,system\.currentTick\)/);
- assert.ok(runtime.includes("foodFreshness===null?{}:{foodFreshness,foodFreshnessTick:system.currentTick}"));
+ assert.ok(runtime.includes("...(foodFreshness===null?{}:{foodFreshness,foodFreshnessTick:system.currentTick})"));
    assert.ok(runtime.includes("if(FOOD_DECAY_PROFILES[id]!==undefined&&job.foodFreshness!==undefined){"));
 });
 
