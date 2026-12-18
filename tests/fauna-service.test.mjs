@@ -7,6 +7,7 @@ test("needs and age advance",()=>{const a=advanceAnimalNeeds(createAnimalState({
 test("matured juvenile remains juvenile while Bedrock still reports the baby component",()=>{const baby=initializeAnimalLifeStage({species:"chicken",ageDays:10,lifeStage:"juvenile"},{isBaby:true,adultAgeDays:10});assert.equal(baby.lifeStage,"juvenile");const grown=initializeAnimalLifeStage({species:"chicken",ageDays:10,lifeStage:"juvenile"},{isBaby:false,adultAgeDays:10});assert.equal(grown.lifeStage,"adult");});
 test("feeding and watering reduce needs",()=>{const a=feedAnimal({hunger:80,thirst:50},10);assert.equal(a.hunger,45);assert.equal(waterAnimal(a,20).thirst,25);});
 
+test("legacy animal saves reuse their previous feeding timestamp for manual cooldown",()=>{ const legacy=createAnimalState({species:"cow",hunger:80,lastFedAt:12}); assert.equal(legacy.lastManualFedAt,12); assert.equal(canFeedAnimal(legacy,12.5),false); assert.equal(canFeedAnimal(legacy,13.1),true); });
 test("natural grazing does not start or extend the manual feeding cooldown",()=>{
  const grazed=grazeAnimal({species:"cow",hunger:50,lastManualFedAt:-1},{hungerReduction:15,currentTime:12});
  assert.equal(grazed.lastFedAt,12);
@@ -583,9 +584,9 @@ test("needs stress integration handles already-critical and capped needs",()=>{
 });
 
 test("animal lifecycle state survives JSON save/load normalization without losing pregnancy, production, needs or terminal death",()=>{
- const source=createAnimalState({species:"cow",sex:"female",ageDays:191.5,familiarity:42,pregnancyDays:12.5,pregnancyOffspringSpecies:"cow",pregnancyOffspringEntityType:"tfc:cow",health:63,hunger:71,thirst:54,lastProductAt:18,hasProduced:true,lastEggAt:-1,lastBreedAt:12,lifeStage:"adult",uses:17,fertilized:true,lastFedDay:20,lastFedAt:20.25,lastFamiliarityDecay:19,oldDay:250,birthsRemaining:2,birthsTotal:2,lastAgeUpdateAt:20.5,lifespanDays:900,isAlive:true});
+ const source=createAnimalState({species:"cow",sex:"female",ageDays:191.5,familiarity:42,pregnancyDays:12.5,pregnancyOffspringSpecies:"cow",pregnancyOffspringEntityType:"tfc:cow",health:63,hunger:71,thirst:54,lastProductAt:18,hasProduced:true,lastEggAt:-1,lastBreedAt:12,lifeStage:"adult",uses:17,fertilized:true,lastFedDay:20,lastFedAt:20.25,lastManualFedAt:20.5,lastFamiliarityDecay:19,oldDay:250,birthsRemaining:2,birthsTotal:2,lastAgeUpdateAt:20.5,lifespanDays:900,isAlive:true});
  const restored=createAnimalState(JSON.parse(JSON.stringify(source)));
- for(const key of ["species","sex","ageDays","familiarity","pregnancyDays","pregnancyOffspringSpecies","pregnancyOffspringEntityType","health","hunger","thirst","lastProductAt","hasProduced","lastBreedAt","lifeStage","uses","fertilized","lastFedDay","lastFedAt","oldDay","birthsRemaining","birthsTotal","lastAgeUpdateAt","lifespanDays","isAlive"])assert.equal(restored[key],source[key],key+" must survive save/load");
+ for(const key of ["species","sex","ageDays","familiarity","pregnancyDays","pregnancyOffspringSpecies","pregnancyOffspringEntityType","health","hunger","thirst","lastProductAt","hasProduced","lastBreedAt","lifeStage","uses","fertilized","lastFedDay","lastFedAt","lastManualFedAt","oldDay","birthsRemaining","birthsTotal","lastAgeUpdateAt","lifespanDays","isAlive"])assert.equal(restored[key],source[key],key+" must survive save/load");
  const dead=createAnimalState(JSON.parse(JSON.stringify({...source,isAlive:false,health:0,lifeStage:"dead",deathReason:"needs_depletion"})));
  assert.equal(dead.isAlive,false);
  assert.equal(dead.health,0);
