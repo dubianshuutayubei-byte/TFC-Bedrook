@@ -1,5 +1,5 @@
 /** Bedrock item equivalents derived from the official TFC 1.21.1-4.2.16 animal food tags. */
-const DIETS = Object.freeze({
+const DIETS = {
   "alpaca": [
     "minecraft:wheat",
     "tfc:grain",
@@ -269,7 +269,30 @@ const DIETS = Object.freeze({
     "tfc:food/dried_kelp",
     "tfc:food/dried_seaweed"
   ]
-});
+};
+
+const FRUIT_HARVEST_ITEMS = Object.freeze([
+ "tfc:food/cranberry","tfc:food/banana","tfc:food/blackberry","tfc:food/raspberry",
+ "tfc:food/blueberry","tfc:food/elderberry","tfc:food/snowberry","tfc:food/bunchberry",
+ "tfc:food/gooseberry","tfc:food/cloudberry","tfc:food/strawberry","tfc:food/wintergreen_berry",
+ "tfc:food/cherry","tfc:food/green_apple","tfc:food/lemon","tfc:food/olive",
+ "tfc:food/orange","tfc:food/peach","tfc:food/plum","tfc:food/red_apple"
+]);
+const VEGETABLE_HARVEST_ITEMS = Object.freeze([
+ "tfc:potato","tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion",
+ "tfc:squash","tfc:tomato","tfc:green_bell_pepper","tfc:pumpkin","tfc:melon"
+]);
+
+// The generic diet tags are Bedrook's equivalents of TFC food tags. Actual crop
+// and fruit-plant harvests use individual item IDs, so expand those tags to the
+// concrete harvest products before either manual or dropped-food feeding.
+for (const species of Object.keys(DIETS)) {
+ const items = DIETS[species];
+ if (items.includes("tfc:fruit")) items.push(...FRUIT_HARVEST_ITEMS);
+ if (items.includes("tfc:vegetable")) items.push(...VEGETABLE_HARVEST_ITEMS);
+ DIETS[species] = Object.freeze([...new Set(items)]);
+}
+Object.freeze(DIETS);
 
 function getDiet(species) {
  const key = String(species);
