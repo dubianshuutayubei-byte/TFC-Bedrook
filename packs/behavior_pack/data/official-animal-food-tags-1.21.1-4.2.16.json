@@ -620,12 +620,12 @@
       ],
       "tag": "tfc:turtle_food",
       "values": [
-        "tfc:dried_kelp",
-        "tfc:dried_seaweed"
+        "tfc:food_dried_kelp",
+        "tfc:food_dried_seaweed"
       ],
       "bedrockFeedItems": [
-        "tfc:dried_kelp",
-        "tfc:dried_seaweed"
+        "tfc:food_dried_kelp",
+        "tfc:food_dried_seaweed"
       ]
     }
   ]
