@@ -85,6 +85,7 @@ test("dropped livestock feed advances freshness and spoils before it can be eate
  assert.match(consumer,/if\(freshness\.food\.spoiled\)/);
  assert.match(consumer,/new ItemStack\("tfc:spoiled_food",stack\.amount\)/);
  assert.match(consumer,/stack\.setLore\(freshness\.lore\)/);
+ assert.match(consumer,/const remainderStack=new ItemStack\(stack\.typeId,stack\.amount-1\);\s*remainderStack\.setLore\(stack\.getLore\(\)\);/);
 });
 test("spoiled food cannot enter manual or dropped animal feeding",()=>{
  for(const species of getFaunaDietSpecies()){
