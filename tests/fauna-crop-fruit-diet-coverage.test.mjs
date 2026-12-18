@@ -1,0 +1,48 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { getFaunaDietItems, getFaunaDietSpecies, hasFaunaDietItem } from "../packs/behavior_pack/scripts/core/fauna-diet-service.mjs";
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const crops=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/crops.json"),"utf8"));
+const fruitPlants=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/fruit-plants.json"),"utf8"));
+const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+
+test("every fruit-plant harvest is accepted by species whose official diet includes fruit",()=>{
+ const fruitSpecies=getFaunaDietSpecies().filter(species=>getFaunaDietItems(species).includes("tfc:fruit"));
+ assert.ok(fruitSpecies.length>0,"at least one species must have a fruit diet");
+ for(const [plant,profile] of Object.entries(fruitPlants)){
+  assert.ok(profile.product,"fruit plant product is registered in its profile: "+plant);
+  for(const species of fruitSpecies){
+   assert.ok(hasFaunaDietItem(species,profile.product),species+" must accept "+profile.product+" from "+plant);
+  }
+ }
+});
+
+test("vegetable crop harvests are accepted by species whose official diet includes vegetables",()=>{
+ const vegetableSpecies=getFaunaDietSpecies().filter(species=>getFaunaDietItems(species).includes("tfc:vegetable"));
+ assert.ok(vegetableSpecies.length>0,"at least one species must have a vegetable diet");
+ const vegetableCrops=Object.entries(crops).filter(([,profile])=>String(profile.category).includes("vegetable"));
+ assert.ok(vegetableCrops.length>0);
+ for(const [crop,profile] of vegetableCrops){
+  for(const species of vegetableSpecies){
+   assert.ok(hasFaunaDietItem(species,profile.harvest),species+" must accept "+profile.harvest+" harvested from "+crop);
+  }
+ }
+});
+
+test("manual and dropped-food feeding share the same expanded species diet",()=>{
+ assert.match(runtime,/function getAnimalFeedItems\(profile\)\{\s*return hasFaunaDiet\(profile\.speciesId\)\?getFaunaDietItems\(profile\.speciesId\):\(profile\.feedItems\?\?\[\]\);/);
+ assert.match(runtime,/if\(!getAnimalFeedItems\(profile\)\.includes\(held\.typeId\)\)return;/);
+ assert.match(runtime,/if\(getAnimalFeedItems\(profile\)\.includes\(held\?\.typeId\)\)/);
+ assert.match(runtime,/hasFaunaDietItem\(profile\.speciesId,stack\.typeId\)/);
+});
+
+test("expanded diets contain no duplicate item IDs",()=>{
+ for(const species of getFaunaDietSpecies()){
+  const items=getFaunaDietItems(species);
+  assert.equal(new Set(items).size,items.length,species+" diet item IDs must be unique");
+ }
+});
