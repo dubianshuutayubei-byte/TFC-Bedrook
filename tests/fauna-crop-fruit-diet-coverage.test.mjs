@@ -41,8 +41,14 @@ test("vegetable crop harvests are accepted by species whose official diet includ
  }
 });
 
-test("pickable bell pepper crops deliver their registered canonical harvest item",()=>{
- assert.match(runtime,/const harvestItem=profile\.harvest;/);
+test("pickable bell pepper crops deliver green then colored mature harvests",()=>{
+ assert.match(runtime,/const harvestItem=pickable&&harvestAge>=3\?"tfc:"\+cropType:profile\.harvest/);
+ for(const species of getFaunaDietSpecies().filter(species=>getFaunaDietItems(species).includes("tfc:vegetable"))){
+  for(const item of ["tfc:red_bell_pepper","tfc:yellow_bell_pepper"]){
+   assert.ok(registeredItems.has(item),"mature pepper item is registered: "+item);
+   assert.ok(hasFaunaDietItem(species,item),species+" must accept mature harvest "+item);
+  }
+ }
 });
 
 test("manual and dropped-food feeding share the same expanded species diet",()=>{
