@@ -64,3 +64,12 @@ test("expanded diets contain no duplicate item IDs",()=>{
   assert.equal(new Set(items).size,items.length,species+" diet item IDs must be unique");
  }
 });
+
+test("spoiled food cannot enter manual or dropped animal feeding",()=>{
+ for(const species of getFaunaDietSpecies()){
+  assert.equal(hasFaunaDietItem(species,"tfc:spoiled_food"),false,species+" must reject spoiled food");
+ }
+ assert.match(runtime,/new ItemStack\("tfc:spoiled_food",stack\.amount\)/);
+ assert.match(runtime,/if\(!getAnimalFeedItems\(profile\)\.includes\(held\.typeId\)\)return;/);
+ assert.match(runtime,/hasOfficialDiet\?hasFaunaDietItem\(profile\.speciesId,stack\.typeId\)/);
+});
