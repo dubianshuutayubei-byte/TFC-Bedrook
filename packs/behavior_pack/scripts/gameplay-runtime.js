@@ -2080,7 +2080,12 @@ function consumeDroppedAnimalFood(entity,profile,state){
    }
    let remainder=null;
    if(stack.amount>1){
-    try{remainder=entity.dimension.spawnItem(new ItemStack(stack.typeId,stack.amount-1),dropped.location);if(!remainder)continue;}catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
+    try{
+     const remainderStack=new ItemStack(stack.typeId,stack.amount-1);
+     remainderStack.setLore(stack.getLore());
+     remainder=entity.dimension.spawnItem(remainderStack,dropped.location);
+     if(!remainder)continue;
+    }catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
    }
    const fedState=grazeAnimal(state,{hungerReduction:35,thirstReduction:3,currentTime:currentAnimalDay()});
    // Save the feeding benefit before consuming the dropped stack.
