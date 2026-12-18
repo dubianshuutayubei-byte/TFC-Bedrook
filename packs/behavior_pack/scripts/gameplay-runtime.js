@@ -2131,7 +2131,7 @@ async function nestBoxInteract(player,block){
   }catch(deliveryError){
    // The egg was removed before delivery to prevent duplicate collection.
    // Restore the authoritative nest snapshot if Bedrock cannot create the item.
-   if(!writeWorldState(key,current))console.warn("[TFC-Bedrook] nest egg delivery rollback failed; egg remains reserved in the recovery log:",key,deliveryError);
+   if(!writeWorldState(key,current))console.warn("[TFC-Bedrook] nest egg delivery rollback failed; manual nest recovery may be required:",key,deliveryError);
    player.sendMessage("§e卵を渡せなかったため、巣箱への返却を試みました。");
    console.warn("[TFC-Bedrook] nest egg delivery failed:",key,deliveryError);
    return;
