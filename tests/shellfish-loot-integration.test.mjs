@@ -14,7 +14,7 @@ test("isopod, lobster and horseshoe crab drop one shellfish only when killed by 
  const handler=runtime.slice(start,end);
  assert.match(handler,/const killer=event\.damageSource\?\.damagingEntity/);
  assert.match(handler,/killer\?\.typeId==="minecraft:player"&&\["tfc:isopod","tfc:lobster","tfc:horseshoe_crab"\]\.includes\(entity\.typeId\)/);
- assert.match(handler,/entity\.dimension\.spawnItem\(new ItemStack\("tfc:shellfish",1\),entity\.location\)/);
+ assert.match(handler,/entity\.dimension\.spawnItem\(createOutputStack\("tfc:shellfish",1\),entity\.location\)/);
  for(const id of ["isopod","lobster","horseshoe_crab"]){
   const entity=JSON.parse(readFileSync(join(root,"packs/behavior_pack/entities/"+id+".json"),"utf8"))["minecraft:entity"];
   assert.equal(entity.description.identifier,"tfc:"+id,id+" entity registration");
