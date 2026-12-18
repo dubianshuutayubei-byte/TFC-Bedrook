@@ -2191,6 +2191,14 @@ function commitBreedingTransaction(female,male,femaleState,maleState){
  if(!saveAnimal(male,maleState)||!saveAnimal(female,femaleState))return false;
  try{female.setDynamicProperty("tfc:breeding_transaction","");return true;}catch(error){console.warn("[TFC-Bedrook] breeding journal cleanup deferred:",error);return false;}
 }
+function isDroppedAnimalFoodSpoiled(stack,dropped){
+ const rate=FOOD_DECAY_PROFILES[stack?.typeId];
+ if(rate===undefined)return false;
+ try{
+  const freshness=advanceStackFreshness(stack.getLore?.()??[],system.currentTick,{temperatureC:temperatureAt(dropped.dimension,dropped.location),baseDecayPerHour:rate});
+  return freshness.food.spoiled===true;
+ }catch(error){console.warn("[TFC-Bedrook] dropped animal feed freshness check deferred:",stack?.typeId,error);return true;}
+}
 function consumeDroppedAnimalFood(entity,profile,state){
  const hasOfficialDiet=hasFaunaDiet(profile.speciesId);
  const fallbackItems=hasOfficialDiet?null:(profile.feedItems??[]);
@@ -2199,7 +2207,7 @@ function consumeDroppedAnimalFood(entity,profile,state){
   const items=entity.dimension.getEntities({type:"minecraft:item",location:entity.location,maxDistance:1.5});
   for(const dropped of items){
    const stack=dropped.getComponent("minecraft:item")?.itemStack;
-   if(!stack||stack.amount<1||!(hasOfficialDiet?hasFaunaDietItem(profile.speciesId,stack.typeId):fallbackItems.includes(stack.typeId)))continue;
+   if(!stack||stack.amount<1||!(hasOfficialDiet?hasFaunaDietItem(profile.speciesId,stack.typeId):fallbackItems.includes(stack.typeId))||isDroppedAnimalFoodSpoiled(stack,dropped))continue;
    let remainder=null;
    if(stack.amount>1){
     try{remainder=entity.dimension.spawnItem(new ItemStack(stack.typeId,stack.amount-1),dropped.location);if(!remainder)continue;}catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
