@@ -336,7 +336,8 @@ test("duck and quail temptation AI uses the exact official species diet",()=>{
   assert.equal(tempt.priority,3);
   assert.equal(tempt.speed_multiplier,1);
   const expected=official.diets.find(diet=>diet.species.includes(species)).bedrockFeedItems;
-  for(const item of expected)assert.ok(tempt.items.includes(item),species+" temptation must include official feed "+item);\n   assert.deepEqual(tempt.items,getFaunaDietItems(species),species+" temptation must include all concrete harvest feeds");
+  for(const item of expected)assert.ok(tempt.items.includes(item),species+" temptation must include official feed "+item);
+   assert.deepEqual(tempt.items,getFaunaDietItems(species),species+" temptation must include all concrete harvest feeds");
  }
 });
 
