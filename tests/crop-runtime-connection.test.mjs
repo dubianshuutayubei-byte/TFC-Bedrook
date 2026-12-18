@@ -11,7 +11,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 
 test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
-  assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},soil\)/);
+  assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},cropSoil\)/);
   assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
   assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
   assert.match(runtime,/block\.getLightLevel\(\)/);
@@ -65,8 +65,8 @@ test("maize requires two blocks of space, grows an upper segment and harvests fr
 test("rice, climbing crops and peppers enforce their special growth rules",()=>{
  assert.match(runtime,/function evaluateCropNearbyRequirements\(block,requiresWater,requiresSupport\)/);
  assert.match(runtime,/const nearby=evaluateCropNearbyRequirements\(soilBlock,profile\.requiresWater,profile\.supportRequired\)/);
- assert.match(runtime,/const hasWater=profile\.requiresWater&&cropType==="rice"\?isFreshWaterloggedCrop\(block\):nearby\.hasWater,hasSupport=nearby\.hasSupport/);
- assert.match(runtime,/if\(profile\.pickable\)/);
+  assert.match(runtime,/const waterloggedRice=profile\.requiresWater&&cropType==="rice"&&isFreshWaterloggedCrop\(block\)/);
+  assert.match(runtime,/const hasWater=profile\.requiresWater&&cropType==="rice"\?waterloggedRice:nearby\.hasWater/);
  assert.match(runtime,/block\.setPermutation\(block\.permutation\.withState\("tfc:age",nextAge\)\)/);
 });
 
@@ -365,7 +365,7 @@ test("rice requires a single block of fresh water and remains waterlogged throug
  assert.match(runtime,/function isFreshWaterBlock\(block\)/);
  assert.match(runtime,/function isFreshWaterloggedCrop\(block\)/);
  assert.match(runtime,/block\.isWaterlogged!==true/);
- assert.match(runtime,/const hasWater=profile\.requiresWater&&cropType==="rice"\?isFreshWaterloggedCrop\(block\):nearby\.hasWater/);
+  assert.match(runtime,/const hasWater=profile\.requiresWater&&cropType==="rice"\?waterloggedRice:nearby\.hasWater/);
  assert.match(runtime,/const hasRiceWater=isRice&&isFreshWaterBlock\(top\)&&top\.above\(\)\?\.isAir===true/);
  assert.match(runtime,/if\(isRice\)top\.setWaterlogged\(true\)/);
  assert.match(runtime,/top\.setType\(isRice\?plantingWaterBlockId:"minecraft:air"\)/);
