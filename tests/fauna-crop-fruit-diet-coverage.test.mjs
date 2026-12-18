@@ -19,7 +19,8 @@ test("every fruit-plant harvest is accepted by species whose official diet inclu
  const fruitSpecies=getFaunaDietSpecies().filter(species=>getFaunaDietItems(species).includes("tfc:fruit"));
  assert.ok(fruitSpecies.length>0,"at least one species must have a fruit diet");
  for(const [plant,profile] of Object.entries(fruitPlants)){
-  assert.ok(profile.product,"fruit plant product is registered in its profile: "+plant);\n  assert.ok(registeredItems.has(profile.product),"fruit plant harvest item is registered: "+profile.product);
+  assert.ok(profile.product,"fruit plant product is registered in its profile: "+plant);
+  assert.ok(registeredItems.has(profile.product),"fruit plant harvest item is registered: "+profile.product);
   for(const species of fruitSpecies){
    assert.ok(hasFaunaDietItem(species,profile.product),species+" must accept "+profile.product+" from "+plant);
   }
