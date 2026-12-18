@@ -722,7 +722,14 @@ function completeStationJob(key,dimension,location){
   for(const [id,n] of getPendingStationOutputs(job)){
    const token=stationOutputToken(key,id);
    const output=createOutputStack(id,n);
-   if(FOOD_DECAY_PROFILES[id]!==undefined&&job.foodFreshness!==undefined)output.setLore(writeStackFreshness([],job.foodFreshness,system.currentTick));
+   if(FOOD_DECAY_PROFILES[id]!==undefined&&job.foodFreshness!==undefined){
+    const preservationOutput=id==="tfc:dried_meat"||id==="tfc:dried_fruit"||id==="tfc:dried_vegetables"||id==="tfc:smoked_meat"||id==="tfc:salted_meat";
+    const initialFreshness=preservationOutput?100:job.foodFreshness;
+    const initialTick=Number.isFinite(job.foodFreshnessTick)?job.foodFreshnessTick:system.currentTick;
+    const freshnessLore=writeStackFreshness([],initialFreshness,initialTick);
+    const advanced=advanceStackFreshness(freshnessLore,system.currentTick,{temperatureC:temperatureAt(dimension,location),baseDecayPerHour:FOOD_DECAY_PROFILES[id]});
+    output.setLore(advanced.lore);
+   }
    if(!spawnRecoverableDrop({dimension,location},output,token))throw new Error("station output spawn could not be confirmed: "+id);
    job=markStationOutputDelivered(job,id);
    if(!writeWorldState(key,job))throw new Error("station output delivery state could not be saved: "+id);
@@ -1509,7 +1516,7 @@ async function station(player,id,block){
  const consumedInputs={};
  const foodFreshness=captureStationFoodFreshness(player,recipe.inputs,system.currentTick);
  for(const [itemId,amount] of Object.entries(recipe.inputs)){if(!take(player,itemId,amount)){for(const [rollbackId,rollbackAmount] of Object.entries(consumedInputs))give(player,rollbackId,rollbackAmount);player.sendMessage("§c材料の取り出しに失敗したため、投入済み材料を返却しました。");return;}consumedInputs[itemId]=amount;}
- const now=Date.now(),job={status:"running",recipeId:recipe.id,outputs:recipe.outputs,...(foodFreshness===null?{}:{foodFreshness}),playerId:player.id,startedAt:now,endsAt:now+recipe.durationTicks*50,dimensionId:block.dimension.id,location:{x:block.location.x,y:block.location.y,z:block.location.z}};
+ const now=Date.now(),job={status:"running",recipeId:recipe.id,outputs:recipe.outputs,...(foodFreshness===null?{}:{foodFreshness,foodFreshnessTick:system.currentTick}),playerId:player.id,startedAt:now,endsAt:now+recipe.durationTicks*50,dimensionId:block.dimension.id,location:{x:block.location.x,y:block.location.y,z:block.location.z}};
  if(!writeWorldState(key,job)){for(const [rollbackId,rollbackAmount] of Object.entries(consumedInputs))give(player,rollbackId,rollbackAmount);player.sendMessage("§c加工状態を保存できなかったため、材料を返却しました。");return;}
  player.sendMessage("§e加工を開始しました。途中退出後もジョブを保存します。");
  scheduleStationJob(key,block.dimension,block.location,recipe.durationTicks);
