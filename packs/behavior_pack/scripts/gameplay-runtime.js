@@ -725,7 +725,7 @@ function completeStationJob(key,dimension,location){
    if(FOOD_DECAY_PROFILES[id]!==undefined&&job.foodFreshness!==undefined){
     const preservationOutput=id==="tfc:dried_meat"||id==="tfc:dried_fruit"||id==="tfc:dried_vegetables"||id==="tfc:smoked_meat"||id==="tfc:salted_meat";
     const initialFreshness=preservationOutput?100:job.foodFreshness;
-    const initialTick=Number.isFinite(job.foodFreshnessTick)?job.foodFreshnessTick:system.currentTick;
+    const initialTick=preservationOutput?system.currentTick:(Number.isFinite(job.foodFreshnessTick)?job.foodFreshnessTick:system.currentTick);
     const freshnessLore=writeStackFreshness([],initialFreshness,initialTick);
     const advanced=advanceStackFreshness(freshnessLore,system.currentTick,{temperatureC:temperatureAt(dimension,location),baseDecayPerHour:FOOD_DECAY_PROFILES[id]});
     output.setLore(advanced.lore);
