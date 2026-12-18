@@ -1873,10 +1873,12 @@ function cropTick(block){
  }
  let soil,soilBlock;try{soilBlock=block.below();if(!soilBlock)return;soil=readSoil(soilBlock);}catch{return;}
  const nearby=evaluateCropNearbyRequirements(soilBlock,profile.requiresWater,profile.supportRequired);
- const hasWater=profile.requiresWater&&cropType==="rice"?isFreshWaterloggedCrop(block):nearby.hasWater,hasSupport=nearby.hasSupport;
+ const waterloggedRice=profile.requiresWater&&cropType==="rice"&&isFreshWaterloggedCrop(block);
+ const hasWater=profile.requiresWater&&cropType==="rice"?waterloggedRice:nearby.hasWater,hasSupport=nearby.hasSupport;
+ const cropSoil=waterloggedRice?{...soil,hydration:100}:soil;
  const upperBlock=profile.twoBlock&&age<2?block.above():null;
  const hasSpace=!profile.twoBlock||age>=2||upperBlock?.isAir===true;
- const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},soil);
+ const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},cropSoil);
  const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);
  const seasonEvaluation=evaluateCropSeason(profile,season);
  const growing=evaluation.suitable&&seasonEvaluation.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3;
@@ -1908,7 +1910,7 @@ function cropTick(block){
   quality=accumulated.quality;weight=accumulated.weight;
   const growth=advanceCropGrowthProgress(progress,evaluation.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours);
   progress=growth.progress;
-  soil.hydration=Math.max(0,soil.hydration-2*evaluation.growthMultiplier*activeGrowthHours);
+  if(!waterloggedRice)soil.hydration=Math.max(0,soil.hydration-2*evaluation.growthMultiplier*activeGrowthHours);
   if(growth.stagesAdvanced>0)nextAge=Math.min(3,age+growth.stagesAdvanced);
  }
  const update={
