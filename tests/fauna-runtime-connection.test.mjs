@@ -99,7 +99,7 @@ test("players can restore terrestrial animal thirst with a water vessel",()=>{
  assert.match(runtime,/profile\.kind==="aquatic"/);
  assert.match(runtime,/const wateredState=waterAnimal\(state,40\)/);
   const start=runtime.indexOf('if(held.typeId==="tfc:water_vessel")');
- const end=runtime.indexOf("if(!profile.feedItems.includes",start);
+ const end=runtime.indexOf("const acceptedFeed=",start);
  const code=runtime.slice(start,end);
  assert.ok(code.indexOf('give(player,"tfc:fired_vessel",1)')<code.indexOf('take(player,"tfc:water_vessel",1)'));
  assert.match(code,/if\(!saveAnimal\(entity,wateredState\)\)/);
@@ -361,7 +361,7 @@ test("wool collection persists its cooldown before issuing wool",()=>{
 
 test("manual watering refunds the filled vessel when animal state persistence fails",()=>{
  const start=runtime.indexOf('if(held.typeId==="tfc:water_vessel")');
- const end=runtime.indexOf("if(!profile.feedItems.includes",start);
+ const end=runtime.indexOf("const acceptedFeed=",start);
  const watering=runtime.slice(start,end);
  assert.ok(watering.indexOf('give(player,"tfc:fired_vessel",1)')<watering.indexOf("saveAnimal(entity,wateredState)"));
  assert.match(watering,/if\(!saveAnimal\(entity,wateredState\)\)/);
