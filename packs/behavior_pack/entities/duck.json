@@ -141,6 +141,8 @@
           "tfc:squash",
           "tfc:tomato",
           "tfc:green_bell_pepper",
+          "tfc:red_bell_pepper",
+          "tfc:yellow_bell_pepper",
           "tfc:pumpkin",
           "tfc:melon"
         ]
