@@ -2524,10 +2524,28 @@ async function animalInteract(player,entity){
   const milkDelivery=giveCropOutputs(player,[["tfc:milk_bottle",1]]);
   if(milkDelivery!==true){
    if(milkDelivery===false){
-    if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);
-   }else console.warn("[TFC-Bedrook] milk delivery rollback uncertain; glass bottle refund withheld to prevent duplicate output:",entity.id);
-   console.warn("[TFC-Bedrook] milk delivery failed; production cooldown retained to prevent duplicate output:",entity.id);
-   player.sendMessage("§e乳の受け渡しに失敗しました。重複防止のため今回の産出記録は維持されます。");
+    // A definite failure means giveCropOutputs restored every inventory slot.
+    // Restore the animal's production state before clearing the journal and refunding the empty bottle.
+    if(saveAnimal(entity,state)){
+     try{
+      entity.setDynamicProperty("tfc:milk_transaction","");
+      if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);
+      player.sendMessage("§e乳を渡せなかったため、産出状態を戻しました。空き瓶を返却しました。");
+     }catch(error){
+      console.warn("[TFC-Bedrook] milk rollback journal cleanup deferred; recovery will preserve the production cooldown:",entity.id,error);
+      player.sendMessage("§e乳の受け渡しに失敗しました。安全のため採取記録を保留しています。");
+     }
+    }else{
+     // Leave the journal intact: the next animal tick will commit the at-most-once cooldown.
+     console.warn("[TFC-Bedrook] milk production rollback failed; journal retained to prevent duplicate output:",entity.id);
+     player.sendMessage("§e乳の受け渡しと採取状態の復元に失敗しました。重複防止のため記録を保護しています。");
+    }
+   }else{
+    // null means inventory rollback was uncertain; retain the cooldown and withhold bottle refund.
+    console.warn("[TFC-Bedrook] milk delivery rollback uncertain; glass bottle refund withheld to prevent duplicate output:",entity.id);
+    console.warn("[TFC-Bedrook] milk production cooldown retained after uncertain delivery:",entity.id);
+    player.sendMessage("§e乳の受け渡し結果を確認できません。重複防止のため今回の産出記録を維持します。");
+   }
    return;
   }
   try{entity.setDynamicProperty("tfc:milk_transaction","");}
