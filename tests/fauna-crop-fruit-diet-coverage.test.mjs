@@ -28,7 +28,8 @@ test("vegetable crop harvests are accepted by species whose official diet includ
  assert.ok(vegetableCrops.length>0);
  for(const [crop,profile] of vegetableCrops){
   for(const species of vegetableSpecies){
-   const harvestItem=profile.harvest;\n   assert.ok(hasFaunaDietItem(species,harvestItem),species+" must accept "+harvestItem+" harvested from "+crop);
+   const harvestItem=profile.harvest;
+   assert.ok(hasFaunaDietItem(species,harvestItem),species+" must accept "+harvestItem+" harvested from "+crop);
   }
  }
 });
