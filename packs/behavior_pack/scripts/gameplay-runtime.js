@@ -2065,6 +2065,19 @@ function consumeDroppedAnimalFood(entity,profile,state){
   for(const dropped of items){
    const stack=dropped.getComponent("minecraft:item")?.itemStack;
    if(!stack||stack.amount<1||!(hasOfficialDiet?hasFaunaDietItem(profile.speciesId,stack.typeId):fallbackItems.includes(stack.typeId)))continue;
+   const decayRate=FOOD_DECAY_PROFILES[stack.typeId];
+   if(decayRate!==undefined){
+    try{
+     const freshness=advanceStackFreshness(stack.getLore?.()??[],system.currentTick,{temperatureC:temperatureAt(entity.dimension,dropped.location),baseDecayPerHour:decayRate});
+     if(freshness.food.spoiled){
+      const spoiled=dropped.dimension.spawnItem(new ItemStack("tfc:spoiled_food",stack.amount),dropped.location);
+      if(!spoiled)continue;
+      try{dropped.kill();}catch(error){try{spoiled.remove();}catch(rollbackError){console.warn("[TFC-Bedrook] spoiled feed rollback failed:",rollbackError);}continue;}
+      continue;
+     }
+     stack.setLore(freshness.lore);
+    }catch(error){console.warn("[TFC-Bedrook] dropped animal food freshness update deferred:",error);continue;}
+   }
    let remainder=null;
    if(stack.amount>1){
     try{remainder=entity.dimension.spawnItem(new ItemStack(stack.typeId,stack.amount-1),dropped.location);if(!remainder)continue;}catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
