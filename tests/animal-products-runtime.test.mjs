@@ -111,15 +111,19 @@ test("item delivery rolls back partial inventory additions when dropped remainde
  assert.match(runtime,/item delivery failed:/);
 });
 
-test("milk delivery failure retains the production cooldown to prevent duplicate output",()=>{
+test("definite milk delivery failure restores animal production state and refunds the empty bottle",()=>{
  const start=runtime.indexOf("const milkDelivery=giveCropOutputs");
  const end=runtime.indexOf('player.sendMessage("§a乳を採取しました。")',start);
  const block=runtime.slice(start,end);
- assert.match(block,/production cooldown retained to prevent duplicate output/);
- assert.match(block,/if\(milkDelivery===false\)[\s\S]*give\(player,"minecraft:glass_bottle",1\)/);
- assert.match(block,/milk delivery rollback uncertain; glass bottle refund withheld/);
- assert.doesNotMatch(block,/saveAnimal\(entity,state\)/);
+ const rollback=block.indexOf("if(saveAnimal(entity,state))");
+ const clear=block.indexOf('entity.setDynamicProperty("tfc:milk_transaction","")',rollback);
+ const refund=block.indexOf('give(player,"minecraft:glass_bottle",1)',clear);
+ assert.ok(rollback>=0&&clear>rollback&&refund>clear,"restore animal state before clearing journal and refunding bottle");
+ assert.match(block,/milk production rollback failed; journal retained to prevent duplicate output/);
+ assert.match(block,/milk delivery rollback uncertain; glass bottle refund withheld to prevent duplicate output/);
+ assert.match(block,/if\(milkDelivery===false\)/);
 });
+
 
 test("wool delivery failure restores the shears and animal production state",()=>{
  const start=runtime.indexOf('if(!give(player,"tfc:wool",amount))');
