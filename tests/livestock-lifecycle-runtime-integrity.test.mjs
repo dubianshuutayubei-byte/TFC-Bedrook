@@ -213,5 +213,5 @@ test("livestock death state is persisted before the Bedrock entity is killed or 
  const fallback=death.indexOf("entity.remove()");
  assert.ok(save>=0&&kill>save,"failed state persistence must prevent the Bedrock death action");
  assert.ok(fallback>kill,"entity removal is only a fallback after the death pipeline fails");
- assert.match(death,/if\\(!saveAnimal\\(entity,state\\)\\)return;/);
+ assert.match(death,/if\(!saveAnimal\(entity,state\)\)return;/);
 });
