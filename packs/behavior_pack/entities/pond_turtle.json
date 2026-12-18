@@ -101,8 +101,8 @@
         "priority": 3,
         "speed_multiplier": 1,
         "items": [
-          "tfc:food_dried_kelp",
-          "tfc:food_dried_seaweed"
+          "tfc:food/dried_kelp",
+          "tfc:food/dried_seaweed"
         ]
       }
     }
