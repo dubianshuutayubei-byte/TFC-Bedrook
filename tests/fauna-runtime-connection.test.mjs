@@ -113,7 +113,8 @@ test("animal age initialization reads the Bedrock baby component and uses verifi
 });
 
 test("animal status UI only advertises manual feeding for species with configured food items",()=>{
- assert.match(runtime,/const manualFeedItems=hasFaunaDiet\(profile\.speciesId\)\?getFaunaDietItems\(profile\.speciesId\):\(profile\.feedItems\?\?\[\]\)/);\n assert.match(runtime,/const feedHint=manualFeedItems\.length\?/);
+ assert.match(runtime,/const manualFeedItems=hasFaunaDiet\(profile\.speciesId\)\?getFaunaDietItems\(profile\.speciesId\):\(profile\.feedItems\?\?\[\]\)/);
+ assert.match(runtime,/const feedHint=manualFeedItems\.length\?/);
  assert.match(runtime,/給餌可能: .*profile\.feedItems\.map/);
  assert.match(runtime,/この種への手動給餌は未対応です/);
 });
