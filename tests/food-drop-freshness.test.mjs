@@ -63,3 +63,11 @@ test("station processing rejects spoiled food inputs before consuming ingredient
  assert.match(runtime,/if\(advanced\.food\.spoiled\)return true/);
  assert.match(runtime,/if\(hasSpoiledStationFoodInput\(player,recipe\.inputs,system\.currentTick\)\)\{player\.sendMessage\("§c腐敗した食品は加工材料に使用できません。"\);return;\}/);
 });
+
+
+test("station food freshness advances through processing and preservation outputs restart at full freshness",()=>{
+ assert.match(runtime,/foodFreshness,foodFreshnessTick:system\.currentTick/);
+ assert.match(runtime,/Number\.isFinite\(job\.foodFreshnessTick\)\?job\.foodFreshnessTick:system\.currentTick/);
+ assert.match(runtime,/advanceStackFreshness\(freshnessLore,system\.currentTick,\{temperatureC:temperatureAt\(dimension,location\),baseDecayPerHour:FOOD_DECAY_PROFILES\[id\]\}\)/);
+ assert.match(runtime,/preservationOutput\?100:job\.foodFreshness/);
+});
