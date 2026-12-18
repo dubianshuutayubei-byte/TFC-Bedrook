@@ -95,3 +95,19 @@ test("spoiled food cannot enter manual or dropped animal feeding",()=>{
  assert.match(runtime,/if\(!getAnimalFeedItems\(profile\)\.includes\(held\.typeId\)\)return;/);
  assert.match(runtime,/hasOfficialDiet\?hasFaunaDietItem\(profile\.speciesId,stack\.typeId\)/);
 });
+
+
+test("manual animal feeding advances freshness and rejects spoiled food before consuming it",()=>{
+ const start=runtime.indexOf("async function animalInteract(player,entity){");
+ const end=runtime.indexOf("\nfunction runFaunaSocialCohesion",start);
+ assert.ok(start>=0&&end>start,"manual animal interaction handler must exist");
+ const handler=runtime.slice(start,end);
+ const diet=handler.indexOf("if(!getAnimalFeedItems(profile).includes(held.typeId))return;");
+ const freshness=handler.indexOf("advanceStackFreshness(held.getLore?.()??[],system.currentTick");
+ const spoiled=handler.indexOf("if(freshness.food.spoiled)");
+ const consume=handler.indexOf("if(!take(player,held.typeId,1))return;");
+ assert.ok(diet>=0&&freshness>diet&&spoiled>freshness&&consume>spoiled,"manual feeding must validate freshness before consuming the item");
+ assert.match(handler,/temperatureAt\(player\.dimension,player\.location\)/);
+ assert.match(handler,/inv\(player\)\?\.setItem\(player\.selectedSlotIndex,held\)/);
+ assert.match(handler,/この餌は腐敗しているため、動物には与えられません/);
+});
