@@ -2577,7 +2577,8 @@ async function animalInteract(player,entity){
   player.sendMessage("§b水を与えました。渇き: "+Math.floor(state.thirst)+"/100");
   return;
  }
- const acceptedFeed=hasFaunaDiet(profile.speciesId)?hasFaunaDietItem(profile.speciesId,held.typeId):(profile.feedItems??[]).includes(held.typeId);\n if(!acceptedFeed)return;
+ const acceptedFeed=hasFaunaDiet(profile.speciesId)?hasFaunaDietItem(profile.speciesId,held.typeId):(profile.feedItems??[]).includes(held.typeId);
+ if(!acceptedFeed)return;
  if(isAnimalFoodSpoiled(held,player.dimension,player.location)){player.sendMessage("§e腐敗した食品は動物の餌にできません。");return;}
  const currentDay=world.getDay(),currentTime=currentAnimalDay(),isHungry=canFeedAnimal(state,currentTime);
  if(!isHungry){player.sendMessage("§e前回の給餌から24時間が経過していません。");return;}
