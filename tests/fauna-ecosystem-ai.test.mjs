@@ -268,7 +268,7 @@ test("fauna cohesion ignores invalid coordinates and invalid distance thresholds
 import { getFaunaDietItems, hasFaunaDiet, hasFaunaDietItem, getFaunaDietSpecies } from "../packs/behavior_pack/scripts/core/fauna-diet-service.mjs";
 const officialFoodTags=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-animal-food-tags-1.21.1-4.2.16.json"),"utf8"));
 
-test("Bedrock animal diets exactly mirror all explicit official TFC food-tag equivalents",()=>{
+test("Bedrock animal diets retain all official TFC food-tag equivalents before harvest expansion",()=>{
  const expected={};
  for(const diet of officialFoodTags.diets)for(const species of diet.species)expected[species]=[...new Set(diet.bedrockFeedItems)];
  assert.deepEqual([...getFaunaDietSpecies()].sort(),Object.keys(expected).sort());
