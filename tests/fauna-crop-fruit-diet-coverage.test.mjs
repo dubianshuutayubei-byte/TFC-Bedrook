@@ -75,6 +75,17 @@ test("expanded diets contain no duplicate item IDs",()=>{
  }
 });
 
+test("dropped livestock feed advances freshness and spoils before it can be eaten",()=>{
+ const start=runtime.indexOf("function consumeDroppedAnimalFood(entity,profile,state){");
+ const end=runtime.indexOf("\\nfunction findNearbyNestBox",start);
+ const consumer=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"dropped food consumer must exist");
+ assert.match(consumer,/advanceStackFreshness\(stack\.getLore\?\.\(\)\?\?\[\],system\.currentTick/);
+ assert.match(consumer,/temperatureAt\(entity\.dimension,dropped\.location\)/);
+ assert.match(consumer,/if\(freshness\.food\.spoiled\)/);
+ assert.match(consumer,/new ItemStack\("tfc:spoiled_food",stack\.amount\)/);
+ assert.match(consumer,/stack\.setLore\(freshness\.lore\)/);
+});
 test("spoiled food cannot enter manual or dropped animal feeding",()=>{
  for(const species of getFaunaDietSpecies()){
   assert.equal(hasFaunaDietItem(species,"tfc:spoiled_food"),false,species+" must reject spoiled food");
