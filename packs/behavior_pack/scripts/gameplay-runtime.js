@@ -349,7 +349,7 @@ function count(p,id){const c=inv(p);if(!c)return 0;let n=0;for(let i=0;i<c.size;
 function take(p,id,n){const c=inv(p);if(!c||count(p,id)<n)return false;for(let i=0;i<c.size&&n>0;i++){const s=c.getItem(i);if(!s||s.typeId!==id)continue;const k=Math.min(n,s.amount);if(k===s.amount)c.setItem(i,undefined);else{s.amount-=k;c.setItem(i,s);}n-=k;}return n===0;}
 function spawnBreakDrop(player,id,amount,location){
  try{
-  const entity=player.dimension.spawnItem(new ItemStack(id,amount),location);
+  const entity=player.dimension.spawnItem(createOutputStack(id,amount),location);
   if(entity)return true;
  }catch(error){console.warn("[TFC-Bedrook] block-break drop spawn failed; trying inventory fallback:",id,error);}
  const delivered=give(player,id,amount);
