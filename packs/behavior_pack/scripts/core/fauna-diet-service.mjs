@@ -20,8 +20,8 @@ const DIETS = Object.freeze({
   "ocelot": ["minecraft:cod","minecraft:salmon"],
   "penguin": ["minecraft:cod","minecraft:salmon"],
   "leopard_seal": ["minecraft:cod","minecraft:salmon"],
-  "turtle": ["tfc:dried_kelp","tfc:dried_seaweed"],
-  "pond_turtle": ["tfc:dried_kelp","tfc:dried_seaweed"],
+  "turtle": ["tfc:food_dried_kelp","tfc:food_dried_seaweed"],
+  "pond_turtle": ["tfc:food_dried_kelp","tfc:food_dried_seaweed"],
 
 });
 
