@@ -151,6 +151,8 @@ test("domestic and tameable fauna diets follow official Java 1.21.1 food-tag cat
       assert.ok(!actual.includes("tfc:spoiled_food"), entityId + " must not accept spoiled food as a TFC diet item");
     }
   }
+  const allFood = readJson("packs/behavior_pack/data/food-profiles.json").foods.map(entry => "tfc:" + (entry.id === "milk" ? "milk_bottle" : entry.id)).filter(id => id !== "tfc:spoiled_food");
+  for (const id of allFood) assert.ok(getFaunaDietItems("pig").includes(id), "pig must accept registered TFC food from the #c:foods category: " + id);
   const horseDiet = getFaunaDietItems("horse");
   for (const species of ["donkey","mule"]) assert.deepEqual(getFaunaDietItems(species), horseDiet, species + " must inherit the complete horse food tag");
   const turtleDiet = audit.diets.find(diet => diet.species.includes("turtle"));
