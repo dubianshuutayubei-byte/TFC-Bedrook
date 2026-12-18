@@ -178,3 +178,9 @@ test("real TFC crop and fruit harvests are accepted by every species whose offic
   if(diet.values.includes("#c:foods"))for(const id of [...vegetableHarvests,...fruitHarvests])assert.ok(speciesDiet.includes(id),diet.species.join(",")+" missing edible harvest "+id);
  }
 });
+
+ test("player-harvested shellfish drops start with initialized food freshness",()=>{
+  assert.ok(runtime.includes('entity.dimension.spawnItem(createOutputStack("tfc:shellfish",1),entity.location)'));
+  assert.ok(runtime.includes('"tfc:shellfish":0.022'));
+  assert.ok(runtime.includes("function createOutputStack(id,amount=1)"));
+ });
