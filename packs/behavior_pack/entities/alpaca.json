@@ -86,7 +86,27 @@
           "minecraft:apple",
           "minecraft:sweet_berries",
           "tfc:fruit",
-          "tfc:dried_fruit"
+          "tfc:dried_fruit",
+          "tfc:cranberry",
+          "tfc:banana",
+          "tfc:blackberry",
+          "tfc:raspberry",
+          "tfc:blueberry",
+          "tfc:elderberry",
+          "tfc:snowberry",
+          "tfc:bunchberry",
+          "tfc:gooseberry",
+          "tfc:cloudberry",
+          "tfc:strawberry",
+          "tfc:wintergreen_berry",
+          "tfc:cherry",
+          "tfc:green_apple",
+          "tfc:lemon",
+          "tfc:olive",
+          "tfc:orange",
+          "tfc:peach",
+          "tfc:plum",
+          "tfc:red_apple"
         ]
       }
     },
