@@ -80,3 +80,14 @@ test("hatching fails closed when duplicate detection is unavailable and requires
  assert.match(tick,/hatchling\.remove\(\)/);
  assert.ok(tick.indexOf("duplicateCheckAvailable=true")<tick.indexOf("if(!duplicateCheckAvailable)continue"));
 });
+
+test("egg collection restores the original nest state when item delivery fails",()=>{
+ const interaction=sectionBetween("async function nestBoxInteract(player,block){","function tickArmadilloScuteProduction");
+ const removal=interaction.indexOf("const next={...current,eggs:result.state.eggs}");
+ const commit=interaction.indexOf("if(!writeWorldState(key,next))",removal);
+ const spawn=interaction.indexOf('block.dimension.spawnItem(new ItemStack("minecraft:egg",1)',commit);
+ const rollback=interaction.indexOf("if(!writeWorldState(key,current))",spawn);
+ assert.ok(removal>=0&&commit>removal&&spawn>commit&&rollback>spawn,"failed delivery must restore the pre-removal state");
+ assert.match(interaction,/if\(!dropped\)throw new Error\("egg item spawn returned no entity"\)/);
+ assert.match(interaction,/nest egg delivery failed:/);
+});
