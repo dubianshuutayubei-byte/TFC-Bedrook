@@ -145,11 +145,12 @@ test("armadillo scute timer rolls back when item spawning throws or returns no e
  assert.match(block,/if\(clockAdvanced\)\{try\{entity\.setDynamicProperty\("tfc:armadillo_last_scute_tick",previous\)/);
 });
 
-test("milk production journal makes interrupted delivery at-most-once and recoverable",()=>{
+test("milk production journal makes interrupted or uncertain delivery at-most-once and recoverable",()=>{
  assert.match(runtime,/function recoverPendingMilkTransaction\(entity\)/);
  assert.match(runtime,/setDynamicProperty\("tfc:milk_transaction",JSON\.stringify\(\{version:1,productState\}\)\)/);
  assert.match(runtime,/recoverPendingMilkTransaction\(entity\)/);
- assert.match(runtime,/milk delivery failed; production cooldown retained to prevent duplicate output/);
+ assert.match(runtime,/milk delivery rollback uncertain; glass bottle refund withheld to prevent duplicate output/);
+ assert.match(runtime,/milk production rollback failed; journal retained to prevent duplicate output/);
  assert.doesNotMatch(runtime,/milk product rollback could not be persisted/);
 });
 test("milk bottle refund failures are surfaced instead of silently ignored",()=>{
