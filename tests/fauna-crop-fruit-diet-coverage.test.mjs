@@ -77,7 +77,7 @@ test("expanded diets contain no duplicate item IDs",()=>{
 
 test("dropped livestock feed advances freshness and spoils before it can be eaten",()=>{
  const start=runtime.indexOf("function consumeDroppedAnimalFood(entity,profile,state){");
- const end=runtime.indexOf("\\nfunction findNearbyNestBox",start);
+ const end=runtime.indexOf("\nfunction findNearbyNestBox",start);
  const consumer=runtime.slice(start,end);
  assert.ok(start>=0&&end>start,"dropped food consumer must exist");
  assert.match(consumer,/advanceStackFreshness\(stack\.getLore\?\.\(\)\?\?\[\],system\.currentTick/);
