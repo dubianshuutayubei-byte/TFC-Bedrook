@@ -613,3 +613,31 @@ test("lifespan death remains terminal and records the old-age cause",()=>{
  assert.equal(normalized.lifeStage,"dead");
  assert.equal(normalized.deathReason,"old_age");
 });
+
+test("egg laying requires a mature living adult female above the familiarity threshold",()=>{
+ const base={species:"chicken",sex:"female",ageDays:20,lifeStage:"adult",isAlive:true,health:100,hunger:0,thirst:0,familiarity:16,lastEggAt:-1,uses:0};
+ const rules={currentDay:10,minimumAgeDays:20,minimumFamiliarity:15,cooldownDays:1};
+ assert.equal(canLayEgg(base,rules),true);
+ assert.equal(canLayEgg({...base,familiarity:15},rules),false);
+ assert.equal(canLayEgg({...base,sex:"male"},rules),false);
+ assert.equal(canLayEgg({...base,lifeStage:"juvenile"},rules),false);
+ assert.equal(canLayEgg({...base,isAlive:false},rules),false);
+});
+test("egg laying cooldown rejects same-day and future-dated egg records",()=>{
+ const base={species:"chicken",sex:"female",ageDays:20,lifeStage:"adult",health:100,hunger:0,thirst:0,familiarity:16,uses:0};
+ const rules={currentDay:10,minimumAgeDays:20,minimumFamiliarity:15,cooldownDays:1};
+ assert.equal(canLayEgg({...base,lastEggAt:9},rules),true);
+ assert.equal(canLayEgg({...base,lastEggAt:9.5},rules),false);
+ assert.equal(canLayEgg({...base,lastEggAt:10},rules),false);
+ assert.equal(canLayEgg({...base,lastEggAt:11},rules),false);
+});
+test("recording an egg updates the lay timestamp and production-use count",()=>{
+ const before={species:"chicken",sex:"female",uses:4,lastEggAt:8};
+ const after=recordEggLaid(before,10,{maxUses:5,oldDayDelay:2});
+ assert.equal(after.lastEggAt,10);
+ assert.equal(after.uses,5);
+ assert.equal(after.oldDay,-1);
+ const overLimit=recordEggLaid(after,11,{maxUses:5,oldDayDelay:2});
+ assert.equal(overLimit.uses,6);
+ assert.equal(overLimit.oldDay,13);
+});
