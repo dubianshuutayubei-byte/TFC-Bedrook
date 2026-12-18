@@ -168,7 +168,8 @@ test("animal dropped-food pickup consumes one item and preserves the remainder o
  const pickup=runtime.slice(start,end);
  assert.match(pickup,/if\(stack\.amount>1\)/);
  assert.match(pickup,/new ItemStack\(stack\.typeId,stack\.amount-1\)/);
- assert.match(pickup,/remainderStack\.setLore\(stack\.getLore\(\)\)/);\n assert.match(pickup,/entity\.dimension\.spawnItem\(remainderStack,dropped\.location\)/);
+ assert.match(pickup,/remainderStack\.setLore\(stack\.getLore\(\)\)/);
+ assert.match(pickup,/entity\.dimension\.spawnItem\(remainderStack,dropped\.location\)/);
  assert.match(pickup,/dropped\.kill\(\)/);
 });
 
