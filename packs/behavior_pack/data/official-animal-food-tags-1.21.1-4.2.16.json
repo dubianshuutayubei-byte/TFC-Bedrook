@@ -505,7 +505,17 @@
         "tfc:melon",
         "tfc:tomato",
         "tfc:green_bell_pepper",
-        "tfc:radish"
+        "tfc:radish",
+        "tfc:raw_meat",
+        "tfc:cooked_meat",
+        "tfc:milk_bottle",
+        "tfc:dried_meat",
+        "tfc:salted_meat",
+        "tfc:smoked_meat",
+        "tfc:cheese",
+        "tfc:red_bell_pepper",
+        "tfc:yellow_bell_pepper",
+        "tfc:shellfish"
       ]
     },
     {
