@@ -184,7 +184,7 @@ test("manual feeding and watering roll back consumed inputs when animal state ca
  const start=runtime.indexOf("async function animalInteract(player,entity){");
  const end=runtime.indexOf("function runFaunaSocialCohesion",start);
  const section=runtime.slice(start,end);
- const water=section.slice(section.indexOf('if(held.typeId==="tfc:water_vessel")'),section.indexOf("if(!profile.feedItems.includes"));
+ const water=section.slice(section.indexOf('if(held.typeId==="tfc:water_vessel")'),section.indexOf("if(!getAnimalFeedItems(profile).includes"));
  assert.ok(water.indexOf('give(player,"tfc:fired_vessel",1)')<water.indexOf('take(player,"tfc:water_vessel",1)'));
  assert.match(water,/if\(!saveAnimal\(entity,wateredState\)\)/);
  assert.match(water,/waterReturned=give\(player,"tfc:water_vessel",1\)/);
