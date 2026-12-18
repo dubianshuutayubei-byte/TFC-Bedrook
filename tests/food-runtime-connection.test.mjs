@@ -70,12 +70,15 @@ test("every edible item is connected to one canonical food profile",()=>{
 });
 
 
-test("freshly collected milk is delivered through the freshness-aware inventory path",()=>{
+test("freshly collected milk uses freshness-aware delivery and safe failure recovery",()=>{
  const start=runtime.indexOf("const milkDelivery=giveCropOutputs");
- const end=runtime.indexOf("milk delivery failed; production cooldown retained",start);
+ const end=runtime.indexOf('player.sendMessage("§a乳を採取しました。")',start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.ok(section.includes("if(milkDelivery!==true)"));
  assert.ok(section.includes("if(milkDelivery===false)"),"only a confirmed rollback may refund the glass bottle");
+ assert.ok(section.includes("if(saveAnimal(entity,state))"),"confirmed delivery failure restores the previous production state");
+ assert.ok(section.includes('entity.setDynamicProperty("tfc:milk_transaction","")'));
  assert.ok(section.includes("milk delivery rollback uncertain; glass bottle refund withheld"));
+ assert.ok(section.includes("milk production rollback failed; journal retained to prevent duplicate output"));
 });
