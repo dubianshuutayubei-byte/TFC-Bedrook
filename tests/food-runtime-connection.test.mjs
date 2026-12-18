@@ -11,7 +11,7 @@ const processing=readFileSync(join(root,"packs/behavior_pack/scripts/core/proces
 
 test("registered edible items use the food service and match canonical nutrition profiles",()=>{
   assert.match(runtime,/import \{ consumeFood \} from "\.\/core\/food-service\.mjs"/);
-  assert.match(runtime,/import \{ readStackFreshness, advanceStackFreshness(?:, writeStackFreshness)? \} from "\.\/core\/food-stack-service\.mjs"/);
+  assert.match(runtime,/import \{ readStackFreshness, advanceStackFreshness(?:, writeStackFreshness)?(?:, mergeStackFreshness)? \} from "\.\/core\/food-stack-service\.mjs"/);
   assert.match(runtime,/consumeFood\(s,/);
   assert.match(runtime,/readStackFreshness\(event\.itemStack\?\.getLore\?\.\(\)\?\?\[\]\)/);
   const expected=[
@@ -67,4 +67,18 @@ test("every edible item is connected to one canonical food profile",()=>{
   }
   assert.deepEqual(missing,[],"edible items without canonical profiles");
   assert.deepEqual(mismatched,[],"food item components differ from canonical nutrition profiles");
+});
+
+
+test("freshly collected milk uses freshness-aware delivery and safe failure recovery",()=>{
+ const start=runtime.indexOf("const milkDelivery=giveCropOutputs");
+ const end=runtime.indexOf('player.sendMessage("§a乳を採取しました。")',start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(section.includes("if(milkDelivery!==true)"));
+ assert.ok(section.includes("if(milkDelivery===false)"),"only a confirmed rollback may refund the glass bottle");
+ assert.ok(section.includes("if(saveAnimal(entity,state))"),"confirmed delivery failure restores the previous production state");
+ assert.ok(section.includes('entity.setDynamicProperty("tfc:milk_transaction","")'));
+ assert.ok(section.includes("milk delivery rollback uncertain; glass bottle refund withheld"));
+ assert.ok(section.includes("milk production rollback failed; journal retained to prevent duplicate output"));
 });

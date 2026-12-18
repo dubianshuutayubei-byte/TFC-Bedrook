@@ -1,3 +1,5 @@
+import { FRUIT_PLANT_PROFILES } from "./fruit-plant-profiles.mjs";
+
 /**
  * TFC 1.21.x composter state model.
  * Input tiers and processing rules follow ComposterBlockEntity and BuiltinItemTags.
@@ -14,6 +16,7 @@ const GREEN_HIGH = new Set([
   "tfc:soybean", "tfc:peanuts", "tfc:cassava", "tfc:green_beans", "tfc:pumpkin",
   "tfc:melon", "tfc:tomato", "tfc:green_bell_pepper", "tfc:red_bell_pepper", "tfc:yellow_bell_pepper", "tfc:radish", "tfc:sugarcane"
 ]);
+const FRUIT_PRODUCTS = new Set(Object.values(FRUIT_PLANT_PROFILES).map(profile => profile.product));
 const BROWN_LOW = new Set([
   "minecraft:oak_leaves", "minecraft:spruce_leaves", "minecraft:birch_leaves",
   "minecraft:jungle_leaves", "minecraft:acacia_leaves", "minecraft:dark_oak_leaves",
@@ -52,6 +55,8 @@ export function classifyCompostInput(itemId, { itemRotten = false } = {}) {
   if (BROWN_HIGH.has(itemId)) return { type: "brown", amount: itemRotten ? 2 : 4 };
   if (GREEN_LOW.has(itemId)) return { type: "green", amount: 1 };
   if (GREEN_MEDIUM.has(itemId)) return { type: "green", amount: 2 };
+  // Every fruit-tree and berry harvest is a high-value green input in TFC.
+  if (FRUIT_PRODUCTS.has(itemId)) return { type: "green", amount: itemRotten ? 2 : 4 };
   if (GREEN_HIGH.has(itemId)) return { type: "green", amount: itemRotten ? 2 : 4 };
   return { type: "none", amount: 0 };
 }

@@ -1,6 +1,6 @@
 /**
  * Build a complete crop-harvest inventory delivery plan without mutating slots.
- * Slot records are snapshots: { typeId, amount, maxAmount, hasLore } or null.
+ * Slot records are snapshots: { typeId, amount, maxAmount, hasLore } or null. hasLore excludes freshness-only metadata.
  */
 export function planCropOutputDelivery(slots, outputs, maxStackSizes = {}) {
   if (!Array.isArray(slots) || !Array.isArray(outputs) || !maxStackSizes || typeof maxStackSizes !== "object") {
@@ -30,8 +30,10 @@ export function planCropOutputDelivery(slots, outputs, maxStackSizes = {}) {
         plans.set(index, {
           kind: "existing",
           index,
+          id,
           amount: current + amount,
-          originalAmount: previous?.originalAmount ?? stack.amount
+          originalAmount: previous?.originalAmount ?? stack.amount,
+          addedAmount: (previous?.addedAmount ?? 0) + amount
         });
         remaining -= amount;
       }

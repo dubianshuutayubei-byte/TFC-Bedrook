@@ -10,8 +10,8 @@ test("crop harvest planner fills matching stacks before allocating empty slots",
   ], [["tfc:grain", 8]], { "tfc:grain": 64 });
   assert.equal(result.ok, true);
   assert.deepEqual(result.operations, [
-    { kind: "existing", index: 0, amount: 64, originalAmount: 60 },
-    { kind: "existing", index: 2, amount: 14, originalAmount: 10 }
+    { kind: "existing", index: 0, id: "tfc:grain", amount: 64, originalAmount: 60, addedAmount: 4 },
+    { kind: "existing", index: 2, id: "tfc:grain", amount: 14, originalAmount: 10, addedAmount: 4 }
   ]);
 });
 
@@ -28,7 +28,18 @@ test("crop harvest planner reserves all outputs before inventory mutation", () =
   assert.deepEqual(result.operations, []);
 });
 
-test("crop harvest planner does not merge into freshness-lore stacks", () => {
+test("crop harvest planner can merge into stacks carrying only freshness metadata", () => {
+  const result = planCropOutputDelivery([
+    { typeId: "tfc:grain", amount: 20, maxAmount: 64, hasLore: false },
+    null
+  ], [["tfc:grain", 3]], { "tfc:grain": 64 });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.operations, [
+    { kind: "existing", index: 0, id: "tfc:grain", amount: 23, originalAmount: 20, addedAmount: 3 }
+  ]);
+});
+
+test("crop harvest planner never merges into stacks with unrelated lore", () => {
   const result = planCropOutputDelivery([
     { typeId: "tfc:grain", amount: 20, maxAmount: 64, hasLore: true },
     null

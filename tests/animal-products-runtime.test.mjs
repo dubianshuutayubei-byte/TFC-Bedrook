@@ -9,7 +9,7 @@ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runti
 
 test("cow milk requires an adult female meeting health and needs thresholds",()=>{
  assert.match(runtime,/requiredSex:"female",minimumAgeDays:profile\.adultAgeDays,minimumHealth:40,maximumHunger:60,maximumThirst:60/);
- assert.match(runtime,/give\(player,"tfc:milk_bottle",1\)/);
+ assert.ok(runtime.includes('giveCropOutputs(player,[["tfc:milk_bottle",1]])'));
  assert.match(runtime,/recordProduct\(state,currentDay,\{maxUses:profile\.maxUses\?\?Infinity,oldDayDelay:1\+Math\.floor\(Math\.random\(\)\*5\)\}\)/);
 });
 
@@ -111,14 +111,19 @@ test("item delivery rolls back partial inventory additions when dropped remainde
  assert.match(runtime,/item delivery failed:/);
 });
 
-test("milk delivery failure retains the production cooldown to prevent duplicate output",()=>{
- const start=runtime.indexOf('if(!give(player,"tfc:milk_bottle",1))');
+test("definite milk delivery failure restores animal production state and refunds the empty bottle",()=>{
+ const start=runtime.indexOf("const milkDelivery=giveCropOutputs");
  const end=runtime.indexOf('player.sendMessage("§a乳を採取しました。")',start);
  const block=runtime.slice(start,end);
- assert.match(block,/production cooldown retained to prevent duplicate output/);
- assert.match(block,/give\(player,"minecraft:glass_bottle",1\)/);
- assert.doesNotMatch(block,/saveAnimal\(entity,state\)/);
+ const rollback=block.indexOf("if(saveAnimal(entity,state))");
+ const clear=block.indexOf('entity.setDynamicProperty("tfc:milk_transaction","")',rollback);
+ const refund=block.indexOf('give(player,"minecraft:glass_bottle",1)',clear);
+ assert.ok(rollback>=0&&clear>rollback&&refund>clear,"restore animal state before clearing journal and refunding bottle");
+ assert.match(block,/milk production rollback failed; journal retained to prevent duplicate output/);
+ assert.match(block,/milk delivery rollback uncertain; glass bottle refund withheld to prevent duplicate output/);
+ assert.match(block,/if\(milkDelivery===false\)/);
 });
+
 
 test("wool delivery failure restores the shears and animal production state",()=>{
  const start=runtime.indexOf('if(!give(player,"tfc:wool",amount))');
@@ -140,11 +145,12 @@ test("armadillo scute timer rolls back when item spawning throws or returns no e
  assert.match(block,/if\(clockAdvanced\)\{try\{entity\.setDynamicProperty\("tfc:armadillo_last_scute_tick",previous\)/);
 });
 
-test("milk production journal makes interrupted delivery at-most-once and recoverable",()=>{
+test("milk production journal makes interrupted or uncertain delivery at-most-once and recoverable",()=>{
  assert.match(runtime,/function recoverPendingMilkTransaction\(entity\)/);
  assert.match(runtime,/setDynamicProperty\("tfc:milk_transaction",JSON\.stringify\(\{version:1,productState\}\)\)/);
  assert.match(runtime,/recoverPendingMilkTransaction\(entity\)/);
- assert.match(runtime,/milk delivery failed; production cooldown retained to prevent duplicate output/);
+ assert.match(runtime,/milk delivery rollback uncertain; glass bottle refund withheld to prevent duplicate output/);
+ assert.match(runtime,/milk production rollback failed; journal retained to prevent duplicate output/);
  assert.doesNotMatch(runtime,/milk product rollback could not be persisted/);
 });
 test("milk bottle refund failures are surfaced instead of silently ignored",()=>{

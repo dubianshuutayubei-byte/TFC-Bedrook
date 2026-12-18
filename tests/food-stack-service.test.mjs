@@ -78,3 +78,10 @@ test("freshness merge rejects unsafe integer stack amounts",()=>{
  const a=writeStackFreshness([],100,100),b=writeStackFreshness([],100,100);
  assert.equal(mergeStackFreshness(a,Number.MAX_SAFE_INTEGER+1,b,1,100).reason,"invalid_amount");
 });
+test("a spoiled stack cannot regain freshness by merging with fresh food",()=>{
+ const spoiled=writeStackFreshness([],0,72000),fresh=writeStackFreshness([],100,72000);
+ const result=mergeStackFreshness(spoiled,1,fresh,3,72000);
+ assert.equal(result.ok,false);
+ assert.equal(result.reason,"spoiled_food");
+});
+

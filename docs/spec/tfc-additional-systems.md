@@ -149,7 +149,7 @@ Raw Hideは動物から得る。革にするまでの工程は単純クラフト
 | Wood Ash | 0 | 10 | 20 |
 | Sylvite Powder | 0 | 0 | 50 |
 
-Bedrock側では骨粉・堆肥・木灰・硝石粉末・シルバイト粉末に加え、グアノ（tfc:groundcover/guano）と貝類（Bedrock ID: tfc:shellfish。公式Java ID: tfc:food/shellfish）のアイテム登録・肥料適用を実装済み。貝類は食品としての鮮度・摂取処理も登録し、公式food dataのdecay_modifier=5を既存鮮度基準へ正規化した。現時点ではグアノの自然堆積物生成と貝類生物からのドロップ経路が未接続であり、取得経路は農業・生態系統合の残作業。グアノのアイコンは暫定テクスチャ。
+Bedrock側では骨粉・堆肥・木灰・硝石粉末・シルバイト粉末に加え、グアノ（tfc:groundcover/guano）と貝類（Bedrock ID: tfc:shellfish。公式Java ID: tfc:food/shellfish）のアイテム登録・肥料適用を実装済み。貝類は食品としての鮮度・摂取処理も登録し、公式food dataのdecay_modifier=5を既存鮮度基準へ正規化した。さらに、公式TFCのloot定義に合わせ、プレイヤーがワラジムシ・ロブスター・カブトガニを倒した場合に貝類を1個ドロップする処理を接続した。残作業はグアノの自然堆積物生成（地形・バイオーム生成段階で実装）と、グアノの暫定アイコン差し替え。
 
 ## 8. 生存・戦闘・生活
 

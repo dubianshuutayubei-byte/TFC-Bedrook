@@ -8,6 +8,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const runtime = readFileSync(join(root, "packs/behavior_pack/scripts/gameplay-runtime.js"), "utf8");
 import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "../packs/behavior_pack/scripts/core/official-livestock-lifecycle.mjs";
+import { getFaunaDietItems } from "../packs/behavior_pack/scripts/core/fauna-diet-service.mjs";
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
+import { FRUIT_PLANT_PROFILES } from "../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs";
 
 test("all 16 TFC freshwater fish support native bucket pickup and aquatic movement", () => {
   const fish = readJson("packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json");
@@ -140,26 +143,44 @@ test("domestic and tameable fauna diets follow official Java 1.21.1 food-tag cat
       const escaped = entityId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const line = runtime.split("\n").find(value => value.includes('"' + entityId + '":{'));
       assert.ok(line, entityId + " runtime profile missing");
-      const feedIndex = line.indexOf("feedItems");
-      const arrayStart = line.indexOf("[", feedIndex);
-      const arrayEnd = line.indexOf("]", arrayStart);
-      assert.ok(feedIndex >= 0 && arrayStart >= 0 && arrayEnd > arrayStart, entityId + " feedItems missing");
-      const actual = JSON.parse(line.slice(arrayStart, arrayEnd + 1));
-      for (const id of diet.bedrockFeedItems) assert.ok(actual.includes(id), entityId + " missing official diet equivalent " + id);
+      const actual = getFaunaDietItems(species);
+      assert.deepEqual(actual, diet.bedrockFeedItems, entityId + " runtime diet service must match the official Bedrock equivalents");
       for (const id of actual.filter(value => value.startsWith("tfc:"))) {
         assert.ok(registered.has(id), entityId + " references unregistered item " + id);
       }
       assert.ok(!actual.includes("tfc:spoiled_food"), entityId + " must not accept spoiled food as a TFC diet item");
     }
   }
+  const allFood = readJson("packs/behavior_pack/data/food-profiles.json").foods.map(entry => "tfc:" + (entry.id === "milk" ? "milk_bottle" : entry.id)).filter(id => id !== "tfc:spoiled_food");
+  for (const id of allFood) assert.ok(getFaunaDietItems("pig").includes(id), "pig must accept registered TFC food from the #c:foods category: " + id);
+  const horseDiet = getFaunaDietItems("horse");
+  for (const species of ["donkey","mule"]) assert.deepEqual(getFaunaDietItems(species), horseDiet, species + " must inherit the complete horse food tag");
   const turtleDiet = audit.diets.find(diet => diet.species.includes("turtle"));
   assert.deepEqual(turtleDiet.bedrockFeedItems, ["tfc:food/dried_kelp", "tfc:food/dried_seaweed"]);
   assert.ok(!("missingBedrockItems" in turtleDiet), "official turtle feed items must be registered in the Bedrock pack");
   for (const id of turtleDiet.bedrockFeedItems) assert.ok(registered.has(id), id + " must have an item definition");
   for (const entityId of ["minecraft:turtle", "tfc:pond_turtle"]) {
-    const line = runtime.split("\n").find(value => value.includes('"' + entityId + '":{')) ?? "";
-    const start = line.indexOf("feedItems");
-    const left = line.indexOf("[", start), right = line.indexOf("]", left);
-    assert.deepEqual(JSON.parse(line.slice(left, right + 1)), turtleDiet.bedrockFeedItems, entityId + " must accept the official turtle diet");
+    assert.deepEqual(getFaunaDietItems(entityId === "minecraft:turtle" ? "turtle" : "pond_turtle"), turtleDiet.bedrockFeedItems, entityId + " must accept the official turtle diet");
   }
 });
+
+test("real TFC crop and fruit harvests are accepted by every species whose official tags include those food categories",()=>{
+ const audit=readJson("packs/behavior_pack/data/official-animal-food-tags-1.21.1-4.2.16.json");
+ const food=readJson("packs/behavior_pack/data/food-profiles.json");
+ const edible=new Set(food.foods.map(entry=>"tfc:"+entry.id));
+ const grains=new Set(["tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize"]);
+ const vegetableHarvests=[...new Set(Object.values(CROP_PROFILES).map(profile=>profile.harvest))].filter(id=>edible.has(id)&&!grains.has(id));
+ const fruitHarvests=[...new Set(Object.values(FRUIT_PLANT_PROFILES).map(profile=>profile.product))];
+ for(const diet of audit.diets){
+  const speciesDiet=getFaunaDietItems(diet.species[0]);
+  if(diet.values.includes("#c:foods/vegetable"))for(const id of vegetableHarvests)assert.ok(speciesDiet.includes(id),diet.species.join(",")+" missing crop vegetable "+id);
+  if(diet.values.includes("#c:foods/fruit"))for(const id of fruitHarvests)assert.ok(speciesDiet.includes(id),diet.species.join(",")+" missing fruit harvest "+id);
+  if(diet.values.includes("#c:foods"))for(const id of [...vegetableHarvests,...fruitHarvests])assert.ok(speciesDiet.includes(id),diet.species.join(",")+" missing edible harvest "+id);
+ }
+});
+
+ test("player-harvested shellfish drops start with initialized food freshness",()=>{
+  assert.ok(runtime.includes('entity.dimension.spawnItem(createOutputStack("tfc:shellfish",1),entity.location)'));
+  assert.ok(runtime.includes('"tfc:shellfish":0.022'));
+  assert.ok(runtime.includes("function createOutputStack(id,amount=1)"));
+ });

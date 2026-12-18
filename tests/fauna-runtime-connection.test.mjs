@@ -14,7 +14,7 @@ test("TFC mammal livestock uses shared breeding while hybrid mules remain non-br
  assert.match(mule,/customBreeding:false/);
  const chicken=runtime.split("\n").find(line=>line.includes('"tfc:chicken":{'))??"";
  assert.match(chicken,/customBreeding:false/);
- assert.match(runtime,/if\(!profile\.feedItems\.includes\(held\.typeId\)\)return;/);
+ assert.match(runtime,/const acceptedFeed=hasFaunaDiet\(profile\.speciesId\)\?hasFaunaDietItem\(profile\.speciesId,held\.typeId\):\(profile\.feedItems\?\?\[\]\)\.includes\(held\.typeId\)/);
  assert.match(runtime,/if\(profile\.customBreeding&&state\.sex==="female"/);
 });
 test("custom deer retains its own pregnancy and birth cycle",()=>{
@@ -99,7 +99,7 @@ test("players can restore terrestrial animal thirst with a water vessel",()=>{
  assert.match(runtime,/profile\.kind==="aquatic"/);
  assert.match(runtime,/const wateredState=waterAnimal\(state,40\)/);
   const start=runtime.indexOf('if(held.typeId==="tfc:water_vessel")');
- const end=runtime.indexOf("if(!profile.feedItems.includes",start);
+ const end=runtime.indexOf("const acceptedFeed=",start);
  const code=runtime.slice(start,end);
  assert.ok(code.indexOf('give(player,"tfc:fired_vessel",1)')<code.indexOf('take(player,"tfc:water_vessel",1)'));
  assert.match(code,/if\(!saveAnimal\(entity,wateredState\)\)/);
@@ -113,8 +113,9 @@ test("animal age initialization reads the Bedrock baby component and uses verifi
 });
 
 test("animal status UI only advertises manual feeding for species with configured food items",()=>{
- assert.match(runtime,/const feedHint=profile\.feedItems\.length\?/);
- assert.match(runtime,/給餌可能: .*profile\.feedItems\.map/);
+ assert.match(runtime,/const manualFeedItems=hasFaunaDiet\(profile\.speciesId\)\?getFaunaDietItems\(profile\.speciesId\):\(profile\.feedItems\?\?\[\]\)/);
+ assert.match(runtime,/const feedHint=manualFeedItems\.length\?/);
+ assert.match(runtime,/給餌可能: .*manualFeedItems\.map/);
  assert.match(runtime,/この種への手動給餌は未対応です/);
 });
 
@@ -346,7 +347,7 @@ test("milk collection saves product cooldown before issuing the milk item",()=>{
  const start=runtime.indexOf("if(profile.dairy&&held.typeId");
  const end=runtime.indexOf('if(held.typeId==="tfc:water_vessel")',start);
  const milk=runtime.slice(start,end);
- assert.ok(milk.indexOf("saveAnimal(entity,productState)")<milk.indexOf('give(player,"tfc:milk_bottle",1)'));
+ assert.ok(milk.indexOf("saveAnimal(entity,productState)")<milk.indexOf("const milkDelivery=giveCropOutputs(player,[[\"tfc:milk_bottle\",1]])"));
  assert.match(milk,/setDynamicProperty\("tfc:milk_transaction",JSON\.stringify\(\{version:1,productState\}\)\)/);
  assert.match(milk,/if\(!saveAnimal\(entity,productState\)\)/);
  assert.ok(milk.indexOf("setDynamicProperty(\"tfc:milk_transaction\"")<milk.indexOf("saveAnimal(entity,productState)"));
@@ -361,7 +362,7 @@ test("wool collection persists its cooldown before issuing wool",()=>{
 
 test("manual watering refunds the filled vessel when animal state persistence fails",()=>{
  const start=runtime.indexOf('if(held.typeId==="tfc:water_vessel")');
- const end=runtime.indexOf("if(!profile.feedItems.includes",start);
+ const end=runtime.indexOf("const acceptedFeed=",start);
  const watering=runtime.slice(start,end);
  assert.ok(watering.indexOf('give(player,"tfc:fired_vessel",1)')<watering.indexOf("saveAnimal(entity,wateredState)"));
  assert.match(watering,/if\(!saveAnimal\(entity,wateredState\)\)/);
@@ -468,4 +469,11 @@ test("birth retry reconstructs only absent offspring state and preserves corrupt
  assert.match(runtime,/let restoredBabyState=animalState\(baby\)/);
  assert.match(runtime,/rawBabyState!==undefined&&rawBabyState!==null&&rawBabyState!==""\)throw new Error\("offspring state is corrupt; delivery deferred without overwrite"\)/);
  assert.match(runtime,/restoredBabyState=createAnimalOffspringState\(state,offspringSpecies,recoveredSex,currentDay\)/);
+});
+
+test("manual feeding and animal status UI use the same official TFC diet as dropped-food pickup",()=>{
+ assert.match(runtime,/import \{ hasFaunaDiet, hasFaunaDietItem, getFaunaDietItems \} from "\.\/core\/fauna-diet-service\.mjs"/);
+ assert.match(runtime,/const acceptedFeed=hasFaunaDiet\(profile\.speciesId\)\?hasFaunaDietItem\(profile\.speciesId,held\.typeId\):\(profile\.feedItems\?\?\[\]\)\.includes\(held\.typeId\)/);
+ assert.match(runtime,/const manualFeedItems=hasFaunaDiet\(profile\.speciesId\)\?getFaunaDietItems\(profile\.speciesId\):\(profile\.feedItems\?\?\[\]\)/);
+ assert.match(runtime,/hasFaunaDietItem\(profile\.speciesId,stack\.typeId\)/);
 });

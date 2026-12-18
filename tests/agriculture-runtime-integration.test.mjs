@@ -23,7 +23,7 @@ test("weather changes feed regional rainfall into soil hydration", () => {
 
 test("crop growth consumes hydration and applies each crop's NPK effects", () => {
   assert.match(runtime, /soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
-  assert.match(runtime, /advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
+  assert.match(runtime, /calculateCropNutrientSimulation\(\{soilInput:soil,profile,seasonalHours:seasonalGrowthHours,activeGrowthHours,growthDelta,absorbed/);
   assert.match(profiles, /"lentils":\s*\{[\s\S]*?"nitrogen": 0\.8/);
   assert.match(profiles, /"soybean":\s*\{[\s\S]*?"nitrogen": 0\.8/);
 });
@@ -103,7 +103,7 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
   assert.match(runtime,/calculateElapsedSoilHours\(lastUpdate,nowGameTick\)/);
   assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
   assert.match(runtime,/soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours/);
-  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
+  assert.match(runtime,/calculateCropNutrientSimulation\(\{soilInput:soil,profile,seasonalHours:seasonalGrowthHours,activeGrowthHours,growthDelta,absorbed/);
   assert.match(runtime,/\["crop_last_update",world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)\]/);
   assert.match(runtime,/posKey\(block,"crop_last_update"\)/);
 });
@@ -167,7 +167,7 @@ test("crop runtime advances expiry for immature and mature plants and blocks exp
 
 
 test("crop runtime uses accumulated NPK uptake for yield and persists absorption",()=>{
- assert.ok(runtime.includes("advanceCropNutrientCycle("));
+ assert.ok(runtime.includes("calculateCropNutrientSimulation("));
  assert.ok(runtime.includes('posKey(block,"crop_absorbed_nutrients")'));
  assert.ok(runtime.includes("calculateCropNutrientSatisfaction(growthNutrientCycle.totalAvailable,growthNutrientCycle.totalRequired,growthDelta,activeGrowthTotalDelta)"));
  assert.ok(runtime.includes('["crop_absorbed_nutrients",{nitrogen:0,phosphorus:0,potassium:0}]'));
@@ -179,22 +179,22 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
 test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=>{
  assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier"));
  assert.ok(runtime.includes("calculateCropGrowthAllocation(age,progress,growthPoints,3,100)"));
- assert.ok(runtime.includes("calculateCropTotalGrowthDelta(seasonalGrowthHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
+ assert.ok(runtime.includes("nutrientSimulation.totalGrowthDelta"));
  assert.ok(runtime.includes("totalGrowthDelta,growthDelta"));
  assert.ok(!runtime.includes("expiryGrowthPotential"));
 });
 
 
 test("crop yield quality excludes post-maturity elapsed time while expiry retains it",()=>{
- assert.match(runtime,/const totalGrowthDelta=calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(runtime,/const growthNutrientCycle=advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
- assert.match(runtime,/const activeGrowthTotalDelta=calculateCropTotalGrowthDelta\(activeGrowthHours\/576,growthNutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/const totalGrowthDelta=nutrientSimulation\.totalGrowthDelta/);
+ assert.match(runtime,/const growthNutrientCycle=nutrientSimulation.yieldCycle/);
+ assert.match(runtime,/const activeGrowthTotalDelta=nutrientSimulation.activeGrowthTotalDelta/);
  assert.match(runtime,/calculateCropNutrientSatisfaction\(growthNutrientCycle\.totalAvailable,growthNutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
  assert.match(runtime,/totalGrowthDelta,growthDelta/);
 });
 
 test("crop yield runtime includes TFC nutrient uptake bonus in total growth delta",()=>{
- assert.match(runtime,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/nutrientSimulation\.totalGrowthDelta/);
  assert.match(runtime,/calculateCropNutrientSatisfaction\(growthNutrientCycle\.totalAvailable,growthNutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
 });
 
@@ -294,10 +294,18 @@ test("crop harvest output delivery uses a pure all-or-nothing planner before inv
  assert.match(helper,/const applied=\[\]/);
  assert.match(helper,/for\(const operation of applied\.reverse\(\)\)/);
  assert.match(helper,/operation\.originalAmount/);
+ assert.match(helper,/mergeStackFreshness\(/);
+ assert.match(helper,/writeStackFreshness\(\[\],100,system\.currentTick\)/);
+ assert.match(helper,/stack\.setLore\(merged\.lore\)/);
+ assert.match(helper,/addedAmount/);
+ assert.match(helper,/hasUnrelatedLore/);
+ assert.match(helper,/stack\.setLore\(snapshots\[operation\.index\]\?\.lore\?\?\[\]\)/);
+ assert.match(helper,/output\.setLore\(writeStackFreshness\(\[\],100,system\.currentTick\)\)/);
  assert.match(helper,/let rollbackComplete=true/);
  assert.match(helper,/return rollbackComplete\?false:null/);
  assert.match(helper,/crop harvest inventory snapshot failed/);
  assert.match(runtime,/import \{ planCropOutputDelivery \} from "\.\/core\/crop-harvest-inventory-service\.mjs"/);
+ assert.match(runtime,/import \{ readStackFreshness, advanceStackFreshness, writeStackFreshness, mergeStackFreshness \} from "\.\/core\/food-stack-service\.mjs"/);
  assert.match(harvestPlanner,/if\s*\(remaining\s*>\s*0\)\s*return\s*\{\s*ok:\s*false,\s*reason:\s*"insufficient_space"/);
  assert.match(harvestPlanner,/hasLore === true/);
  assert.match(harvestPlanner,/originalAmount/);
@@ -669,7 +677,7 @@ test("crop journal validates soil and paired upper block before writing persiste
 test("crop nutrient demand totals are precomputed once instead of reduced on every crop tick",()=>{
  assert.match(runtime,/const CROP_NUTRIENT_DEMAND_TOTALS=Object\.freeze\(Object\.fromEntries\(/);
  assert.match(runtime,/Object\.entries\(CROP_PROFILES\)\.map\(\(\[cropType,profile\]\)=>\[/);
- assert.match(runtime,/const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS\[cropType\]\?\?0/);
+ assert.match(runtime,/nutrientsForGrowth:CROP_NUTRIENT_DEMAND_TOTALS\[cropType\]\?\?0/);
  assert.doesNotMatch(runtime,/const nutrientsForGrowth=Object\.values\(profile\.nutrientDemand/);
 });
 
@@ -693,8 +701,8 @@ test("crop tick carries the soil weather clock through its nutrient journal",()=
  const end=runtime.indexOf("function fireTick",start);
  const section=runtime.slice(start,end);
  assert.ok(section.includes("soil=readSoil(soilBlock)"));
- assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,seasonalGrowthHours,growthDelta,absorbed)"));
- assert.ok(section.includes("soil=nutrientCycle.soil"));
+ assert.ok(section.includes("const nutrientSimulation=calculateCropNutrientSimulation({soilInput:soil,profile,seasonalHours:seasonalGrowthHours,activeGrowthHours,growthDelta,absorbed,nutrientsForGrowth:CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0})"));
+ assert.ok(section.includes("soil=nutrientSimulation.soil"));
  assert.ok(section.includes("version:1,soil,absorbed:nutrientCycle.absorbed"));
  assert.ok(section.includes("if(!applyCropTickJournal(block,update))"));
 });
@@ -849,14 +857,14 @@ test("crop tick accounts for time spent mature during a long elapsed update",()=
 
 test("crop yield nutrient quality uses capped actual growth rather than uncapped potential growth",()=>{
  assert.match(runtime,/const growthDelta=growthAllocation\.growthDelta/);
- assert.match(runtime,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/nutrientSimulation\.totalGrowthDelta/);
  assert.doesNotMatch(runtime,/calculateCropTotalGrowthDelta\(growthPoints\/100,/);
 });
 
 test("crop nutrient uptake time stops at maturity within a long elapsed update",()=>{
  assert.match(runtime,/const activeGrowthHours=cropCanGrow\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
- assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
- assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/calculateCropNutrientSimulation\(\{soilInput:soil,profile,seasonalHours:seasonalGrowthHours,activeGrowthHours,growthDelta,absorbed/);
+ assert.match(runtime,/calculateCropNutrientSimulation\(/);
  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
  assert.match(runtime,/soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
 });
@@ -923,9 +931,9 @@ test("crop tick persists soil nutrient depletion and crop uptake in one recovera
  const end=runtime.indexOf("function fireTick(block)",start);
  const tick=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(tick,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
- assert.match(tick,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
- assert.match(tick,/soil=nutrientCycle\.soil/);
+ assert.match(tick,/calculateCropNutrientSimulation\(\{soilInput:soil,profile,seasonalHours:seasonalGrowthHours,activeGrowthHours,growthDelta,absorbed/);
+ assert.match(tick,/calculateCropNutrientSimulation\(/);
+ assert.match(tick,/soil=nutrientSimulation\.soil/);
  assert.match(tick,/absorbed:nutrientCycle\.absorbed/);
  assert.match(tick,/soil,absorbed:nutrientCycle\.absorbed/);
  assert.match(tick,/writeWorldState\(journalKey,update\)/);

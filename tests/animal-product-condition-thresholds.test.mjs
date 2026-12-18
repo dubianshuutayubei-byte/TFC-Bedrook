@@ -42,3 +42,22 @@ test("egg laying honors its configured health, hunger and thirst thresholds", ()
 test("zero-health animals cannot produce even when no positive health threshold is configured", () => {
   assert.equal(canProduce({ ...base, health: 0 }, { currentDay: 2 }), false);
 });
+
+test("old-age cutoff allows production through its final day and blocks it afterward", () => {
+  const dairyOptions = {
+    requiredFamiliarity: 15, cooldownDays: 1, currentDay: 12,
+    requiredSex: "female", minimumAgeDays: 30,
+    minimumHealth: 40, maximumHunger: 60, maximumThirst: 60
+  };
+  const oldAt = { ...base, oldDay: 12, hasProduced: false };
+  assert.equal(canProduce(oldAt, dairyOptions), true, "the recorded old-age day remains inclusive");
+  assert.equal(canProduce(oldAt, { ...dairyOptions, currentDay: 13 }), false, "production stops after the old-age cutoff");
+  assert.equal(canProduce({ ...oldAt, lifeStage: "old" }, dairyOptions), false, "an explicitly old animal cannot produce");
+  const eggOptions = {
+    currentDay: 12, cooldownDays: 1, minimumAgeDays: 30,
+    minimumFamiliarity: 15, minimumHealth: 40,
+    maximumHunger: 60, maximumThirst: 60
+  };
+  assert.equal(canLayEgg({ ...oldAt, lastEggAt: -1 }, eggOptions), true);
+  assert.equal(canLayEgg({ ...oldAt, lastEggAt: -1 }, { ...eggOptions, currentDay: 13 }), false);
+});

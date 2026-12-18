@@ -52,6 +52,8 @@ export function mergeStackFreshness(loreA,amountA,loreB,amountB,nowTick,environm
  if(!Number.isSafeInteger(amountA)||amountA<1||!Number.isSafeInteger(amountB)||amountB<1)return{ok:false,reason:"invalid_amount"};
  if(readStackPreservation(loreA)!==readStackPreservation(loreB))return{ok:false,reason:"different_preservation"};
  const first=advanceStackFreshness(loreA,nowTick,environment),second=advanceStackFreshness(loreB,nowTick,environment);
+ // Never let an expired stack regain freshness by merging it with a fresh one.
+ if(first.food.spoiled||second.food.spoiled)return{ok:false,reason:"spoiled_food"};
  const freshness=(first.food.freshness*amountA+second.food.freshness*amountB)/(amountA+amountB);
  const tick=Math.max(readStackFreshness(first.lore).lastTick??0,readStackFreshness(second.lore).lastTick??0);
  return{ok:true,freshness,lore:writeStackFreshness(first.lore,freshness,tick)};

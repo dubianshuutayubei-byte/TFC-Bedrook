@@ -2,11 +2,11 @@ import { ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { deserializePlayerState, serializePlayerState } from "./core/player-state-service.mjs";
 import { consumeFood } from "./core/food-service.mjs";
-import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "./core/food-stack-service.mjs";
+import { readStackFreshness, advanceStackFreshness, writeStackFreshness, mergeStackFreshness } from "./core/food-stack-service.mjs";
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
+import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, applyFertilizer, calculateCropNutrientSimulation, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { planCropOutputDelivery } from "./core/crop-harvest-inventory-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs";
@@ -31,7 +31,7 @@ const CROP_SUPPORT_SCAN_OFFSETS=Object.freeze(
  [[1,0],[-1,0],[0,1],[0,-1]].flatMap(([x,z])=>[0,1].map(y=>({x,y,z})))
 );
 import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscapeImpulse, getNearestFaunaCandidate } from "./core/fauna-ecology-service.mjs";
-import { hasFaunaDiet, hasFaunaDietItem } from "./core/fauna-diet-service.mjs";
+import { hasFaunaDiet, hasFaunaDietItem, getFaunaDietItems } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, isFaunaSocialSpecies } from "./core/fauna-social-service.mjs";
 import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
 import { getFaunaForageBlocks } from "./core/fauna-forage-service.mjs";
@@ -220,6 +220,7 @@ const FOOD_DECAY_PROFILES={"tfc:raw_meat":0.16,"tfc:cooked_meat":0.12,"tfc:shell
 const ITEM_TEMPERATURE_KEY="tfc:temperature_c",ITEM_HEAT_TICK_KEY="tfc:heat_updated_tick";
 function createOutputStack(id,amount=1){
  const stack=new ItemStack(id,amount);
+ if(Object.hasOwn(FOOD_DECAY_PROFILES,id))stack.setLore(writeStackFreshness([],100,system.currentTick));
  const profile=HEATED_METAL_PROFILES[id];
  if(profile)stack.setDynamicProperties({[ITEM_TEMPERATURE_KEY]:profile.initialTemperatureC,[ITEM_HEAT_TICK_KEY]:system.currentTick});
  return stack;
@@ -348,7 +349,7 @@ function count(p,id){const c=inv(p);if(!c)return 0;let n=0;for(let i=0;i<c.size;
 function take(p,id,n){const c=inv(p);if(!c||count(p,id)<n)return false;for(let i=0;i<c.size&&n>0;i++){const s=c.getItem(i);if(!s||s.typeId!==id)continue;const k=Math.min(n,s.amount);if(k===s.amount)c.setItem(i,undefined);else{s.amount-=k;c.setItem(i,s);}n-=k;}return n===0;}
 function spawnBreakDrop(player,id,amount,location){
  try{
-  const entity=player.dimension.spawnItem(new ItemStack(id,amount),location);
+  const entity=player.dimension.spawnItem(createOutputStack(id,amount),location);
   if(entity)return true;
  }catch(error){console.warn("[TFC-Bedrook] block-break drop spawn failed; trying inventory fallback:",id,error);}
  const delivered=give(player,id,amount);
@@ -384,9 +385,11 @@ function giveCropOutputs(player,outputs){
   actualSlots=Array.from({length:container.size},(_,index)=>container.getItem(index));
   snapshots=actualSlots.map(stack=>{
    if(!stack)return null;
-   let hasLore=true;
-   try{hasLore=stack.getLore().length>0;}catch{}
-   return {typeId:stack.typeId,amount:stack.amount,maxAmount:stack.maxAmount,hasLore};
+   let lore=[];try{lore=stack.getLore()??[];}catch{}
+   const hasUnrelatedLore=lore.some(line=>typeof line!=="string"||(!line.startsWith("§0TFCFRESH:")&&!line.startsWith("鮮度: ")));
+   const freshness=readStackFreshness(lore).freshness;
+   const spoiledFood=FOOD_DECAY_PROFILES[stack.typeId]!==undefined&&freshness<=0;
+   return {typeId:stack.typeId,amount:stack.amount,maxAmount:stack.maxAmount,hasLore:hasUnrelatedLore||spoiledFood,lore:[...lore]};
   });
  }catch(error){console.warn("[TFC-Bedrook] crop harvest inventory snapshot failed:",error);return false;}
  const maxStackSizes={};
@@ -404,10 +407,23 @@ function giveCropOutputs(player,outputs){
    const {index}=operation;
    applied.push(operation);
    if(operation.kind==="existing"){
-    const stack=actualSlots[index];
+    const stack=actualSlots[index],rate=FOOD_DECAY_PROFILES[stack.typeId];
+    if(rate!==undefined){
+     const merged=mergeStackFreshness(
+      stack.getLore?.()??[],operation.originalAmount,
+      writeStackFreshness([],100,system.currentTick),operation.addedAmount,
+      system.currentTick,{temperatureC:temperatureAt(player.dimension,player.location),baseDecayPerHour:rate}
+     );
+     if(!merged.ok)throw new Error("crop harvest freshness merge rejected: "+merged.reason);
+     stack.setLore(merged.lore);
+    }
     stack.amount=operation.amount;
     container.setItem(index,stack);
-   }else container.setItem(index,new ItemStack(operation.id,operation.amount));
+   }else{
+    const output=new ItemStack(operation.id,operation.amount);
+    if(FOOD_DECAY_PROFILES[operation.id]!==undefined&&operation.id!=="tfc:spoiled_food")output.setLore(writeStackFreshness([],100,system.currentTick));
+    container.setItem(index,output);
+   }
   }
   return true;
  }catch(error){
@@ -417,6 +433,7 @@ function giveCropOutputs(player,outputs){
     if(operation.kind==="existing"){
      const stack=actualSlots[operation.index];
      stack.amount=operation.originalAmount;
+     stack.setLore(snapshots[operation.index]?.lore??[]);
      container.setItem(operation.index,stack);
     }else container.setItem(operation.index,undefined);
    }catch(rollbackError){rollbackComplete=false;console.warn("[TFC-Bedrook] crop harvest inventory rollback failed:",operation.index,rollbackError);}
@@ -576,6 +593,35 @@ function tickFoodFreshness(player,nowTick){
  const container=inv(player);if(!container)return;
  tickFoodContainerFreshness(container,player.dimension,player.location,nowTick);
 }
+const FOOD_DROP_LAST_TICK_KEY="tfc:food_drop_last_tick";
+function initializeDroppedFoodFreshness(entity){
+ if(!entity||entity.typeId!=="minecraft:item")return;
+ try{
+  const stack=entity.getComponent("minecraft:item")?.itemStack;
+  if(FOOD_DECAY_PROFILES[stack?.typeId]===undefined)return;
+  const existing=Number(entity.getDynamicProperty(FOOD_DROP_LAST_TICK_KEY));
+  if(Number.isFinite(existing)&&existing>=0)return;
+  const stored=readStackFreshness(stack.getLore?.()??[]);
+  entity.setDynamicProperty(FOOD_DROP_LAST_TICK_KEY,stored.lastTick??system.currentTick);
+ }catch(error){console.warn("[TFC-Bedrook] dropped food clock initialization deferred:",error);}
+}
+function applyDroppedFoodFreshness(player,itemId,amount,sourceLore,lastTick,dimension,location){
+ const container=inv(player),rate=FOOD_DECAY_PROFILES[itemId];
+ if(!container||rate===undefined||!Number.isInteger(amount)||amount<1)return false;
+ try{
+  const nowTick=system.currentTick,temperatureC=temperatureAt(dimension,location);
+  const previous=readStackFreshness(sourceLore);
+  const seededLore=previous.lastTick===undefined?writeStackFreshness(sourceLore,100,lastTick):sourceLore;
+  const result=advanceStackFreshness(seededLore,nowTick,{temperatureC,baseDecayPerHour:rate});
+  const sourceKey=JSON.stringify(sourceLore);
+  for(let slot=0;slot<container.size;slot++){
+   const stack=container.getItem(slot);if(!stack||stack.typeId!==itemId||stack.amount<amount)continue;
+   if(JSON.stringify(stack.getLore?.()??[])!==sourceKey)continue;
+   stack.setLore(result.lore);container.setItem(slot,stack);return true;
+  }
+ }catch(error){console.warn("[TFC-Bedrook] dropped food freshness transfer deferred:",itemId,error);}
+ return false;
+}
 function posKey(block,kind){const l=block.location;return "tfc:"+kind+":"+block.dimension.id+":"+Math.floor(l.x)+","+Math.floor(l.y)+","+Math.floor(l.z);}
 function readWorldState(key,fallback){try{const raw=world.getDynamicProperty(key);return typeof raw==="string"?JSON.parse(raw):fallback;}catch{return fallback;}}
 function writeWorldState(key,value){try{world.setDynamicProperty(key,value===null?undefined:JSON.stringify(value));return true;}catch(error){console.warn("[TFC-Bedrook] world state save:",error);return false;}}
@@ -632,14 +678,61 @@ const FUELS={
 "minecraft:dark_oak_log":{id:"dark_oak_log",duration:1750,temperatureC:700}
 };
 
+function hasSpoiledStationFoodInput(player,inputs,nowTick){
+ const remaining=new Map(Object.entries(inputs??{}).filter(([id])=>FOOD_DECAY_PROFILES[id]!==undefined));
+ if(!remaining.size)return false;
+ const container=inv(player);if(!container)return false;
+ const temperatureC=temperatureAt(player.dimension,player.location);
+ for(let slot=0;slot<container.size;slot++){
+  const stack=container.getItem(slot);if(!stack)continue;
+  const need=remaining.get(stack.typeId)??0;if(need<=0)continue;
+  const amount=Math.min(need,stack.amount);
+  const advanced=advanceStackFreshness(stack.getLore?.()??[],nowTick,{temperatureC,baseDecayPerHour:FOOD_DECAY_PROFILES[stack.typeId]});
+  if(advanced.food.spoiled)return true;
+  remaining.set(stack.typeId,need-amount);
+ }
+ return false;
+}
+function captureStationFoodFreshness(player,inputs,nowTick){
+ const required=new Map(Object.entries(inputs??{}).filter(([id])=>FOOD_DECAY_PROFILES[id]!==undefined));
+ if(!required.size)return null;
+ const remaining=new Map(required),samples=[],container=inv(player);
+ if(!container)return null;
+ const environment={temperatureC:temperatureAt(player.dimension,player.location)};
+ for(let slot=0;slot<container.size;slot++){
+  const stack=container.getItem(slot);if(!stack)continue;
+  const need=remaining.get(stack.typeId)??0;if(need<=0)continue;
+  const amount=Math.min(need,stack.amount),rate=FOOD_DECAY_PROFILES[stack.typeId];
+  const advanced=advanceStackFreshness(stack.getLore?.()??[],nowTick,{...environment,baseDecayPerHour:rate});
+  samples.push({freshness:advanced.food.freshness,amount});remaining.set(stack.typeId,need-amount);
+ }
+ if([...remaining.values()].some(amount=>amount>0))return null;
+ const total=samples.reduce((sum,sample)=>sum+sample.amount,0);
+ return total?samples.reduce((sum,sample)=>sum+sample.freshness*sample.amount,0)/total:null;
+}
 function stationJobKey(block){return posKey(block,"station_job");}
+function stationOutputToken(key,itemId){
+ let hash=2166136261;
+ for(const char of key+"|"+itemId)hash=Math.imul(hash^char.charCodeAt(0),16777619);
+ return "tfc_station_"+(hash>>>0).toString(36);
+}
 function completeStationJob(key,dimension,location){
  let job=readWorldState(key,null);if(!isStationJobDue(job))return false;
  try{
   for(const [id,n] of getPendingStationOutputs(job)){
-   dimension.spawnItem(createOutputStack(id,n),location);
+   const token=stationOutputToken(key,id);
+   const output=createOutputStack(id,n);
+   if(FOOD_DECAY_PROFILES[id]!==undefined&&job.foodFreshness!==undefined){
+    const preservationOutput=id==="tfc:dried_meat"||id==="tfc:dried_fruit"||id==="tfc:dried_vegetables"||id==="tfc:smoked_meat"||id==="tfc:salted_meat";
+    const initialFreshness=preservationOutput?100:job.foodFreshness;
+    const initialTick=preservationOutput?system.currentTick:(Number.isFinite(job.foodFreshnessTick)?job.foodFreshnessTick:system.currentTick);
+    const freshnessLore=writeStackFreshness([],initialFreshness,initialTick);
+    const advanced=advanceStackFreshness(freshnessLore,system.currentTick,{temperatureC:temperatureAt(dimension,location),baseDecayPerHour:FOOD_DECAY_PROFILES[id]});
+    output.setLore(advanced.lore);
+   }
+   if(!spawnRecoverableDrop({dimension,location},output,token))throw new Error("station output spawn could not be confirmed: "+id);
    job=markStationOutputDelivered(job,id);
-   writeWorldState(key,job);
+   if(!writeWorldState(key,job))throw new Error("station output delivery state could not be saved: "+id);
   }
   writeWorldState(key,null);
   const player=world.getAllPlayers().find(p=>p.id===job.playerId);
@@ -734,7 +827,9 @@ async function smallVesselUseUnlocked(player){
   if(choice.canceled||choice.selection>=candidates.length)return;
   const chosen=candidates[choice.selection],held=container.getItem(chosen.index);
   if(!held||held.typeId!==chosen.item.typeId||held.amount!==chosen.item.amount){player.sendMessage("§eインベントリが変化したため収納を中止しました。");return;}
-  const inserted=insertSmallVesselItem(state,{id:held.typeId,amount:held.amount,lore:held.getLore?.()??[],freshness:readStackFreshness(held.getLore?.()??[]).freshness},Date.now());
+  const prepared=prepareFoodForVessel(held,temperatureAt(player.dimension,player.location));
+  if(!prepared){player.sendMessage("§cこの食品の鮮度を読み取れません。収納を中止しました。");return;}
+  const inserted=insertSmallVesselItem(state,prepared,Date.now());
   if(!inserted.ok){player.sendMessage(inserted.reason==="full"?"§c小型壺が満杯です。":"§cこのアイテムは収納できません。");return;}
   if(!writeSmallVesselState(player,vesselSlot,inserted.state)){player.sendMessage("§c小型壺の保存に失敗しました。アイテムは消費していません。");return;}
   try{
@@ -761,19 +856,25 @@ async function smallVesselUseUnlocked(player){
   const removed=removeSmallVesselItem(state,choices[choice.selection].index);
   if(!removed.ok)return;
   if(container.getItem(vesselSlot)?.typeId!=="tfc:small_vessel"){player.sendMessage("§c小型壺が手元からなくなりました。");return;}
-  const stack=new ItemStack(removed.item.id,removed.item.amount);
-  const lore=FOOD_DECAY_PROFILES[removed.item.id]!==undefined
-   ?writeStackFreshness(removed.item.lore??[],removed.item.freshness??100,system.currentTick)
-   :(removed.item.lore??[]);
-  if(lore.length)stack.setLore(lore);
   if(!writeSmallVesselState(player,vesselSlot,removed.state)){
    player.sendMessage("§c小型壺の保存に失敗しました。食品は取り出していません。");return;
   }
-  if(!deliverBarrelStack(player,stack)){
-   if(!writeSmallVesselState(player,vesselSlot,state))console.warn("[TFC-Bedrook] small vessel extraction rollback failed:",vesselSlot);
-   player.sendMessage("§c搬出に失敗しました。食品は小型壺に戻しました。");return;
+  try{
+   const stack=new ItemStack(removed.item.id,removed.item.amount);
+   const lore=FOOD_DECAY_PROFILES[removed.item.id]!==undefined
+    ?writeStackFreshness(removed.item.lore??[],removed.item.freshness??100,system.currentTick)
+    :(removed.item.lore??[]);
+   if(lore.length)stack.setLore(lore);
+   if(!deliverBarrelStack(player,stack)){
+    if(!writeSmallVesselState(player,vesselSlot,state))console.warn("[TFC-Bedrook] small vessel extraction rollback failed:",vesselSlot);
+    player.sendMessage("§c搬出に失敗しました。食品は小型壺に戻しました。");return;
+   }
+   player.sendMessage("§a"+(ITEM_LABELS[removed.item.id]??removed.item.id)+"を取り出しました。");return;
+  }catch(error){
+   if(!writeSmallVesselState(player,vesselSlot,state))console.warn("[TFC-Bedrook] small vessel extraction exception rollback failed:",vesselSlot,error);
+   player.sendMessage("§c取り出しに失敗しました。壺の内容を復元しました。");
+   console.warn("[TFC-Bedrook] small vessel extraction failed:",error);return;
   }
-  player.sendMessage("§a"+(ITEM_LABELS[removed.item.id]??removed.item.id)+"を取り出しました。");return;
  }
 }
 async function smallVesselUse(player){
@@ -784,10 +885,12 @@ async function smallVesselUse(player){
 function largeVesselKey(block){return posKey(block,"large_vessel");}
 function hasRecoverableDrop(dimension,location,token){
  try{return dimension.getEntities({type:"minecraft:item",location,maxDistance:6}).some(entity=>entity.getTags().includes(token));}
- catch(error){console.warn("[TFC-Bedrook] drop reconciliation query failed:",error);return false;}
+ catch(error){console.warn("[TFC-Bedrook] drop reconciliation query failed:",error);return null;}
 }
 function spawnRecoverableDrop(block,stack,token){
- if(hasRecoverableDrop(block.dimension,block.location,token))return true;
+ const existing=hasRecoverableDrop(block.dimension,block.location,token);
+ if(existing===null)return false;
+ if(existing)return true;
  const entity=block.dimension.spawnItem(stack,block.location);
  if(!entity)return false;
  try{entity.addTag(token);return true;}
@@ -826,6 +929,16 @@ function vesselSlotLabel(slot,index){
  const name=ITEM_LABELS[slot.id]??slot.id.replace(/^tfc:/,"").replaceAll("_"," ");
  return (index+1)+". "+name+" ×"+slot.amount+(FOOD_DECAY_PROFILES[slot.id]!==undefined?"（鮮度 "+Math.round(slot.freshness??100)+"%）":"");
 }
+function prepareFoodForVessel(stack,temperatureC){
+ if(!stack)return null;
+ let lore=[];try{lore=stack.getLore?.()??[];}catch{}
+ if(stack.typeId==="tfc:spoiled_food")return{id:"tfc:spoiled_food",amount:stack.amount,lore:[],freshness:100};
+ const baseDecayPerHour=FOOD_DECAY_PROFILES[stack.typeId];
+ if(baseDecayPerHour===undefined)return null;
+ const advanced=advanceStackFreshness(lore,system.currentTick,{temperatureC,baseDecayPerHour});
+ if(advanced.food.spoiled)return{id:"tfc:spoiled_food",amount:stack.amount,lore:[],freshness:100};
+ return{id:stack.typeId,amount:stack.amount,lore:advanced.lore,freshness:advanced.food.freshness};
+}
 function sealLargeVesselWithClaySeal(player,block){
  if(!player||!block)return;
  if(containerInteractionLocks.has(largeVesselKey(block))){player.sendMessage("§e大型壺は別のプレイヤーが操作中です。");return;}
@@ -860,7 +973,9 @@ async function largeVesselInteractUnlocked(player,block){
   if(!held){player.sendMessage("§e収納したいアイテムを手に持ってください。");return;}
   if(!FOOD_DECAY_PROFILES[held.typeId]&&held.typeId!=="tfc:spoiled_food"){player.sendMessage("§c大型食品壺には食品だけを収納できます。");return;}
   const oldState=state;
-  const inserted=insertLargeVesselItem(state,{id:held.typeId,amount:held.amount,lore:held.getLore?.()??[],freshness:readStackFreshness(held.getLore?.()??[]).freshness},now);
+  const prepared=prepareFoodForVessel(held,temperature);
+  if(!prepared){player.sendMessage("§cこの食品の鮮度を読み取れません。収納を中止しました。");return;}
+  const inserted=insertLargeVesselItem(state,prepared,now);
   if(!inserted.ok){player.sendMessage(inserted.reason==="full"?"§c大型壺が満杯です。":"§c収納できません。");return;}
   if(!writeWorldState(key,inserted.state)){player.sendMessage("§c壺の保存に失敗しました。アイテムは消費していません。");return;}
   if(!take(player,held.typeId,held.amount)){writeWorldState(key,oldState);player.sendMessage("§c手持ちアイテムを取り出せませんでした。収納を取り消しました。");return;}
@@ -1160,7 +1275,11 @@ function advanceBarrelFoodFreshness(state,block,nowTick){
   if(nowTick<=lastTick)continue;
   const lore=writeStackFreshness(writeBarrelTraits([],item.traits),item.freshness,lastTick);
   const result=advanceStackFreshness(lore,nowTick,{temperatureC,baseDecayPerHour:FOOD_DECAY_PROFILES[item.id]*(state.sealed?0.5:1)});
-  item.freshness=result.food.freshness;
+  if(result.food.spoiled){
+   item.id="tfc:spoiled_food";
+   item.traits=[];
+   item.freshness=100;
+  }else item.freshness=result.food.freshness;
   item.freshnessTick=nowTick;
   changed=true;
  }
@@ -1235,7 +1354,11 @@ async function barrelInteractUnlocked(player,block){
   if(!held){player.sendMessage("§e加工材料を手に持ってください。");return;}
   if(BARREL_FLUID_VESSELS[held.typeId]){player.sendMessage("§e液体入り土器は「液体入り土器を投入」から入れてください。");return;}
   const lore=held.getLore?.()??[];
-  const result=addBarrelItem(state,{id:held.typeId,amount:1,traits:readBarrelTraits(lore),freshness:readStackFreshness(lore).freshness,freshnessTick:now});
+  const heldFreshness=FOOD_DECAY_PROFILES[held.typeId]!==undefined
+   ?advanceStackFreshness(lore,now,{temperatureC:temperatureAt(player.dimension,player.location),baseDecayPerHour:FOOD_DECAY_PROFILES[held.typeId]})
+   :null;
+  if(heldFreshness?.food.spoiled){player.sendMessage("§c腐敗した食品は樽に投入できません。");return;}
+  const result=addBarrelItem(state,{id:held.typeId,amount:1,traits:readBarrelTraits(lore),freshness:heldFreshness?.food.freshness??readStackFreshness(lore).freshness,freshnessTick:now});
   if(!result.ok){player.sendMessage("§c投入できません: "+result.reason);return;}
   if(!writeWorldState(key,result.state)){player.sendMessage("§c樽の保存に失敗しました。");return;}
   if(!take(player,held.typeId,1)){writeWorldState(key,state);player.sendMessage("§c材料を取り出せず投入を取り消しました。");return;}
@@ -1389,9 +1512,11 @@ async function station(player,id,block){
  if(recipe.alloyId){const matches=findMatchingAlloys(recipe.metalInputs,{recipes:[{id:recipe.alloyId,components:recipe.alloyComponents}]});if(!matches.includes(recipe.alloyId)){player.sendMessage("§c合金の配合比が範囲外です。");return;}}
  if(!["anvil","drying_rack","composter","quern","smokehouse"].includes(id)&&!canProcessAtTemperature(state,recipe.minimumTemperatureC)){player.sendMessage("§c温度不足です。");return;}
  for(const [itemId,amount] of Object.entries(recipe.inputs)){if(count(player,itemId)<amount){player.sendMessage("§c材料不足: "+itemId+" ×"+amount);return;}}
+ if(hasSpoiledStationFoodInput(player,recipe.inputs,system.currentTick)){player.sendMessage("§c腐敗した食品は加工材料に使用できません。");return;}
  const consumedInputs={};
+ const foodFreshness=captureStationFoodFreshness(player,recipe.inputs,system.currentTick);
  for(const [itemId,amount] of Object.entries(recipe.inputs)){if(!take(player,itemId,amount)){for(const [rollbackId,rollbackAmount] of Object.entries(consumedInputs))give(player,rollbackId,rollbackAmount);player.sendMessage("§c材料の取り出しに失敗したため、投入済み材料を返却しました。");return;}consumedInputs[itemId]=amount;}
- const now=Date.now(),job={status:"running",recipeId:recipe.id,outputs:recipe.outputs,playerId:player.id,startedAt:now,endsAt:now+recipe.durationTicks*50,dimensionId:block.dimension.id,location:{x:block.location.x,y:block.location.y,z:block.location.z}};
+ const now=Date.now(),job={status:"running",recipeId:recipe.id,outputs:recipe.outputs,...(foodFreshness===null?{}:{foodFreshness,foodFreshnessTick:system.currentTick}),playerId:player.id,startedAt:now,endsAt:now+recipe.durationTicks*50,dimensionId:block.dimension.id,location:{x:block.location.x,y:block.location.y,z:block.location.z}};
  if(!writeWorldState(key,job)){for(const [rollbackId,rollbackAmount] of Object.entries(consumedInputs))give(player,rollbackId,rollbackAmount);player.sendMessage("§c加工状態を保存できなかったため、材料を返却しました。");return;}
  player.sendMessage("§e加工を開始しました。途中退出後もジョブを保存します。");
  scheduleStationJob(key,block.dimension,block.location,recipe.durationTicks);
@@ -1893,12 +2018,12 @@ function cropTick(block){
  const matureElapsedHours=growing?Math.max(0,elapsedHours-hoursToMaturity):0;
  const seasonalGrowthHours=seasonEvaluation.canGrow?elapsedHours:0;
  const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
- const nutrientCycle=advanceCropNutrientCycle(soil,profile,seasonalGrowthHours,growthDelta,absorbed);
- const growthNutrientCycle=advanceCropNutrientCycle(soil,profile,activeGrowthHours,growthDelta,absorbed);
- const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0;
- const totalGrowthDelta=calculateCropTotalGrowthDelta(seasonalGrowthHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
- const activeGrowthTotalDelta=calculateCropTotalGrowthDelta(activeGrowthHours/576,growthNutrientCycle.totalConsumed,nutrientsForGrowth);
- soil=nutrientCycle.soil;
+ const nutrientSimulation=calculateCropNutrientSimulation({soilInput:soil,profile,seasonalHours:seasonalGrowthHours,activeGrowthHours,growthDelta,absorbed,nutrientsForGrowth:CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0});
+ const nutrientCycle=nutrientSimulation.soilCycle;
+ const growthNutrientCycle=nutrientSimulation.yieldCycle;
+ const totalGrowthDelta=nutrientSimulation.totalGrowthDelta;
+ const activeGrowthTotalDelta=nutrientSimulation.activeGrowthTotalDelta;
+ soil=nutrientSimulation.soil;
  let quality=readCropNumber(block,"crop_quality",1,0,1);
  let weight=readCropNumber(block,"crop_yield_weight",0,0,1000000);
  const lifecycle=advanceCropLifecycle(Number(readWorldState(posKey(block,"crop_expiry"),0)),elapsedHours,{growing,healthy,mature:age>=3,matureElapsedHours,totalGrowthDelta,growthDelta});
@@ -2000,7 +2125,17 @@ async function nestBoxInteract(player,block){
   if(!result.egg){player.sendMessage("§e卵の状態が変わりました。もう一度確認してください。");return;}
   const next={...current,eggs:result.state.eggs};
   if(!writeWorldState(key,next)){player.sendMessage("§c巣箱の状態を更新できませんでした。");return;}
-  block.dimension.spawnItem(new ItemStack("minecraft:egg",1),{x:block.location.x+0.5,y:block.location.y+1,z:block.location.z+0.5});
+  try{
+   const dropped=block.dimension.spawnItem(new ItemStack("minecraft:egg",1),{x:block.location.x+0.5,y:block.location.y+1,z:block.location.z+0.5});
+   if(!dropped)throw new Error("egg item spawn returned no entity");
+  }catch(deliveryError){
+   // The egg was removed before delivery to prevent duplicate collection.
+   // Restore the authoritative nest snapshot if Bedrock cannot create the item.
+   if(!writeWorldState(key,current))console.warn("[TFC-Bedrook] nest egg delivery rollback failed; manual nest recovery may be required:",key,deliveryError);
+   player.sendMessage("§e卵を渡せなかったため、巣箱への返却を試みました。");
+   console.warn("[TFC-Bedrook] nest egg delivery failed:",key,deliveryError);
+   return;
+  }
   player.sendMessage("§a卵を回収しました。");
  }catch(error){player.sendMessage("§e巣箱UIまたは卵の回収に失敗しました。");console.warn("[TFC-Bedrook] nest box collection failed:",error);}
 }
@@ -2056,6 +2191,14 @@ function commitBreedingTransaction(female,male,femaleState,maleState){
  if(!saveAnimal(male,maleState)||!saveAnimal(female,femaleState))return false;
  try{female.setDynamicProperty("tfc:breeding_transaction","");return true;}catch(error){console.warn("[TFC-Bedrook] breeding journal cleanup deferred:",error);return false;}
 }
+function isAnimalFoodSpoiled(stack,dimension,location){
+ const rate=FOOD_DECAY_PROFILES[stack?.typeId];
+ if(rate===undefined)return false;
+ try{
+  const freshness=advanceStackFreshness(stack.getLore?.()??[],system.currentTick,{temperatureC:temperatureAt(dimension,location),baseDecayPerHour:rate});
+  return freshness.food.spoiled===true;
+ }catch(error){console.warn("[TFC-Bedrook] dropped animal feed freshness check deferred:",stack?.typeId,error);return true;}
+}
 function consumeDroppedAnimalFood(entity,profile,state){
  const hasOfficialDiet=hasFaunaDiet(profile.speciesId);
  const fallbackItems=hasOfficialDiet?null:(profile.feedItems??[]);
@@ -2064,7 +2207,7 @@ function consumeDroppedAnimalFood(entity,profile,state){
   const items=entity.dimension.getEntities({type:"minecraft:item",location:entity.location,maxDistance:1.5});
   for(const dropped of items){
    const stack=dropped.getComponent("minecraft:item")?.itemStack;
-   if(!stack||stack.amount<1||!(hasOfficialDiet?hasFaunaDietItem(profile.speciesId,stack.typeId):fallbackItems.includes(stack.typeId)))continue;
+   if(!stack||stack.amount<1||!(hasOfficialDiet?hasFaunaDietItem(profile.speciesId,stack.typeId):fallbackItems.includes(stack.typeId))||isAnimalFoodSpoiled(stack,dropped.dimension,dropped.location))continue;
    let remainder=null;
    if(stack.amount>1){
     try{remainder=entity.dimension.spawnItem(new ItemStack(stack.typeId,stack.amount-1),dropped.location);if(!remainder)continue;}catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
@@ -2364,7 +2507,8 @@ async function animalInteract(player,entity){
   const products=profile.dairy?(entity.typeId==="minecraft:goat"?"\n産出: 山羊乳（メスの成体・空き瓶で採取）":entity.typeId==="tfc:yak"?"\n産出: ヤク乳（メスの成体・空き瓶で採取）":"\n産出: 牛乳（メスの成体・空き瓶で採取）"):profile.wooly?"\n産出: 羊毛（TFC式のハサミ操作、"+profile.productCooldownDays+"日間隔）\n再生待ち: "+(state.hasProduced?Math.max(0,profile.productCooldownDays-(currentAnimalDay()-state.lastProductAt)).toFixed(1)+"日":"未採取"):profile.eggSpecies?"\n産出: 卵（巣箱へ自動産卵）\n産卵間隔: "+(profile.eggLayCooldownDays??0)+"日":"";
   const usesInfo=profile.maxUses>0?"\n繁殖・産出使用回数: "+state.uses+"/"+profile.maxUses+(state.lifeStage==="old"?"（老齢）":state.oldDay>=0?"（老齢化予定: "+state.oldDay+"日）":""):"";
   const status="性別: "+(state.sex==="female"?"メス":state.sex==="male"?"オス":"未確定")+"\n年齢: "+state.ageDays.toFixed(1)+"日 / 成熟目安: "+(profile.adultAgeDays==null?"未設定":profile.adultAgeDays+"日")+"\n空腹: "+Math.floor(state.hunger)+" / 100\n渇き: "+Math.floor(state.thirst)+" / 100\n健康: "+Math.floor(state.health)+" / 100\nなつき度: "+Math.floor(state.familiarity)+" / 100"+usesInfo+(state.pregnancyDays>0?"\n妊娠: "+Math.floor(state.pregnancyDays)+"日":"")+products;
-  const feedHint=profile.feedItems.length?"給餌可能: "+profile.feedItems.map(id=>ITEM_LABELS[id]??id).join(" / ")+"\n餌を手に持ってもう一度操作してください。":"この種への手動給餌は未対応です。";
+  const manualFeedItems=hasFaunaDiet(profile.speciesId)?getFaunaDietItems(profile.speciesId):(profile.feedItems??[]);
+  const feedHint=manualFeedItems.length?"給餌可能: "+manualFeedItems.map(id=>ITEM_LABELS[id]??id).join(" / ")+"\n餌を手に持ってもう一度操作してください。":"この種への手動給餌は未対応です。";
   const form=new ActionFormData().title((names[entity.typeId]??entity.typeId)+"の状態").body(status+"\n\n"+feedHint).button("閉じる");
   try{await form.show(player);}catch(error){player.sendMessage("§e状態を表示できませんでした。");}
   return;
@@ -2386,10 +2530,31 @@ async function animalInteract(player,entity){
   try{entity.setDynamicProperty("tfc:milk_transaction",JSON.stringify({version:1,productState}));}
   catch(error){if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);player.sendMessage("§e採取記録を保存できないため、乳の採取を延期しました。");return;}
   if(!saveAnimal(entity,productState)){try{entity.setDynamicProperty("tfc:milk_transaction","");}catch{}if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);player.sendMessage("§e動物データを保存できないため、乳の採取を延期しました。");return;}
-  if(!give(player,"tfc:milk_bottle",1)){
-   if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);
-   console.warn("[TFC-Bedrook] milk delivery failed; production cooldown retained to prevent duplicate output:",entity.id);
-   player.sendMessage("§e乳の受け渡しに失敗しました。重複防止のため今回の産出記録は維持されます。");
+  const milkDelivery=giveCropOutputs(player,[["tfc:milk_bottle",1]]);
+  if(milkDelivery!==true){
+   if(milkDelivery===false){
+    // A definite failure means giveCropOutputs restored every inventory slot.
+    // Restore the animal's production state before clearing the journal and refunding the empty bottle.
+    if(saveAnimal(entity,state)){
+     try{
+      entity.setDynamicProperty("tfc:milk_transaction","");
+      if(!give(player,"minecraft:glass_bottle",1))console.warn("[TFC-Bedrook] milk bottle refund failed:",entity.id);
+      player.sendMessage("§e乳を渡せなかったため、産出状態を戻しました。空き瓶を返却しました。");
+     }catch(error){
+      console.warn("[TFC-Bedrook] milk rollback journal cleanup deferred; recovery will preserve the production cooldown:",entity.id,error);
+      player.sendMessage("§e乳の受け渡しに失敗しました。安全のため採取記録を保留しています。");
+     }
+    }else{
+     // Leave the journal intact: the next animal tick will commit the at-most-once cooldown.
+     console.warn("[TFC-Bedrook] milk production rollback failed; journal retained to prevent duplicate output:",entity.id);
+     player.sendMessage("§e乳の受け渡しと採取状態の復元に失敗しました。重複防止のため記録を保護しています。");
+    }
+   }else{
+    // null means inventory rollback was uncertain; retain the cooldown and withhold bottle refund.
+    console.warn("[TFC-Bedrook] milk delivery rollback uncertain; glass bottle refund withheld to prevent duplicate output:",entity.id);
+    console.warn("[TFC-Bedrook] milk production cooldown retained after uncertain delivery:",entity.id);
+    player.sendMessage("§e乳の受け渡し結果を確認できません。重複防止のため今回の産出記録を維持します。");
+   }
    return;
   }
   try{entity.setDynamicProperty("tfc:milk_transaction","");}
@@ -2412,7 +2577,9 @@ async function animalInteract(player,entity){
   player.sendMessage("§b水を与えました。渇き: "+Math.floor(state.thirst)+"/100");
   return;
  }
- if(!profile.feedItems.includes(held.typeId))return;
+ const acceptedFeed=hasFaunaDiet(profile.speciesId)?hasFaunaDietItem(profile.speciesId,held.typeId):(profile.feedItems??[]).includes(held.typeId);
+ if(!acceptedFeed)return;
+ if(isAnimalFoodSpoiled(held,player.dimension,player.location)){player.sendMessage("§e腐敗した食品は動物の餌にできません。");return;}
  const currentDay=world.getDay(),currentTime=currentAnimalDay(),isHungry=canFeedAnimal(state,currentTime);
  if(!isHungry){player.sendMessage("§e前回の給餌から24時間が経過していません。");return;}
  if(!take(player,held.typeId,1))return;
@@ -2484,11 +2651,34 @@ function tickNearbyFaunaEcology(){
 
 export function initializeGameplay(){
  loadTrackedFoodContainers();world.afterEvents.weatherChange.subscribe(event=>{const key=normalizeDimensionId(event.dimension?.id);if(key)WEATHER_BY_DIMENSION.set(key,normalizeWeather(event.newWeather));});
- world.afterEvents.entityPickupItem.subscribe(event=>{const player=event.entity;if(player?.typeId==="minecraft:player")recordCropSeedCriteria(player,event.itemStack?.typeId??null);});
+ world.afterEvents.entitySpawn.subscribe(event=>initializeDroppedFoodFreshness(event.entity));
+ world.afterEvents.entityLoad.subscribe(event=>initializeDroppedFoodFreshness(event.entity));
+ world.beforeEvents.entityItemPickup.subscribe(event=>{
+  const player=event.entity,dropped=event.item;
+  if(player?.typeId!=="minecraft:player"||dropped?.typeId!=="minecraft:item")return;
+  try{
+   const stack=dropped.getComponent("minecraft:item")?.itemStack,itemId=stack?.typeId;
+   if(FOOD_DECAY_PROFILES[itemId]===undefined)return;
+   const lore=stack.getLore?.()??[],stored=readStackFreshness(lore);
+   const rawTick=dropped.getDynamicProperty(FOOD_DROP_LAST_TICK_KEY);
+   const lastTick=Number.isFinite(Number(rawTick))?Math.max(0,Number(rawTick)):(stored.lastTick??system.currentTick);
+   const dimension=dropped.dimension,location={...dropped.location},amount=stack.amount;
+   system.run(()=>applyDroppedFoodFreshness(player,itemId,amount,lore,lastTick,dimension,location));
+  }catch(error){console.warn("[TFC-Bedrook] dropped food pickup capture deferred:",error);}
+ });
+ world.afterEvents.entityItemPickup.subscribe(event=>{
+  const player=event.entity;
+  if(player?.typeId==="minecraft:player")for(const stack of event.items??[])recordCropSeedCriteria(player,stack?.typeId??null);
+ });
 world.afterEvents.entityDie.subscribe(event=>{
  const entity=event.deadEntity;
  if(!entity)return;
  const killer=event.damageSource?.damagingEntity;
+ // Official TFC 1.21.x: shellfish critters yield one shellfish only when killed by a player.
+ if(killer?.typeId==="minecraft:player"&&["tfc:isopod","tfc:lobster","tfc:horseshoe_crab"].includes(entity.typeId)){
+  try{entity.dimension.spawnItem(createOutputStack("tfc:shellfish",1),entity.location);}
+  catch(error){console.warn("[TFC-Bedrook] shellfish loot drop failed:",entity.typeId,error);}
+ }
  if(killer?.typeId==="minecraft:player"&&ANIMAL_PROFILES[entity.typeId]){
   recordAchievement(killer,"world.hunter");
   if(entity.typeId==="tfc:octopoteuthis")recordAchievement(killer,"world.glow_hunter");
@@ -2792,12 +2982,14 @@ function fruitPlantInteract(player,block,params={}){
  const harvested=harvestFruitPlant(state,world.getDay(),harvestYield);
  if(!harvested.ok){player.sendMessage("§eまだ収穫できません。");return;}
  if(!writeWorldState(key,harvested.state)){player.sendMessage("§c収穫状態の保存に失敗しました。");return;}
- if(!give(player,profile.product,harvestYield)){
+ const delivery=giveCropOutputs(player,[[profile.product,harvestYield]]);
+ if(delivery===false){
   if(!writeWorldState(key,state))console.warn("[TFC-Bedrook] fruit harvest rollback failed:",key);
   syncFruitPlantBlock(block,state);
   player.sendMessage("§cインベントリに空きがないため収穫できません。");
   return;
  }
+ if(delivery===null)console.warn("[TFC-Bedrook] fruit harvest delivery state uncertain; keeping harvested lifecycle:",key);
  syncFruitPlantBlock(block,harvested.state);
  player.sendMessage("§a"+profile.product+"を"+harvestYield+"個収穫しました。");
 }

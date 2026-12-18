@@ -33,15 +33,46 @@ test("every edible crop harvest item has a matching canonical freshness and nutr
  assert.deepEqual(missing,[]);
 });
 
-test("drying, salting and smoking station outputs are registered as preserved food",()=>{
+test("every canonical food profile is reachable by a runtime item freshness profile",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ const start=runtime.indexOf("const FOOD_DECAY_PROFILES={");
+ const end=runtime.indexOf("};",start);
+ assert.ok(start>=0&&end>start,"runtime food decay catalogue exists");
+ const decay=JSON.parse(runtime.slice(start+"const FOOD_DECAY_PROFILES=".length,end+1));
+ const runtimeAliases={milk:"tfc:milk_bottle"};
+ const missing=foodDb.foods.filter(profile=>{
+  const itemId=runtimeAliases[profile.id]??("tfc:"+profile.id);
+  return !Number.isFinite(decay[itemId])||decay[itemId]<0;
+ }).map(profile=>profile.id);
+ assert.deepEqual(missing,[],"all food profiles must decay in inventory and food containers");
+});
+
+test("every edible crop harvest has a runtime freshness decay profile",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ const start=runtime.indexOf("const FOOD_DECAY_PROFILES={");
+ const end=runtime.indexOf("};",start);
+ assert.ok(start>=0&&end>start,"runtime food decay catalogue exists");
+ const decay=JSON.parse(runtime.slice(start+"const FOOD_DECAY_PROFILES=".length,end+1));
+ const missing=[];
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  if(!edibleIds.has(profile.harvest))continue;
+  const rate=decay[profile.harvest];
+  if(!Number.isFinite(rate)||rate<0)missing.push({cropId,harvest:profile.harvest,rate});
+ }
+ assert.deepEqual(missing,[],"edible crop harvests must decay in player inventory and food containers");
+});
+
+test("every drying and smoking station output is a registered edible food with preservation metadata",()=>{
  const routes=[
   ...PROCESSING_RECIPES.drying_rack,
   ...PROCESSING_RECIPES.smokehouse
- ].filter(recipe=>recipe.outputs && Object.keys(recipe.outputs).some(id=>foodIds.has(id)));
+ ];
  assert.ok(routes.length>=5);
  for(const recipe of routes){
   for(const id of Object.keys(recipe.outputs)){
-   if(!foodIds.has(id))continue;
+   assert.ok(itemIds.has(id),recipe.id+" output item is registered: "+id);
+   assert.ok(edibleIds.has(id),recipe.id+" output is edible: "+id);
+   assert.ok(foodIds.has(id),recipe.id+" output has a freshness profile: "+id);
    const profile=foodDb.foods.find(food=>"tfc:"+food.id===id);
    assert.ok(profile,recipe.id+" output profile");
    assert.ok(["dried","salted","smoked"].includes(profile.preservation),recipe.id+" must produce a preservation profile");

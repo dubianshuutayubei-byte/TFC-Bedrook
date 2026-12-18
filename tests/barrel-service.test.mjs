@@ -1,13 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import {
- BARREL_RECIPES,validateBarrelRecipeCatalog,addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,
+ BARREL_RECIPES,FOOD_INPUTS,validateBarrelRecipeCatalog,addBarrelFluid,addBarrelItem,advanceBarrelState,collectBarrelFluid,collectBarrelOutput,
  createBarrelState,removeBarrelItem,findBarrelRecipe,startBarrelJob,toggleBarrelSeal
 } from "../packs/behavior_pack/scripts/core/barrel-service.mjs";
+import { FRUIT_PLANT_PROFILES } from "../packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs";
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
+
+const root=join(dirname(fileURLToPath(import.meta.url)),"..");
+const itemDir=join(root,"packs/behavior_pack/items");
+const edibleIds=new Set(readdirSync(itemDir).filter(name=>name.endsWith(".json")).map(name=>JSON.parse(readFileSync(join(itemDir,name),"utf8"))["minecraft:item"]).filter(item=>item.components?.["tfc:consume_food"]).map(item=>item.description.identifier));
 
 test("barrel accepts compatible fluid up to 1000 mB",()=>{
  const state=addBarrelFluid(createBarrelState(),"tfc:brine",250).state;
@@ -283,4 +289,50 @@ test("every custom barrel recipe output resolves to a registered item definition
   const definition=JSON.parse(readFileSync(path,"utf8"))["minecraft:item"];
   assert.equal(definition?.description?.identifier,id,id+" item definition must declare the exact output ID");
  }
+});
+
+
+test("all fruit-tree and berry harvests can be brined and pickled in barrels",()=>{
+ for(const [plantId,profile] of Object.entries(FRUIT_PLANT_PROFILES)){
+  const product=profile.product;
+  assert.ok(FOOD_INPUTS.has(product),plantId+" harvest must be a barrel food input");
+  const fresh={id:product,amount:1,freshness:100,freshnessTick:0};
+  const brineState=createBarrelState({item:fresh,fluidId:"tfc:brine",fluidAmount:125,sealed:true});
+  assert.equal(findBarrelRecipe(brineState)?.id,"tfc:brine_food",plantId+" brining recipe");
+  const pickleState=createBarrelState({item:{...fresh,traits:["brined"]},fluidId:"tfc:vinegar",fluidAmount:125,sealed:true});
+  assert.equal(findBarrelRecipe(pickleState)?.id,"tfc:pickle_food",plantId+" pickling recipe");
+ }
+});
+
+
+test("every edible crop harvest can enter barrel preservation",()=>{
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  if(!edibleIds.has(profile.harvest))continue;
+  assert.ok(FOOD_INPUTS.has(profile.harvest),cropId+" harvest "+profile.harvest+" must be a barrel food input");
+ }
+});
+
+
+test("registered shellfish food can be preserved with brine and vinegar",()=>{
+ assert.ok(edibleIds.has("tfc:shellfish"),"shellfish must be an edible item");
+ assert.ok(FOOD_INPUTS.has("tfc:shellfish"),"shellfish must be accepted as a barrel food input");
+ const brine=createBarrelState({item:{id:"tfc:shellfish",amount:1,freshness:100},fluidId:"tfc:brine",fluidAmount:125,sealed:true});
+ assert.equal(findBarrelRecipe(brine)?.id,"tfc:brine_food");
+ const pickled=createBarrelState({item:{id:"tfc:shellfish",amount:1,freshness:100,traits:["brined"]},fluidId:"tfc:vinegar",fluidAmount:125,sealed:true});
+ assert.equal(findBarrelRecipe(pickled)?.id,"tfc:pickle_food");
+});
+
+
+const barrelRuntime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+test("barrel contents continue aging while stored and sealed storage applies its preservation rate",()=>{
+ assert.match(barrelRuntime,/function advanceBarrelFoodFreshness\(state,block,nowTick\)/);
+ assert.match(barrelRuntime,/for\(const item of \[state\.item,state\.output\]\)/);
+ assert.match(barrelRuntime,/baseDecayPerHour:FOOD_DECAY_PROFILES\[item\.id\]\*\(state\.sealed\?0\.5:1\)/);
+ assert.match(barrelRuntime,/item\.id="tfc:spoiled_food"/);
+ assert.match(barrelRuntime,/item\.freshnessTick=nowTick/);
+});
+test("barrel interaction advances freshness before displaying or changing contents",()=>{
+ assert.match(barrelRuntime,/let state=advanceBarrelState\(createBarrelState\(readWorldState\(key,\{\}\)\),now\);\s*advanceBarrelFoodFreshness\(state,block,now\);\s*if\(!writeWorldState\(key,state\)\)/);
+ assert.match(barrelRuntime,/writeStackFreshness\(\[\],collected\.output\.freshness,now\)/);
+ assert.match(barrelRuntime,/writeStackFreshness\(\[\],removed\.item\.freshness,now\)/);
 });

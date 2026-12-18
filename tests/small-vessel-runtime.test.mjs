@@ -34,3 +34,17 @@ test("small vessel insertion restores stored state if source inventory removal f
  assert.match(runtime,/small vessel source removal failed/);
  assert.ok(runtime.indexOf("writeSmallVesselState(player,vesselSlot,inserted.state)")<runtime.indexOf("container.setItem(chosen.index,undefined)"));
 });
+
+
+test("small vessel extraction restores the removed slot if ItemStack creation or lore transfer throws",()=>{
+ const start=runtime.indexOf("async function smallVesselUseUnlocked(player)");
+ const end=runtime.indexOf("\nasync function smallVesselUse(player)",start);
+ const section=runtime.slice(start,end);
+ const removal=section.indexOf("removeSmallVesselItem(state,choices[choice.selection].index)");
+ const save=section.indexOf("writeSmallVesselState(player,vesselSlot,removed.state)",removal);
+ const stack=section.indexOf("new ItemStack(removed.item.id,removed.item.amount)",save);
+ const catchAt=section.indexOf("catch(error)",stack);
+ assert.ok(removal>=0&&save>removal&&stack>save&&catchAt>stack);
+ assert.ok(section.includes("catch(error){"));
+ assert.ok(section.includes("small vessel extraction exception rollback failed"));
+});

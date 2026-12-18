@@ -35,7 +35,7 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable})"));
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable})"));
   assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),harvestYield)"));
-  assert.ok(runtime.includes("give(player,profile.product,harvestYield)"));
+  assert.ok(runtime.includes("giveCropOutputs(player,[[profile.product,harvestYield]])"));
   assert.ok(runtime.includes("TFC_PLANTABLE_FRUIT_BUSH_BLOCKS.includes(brokenId)"));
   assert.ok(runtime.includes('spawnItem(new ItemStack(brokenId,1),event.block.location)'));
   assert.ok(runtime.includes('import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs"'));
@@ -222,7 +222,7 @@ test("fruit tree wood mapping is valid JavaScript data for all eight species", (
 test("banana bunch yield is delivered atomically through the shared fruit harvest path", () => {
   assert.ok(runtime.includes("const harvestYield=Math.max(1,Math.floor(Number(profile.harvestYield)||1));"));
   assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),harvestYield)"));
-  assert.ok(runtime.includes("give(player,profile.product,harvestYield)"));
+  assert.ok(runtime.includes("giveCropOutputs(player,[[profile.product,harvestYield]])"));
   assert.ok(runtime.includes('profile.product+"を"+harvestYield+"個収穫しました。"'));
   const profileSource = readFileSync(new URL("packs/behavior_pack/scripts/core/fruit-plant-profiles.mjs", root), "utf8");
   assert.match(profileSource, /"banana"\s*:\s*\{[\s\S]*?"harvestYield": 3/);
@@ -262,4 +262,21 @@ test("all eight fruit tree species have distinct valid canopy layouts", async ()
   assert.ok(signatures.size >= 3, "species groups should have visibly different silhouettes");
   assert.throws(() => getFruitTreeStructureLayout("unknown"), RangeError);
   assert.ok(runtime.includes("getFruitTreeStructureLayout(treeId)"));
+});
+
+test("fruit harvest commits the lifecycle before delivery and restores it when delivery fails", () => {
+  const start = runtime.indexOf("function fruitPlantInteract(player,block,params={})");
+  const end = runtime.indexOf("\nevent.blockComponentRegistry.registerCustomComponent", start);
+  const interact = runtime.slice(start, end);
+  const savedHarvest = interact.indexOf("writeWorldState(key,harvested.state)");
+  const delivery = interact.indexOf("giveCropOutputs(player,[[profile.product,harvestYield]])");
+  const rollback = interact.indexOf("writeWorldState(key,state)", delivery);
+  const successSync = interact.indexOf("syncFruitPlantBlock(block,harvested.state)", delivery);
+  assert.ok(start >= 0 && end > start, "fruit interaction handler exists");
+  assert.ok(savedHarvest >= 0 && delivery > savedHarvest, "harvest state is persisted before item delivery");
+  assert.ok(rollback > delivery, "failed delivery restores the pre-harvest state");
+  assert.ok(interact.slice(delivery, successSync).includes("if(delivery===false)"), "only a confirmed full rollback restores the ripe plant");
+  assert.ok(interact.slice(delivery, successSync).includes("if(delivery===null)"), "uncertain partial rollback must not restore the ripe plant and risk duplicate harvest");
+  assert.ok(successSync > rollback, "successful delivery syncs the harvested lifecycle");
+  assert.ok(interact.slice(delivery, successSync).includes("syncFruitPlantBlock(block,state)"), "rollback restores the visible ripe state");
 });

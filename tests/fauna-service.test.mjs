@@ -2,10 +2,27 @@ import { OFFICIAL_FAUNA_PROFILES, OFFICIAL_FAUNA_HABITAT_EXTENSIONS, OFFICIAL_LI
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
-import test from"node:test";import assert from"node:assert/strict";import{createAnimalState,createAnimalOffspringState,initializeAnimalLifeStage,canFeedAnimal,advanceAnimalFamiliarityDecay,syncAnimalHealth,advanceAnimalNeeds,feedAnimal,waterAnimal,canBreed,beginPregnancy,advancePregnancy,evaluateHabitat,evaluateFaunaSpawn,canProduce,recordProduct,canLayEgg,recordEggLaid,getOffspringCount} from"../packs/behavior_pack/scripts/core/fauna-service.mjs";
+import test from"node:test";import assert from"node:assert/strict";import{createAnimalState,createAnimalOffspringState,initializeAnimalLifeStage,canFeedAnimal,advanceAnimalFamiliarityDecay,syncAnimalHealth,advanceAnimalNeeds,feedAnimal,waterAnimal,canBreed,beginPregnancy,advancePregnancy,evaluateHabitat,evaluateFaunaSpawn,canProduce,recordProduct,canLayEgg,recordEggLaid,getOffspringCount,grazeAnimal} from"../packs/behavior_pack/scripts/core/fauna-service.mjs";
 test("needs and age advance",()=>{const a=advanceAnimalNeeds(createAnimalState({species:"deer"}),2);assert.equal(a.ageDays,2);assert.equal(a.hunger,16);assert.equal(a.thirst,24);});
 test("matured juvenile remains juvenile while Bedrock still reports the baby component",()=>{const baby=initializeAnimalLifeStage({species:"chicken",ageDays:10,lifeStage:"juvenile"},{isBaby:true,adultAgeDays:10});assert.equal(baby.lifeStage,"juvenile");const grown=initializeAnimalLifeStage({species:"chicken",ageDays:10,lifeStage:"juvenile"},{isBaby:false,adultAgeDays:10});assert.equal(grown.lifeStage,"adult");});
 test("feeding and watering reduce needs",()=>{const a=feedAnimal({hunger:80,thirst:50},10);assert.equal(a.hunger,45);assert.equal(waterAnimal(a,20).thirst,25);});
+
+test("legacy animal saves reuse their previous feeding timestamp for manual cooldown",()=>{ const legacy=createAnimalState({species:"cow",hunger:80,lastFedAt:12}); assert.equal(legacy.lastManualFedAt,12); assert.equal(canFeedAnimal(legacy,12.5),false); assert.equal(canFeedAnimal(legacy,13.1),true); });
+test("natural grazing does not start or extend the manual feeding cooldown",()=>{
+ const grazed=grazeAnimal({species:"cow",hunger:50,lastManualFedAt:-1},{hungerReduction:15,currentTime:12});
+ assert.equal(grazed.lastFedAt,12);
+ assert.equal(grazed.lastManualFedAt,-1);
+ assert.equal(canFeedAnimal(grazed,12.1),true);
+});
+test("manual feeding cooldown is retained when the animal later grazes naturally",()=>{
+ const manuallyFed=feedAnimal({species:"cow",hunger:80,lastManualFedAt:-1},0,0,{currentTime:12});
+ assert.equal(manuallyFed.lastManualFedAt,12);
+ assert.equal(canFeedAnimal(manuallyFed,12.5),false);
+ const grazed=grazeAnimal(manuallyFed,{hungerReduction:5,currentTime:13});
+ assert.equal(grazed.lastManualFedAt,12);
+ assert.equal(canFeedAnimal(grazed,13.1),true);
+});
+
 test("breeding requires opposite-sex adults, familiarity, recent feeding and calendar cooldown",()=>{const p={adultAgeDays:10,requiredFamiliarity:30,breedingCooldownDays:1,currentDay:10,currentTime:10.5};const a={species:"deer",sex:"male",ageDays:20,lifeStage:"adult",familiarity:30,lastFedDay:10,lastFedAt:10.25,lastBreedAt:9};const b={...a,sex:"female"};assert.equal(canBreed(a,b,p),true);assert.equal(canBreed({...a,lastFedAt:9.4},b,p),false);assert.equal(canBreed({...a,lastBreedAt:10},b,p),false);assert.equal(canBreed({...a,fertilized:true},b,p),false);const started=beginPregnancy(b,a,p);assert.equal(started.started,true);assert.equal(started.animal.fertilized,true);assert.equal(started.animal.lastBreedAt,10.5);assert.equal(started.animal.lastFedDay,10);assert.equal(started.animal.lastFedAt,10.25);});
 test("future-dated feeding records cannot satisfy the recent-feeding breeding requirement",()=>{const p={adultAgeDays:10,requiredFamiliarity:30,breedingCooldownDays:1,currentDay:10,currentTime:10.5};const a={species:"deer",sex:"male",ageDays:20,lifeStage:"adult",familiarity:30,lastFedDay:10,lastFedAt:11,lastBreedAt:9};const b={...a,sex:"female",lastFedAt:10.25};assert.equal(canBreed(a,b,p),false);});
 test("pregnancy timer signals birth readiness",()=>{assert.equal(advancePregnancy({species:"deer",pregnancyDays:4},6,10).birthReady,true);});
@@ -14,7 +31,6 @@ test("habitat rejects unsuitable temperature",()=>{assert.deepEqual(evaluateHabi
 test("severe hunger and thirst gradually reduce animal health",()=>{const a=advanceAnimalNeeds({species:"deer",hunger:100,thirst:100,health:100},1);assert.equal(a.health,98);});
 test("animal product cooldown is respected",()=>{const a=recordProduct({species:"cow",ageDays:40,familiarity:50},100);assert.equal(canProduce(a,{requiredFamiliarity:30,cooldownDays:5,currentDay:103}),false);assert.equal(canProduce(a,{requiredFamiliarity:30,cooldownDays:5,currentDay:105}),true);});
 
-import { grazeAnimal } from "../packs/behavior_pack/scripts/core/fauna-service.mjs";
 test("natural grazing reduces hunger without increasing familiarity",()=>{const a=grazeAnimal({species:"deer",hunger:50,familiarity:12},{hungerReduction:8});assert.equal(a.hunger,42);assert.equal(a.familiarity,12);});
 
 test("animal health sync preserves damage instead of restoring full health",()=>{
@@ -568,9 +584,9 @@ test("needs stress integration handles already-critical and capped needs",()=>{
 });
 
 test("animal lifecycle state survives JSON save/load normalization without losing pregnancy, production, needs or terminal death",()=>{
- const source=createAnimalState({species:"cow",sex:"female",ageDays:191.5,familiarity:42,pregnancyDays:12.5,pregnancyOffspringSpecies:"cow",pregnancyOffspringEntityType:"tfc:cow",health:63,hunger:71,thirst:54,lastProductAt:18,hasProduced:true,lastEggAt:-1,lastBreedAt:12,lifeStage:"adult",uses:17,fertilized:true,lastFedDay:20,lastFedAt:20.25,lastFamiliarityDecay:19,oldDay:250,birthsRemaining:2,birthsTotal:2,lastAgeUpdateAt:20.5,lifespanDays:900,isAlive:true});
+ const source=createAnimalState({species:"cow",sex:"female",ageDays:191.5,familiarity:42,pregnancyDays:12.5,pregnancyOffspringSpecies:"cow",pregnancyOffspringEntityType:"tfc:cow",health:63,hunger:71,thirst:54,lastProductAt:18,hasProduced:true,lastEggAt:-1,lastBreedAt:12,lifeStage:"adult",uses:17,fertilized:true,lastFedDay:20,lastFedAt:20.25,lastManualFedAt:20.5,lastFamiliarityDecay:19,oldDay:250,birthsRemaining:2,birthsTotal:2,lastAgeUpdateAt:20.5,lifespanDays:900,isAlive:true});
  const restored=createAnimalState(JSON.parse(JSON.stringify(source)));
- for(const key of ["species","sex","ageDays","familiarity","pregnancyDays","pregnancyOffspringSpecies","pregnancyOffspringEntityType","health","hunger","thirst","lastProductAt","hasProduced","lastBreedAt","lifeStage","uses","fertilized","lastFedDay","lastFedAt","oldDay","birthsRemaining","birthsTotal","lastAgeUpdateAt","lifespanDays","isAlive"])assert.equal(restored[key],source[key],key+" must survive save/load");
+ for(const key of ["species","sex","ageDays","familiarity","pregnancyDays","pregnancyOffspringSpecies","pregnancyOffspringEntityType","health","hunger","thirst","lastProductAt","hasProduced","lastBreedAt","lifeStage","uses","fertilized","lastFedDay","lastFedAt","lastManualFedAt","oldDay","birthsRemaining","birthsTotal","lastAgeUpdateAt","lifespanDays","isAlive"])assert.equal(restored[key],source[key],key+" must survive save/load");
  const dead=createAnimalState(JSON.parse(JSON.stringify({...source,isAlive:false,health:0,lifeStage:"dead",deathReason:"needs_depletion"})));
  assert.equal(dead.isAlive,false);
  assert.equal(dead.health,0);
