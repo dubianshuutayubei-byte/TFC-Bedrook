@@ -38,22 +38,31 @@ test("an animal performs at most one forage action per scan tick",()=>{
 });
 
 test("dropped animal feed is freshness-checked at the animal location before it can be consumed",()=>{
- const start=runtime.indexOf("function isDroppedAnimalFoodSpoiled");
+ const start=runtime.indexOf("function isAnimalFoodSpoiled");
  const end=runtime.indexOf("function consumeDroppedAnimalFood",start);
  const freshness=runtime.slice(start,end);
  assert.ok(start>=0&&end>start,"dropped feed freshness guard must exist");
  assert.match(freshness,/FOOD_DECAY_PROFILES\[stack\?\.typeId\]/);
  assert.match(freshness,/advanceStackFreshness\(stack\.getLore\?\.\(\)\?\?\[\],system\.currentTick/);
- assert.match(freshness,/temperatureAt\(dropped\.dimension,dropped\.location\)/);
+ assert.match(freshness,/temperatureAt\(dimension,location\)/);
  assert.match(freshness,/freshness\.food\.spoiled===true/);
  const pickupStart=runtime.indexOf("function consumeDroppedAnimalFood");
  const pickupEnd=runtime.indexOf("function findNearbyNestBox",pickupStart);
  const pickup=runtime.slice(pickupStart,pickupEnd);
- assert.match(pickup,/isDroppedAnimalFoodSpoiled\(stack,dropped\)/);
- assert.ok(pickup.indexOf("isDroppedAnimalFoodSpoiled(stack,dropped)")<pickup.indexOf("grazeAnimal(state"),"spoiled feed must be rejected before applying hunger relief");
+ assert.match(pickup,/isAnimalFoodSpoiled\(stack,dropped\)/);
+ assert.ok(pickup.indexOf("isAnimalFoodSpoiled(stack,dropped)")<pickup.indexOf("grazeAnimal(state"),"spoiled feed must be rejected before applying hunger relief");
 });
 test("freshness lookup failures fail closed instead of granting animal feed",()=>{
- const start=runtime.indexOf("function isDroppedAnimalFoodSpoiled");
+ const start=runtime.indexOf("function isAnimalFoodSpoiled");
  const end=runtime.indexOf("function consumeDroppedAnimalFood",start);
  assert.match(runtime.slice(start,end),/catch\(error\)[\s\S]*return true/);
+});
+
+test("manual feeding rejects spoiled food before removing the held item",()=>{
+ const start=runtime.indexOf("const acceptedFeed=");
+ const end=runtime.indexOf("const currentDay=world.getDay(),currentTime=currentAnimalDay(),isHungry=canFeedAnimal",start);
+ const handler=runtime.slice(start,end);
+ assert.match(handler,/if\(isAnimalFoodSpoiled\(held,player\.dimension,player\.location\)\)/);
+ assert.match(handler,/腐敗した食品は動物の餌にできません/);
+ assert.ok(handler.indexOf("isAnimalFoodSpoiled(held,player.dimension,player.location)")<handler.indexOf("take(player,held.typeId,1)"),"spoiled food must be rejected before consumption");
 });
