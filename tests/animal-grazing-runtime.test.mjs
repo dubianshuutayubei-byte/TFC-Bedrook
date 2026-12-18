@@ -36,3 +36,24 @@ test("an animal performs at most one forage action per scan tick",()=>{
  assert.match(runtime,/grazedThisTick=true;/);
  assert.match(runtime,/if\(!grazedThisTick&&groundForageProfile&&state\.hunger>=25/);
 });
+
+test("dropped animal feed is freshness-checked at the animal location before it can be consumed",()=>{
+ const start=runtime.indexOf("function isDroppedAnimalFoodSpoiled");
+ const end=runtime.indexOf("function consumeDroppedAnimalFood",start);
+ const freshness=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"dropped feed freshness guard must exist");
+ assert.match(freshness,/FOOD_DECAY_PROFILES\[stack\?\.typeId\]/);
+ assert.match(freshness,/advanceStackFreshness\(stack\.getLore\?\.\(\)\?\?\[\],system\.currentTick/);
+ assert.match(freshness,/temperatureAt\(dropped\.dimension,dropped\.location\)/);
+ assert.match(freshness,/freshness\.food\.spoiled===true/);
+ const pickupStart=runtime.indexOf("function consumeDroppedAnimalFood");
+ const pickupEnd=runtime.indexOf("function findNearbyNestBox",pickupStart);
+ const pickup=runtime.slice(pickupStart,pickupEnd);
+ assert.match(pickup,/isDroppedAnimalFoodSpoiled\(stack,dropped\)/);
+ assert.ok(pickup.indexOf("isDroppedAnimalFoodSpoiled(stack,dropped)")<pickup.indexOf("grazeAnimal(state"),"spoiled feed must be rejected before applying hunger relief");
+});
+test("freshness lookup failures fail closed instead of granting animal feed",()=>{
+ const start=runtime.indexOf("function isDroppedAnimalFoodSpoiled");
+ const end=runtime.indexOf("function consumeDroppedAnimalFood",start);
+ assert.match(runtime.slice(start,end),/catch\(error\)[\s\S]*return true/);
+});
