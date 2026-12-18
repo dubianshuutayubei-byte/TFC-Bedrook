@@ -321,3 +321,18 @@ test("registered shellfish food can be preserved with brine and vinegar",()=>{
  const pickled=createBarrelState({item:{id:"tfc:shellfish",amount:1,freshness:100,traits:["brined"]},fluidId:"tfc:vinegar",fluidAmount:125,sealed:true});
  assert.equal(findBarrelRecipe(pickled)?.id,"tfc:pickle_food");
 });
+
+
+const barrelRuntime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+test("barrel contents continue aging while stored and sealed storage applies its preservation rate",()=>{
+ assert.match(barrelRuntime,/function advanceBarrelFoodFreshness\(state,block,nowTick\)/);
+ assert.match(barrelRuntime,/for\(const item of \[state\.item,state\.output\]\)/);
+ assert.match(barrelRuntime,/baseDecayPerHour:FOOD_DECAY_PROFILES\[item\.id\]\*\(state\.sealed\?0\.5:1\)/);
+ assert.match(barrelRuntime,/item\.id="tfc:spoiled_food"/);
+ assert.match(barrelRuntime,/item\.freshnessTick=nowTick/);
+});
+test("barrel interaction advances freshness before displaying or changing contents",()=>{
+ assert.match(barrelRuntime,/let state=advanceBarrelState\(createBarrelState\(readWorldState\(key,\{\}\)\),now\);\s*advanceBarrelFoodFreshness\(state,block,now\);\s*if\(!writeWorldState\(key,state\)\)/);
+ assert.match(barrelRuntime,/writeStackFreshness\(\[\],collected\.output\.freshness,now\)/);
+ assert.match(barrelRuntime,/writeStackFreshness\(\[\],removed\.item\.freshness,now\)/);
+});
