@@ -54,7 +54,7 @@ test("timed station jobs capture edible input freshness and restore it to food o
  assert.match(runtime,/function captureStationFoodFreshness\(player,inputs,nowTick\)/);
  assert.match(runtime,/foodFreshness=captureStationFoodFreshness\(player,recipe\.inputs,system\.currentTick\)/);
  assert.match(runtime,/foodFreshness===null\?\{\}:\{foodFreshness\}/);
-  assert.match(runtime,/FOOD_DECAY_PROFILES\\[id\\]!==undefined&&job\\.foodFreshness!==undefined\\)\\{/);
+   assert.ok(runtime.includes("if(FOOD_DECAY_PROFILES[id]!==undefined&&job.foodFreshness!==undefined){"));
 });
 
 
