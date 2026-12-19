@@ -2866,12 +2866,14 @@ function processWildCropChunk(player){
     "tfc:wild_crop_state":initialState,
     "tfc:wild_crop_part":"top"
    }):null;
+   // Preserve replaceable grass/flowers if either half of a tall plant fails to place.
+   const originalLowerPermutation=plant.permutation;
    // Treat a two-block plant as one placement transaction: never leave an orphaned lower half.
    try{
     plant.setPermutation(lowerPermutation);
     if(isTallCrop)upperPlant.setPermutation(upperPermutation);
    }catch(placementError){
-    try{plant.setPermutation(BlockPermutation.resolve("minecraft:air"));}catch(rollbackError){
+    try{plant.setPermutation(originalLowerPermutation);}catch(rollbackError){
      console.warn("[TFC-Bedrook] wild crop lower-half placement rollback failed:",rollbackError);
     }
     console.warn("[TFC-Bedrook] wild crop pair placement failed:",cropId,placementError);
