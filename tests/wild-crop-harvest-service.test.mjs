@@ -175,6 +175,20 @@ test("wild-crop break loot respects single-seed crops and fruitless pumpkin and 
   }
 });
 
+test("all 29 official player-break loot outputs resolve to registered Bedrock items", async () => {
+  const { access } = await import("node:fs/promises");
+  const cropTypes = Object.keys(WILD_CROP_HABITATS);
+  assert.equal(cropTypes.length, 29);
+  for (const cropType of cropTypes) {
+    const result = resolveWildCropBreakDrops(cropType, true, () => 0);
+    assert.equal(result.valid, true, cropType + ": missing official break-drop profile");
+    for (const itemId of [result.seed, result.product].filter(Boolean)) {
+      const itemPath = new URL("../packs/behavior_pack/items/" + itemId.split(":")[1] + ".json", import.meta.url);
+      await assert.doesNotReject(access(itemPath), cropType + ": missing player-break item " + itemId);
+    }
+  }
+});
+
 test("wild-crop break loot rejects invalid maturity and unknown crop inputs", () => {
   assert.equal(resolveWildCropBreakDrops("wheat", "mature").valid, false);
   assert.equal(resolveWildCropBreakDrops("unknown", true).valid, false);
