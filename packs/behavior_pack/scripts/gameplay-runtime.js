@@ -2984,9 +2984,18 @@ function wildCropFruitTick(block,params={}){
   const offsets=[{x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}];
   const attached=offsets.some(offset=>{
    const neighbor=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});
-   return neighbor?.typeId==="tfc:wild_crop"
-    &&neighbor.permutation.getState("tfc:wild_crop_type")===cropType
-    &&neighbor.permutation.getState("tfc:wild_crop_state")==="mature";
+   if(!neighbor)return false;
+   if(neighbor.typeId==="tfc:wild_crop"){
+    return neighbor.permutation.getState("tfc:wild_crop_type")===cropType
+     &&neighbor.permutation.getState("tfc:wild_crop_state")==="mature";
+   }
+   if(neighbor.typeId==="tfc:crop"){
+    const profile=CROP_PROFILES[neighbor.permutation.getState("tfc:crop_type")];
+    return profile?.spreading===true&&profile.fruitBlock===block.typeId
+     &&Number(neighbor.permutation.getState("tfc:age")??0)>=3
+     &&readWorldState(posKey(neighbor,"crop_expired"),false)!==true;
+   }
+   return false;
   });
   if(!attached)block.setType("minecraft:air");
  }catch(error){
