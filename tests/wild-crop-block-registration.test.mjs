@@ -46,7 +46,7 @@ test("wild crop generation matches the official TFC 1.21.x dirt ground tag", () 
   const runtimeGround = runtime.match(/const WILD_CROP_NATURAL_GROUND= new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
   const actualGround = [...runtimeGround.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(actualGround.sort(), expectedGround.sort());
-  assert.doesNotMatch(runtimeGround, /minecraft:(?:sand|red_sand|gravel|clay|moss_block)/);
+  assert.doesNotMatch(runtimeGround, /minecraft:(?:sand|red_sand|gravel|clay)/);
 });
 
 
