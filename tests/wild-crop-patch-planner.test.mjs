@@ -67,3 +67,10 @@ test("candidate density and radius are bounded", () => {
   assert.throws(() => planWildCropPatches({ ...input, candidatesPerChunk: 17 }), RangeError);
   assert.throws(() => planWildCropPatches({ ...input, patchRadius: 9 }), RangeError);
 });
+
+test("Bedrock string world seeds produce stable independent layouts", () => {
+  const seeded = { ...input, worldSeed: "1234567890123456789" };
+  assert.deepEqual(planWildCropPatches(seeded), planWildCropPatches(seeded));
+  assert.notDeepEqual(planWildCropPatches(seeded), planWildCropPatches({ ...seeded, worldSeed: "1234567890123456790" }));
+  assert.throws(() => planWildCropPatches({ ...input, worldSeed: "" }), TypeError);
+});
