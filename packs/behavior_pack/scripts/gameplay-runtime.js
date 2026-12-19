@@ -3025,6 +3025,8 @@ function wildCropPlayerBreak(event){
   // Official TFC wild-crop loot is emitted by the single block or the lower
   // half of a tall plant. The upper half never emits a second copy.
   if(part!=="single"&&part!=="bottom")return;
+  // Interaction harvesting already delivered this plant's loot; breaking it afterward must not duplicate seeds.
+  if(broken.getState("tfc:wild_crop_state")==="harvested")return;
   const cropType=broken.getState("tfc:wild_crop_type");
   const isMature=broken.getState("tfc:wild_crop_state")==="mature";
   const harvest=resolveWildCropBreakDrops(cropType,isMature);
