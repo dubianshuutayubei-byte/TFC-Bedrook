@@ -103,3 +103,10 @@ test("every wild crop type, seasonal state, and plant part has its own generated
     }
   }
 });
+
+test("wild crop discovery checks nearby player chunks every 200 ticks with a bounded cache", () => {
+  assert.match(runtime, /system\.runInterval\(\(\)=>\{for\(const player of world\.getAllPlayers\(\)\)\{try\{processWildCropChunk\(player\)/);
+  assert.match(runtime, /processWildCropChunk\(player\)[\s\S]*?processedWildCropChunks\.add\(processedKey\)/);
+  assert.match(runtime, /processedWildCropChunks\.size>2048\)processedWildCropChunks\.delete/);
+  assert.match(runtime, /processWildCropChunk\(player\)[\s\S]*?\},200\);/);
+});
