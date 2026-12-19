@@ -98,7 +98,8 @@ test("soil runtime resets malformed persisted clocks without simulating from wor
  assert.match(runtime,/const validSoilClock=rawSoilClock==null\|\|\(typeof rawSoilClock==="number"&&Number\.isFinite\(rawSoilClock\)&&rawSoilClock>=0\)/);
  assert.match(runtime,/if\(!validSoilClock\)soil\.lastUpdateGameTick=null/);
  const start=runtime.indexOf("function soilTick(block)");
- assert.ok(runtime.indexOf("if(soil.lastUpdateGameTick===null)",start)<runtime.indexOf("const currentRainfall=",start));
+ assert.ok(runtime.indexOf("const currentRainfall=",start)<runtime.indexOf("if(soil.lastUpdateGameTick===null)",start));
+ assert.ok(runtime.indexOf("if(soil.lastUpdateGameTick===null)",start)<runtime.indexOf("if(elapsedHours<=0)return;",start));
 });
 
 test("crop growth and nutrient effects are scaled by elapsed in-game hours without depleting climate hydration",()=>{
@@ -437,9 +438,10 @@ test("soil tick initializes seasonal hydration without scanning irrigation water
  const section=runtime.slice(start,end);
  const init=section.indexOf("if(soil.lastUpdateGameTick===null)");
  const rainfall=section.indexOf("const currentRainfall=");
+ const elapsed=section.indexOf("if(elapsedHours<=0)return;");
  assert.ok(start>=0&&end>start,"soil tick function must exist");
- assert.ok(init>=0&&rainfall>init,"initial clock handling must precede seasonal rainfall update");
- assert.ok(section.slice(init,rainfall).includes("writeWorldState(soilKey(block),soil)"));
+ assert.ok(rainfall>=0&&init>rainfall&&elapsed>init,"seasonal rainfall must be available before first-tick initialization");
+ assert.ok(section.slice(init,elapsed).includes("writeWorldState(soilKey(block),soil)"));
 });
 
 test("crop inspection recovers a pending journal before reading crop lifecycle state",()=>{
