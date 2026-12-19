@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { planWildCropPatches } from "../packs/behavior_pack/scripts/core/wild-crop-patch-planner.mjs";
+import { getWildCropPatchPositions, planWildCropPatches } from "../packs/behavior_pack/scripts/core/wild-crop-patch-planner.mjs";
 import { isWildCropSuitableForClimate } from "../packs/behavior_pack/scripts/core/wild-crop-habitat-service.mjs";
 
 const input = {
@@ -23,9 +23,29 @@ test("wild crop patch candidates remain inside their chunk and use climate-suita
     assert.ok(patch.z >= 0 && patch.z < 16);
     assert.ok(patch.radius >= 0);
     assert.equal(isWildCropSuitableForClimate(patch.cropId, input.averageTemperatureC, input.averageRainfallMm), true);
+    assert.ok(patch.positions.length > 0);
+    assert.ok(patch.positions.some(position => position.x === patch.x && position.z === patch.z));
+    assert.ok(patch.positions.every(position => position.x >= 0 && position.x < 16 && position.z >= 0 && position.z < 16));
+    assert.equal(Object.isFrozen(patch.positions), true);
     assert.equal(Object.isFrozen(patch), true);
   }
   assert.equal(Object.isFrozen(patches), true);
+});
+
+test("patch expansion produces a circular, unique footprint", () => {
+  const positions = getWildCropPatchPositions(8, 8, 2);
+  assert.equal(positions.length, 13);
+  assert.equal(new Set(positions.map(({ x, z }) => x + "," + z)).size, 13);
+  assert.ok(positions.every(({ x, z }) => (x - 8) ** 2 + (z - 8) ** 2 <= 4));
+  assert.equal(getWildCropPatchPositions(8, 8, 0).length, 1);
+});
+
+test("patch expansion clips at chunk edges without crossing into neighbors", () => {
+  const positions = getWildCropPatchPositions(0, 15, 2);
+  assert.ok(positions.length > 0);
+  assert.ok(positions.every(({ x, z }) => x >= 0 && x <= 2 && z >= 13 && z <= 15));
+  assert.throws(() => getWildCropPatchPositions(16, 0, 1), RangeError);
+  assert.throws(() => getWildCropPatchPositions(0, 0, 9), RangeError);
 });
 
 test("different chunks and world seeds produce independently sampled layouts", () => {
