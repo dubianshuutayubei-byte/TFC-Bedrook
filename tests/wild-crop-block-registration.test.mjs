@@ -8,6 +8,14 @@ const block = JSON.parse(fs.readFileSync(new URL("../packs/behavior_pack/blocks/
 const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
 const atlas = JSON.parse(fs.readFileSync(new URL("../packs/resource_pack/textures/terrain_texture.json", import.meta.url), "utf8"));
 
+test("every wild crop habitat has a canonical crop profile and valid harvest seed mapping", () => {
+  for (const cropId of Object.keys(WILD_CROP_HABITATS)) {
+    assert.ok(CROP_PROFILES[cropId], `missing crop profile for ${cropId}`);
+    assert.equal(typeof CROP_PROFILES[cropId].seed, "string", `missing seed item for ${cropId}`);
+    assert.equal(typeof CROP_PROFILES[cropId].harvest, "string", `missing harvest item for ${cropId}`);
+  }
+});
+
 test("wild crop block exposes every climate-profile crop type", () => {
   const types = block.description.states["tfc:wild_crop_type"];
   assert.deepEqual([...types].sort(), Object.keys(WILD_CROP_HABITATS).sort());
