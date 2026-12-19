@@ -129,12 +129,13 @@ test("runtime uses fixed 4-block water and substrate hydration modifiers",()=>{
  assert.ok(!runtime.includes("next.hydration=Math.min(100,next.hydration+0.5*elapsedHours)"));
 });
 
-test("runtime keeps passive soil weather separate from crop NPK cycling",()=>{
+test("regional soil hydration stays separate from crop NPK cycling",()=>{
  const soilTickStart=runtime.indexOf("function soilTick(block){");
  const soilTickEnd=runtime.indexOf("\nfunction isFreshWaterBlock",soilTickStart);
  assert.ok(soilTickStart>=0&&soilTickEnd>soilTickStart,"soil tick must remain discoverable");
  const soilTick=runtime.slice(soilTickStart,soilTickEnd);
- assert.match(soilTick,/advanceSoilHydration\(soil,elapsedHours/);
+ assert.match(soilTick,/calculateTfcHydrationFromRainfall\(currentRainfall\)/);
+ assert.doesNotMatch(soilTick,/advanceSoilHydration|rainfallMm|evaporationPerHour/);
  assert.doesNotMatch(soilTick,/advanceCropNutrientCycle|applyCropNutrientEffects|applyFertilizer/,"weather updates must not regenerate or consume NPK");
  const cropTickStart=runtime.indexOf("const nutrientCycle=advanceCropNutrientCycle");
  const cropTickEnd=runtime.indexOf("function fireTick",cropTickStart);
