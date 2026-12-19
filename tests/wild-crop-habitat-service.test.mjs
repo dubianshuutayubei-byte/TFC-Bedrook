@@ -81,9 +81,9 @@ test("all 29 wild-crop habitat bounds match the official TFC 1.21 Field Guide ta
     yellow_bell_pepper: [12.2, 40, 190, 450],
     pumpkin: [-9.4, 23, 120, 390],
     melon: [5, 40, 200, 500],
-    canola: [-13, 3.2, 120, 320],
-    radish: [-11.2, 6.8, 190, 410],
-    alfalfa: [-14.8, 5, 240, 480],
+    canola: [-13, 19.4, 120, 320],
+    radish: [-11.2, 23, 190, 410],
+    alfalfa: [-9.4, 15.8, 240, 480],
     jute: [1.4, 19.4, 100, 410],
     papyrus: [12.2, 40, 310, 500],
     sugarcane: [17.6, 40, 160, 500]
