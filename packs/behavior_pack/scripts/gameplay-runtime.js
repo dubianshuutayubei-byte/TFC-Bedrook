@@ -2852,7 +2852,7 @@ function processWildCropChunk(player){
    const climate=getBiomeClimateProfile(biomeId);
    const temperatureC=adjustTfcAverageTemperatureForElevation(ground.location.y,climate.meanAnnualTempC);
    const rainfallMm=composterAverageRainfallMm(biomeId);
-   const cropId=selectWildCropForClimate({worldSeed:String(world.seed??'0'),blockX:x,blockZ:z,candidateIndex:patch.candidateIndex,averageTemperatureC:temperatureC,averageRainfallMm:rainfallMm});
+   const cropId=selectWildCropForClimate({worldSeed:String(world.seed??'0'),blockX:originX+patch.x,blockZ:originZ+patch.z,candidateIndex:patch.candidateIndex,averageTemperatureC:temperatureC,averageRainfallMm:rainfallMm});
     if(!cropId)continue;
    const isTallCrop=CROP_PROFILES[cropId]?.twoBlock===true;
    const upperPlant=isTallCrop?plant.above():null;
