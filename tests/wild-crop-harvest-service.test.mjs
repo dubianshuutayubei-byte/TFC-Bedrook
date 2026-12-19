@@ -96,12 +96,15 @@ test("harvest results are immutable", () => {
 test("breaking either half of a tall wild crop removes only its matching counterpart", async () => {
   const { readFile } = await import("node:fs/promises");
   const runtime = await readFile(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
-  assert.match(runtime, /function wildCropBreak\(block\)/);
-  assert.match(runtime, /part==="bottom"\?block\.above\(\):part==="top"\?block\.below\(\):null/);
-  assert.match(runtime, /partner\.permutation\.getState\("tfc:wild_crop_type"\)!==cropType/);
-  assert.match(runtime, /partner\.permutation\.getState\("tfc:wild_crop_part"\)!==expectedPart/);
-  assert.match(runtime, /partner\.setType\("minecraft:air"\)/);
-  assert.match(runtime, /onBreak:a=>wildCropBreak\(a\.block\)/);
+  assert.match(runtime, /function wildCropBreak\\(event\\)/);
+  assert.match(runtime, /event\\.brokenBlockPermutation/);
+  assert.match(runtime, /const part=broken\\.getState\\("tfc:wild_crop_part"\\)/);
+  assert.match(runtime, /const cropType=broken\\.getState\\("tfc:wild_crop_type"\\)/);
+  assert.match(runtime, /event\\.dimension\\.getBlock\\(partnerLocation\\)/);
+  assert.match(runtime, /partner\\.permutation\\.getState\\("tfc:wild_crop_type"\\)!==cropType/);
+  assert.match(runtime, /partner\\.permutation\\.getState\\("tfc:wild_crop_part"\\)!==expectedPart/);
+  assert.match(runtime, /partner\\.setType\\("minecraft:air"\\)/);
+  assert.match(runtime, /onBreak:a=>wildCropBreak\\(a\\.block\\)/);
 });
 
 
