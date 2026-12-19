@@ -1912,7 +1912,6 @@ function cropTick(block){
   quality=accumulated.quality;weight=accumulated.weight;
   const growth=advanceCropGrowthProgress(progress,evaluation.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours);
   progress=growth.progress;
-  soil.hydration=Math.max(0,soil.hydration-2*evaluation.growthMultiplier*activeGrowthHours);
   if(growth.stagesAdvanced>0)nextAge=Math.min(3,age+growth.stagesAdvanced);
  }
  const update={
