@@ -147,7 +147,7 @@ test("player-breaking a mature wild crop drops official loot once from single or
   assert.match(runtime, /function wildCropPlayerBreak\(event\)/);
   assert.match(runtime, /if\(part!=="single"&&part!=="bottom"\)return/);
   assert.match(runtime, /const isMature=broken\.getState\("tfc:wild_crop_state"\)==="mature"/);
-  assert.match(runtime, /resolveWildCropHarvest\(cropType,monthIndex,Math\.random,isTfcNorthernHemisphere\(event\.block\.location\.z\)\)/);
+  assert.match(runtime, /resolveWildCropBreakDrops\(cropType,isMature\)/);
   assert.match(runtime, /event\.dimension\.spawnItem\(new ItemStack\(itemId,amount\),location\)/);
   assert.match(runtime, /onPlayerBreak:a=>wildCropPlayerBreak\(a\)/);
   assert.match(runtime, /onBreak:a=>wildCropBreak\(a\)/);
