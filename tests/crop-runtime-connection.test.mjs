@@ -17,7 +17,7 @@ test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
   assert.match(runtime,/calculateCropSeasonalGrowthHours\(profile,lastUpdate,nowGameTick\)/);
   assert.match(runtime,/const growing=evaluation\.suitable&&hasWater&&hasSupport&&hasSpace&&age<3/);
   assert.match(runtime,/block\.getLightLevel\(\)/);
-  assert.match(runtime,/cropCanGrow=growing&&canCropGrowAtLightLevel\(cropLightLevel\)/);
+  assert.match(runtime,/cropCanGrow=growing&&seasonalGrowthHours>0&&canCropGrowAtLightLevel\(cropLightLevel\)/);
   assert.match(runtime,/if\(!lifecycle\.expired&&cropCanGrow&&age<3\)/);
   assert.match(runtime,/requirements\.push\("光量: 12以上"\)/);
   assert.match(runtime,/光量が不足しています（12以上必要）/);
