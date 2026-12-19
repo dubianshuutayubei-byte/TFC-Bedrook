@@ -116,3 +116,9 @@ test("wild crop discovery checks nearby player chunks every 200 ticks with a bou
 test("all plants in a wild-crop patch use the patch center as their stable crop-selection seed", () => {
   assert.match(runtime, /selectWildCropForClimate\(\{worldSeed:String\(world\.seed\?\?'0'\),blockX:originX\+patch\.x,blockZ:originZ\+patch\.z,candidateIndex:patch\.candidateIndex,averageTemperatureC:temperatureC/);
 });
+
+test("wild crop chunks deferred near the player remain eligible for a later retry", () => {
+  assert.match(runtime, /let deferredByPlayer=false/);
+  assert.match(runtime, /if\(dx\*dx\+dz\*dz<64\)\{deferredByPlayer=true;continue;\}/);
+  assert.match(runtime, /if\(deferredByPlayer\)return;[\s\S]*?processedWildCropChunks\.add\(processedKey\)/);
+});
