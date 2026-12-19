@@ -2909,20 +2909,7 @@ function processWildCropChunk(player){
     console.warn("[TFC-Bedrook] wild crop pair placement failed:",cropId,placementError);
     continue;
    }
-   // TFC spreading crops produce a single adjacent fruit beside a mature wild plant.
-   if(CROP_PROFILES[cropId]?.spreading===true&&initialState==="mature"){
-    const fruitId=CROP_PROFILES[cropId].fruitBlock;
-    const fruitOffsets=[{x:1,z:0},{x:0,z:1},{x:-1,z:0},{x:0,z:-1}];
-    const start=(Math.abs(x*31+z*17+patch.candidateIndex*13))%fruitOffsets.length;
-    for(let offsetIndex=0;offsetIndex<fruitOffsets.length;offsetIndex++){
-     const offset=fruitOffsets[(start+offsetIndex)%fruitOffsets.length];
-     const fruit=dimension.getBlock({x:x+offset.x,y:plant.location.y,z:z+offset.z});
-     if(!fruit?.isAir)continue;
-     try{fruit.setType(fruitId);break;}catch(fruitError){
-      console.warn("[TFC-Bedrook] wild spreading fruit placement failed:",cropId,fruitError);
-     }
-    }
-   }
+   if(initialState==="mature")ensureWildCropSpreadingFruit(plant);
    occupied.add(positionKey);
    patchPlaced++;
   }
@@ -2945,6 +2932,33 @@ function getWildCropCalendarMonthIndex(){
  return cachedWildCropCalendarMonthIndex;
 }
 
+function ensureWildCropSpreadingFruit(block){
+ if(!block||block.typeId!=="tfc:wild_crop")return false;
+ try{
+  const cropType=block.permutation.getState("tfc:wild_crop_type");
+  const profile=CROP_PROFILES[cropType];
+  if(!profile?.spreading||!profile.fruitBlock||block.permutation.getState("tfc:wild_crop_state")!=="mature")return false;
+  const offsets=[{x:1,z:0},{x:0,z:1},{x:-1,z:0},{x:0,z:-1}];
+  // Do not create duplicate fruit when the mature crop receives another seasonal tick.
+  for(const offset of offsets){
+   const neighbor=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});
+   if(neighbor?.typeId===profile.fruitBlock)return true;
+  }
+  const start=Math.abs(block.location.x*31+block.location.z*17)%offsets.length;
+  for(let i=0;i<offsets.length;i++){
+   const offset=offsets[(start+i)%offsets.length];
+   const target=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});
+   if(!target?.isAir)continue;
+   try{target.setType(profile.fruitBlock);return true;}catch(error){
+    console.warn("[TFC-Bedrook] wild spreading fruit placement failed:",cropType,error);
+   }
+  }
+ }catch(error){
+  console.warn("[TFC-Bedrook] wild spreading fruit growth check failed:",error);
+ }
+ return false;
+}
+
 function wildCropSeasonTick(block){
  if(!block||block.typeId!=="tfc:wild_crop")return;
  try{
@@ -2953,6 +2967,7 @@ function wildCropSeasonTick(block){
   const hemisphereState=getWildCropSeasonState(monthIndex,isTfcNorthernHemisphere(block.location.z));
   if(!hemisphereState.valid)return;
   const next=hemisphereState.appearance;
+  if(next==="mature")ensureWildCropSpreadingFruit(block);
   // A legacy harvested plant stays harvested through the current mature season.
   // It may become dormant now and regrow when the next mature season begins.
   if(current==="harvested"&&next==="mature")return;
