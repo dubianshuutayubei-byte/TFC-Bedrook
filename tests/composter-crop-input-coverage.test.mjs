@@ -7,7 +7,9 @@ test("harvested vegetables use high-green inputs except pumpkin, which is high-b
  for(const item of vegetables)assert.deepEqual(classifyCompostInput(item),{type:"green",amount:4},item);
 });
 
-test("pumpkin and melon harvests use high-brown compost inputs",()=>{\n for(const item of ["tfc:pumpkin","tfc:melon"])assert.deepEqual(classifyCompostInput(item),{type:"brown",amount:4},item);\n});
+test("pumpkin and melon harvests use high-brown compost inputs",()=>{
+ for(const item of ["tfc:pumpkin","tfc:melon"])assert.deepEqual(classifyCompostInput(item),{type:"brown",amount:4},item);
+});
 
 test("grain crops provide medium-green compost contribution",()=>{
  const grains=["tfc:grain","tfc:maize","tfc:barley","tfc:oat","tfc:rye","tfc:rice"];
