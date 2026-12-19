@@ -142,6 +142,7 @@ test("regional soil hydration stays separate from crop NPK cycling",()=>{
  assert.ok(cropTickStart>=0&&cropTickEnd>cropTickStart,"crop tick nutrient cycle must exist");
  const cropTick=runtime.slice(cropTickStart,cropTickEnd);
  assert.match(cropTick,/soil=nutrientCycle\.soil/);
+ assert.doesNotMatch(cropTick,/soil\.hydration=Math\.max\(0,soil\.hydration-/,"regional rainfall hydration must not be depleted by crop growth");
  assert.match(cropTick,/soil,absorbed:nutrientCycle\.absorbed/,"crop soil and lifetime uptake must be journaled together");
  assert.match(runtime,/writeWorldState\(soilKey\(block\),next\)/,"soil weather updates must persist to the shared soil-block key");
 });
