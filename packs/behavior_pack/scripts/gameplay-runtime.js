@@ -2808,6 +2808,18 @@ function fruitPlantInteract(player,block,params={}){
 }
 
 const processedWildCropChunks=new Set();
+const WILD_CROP_NATURAL_GROUND= new Set([
+ "minecraft:grass_block","minecraft:dirt","minecraft:coarse_dirt",
+ "minecraft:podzol","minecraft:rooted_dirt","minecraft:mycelium","minecraft:mud"
+]);
+const WILD_CROP_REPLACEABLE_VEGETATION=new Set([
+ "minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern",
+ "minecraft:dead_bush","minecraft:dandelion","minecraft:poppy","minecraft:blue_orchid",
+ "minecraft:allium","minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip",
+ "minecraft:white_tulip","minecraft:pink_tulip","minecraft:oxeye_daisy","minecraft:cornflower",
+ "minecraft:lily_of_the_valley"
+]);
+
 function processWildCropChunk(player){
  if(!player?.dimension||normalizeDimensionId(player.dimension.id)!=="overworld")return;
  const chunkX=Math.floor(player.location.x/16),chunkZ=Math.floor(player.location.z/16);
@@ -2819,19 +2831,12 @@ function processWildCropChunk(player){
  const patches=planWildCropPatchLocations({chunkX,chunkZ,worldSeed:String(world.seed??'0'),candidatesPerChunk:3,patchRadius:2});
   const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
  const initialState=isWildCropMatureInMonthIndex(monthIndex)?"mature":"dead";
- // Match TFC 1.21.x tfc:wild_crop_grows_on, which delegates to #minecraft:dirt.
- // Do not include sand, gravel, clay, or moss: they are not members of that tag.
- const naturalGround=new Set([
-  "minecraft:grass_block","minecraft:dirt","minecraft:coarse_dirt",
-  "minecraft:podzol","minecraft:rooted_dirt","minecraft:mycelium","minecraft:mud"
- ]);
- const replaceableVegetation=new Set([
-  "minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern",
-  "minecraft:dead_bush","minecraft:dandelion","minecraft:poppy","minecraft:blue_orchid",
-  "minecraft:allium","minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip",
-  "minecraft:white_tulip","minecraft:pink_tulip","minecraft:oxeye_daisy","minecraft:cornflower",
-  "minecraft:lily_of_the_valley"
- ]);
+ // Reuse immutable block-ID sets across chunk scans.
+ const naturalGround=WILD_CROP_NATURAL_GROUND;
+ const replaceableVegetation=WILD_CROP_REPLACEABLE_VEGETATION;
+ const worldSeed=String(world.seed??"0");
+ const climateByBiome=new Map();
+ const rainfallByBiome=new Map();
  const occupied=new Set();
  let deferredByPlayer=false;
  for(const patch of patches){
@@ -2861,10 +2866,12 @@ function processWildCropChunk(player){
    if(!ground||!naturalGround.has(ground.typeId))continue;
    if(!plant||(!plant.isAir&&!replaceableVegetation.has(plant.typeId)))continue;
    const biomeId=dimension.getBiome(ground.location).id;
-   const climate=getBiomeClimateProfile(biomeId);
+   let climate=climateByBiome.get(biomeId);
+   if(!climate){climate=getBiomeClimateProfile(biomeId);climateByBiome.set(biomeId,climate);}
    const temperatureC=adjustTfcAverageTemperatureForElevation(ground.location.y,climate.meanAnnualTempC);
-   const rainfallMm=composterAverageRainfallMm(biomeId);
-   const cropId=selectWildCropForClimate({worldSeed:String(world.seed??'0'),blockX:originX+patch.x,blockZ:originZ+patch.z,candidateIndex:patch.candidateIndex,averageTemperatureC:temperatureC,averageRainfallMm:rainfallMm});
+   let rainfallMm=rainfallByBiome.get(biomeId);
+   if(rainfallMm===undefined){rainfallMm=composterAverageRainfallMm(biomeId);rainfallByBiome.set(biomeId,rainfallMm);}
+   const cropId=selectWildCropForClimate({worldSeed,blockX:originX+patch.x,blockZ:originZ+patch.z,candidateIndex:patch.candidateIndex,averageTemperatureC:temperatureC,averageRainfallMm:rainfallMm});
     if(!cropId)continue;
    const isTallCrop=CROP_PROFILES[cropId]?.twoBlock===true;
    const upperPlant=isTallCrop?plant.above():null;
