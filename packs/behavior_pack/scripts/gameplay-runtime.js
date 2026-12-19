@@ -14,7 +14,7 @@ import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
-import { resolveWildCropHarvest, resolveWildCropBreakDrops } from "./core/wild-crop-harvest-service.mjs";
+import { resolveWildCropBreakDrops } from "./core/wild-crop-harvest-service.mjs";
 import { getWildCropSeasonState } from "./core/wild-crop-season-state.mjs";
 import { planWildCropPatchLocations, selectWildCropForClimate } from "./core/wild-crop-patch-planner.mjs";
 
@@ -213,7 +213,6 @@ let trackedFoodContainersDirty=false;
 let trackedFoodContainerCursor=0;
 const containerInteractionLocks=new Map();
 const cropInteractionLocks=new Map();
-const wildCropInteractionLocks=new Map();
 async function runContainerInteraction(key,player,action){
  if(containerInteractionLocks.has(key)){player?.sendMessage?.("§e別のプレイヤーがこの容器を操作中です。少し待ってから再試行してください。");return;}
  const token={playerId:player?.id??"unknown"};containerInteractionLocks.set(key,token);
@@ -2953,70 +2952,6 @@ function wildCropBreak(event){
  }
 }
 
-async function wildCropInteract(player,block){
- if(!player||!block||block.typeId!=="tfc:wild_crop")return;
- const clickedPart=block.permutation.getState("tfc:wild_crop_part");
- const lowerCandidate=clickedPart==="top"?block.below():block;
- const key=posKey(lowerCandidate?.typeId==="tfc:wild_crop"?lowerCandidate:block,"wild_crop_harvest_lock");
- if(wildCropInteractionLocks.has(key)){player.sendMessage("§eこの野生作物は別のプレイヤーが操作中です。");return;}
- const token={playerId:player.id??"unknown"};
- wildCropInteractionLocks.set(key,token);
- try{
-  const cropType=block.permutation.getState("tfc:wild_crop_type");
-  let state=block.permutation.getState("tfc:wild_crop_state");
-  if(state==="harvested"){player.sendMessage("§eこの野生作物は収穫済みです。");return;}
-  const cropBlocks=[block];
-  if(clickedPart==="bottom"){
-   const upper=block.above();
-   if(upper?.typeId==="tfc:wild_crop"&&upper.permutation.getState("tfc:wild_crop_type")===cropType&&upper.permutation.getState("tfc:wild_crop_part")==="top")cropBlocks.push(upper);
-  }else if(clickedPart==="top"){
-   const lower=block.below();
-   if(lower?.typeId==="tfc:wild_crop"&&lower.permutation.getState("tfc:wild_crop_type")===cropType&&lower.permutation.getState("tfc:wild_crop_part")==="bottom")cropBlocks.push(lower);
-  }
-  const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
-  const hemisphereState=getWildCropSeasonState(monthIndex,isTfcNorthernHemisphere(block.location.z));
-  if(!hemisphereState.valid){player.sendMessage("§e季節情報を取得できないため収穫できません。");return;}
-  const seasonState=hemisphereState.appearance;
-  if(state!==seasonState){
-   try{
-    for(const cropBlock of cropBlocks)cropBlock.setPermutation(cropBlock.permutation.withState("tfc:wild_crop_state",seasonState));
-    state=seasonState;
-   }catch(error){
-    console.warn("[TFC-Bedrook] wild crop seasonal appearance refresh failed:",key,error);
-    player.sendMessage("§e季節表示を更新できませんでした。");
-    return;
-   }
-  }
-  const harvest=resolveWildCropHarvest(cropType,monthIndex,Math.random,isTfcNorthernHemisphere(block.location.z));
-  if(!harvest.valid){player.sendMessage("§cこの野生作物の種データが見つかりません。");return;}
-  if(!harvest.mature){
-   player.sendMessage("§eこの野生作物は現在の季節には成熟していません。成熟期まで待ってください。");
-   return;
-  }
-  const previous=cropBlocks.map(cropBlock=>cropBlock.permutation);
-  try{
-   for(const cropBlock of cropBlocks)cropBlock.setPermutation(cropBlock.permutation.withState("tfc:wild_crop_state","harvested"));
-  }catch(error){
-   for(let index=0;index<cropBlocks.length;index++)try{cropBlocks[index].setPermutation(previous[index]);}catch(rollbackError){console.warn("[TFC-Bedrook] wild crop harvest state rollback failed:",key,rollbackError);}
-   console.warn("[TFC-Bedrook] wild crop harvest state update failed:",error);
-   player.sendMessage("§c収穫状態を保存できませんでした。");
-   return;
-  }
-  const outputs=[[harvest.seed,harvest.amount]];
-  if(harvest.product&&harvest.productAmount>0)outputs.push([harvest.product,harvest.productAmount]);
-  const delivered=giveCropOutputs(player,outputs);
-  if(delivered===false){
-   for(let index=0;index<cropBlocks.length;index++)try{cropBlocks[index].setPermutation(previous[index]);}catch(error){console.warn("[TFC-Bedrook] wild crop harvest rollback failed:",key,error);}
-   player.sendMessage("§c収穫物を配送できませんでした。作物は収穫前の状態に戻しました。");
-   return;
-  }
-  if(delivered===null)player.sendMessage("§e収穫物の一部配送後に復旧できませんでした。重複防止のため収穫済み状態を維持します。");
-  else player.sendMessage("§a野生の"+cropType+"から種と収穫物を採取しました。");
- }finally{
-  if(wildCropInteractionLocks.get(key)===token)wildCropInteractionLocks.delete(key);
- }
-}
-
 function wildCropPlayerBreak(event){
  if(!event?.player||!event?.brokenBlockPermutation||!event.dimension||!event.block)return;
  try{
@@ -3043,7 +2978,7 @@ function wildCropPlayerBreak(event){
  }
 }
 
-event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_interaction",{onTick:a=>wildCropSeasonTick(a.block),onPlayerInteract:a=>{if(a.player)void wildCropInteract(a.player,a.block);},onBreak:a=>wildCropBreak(a),onPlayerBreak:a=>wildCropPlayerBreak(a)});
+event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_interaction",{onTick:a=>wildCropSeasonTick(a.block),onBreak:a=>wildCropBreak(a),onPlayerBreak:a=>wildCropPlayerBreak(a)});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{}),onBreak:a=>fruitTreeSaplingBreak(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
