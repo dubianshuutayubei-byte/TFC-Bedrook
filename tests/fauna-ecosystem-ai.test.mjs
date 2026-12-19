@@ -268,12 +268,12 @@ test("fauna cohesion ignores invalid coordinates and invalid distance thresholds
 import { getFaunaDietItems, hasFaunaDiet, hasFaunaDietItem, getFaunaDietSpecies } from "../packs/behavior_pack/scripts/core/fauna-diet-service.mjs";
 const officialFoodTags=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-animal-food-tags-1.21.1-4.2.16.json"),"utf8"));
 
-test("Bedrock animal diets exactly mirror all explicit official TFC food-tag equivalents",()=>{
+test("Bedrock animal diets retain all official TFC food-tag equivalents before harvest expansion",()=>{
  const expected={};
  for(const diet of officialFoodTags.diets)for(const species of diet.species)expected[species]=[...new Set(diet.bedrockFeedItems)];
  assert.deepEqual([...getFaunaDietSpecies()].sort(),Object.keys(expected).sort());
  for(const [species,items] of Object.entries(expected)){
-  assert.deepEqual(getFaunaDietItems(species),items,species+" diet differs from official Bedrock equivalents");
+  for(const itemId of items)assert.ok(hasFaunaDietItem(species,itemId),species+" is missing official Bedrock feed "+itemId);
   for(const itemId of items){
    assert.ok(itemId.startsWith("minecraft:")||itemId.startsWith("tfc:"),species+" has an unqualified item ID: "+itemId);
    if(itemId.startsWith("tfc:")){
@@ -336,7 +336,8 @@ test("duck and quail temptation AI uses the exact official species diet",()=>{
   assert.equal(tempt.priority,3);
   assert.equal(tempt.speed_multiplier,1);
   const expected=official.diets.find(diet=>diet.species.includes(species)).bedrockFeedItems;
-  assert.deepEqual(tempt.items,expected,species+" temptation items must match official diet mapping");
+  for(const item of expected)assert.ok(tempt.items.includes(item),species+" temptation must include official feed "+item);
+   assert.deepEqual(tempt.items,getFaunaDietItems(species),species+" temptation must include all concrete harvest feeds");
  }
 });
 

@@ -14,7 +14,7 @@ test("TFC mammal livestock uses shared breeding while hybrid mules remain non-br
  assert.match(mule,/customBreeding:false/);
  const chicken=runtime.split("\n").find(line=>line.includes('"tfc:chicken":{'))??"";
  assert.match(chicken,/customBreeding:false/);
- assert.match(runtime,/if\(!profile\.feedItems\.includes\(held\.typeId\)\)return;/);
+ assert.match(runtime,/if\(!getAnimalFeedItems\(profile\)\.includes\(held\.typeId\)\)return;/);
  assert.match(runtime,/if\(profile\.customBreeding&&state\.sex==="female"/);
 });
 test("custom deer retains its own pregnancy and birth cycle",()=>{
@@ -99,7 +99,7 @@ test("players can restore terrestrial animal thirst with a water vessel",()=>{
  assert.match(runtime,/profile\.kind==="aquatic"/);
  assert.match(runtime,/const wateredState=waterAnimal\(state,40\)/);
   const start=runtime.indexOf('if(held.typeId==="tfc:water_vessel")');
- const end=runtime.indexOf("if(!profile.feedItems.includes",start);
+ const end=runtime.indexOf("if(!getAnimalFeedItems(profile).includes",start);
  const code=runtime.slice(start,end);
  assert.ok(code.indexOf('give(player,"tfc:fired_vessel",1)')<code.indexOf('take(player,"tfc:water_vessel",1)'));
  assert.match(code,/if\(!saveAnimal\(entity,wateredState\)\)/);
@@ -113,8 +113,8 @@ test("animal age initialization reads the Bedrock baby component and uses verifi
 });
 
 test("animal status UI only advertises manual feeding for species with configured food items",()=>{
- assert.match(runtime,/const feedHint=profile\.feedItems\.length\?/);
- assert.match(runtime,/給餌可能: .*profile\.feedItems\.map/);
+ assert.match(runtime,/const availableFeedItems=getAnimalFeedItems\(profile\)/);
+ assert.match(runtime,/給餌可能: .*availableFeedItems\.map/);
  assert.match(runtime,/この種への手動給餌は未対応です/);
 });
 
@@ -168,7 +168,8 @@ test("animal dropped-food pickup consumes one item and preserves the remainder o
  const pickup=runtime.slice(start,end);
  assert.match(pickup,/if\(stack\.amount>1\)/);
  assert.match(pickup,/new ItemStack\(stack\.typeId,stack\.amount-1\)/);
- assert.match(pickup,/entity\.dimension\.spawnItem\(new ItemStack\(stack\.typeId,stack\.amount-1\),dropped\.location\)/);
+ assert.match(pickup,/remainderStack\.setLore\(stack\.getLore\(\)\)/);
+ assert.match(pickup,/entity\.dimension\.spawnItem\(remainderStack,dropped\.location\)/);
  assert.match(pickup,/dropped\.kill\(\)/);
 });
 
@@ -326,9 +327,11 @@ test("dropped animal food is persisted before the item entity is consumed",()=>{
  const start=runtime.indexOf("function consumeDroppedAnimalFood");
  const end=runtime.indexOf("function findNearbyNestBox",start);
  const pickup=runtime.slice(start,end);
- const save=pickup.indexOf("saveAnimal(entity,fedState)");
- const kill=pickup.indexOf("dropped.kill()");
- assert.ok(save>=0&&kill>save,"animal feeding state must be saved before dropped food is removed");
+ const feedStart=pickup.indexOf("const fedState=grazeAnimal");
+ const save=pickup.indexOf("saveAnimal(entity,fedState)",feedStart);
+ const kill=pickup.indexOf("dropped.kill()",save);
+ assert.ok(feedStart>=0&&save>feedStart&&kill>save,"animal feeding state must be saved before edible dropped food is removed");
+ assert.match(pickup,/if\(freshness\.food\.spoiled\)[\s\S]*?dropped\.kill\(\)/);
  assert.match(pickup,/if\(!saveAnimal\(entity,fedState\)\)\{try\{remainder\?\.remove\(\);\}catch\{\}return state;\}/);
 });
 
@@ -361,7 +364,7 @@ test("wool collection persists its cooldown before issuing wool",()=>{
 
 test("manual watering refunds the filled vessel when animal state persistence fails",()=>{
  const start=runtime.indexOf('if(held.typeId==="tfc:water_vessel")');
- const end=runtime.indexOf("if(!profile.feedItems.includes",start);
+ const end=runtime.indexOf("if(!getAnimalFeedItems(profile).includes",start);
  const watering=runtime.slice(start,end);
  assert.ok(watering.indexOf('give(player,"tfc:fired_vessel",1)')<watering.indexOf("saveAnimal(entity,wateredState)"));
  assert.match(watering,/if\(!saveAnimal\(entity,wateredState\)\)/);
