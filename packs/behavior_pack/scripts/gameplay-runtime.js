@@ -2830,7 +2830,7 @@ function processWildCropChunk(player){
  if(!dimension.isChunkLoaded({x:originX+8,y:Math.floor(player.location.y),z:originZ+8}))return;
  const patches=planWildCropPatchLocations({chunkX,chunkZ,worldSeed:String(world.seed??'0'),candidatesPerChunk:3,patchRadius:2});
   const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
- const initialState=isWildCropMatureInMonthIndex(monthIndex)?"mature":"dead";
+ 
  // Reuse immutable block-ID sets across chunk scans.
  const naturalGround=WILD_CROP_NATURAL_GROUND;
  const replaceableVegetation=WILD_CROP_REPLACEABLE_VEGETATION;
@@ -3012,7 +3012,7 @@ async function wildCropInteract(player,block){
   if(wildCropInteractionLocks.get(key)===token)wildCropInteractionLocks.delete(key);
  }
 }
-event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_interaction",{onTick:a=>wildCropSeasonTick(a.block),onPlayerInteract:a=>{if(a.player)void wildCropInteract(a.player,a.block);},onBreak:a=>wildCropBreak(a.block)});
+event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_interaction",{onTick:a=>wildCropSeasonTick(a.block),onPlayerInteract:a=>{if(a.player)void wildCropInteract(a.player,a.block);},onBreak:a=>wildCropBreak(a)});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{}),onBreak:a=>fruitTreeSaplingBreak(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
