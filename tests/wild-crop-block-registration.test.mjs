@@ -41,7 +41,7 @@ test("wild crop generation matches the official TFC 1.21.x dirt ground tag", () 
     "minecraft:mud",
     "minecraft:mycelium",
   ];
-  const runtimeGround = runtime.match(/const naturalGround=new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
+  const runtimeGround = runtime.match(/const WILD_CROP_NATURAL_GROUND= new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
   const actualGround = [...runtimeGround.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(actualGround.sort(), expectedGround.sort());
   assert.doesNotMatch(runtimeGround, /minecraft:(?:sand|red_sand|gravel|clay|moss_block)/);
@@ -116,7 +116,8 @@ test("wild crop discovery checks nearby player chunks every 200 ticks with a bou
 
 
 test("all plants in a wild-crop patch use the patch center as their stable crop-selection seed", () => {
-  assert.match(runtime, /selectWildCropForClimate\(\{worldSeed:String\(world\.seed\?\?'0'\),blockX:originX\+patch\.x,blockZ:originZ\+patch\.z,candidateIndex:patch\.candidateIndex,averageTemperatureC:temperatureC/);
+  assert.match(runtime, /const worldSeed=String\(world\.seed\?\?"0"\)/);
+  assert.match(runtime, /selectWildCropForClimate\(\{worldSeed,blockX:originX\+patch\.x,blockZ:originZ\+patch\.z,candidateIndex:patch\.candidateIndex,averageTemperatureC:temperatureC/);
 });
 
 test("wild crop chunks deferred near the player remain eligible for a later retry", () => {
