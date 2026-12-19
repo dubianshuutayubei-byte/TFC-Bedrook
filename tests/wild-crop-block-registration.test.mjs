@@ -51,6 +51,7 @@ test("wild crop generation matches the official TFC 1.21.x dirt ground tag", () 
 test("wild crop interaction refreshes seasonal appearance without scanning the world", () => {
   assert.match(runtime, /const hemisphereState=getWildCropSeasonState\(monthIndex,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
   assert.match(runtime, /const seasonState=hemisphereState\.appearance/);
+  assert.match(runtime, /resolveWildCropHarvest\(cropType,monthIndex,Math\.random,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
   assert.match(runtime, /wild crop seasonal appearance refresh failed/);
   assert.match(runtime, /cropBlock\.permutation\.withState\("tfc:wild_crop_state",seasonState\)/);
 });
