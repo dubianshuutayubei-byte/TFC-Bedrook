@@ -38,6 +38,6 @@ test("special planting requirements are enforced before a seed is consumed", () 
   assert.match(runtime, /isFreshWaterBlock\(top\)/);
   assert.match(runtime, /seedProfile\.twoBlock\?\(top\.above\(\)\?\.isAir\?2:1\):1/);
   assert.match(runtime, /if\(!planting\.suitable\)[\s\S]*?return;\}if\(take\(player,seedProfile\.seed,1\)\)/);
-  assert.match(runtime, /if\(seedProfile\.twoBlock\)/);
+  assert.match(runtime, /seedProfile\.twoBlock\?\(top\.above\(\)\?\.isAir\?2:1\):1/);
   assert.match(runtime, /profile\.supportRequired/);
 });
