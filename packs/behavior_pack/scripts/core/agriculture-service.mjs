@@ -93,9 +93,9 @@ export function calculateEffectiveSoilHydration(soilInput, options = {}) {
   const soil = createSoilState(soilInput);
   const { nearbyFreshWater = false } = asRecord(options);
   let hydration = soil.hydration;
+  if (nearbyFreshWater === true) hydration += 40;
   if (soil.soilType === "sand" || soil.soilType === "gravel") hydration *= 0.5;
   else if (soil.soilType === "clay") hydration *= 2;
-  if (nearbyFreshWater === true) hydration += 40;
   return clamp(hydration, 0, 100);
 }
 
