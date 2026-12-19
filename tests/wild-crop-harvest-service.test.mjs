@@ -11,7 +11,10 @@ test("all wild crop habitat entries resolve to registered crop seed profiles", (
     assert.equal(result.mature, true, cropType);
     assert.match(result.seed, /^tfc:.*_seed$/);
     assert.ok(result.amount >= 1 && result.amount <= 3);
-    assert.equal(result.product, ["pumpkin", "melon"].includes(cropType) ? null : CROP_PROFILES[cropType].harvest);
+    const expectedProduct = cropType === "red_bell_pepper" ? "tfc:red_bell_pepper"
+      : cropType === "yellow_bell_pepper" ? "tfc:yellow_bell_pepper"
+      : ["pumpkin", "melon"].includes(cropType) ? null : CROP_PROFILES[cropType].harvest;
+    assert.equal(result.product, expectedProduct, cropType);
     assert.ok(result.productAmount === 0 || (result.productAmount >= 1 && result.productAmount <= 3));
   }
 });
