@@ -104,7 +104,7 @@ test("breaking either half of a tall wild crop removes only its matching counter
   assert.match(runtime, /partner\.permutation\.getState\("tfc:wild_crop_type"\)!==cropType/);
   assert.match(runtime, /partner\.permutation\.getState\("tfc:wild_crop_part"\)!==expectedPart/);
   assert.match(runtime, /partner\.setType\("minecraft:air"\)/);
-  assert.match(runtime, /onBreak:a=>wildCropBreak\(a\.block\)/);
+  assert.match(runtime, /onBreak:a=>wildCropBreak\(a\)/);
 });
 
 
