@@ -2863,7 +2863,7 @@ function processWildCropChunk(player){
    const ground=isVegetation?top.below():isFreshWaterSurface?top.below():top;
    const plant=isVegetation?top:isFreshWaterSurface?top:top.above();
    if(!ground||!naturalGround.has(ground.typeId))continue;
-   if(!plant||(!plant.isAir&&!replaceableVegetation.has(plant.typeId)))continue;
+   if(!plant||(!plant.isAir&&!replaceableVegetation.has(plant.typeId)&&!isFreshWaterSurface))continue;
    const biomeId=dimension.getBiome(ground.location).id;
    let climate=climateByBiome.get(biomeId);
    if(!climate){climate=getBiomeClimateProfile(biomeId);climateByBiome.set(biomeId,climate);}
