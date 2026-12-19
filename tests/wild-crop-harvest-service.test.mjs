@@ -10,6 +10,8 @@ test("all wild crop habitat entries resolve to registered crop seed profiles", (
     assert.equal(result.mature, true, cropType);
     assert.match(result.seed, /^tfc:.*_seed$/);
     assert.equal(result.amount, 1);
+    assert.equal(result.product, (await import("../packs/behavior_pack/scripts/core/crop-profiles.mjs")).CROP_PROFILES[cropType].harvest);
+    assert.equal(result.productAmount, 1);
   }
 });
 
@@ -18,15 +20,16 @@ test("wild crops mature only during TFC month indices 5 through 9", () => {
     const result = resolveWildCropHarvest("wheat", monthIndex);
     assert.equal(result.mature, monthIndex >= 5 && monthIndex <= 9);
     assert.equal(result.amount, monthIndex >= 5 && monthIndex <= 9 ? 1 : 0);
+    assert.equal(result.productAmount, monthIndex >= 5 && monthIndex <= 9 ? 1 : 0);
   }
 });
 
 test("unknown crops and invalid months fail closed", () => {
   assert.deepEqual(resolveWildCropHarvest("not_a_crop", 5), {
-    valid: false, mature: false, seed: null, amount: 0, reason: "unknown_crop"
+    valid: false, mature: false, seed: null, amount: 0, product: null, productAmount: 0, reason: "unknown_crop"
   });
   assert.deepEqual(resolveWildCropHarvest("wheat", 12), {
-    valid: false, mature: false, seed: null, amount: 0, reason: "invalid_input"
+    valid: false, mature: false, seed: null, amount: 0, product: null, productAmount: 0, reason: "invalid_input"
   });
 });
 
