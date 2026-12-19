@@ -81,6 +81,16 @@ test("tall wild crop placement rolls back the lower half if the upper half fails
   assert.match(runtime, /wild crop pair placement failed/);
 });
 
+test("breaking either half of a tall wild crop uses the pre-break permutation and clears only its matching partner", () => {
+  assert.match(runtime, /function wildCropBreak\(event\)/);
+  assert.match(runtime, /event\.brokenBlockPermutation/);
+  assert.match(runtime, /const part=broken\.getState\("tfc:wild_crop_part"\)/);
+  assert.match(runtime, /const cropType=broken\.getState\("tfc:wild_crop_type"\)/);
+  assert.match(runtime, /event\.dimension\.getBlock\(partnerLocation\)/);
+  assert.match(runtime, /partner\.permutation\.getState\("tfc:wild_crop_part"\)!==expectedPart/);
+  assert.match(runtime, /onBreak:a=>wildCropBreak\(a\)/);
+});
+
 test("harvesting either half of a tall wild crop resolves and updates its matching half", () => {
   assert.match(runtime, /clickedPart==="top"\?block\.below\(\):block/);
   assert.match(runtime, /upper\.permutation\.getState\("tfc:wild_crop_part"\)==="top"/);
