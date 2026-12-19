@@ -122,3 +122,10 @@ test("wild crop chunks deferred near the player remain eligible for a later retr
   assert.match(runtime, /if\(dx\*dx\+dz\*dz<64\)\{deferredByPlayer=true;continue;\}/);
   assert.match(runtime, /if\(deferredByPlayer\)return;[\s\S]*?processedWildCropChunks\.add\(processedKey\)/);
 });
+
+test("wild crop runtime resolves maturity using the local hemisphere for ticks and harvest",()=>{
+  const runtime=fs.readFileSync("packs/behavior_pack/scripts/gameplay-runtime.js","utf8");
+  assert.match(runtime,/getWildCropSeasonState\(monthIndex,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
+  assert.match(runtime,/const next=hemisphereState\.appearance/);
+  assert.match(runtime,/const seasonState=hemisphereState\.appearance/);
+});
