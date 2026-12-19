@@ -945,3 +945,32 @@ test("cover-crop nutrient replenishment is proportional to growth and respects s
   assert.ok(growing.soil.potassium > 50);
   assert.equal(soil.nitrogen, 99, "crop nutrient production must not mutate source soil");
 });
+
+
+test("fertilizer gains use the soil fertility multiplier and remain bounded",()=>{
+ const soil=createSoilState({fertilityClass:"mollisol",nitrogen:95,phosphorus:50,potassium:99});
+ const next=applyFertilizer(soil,{nitrogen:10,phosphorus:10,potassium:10});
+ assert.equal(getSoilFertilityMultiplier(soil),1.2);
+ assert.deepEqual(
+  {nitrogen:next.nitrogen,phosphorus:next.phosphorus,potassium:next.potassium},
+  {nitrogen:100,phosphorus:62,potassium:100}
+ );
+ assert.deepEqual(
+  {nitrogen:soil.nitrogen,phosphorus:soil.phosphorus,potassium:soil.potassium},
+  {nitrogen:95,phosphorus:50,potassium:99},
+  "fertilizer must not mutate saved source soil"
+ );
+});
+
+test("malformed fertilizer values cannot poison soil nutrient state",()=>{
+ const soil=createSoilState({nitrogen:20,phosphorus:30,potassium:40});
+ const next=applyFertilizer(soil,{nitrogen:NaN,phosphorus:Infinity,potassium:"not-a-number"});
+ for(const nutrient of ["nitrogen","phosphorus","potassium"]){
+  assert.ok(Number.isFinite(next[nutrient]),nutrient+" must stay finite");
+  assert.ok(next[nutrient]>=0&&next[nutrient]<=100,nutrient+" must stay bounded");
+ }
+ assert.deepEqual(
+  {nitrogen:next.nitrogen,phosphorus:next.phosphorus,potassium:next.potassium},
+  {nitrogen:20,phosphorus:30,potassium:40}
+ );
+});
