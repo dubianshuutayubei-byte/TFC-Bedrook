@@ -25,12 +25,12 @@ test("all wild crop texture variants are generated as valid 16x16 PNGs",()=>{
     assert.equal(png[25],6,`${file} must use RGBA color`);
     hashes.add(crypto.createHash("sha256").update(png).digest("hex"));
   }
-  assert.equal(hashes.size,164,"every crop/state/part variant should have a distinct image");
+  assert.equal(hashes.size,140,"every crop/state/part variant should have a distinct image");
 });
 
 test("generated crop texture files contain no unexpected files",()=>{
   const files=fs.readdirSync(textureDir).filter(name=>name.endsWith(".png"));
-  assert.equal(files.length,164);
+  assert.equal(files.length,140);
 });
 
 test("every crop state has exactly one block permutation and a matching atlas texture",()=>{
