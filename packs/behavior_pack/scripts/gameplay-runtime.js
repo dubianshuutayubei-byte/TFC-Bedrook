@@ -2832,6 +2832,7 @@ function processWildCropChunk(player){
   "minecraft:lily_of_the_valley"
  ]);
  const occupied=new Set();
+ let deferredByPlayer=false;
  for(const patch of patches){
   let patchPlaced=0;
   for(const local of patch.positions){
@@ -2840,7 +2841,7 @@ function processWildCropChunk(player){
    if(occupied.has(positionKey))continue;
    // Keep wild plants away from the player to avoid altering a base or current work area.
    const dx=x+0.5-player.location.x,dz=z+0.5-player.location.z;
-   if(dx*dx+dz*dz<64)continue;
+   if(dx*dx+dz*dz<64){deferredByPlayer=true;continue;}
    const top=dimension.getTopmostBlock({x,z});
    if(!top)continue;
    const isVegetation=replaceableVegetation.has(top.typeId);
@@ -2884,6 +2885,8 @@ function processWildCropChunk(player){
    patchPlaced++;
   }
  }
+ // A chunk skipped near the player is retried after the player moves away.
+ if(deferredByPlayer)return;
  // Session cache avoids one persistent dynamic property per explored chunk.
  processedWildCropChunks.add(processedKey);
  if(processedWildCropChunks.size>2048)processedWildCropChunks.delete(processedWildCropChunks.values().next().value);
