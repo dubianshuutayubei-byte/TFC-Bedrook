@@ -161,7 +161,7 @@ test("wild crop maturity is not hardcoded to northern-hemisphere months",()=>{
 test("wild crop player-break drops have no parallel vanilla loot table", () => {
   assert.equal(block.components["minecraft:loot"], undefined);
   assert.equal(block.components["minecraft:loot_table"], undefined);
-  assert.match(runtime, /onPlayerBreak:a=>wildCropPlayerBreak\\(a\\)/);
-  assert.match(runtime, /if\\(part!==\"single\"&&part!==\"bottom\"\\)return/);
-  assert.match(runtime, /if\\(part!==\"bottom\"&&part!==\"top\"\\)return/);
+  assert.match(runtime, /onPlayerBreak:a=>wildCropPlayerBreak\(a\)/);
+  assert.match(runtime, /if\(part!==\"single\"&&part!==\"bottom\"\)return/);
+  assert.match(runtime, /if\(part!==\"bottom\"&&part!==\"top\"\)return/);
 });
