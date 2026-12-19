@@ -85,7 +85,7 @@ test("soil runtime scales rain, evaporation and irrigation by elapsed in-game ti
   assert.match(runtime,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
   assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
   assert.match(runtime,/advanceSoilHydration\(soil,elapsedHours,/);
-  assert.match(runtime,/next\.hydration\+0\.5\*elapsedHours/);
+  assert.doesNotMatch(runtime,/next\.hydration\+0\.5\*elapsedHours/);
   assert.match(runtime,/next\.lastUpdateGameTick=nowGameTick/);
 });
 
@@ -94,7 +94,7 @@ test("soil runtime resets malformed persisted clocks without simulating from wor
  assert.match(runtime,/const validSoilClock=rawSoilClock==null\|\|\(typeof rawSoilClock==="number"&&Number\.isFinite\(rawSoilClock\)&&rawSoilClock>=0\)/);
  assert.match(runtime,/if\(!validSoilClock\)soil\.lastUpdateGameTick=null/);
  const start=runtime.indexOf("function soilTick(block)");
- assert.ok(runtime.indexOf("if(soil.lastUpdateGameTick===null)",start)<runtime.indexOf("for(const offset of SOIL_WATER_SCAN_OFFSETS)",start));
+ assert.ok(runtime.indexOf("if(soil.lastUpdateGameTick===null)",start)<runtime.indexOf("const weather=",start));
 });
 
 test("crop growth, soil water use and nutrient effects are scaled by elapsed in-game hours",()=>{
@@ -432,10 +432,10 @@ test("soil tick initializes its clock without scanning irrigation water",()=>{
  const end=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport)",start);
  const section=runtime.slice(start,end);
  const init=section.indexOf("if(soil.lastUpdateGameTick===null)");
- const scan=section.indexOf("let nearbyWater=false");
+ const weather=section.indexOf("const weather=");
  assert.ok(start>=0&&end>start,"soil tick function must exist");
- assert.ok(init>=0&&scan>init,"initial clock handling must precede water sampling");
- assert.ok(section.slice(init,scan).includes("writeWorldState(soilKey(block),soil)"));
+ assert.ok(init>=0&&weather>init,"initial clock handling must precede weather simulation");
+ assert.ok(section.slice(init,weather).includes("writeWorldState(soilKey(block),soil)"));
 });
 
 test("crop inspection recovers a pending journal before reading crop lifecycle state",()=>{
@@ -483,9 +483,8 @@ test("soil tick skips duplicate callbacks with no elapsed game time",()=>{
  const end=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport)",start);
  const section=runtime.slice(start,end);
  const guard=section.indexOf("if(elapsedHours<=0)return");
- const scan=section.indexOf("let nearbyWater=false");
  const write=section.indexOf("writeWorldState(soilKey(block),next)");
- assert.ok(guard>=0&&scan>guard&&write>scan);
+ assert.ok(guard>=0&&write>guard);
 });
 
 
@@ -675,7 +674,7 @@ test("crop nutrient demand totals are precomputed once instead of reduced on eve
 
 
 test("agriculture neighborhood scans reuse fixed offset tables without changing scan ranges",()=>{
- assert.match(runtime,/const SOIL_WATER_SCAN_OFFSETS=Object\.freeze\(Array\.from\(\{length:25\}/);
+ assert.match(runtime,/const SOIL_WATER_SCAN_OFFSETS=Object\.freeze\(Array\.from\(\{length:81\}/);
  assert.match(runtime,/const CROP_WATER_SCAN_OFFSETS=Object\.freeze\(/);
  assert.match(runtime,/const CROP_SUPPORT_SCAN_OFFSETS=Object\.freeze\(/);
  assert.match(runtime,/for\(const offset of SOIL_WATER_SCAN_OFFSETS\)/);
@@ -942,8 +941,9 @@ test("soil runtime converts world time to elapsed hours and applies weather plus
  assert.match(section,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
  assert.match(section,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
  assert.match(section,/advanceSoilHydration\(soil,elapsedHours/);
- assert.match(section,/evaporationPerHour:nearbyWater\?0\.02:0\.15/);
- assert.match(section,/if\(nearbyWater\)next\.hydration=Math\.min\(100,next\.hydration\+0\.5\*elapsedHours\)/);
+ assert.match(section,/evaporationPerHour:0\.15/);
+ assert.doesNotMatch(section,/nearbyWater/);
+ assert.doesNotMatch(section,/next\.hydration\+0\.5\*elapsedHours/);
  assert.match(section,/next\.lastUpdateGameTick=nowGameTick/);
  assert.match(section,/if\(!writeWorldState\(soilKey\(block\),next\)\)/);
 });
