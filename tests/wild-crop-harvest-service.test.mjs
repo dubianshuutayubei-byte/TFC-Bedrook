@@ -140,3 +140,15 @@ test("southern hemisphere harvest availability follows its local June through Oc
 test("invalid hemisphere values fail closed", () => {
   assert.equal(resolveWildCropHarvest("wheat", 5, () => 0, "south").valid, false);
 });
+
+test("player-breaking a mature wild crop drops official loot once from single or bottom parts", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const runtime = await readFile(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /function wildCropPlayerBreak\(event\)/);
+  assert.match(runtime, /if\(part!=="single"&&part!=="bottom"\)return/);
+  assert.match(runtime, /broken\.getState\("tfc:wild_crop_state"\)!=="mature"\)return/);
+  assert.match(runtime, /resolveWildCropHarvest\(cropType,monthIndex,Math\.random,isTfcNorthernHemisphere\(event\.block\.location\.z\)\)/);
+  assert.match(runtime, /event\.dimension\.spawnItem\(new ItemStack\(itemId,amount\),location\)/);
+  assert.match(runtime, /onPlayerBreak:a=>wildCropPlayerBreak\(a\)/);
+  assert.match(runtime, /onBreak:a=>wildCropBreak\(a\)/);
+});
