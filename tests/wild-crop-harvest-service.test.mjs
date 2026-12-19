@@ -81,12 +81,11 @@ test("every wild crop seed and harvest product has a registered item definition"
   }
 });
 
-test("wild crop runtime delivers both configured seeds and crop products", async () => {
+test("wild crop harvest follows official block-breaking behavior without a custom interaction harvest", async () => {
   const { readFile } = await import("node:fs/promises");
   const runtime = await readFile(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
-  assert.match(runtime, /const outputs=\[\[harvest\.seed,harvest\.amount\]\]/);
-  assert.match(runtime, /outputs\.push\(\[harvest\.product,harvest\.productAmount\]\)/);
-  assert.match(runtime, /giveCropOutputs\(player,outputs\)/);
+  assert.doesNotMatch(runtime, /async function wildCropInteract\(player,block\)/);
+  assert.match(runtime, /registerCustomComponent\("tfc:wild_crop_interaction",\{onTick:a=>wildCropSeasonTick\(a\.block\),onBreak:a=>wildCropBreak\(a\),onPlayerBreak:a=>wildCropPlayerBreak\(a\)\}\)/);
 });
 
 test("harvest results are immutable", () => {
@@ -146,7 +145,6 @@ test("player-breaking a mature wild crop drops official loot once from single or
   const runtime = await readFile(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
   assert.match(runtime, /function wildCropPlayerBreak\(event\)/);
   assert.match(runtime, /if\(part!=="single"&&part!=="bottom"\)return/);
-  assert.match(runtime, /if\(broken\.getState\("tfc:wild_crop_state"\)==="harvested"\)return/);
   assert.match(runtime, /const isMature=broken\.getState\("tfc:wild_crop_state"\)==="mature"/);
   assert.match(runtime, /resolveWildCropBreakDrops\(cropType,isMature\)/);
   assert.match(runtime, /event\.dimension\.spawnItem\(new ItemStack\(itemId,amount\),location\)/);
