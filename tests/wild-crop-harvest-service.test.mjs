@@ -115,3 +115,12 @@ test("every actual wild-crop harvest output has a registered item definition", a
     }
   }
 });
+
+
+test("wild crop seed rewards map directly to the cultivated crop seed profiles", () => {
+  for (const cropType of Object.keys(WILD_CROP_HABITATS)) {
+    assert.ok(CROP_PROFILES[cropType], cropType + ": missing cultivated crop profile");
+    const wildHarvest = resolveWildCropHarvest(cropType, 5, () => 0);
+    assert.equal(wildHarvest.seed, CROP_PROFILES[cropType].seed, cropType + ": wild seed cannot be planted as its matching crop");
+  }
+});
