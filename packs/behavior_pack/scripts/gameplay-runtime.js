@@ -2931,6 +2931,9 @@ function wildCropSeasonTick(block){
   const hemisphereState=getWildCropSeasonState(monthIndex,isTfcNorthernHemisphere(block.location.z));
   if(!hemisphereState.valid)return;
   const next=hemisphereState.appearance;
+  // A legacy harvested plant stays harvested through the current mature season.
+  // It may become dormant now and regrow when the next mature season begins.
+  if(current==="harvested"&&next==="mature")return;
   if(current!==next)block.setPermutation(block.permutation.withState("tfc:wild_crop_state",next));
  }catch(error){
   console.warn("[TFC-Bedrook] wild crop scheduled seasonal refresh failed:",error);
