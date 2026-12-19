@@ -16,15 +16,18 @@ test("fertilizer items are consumed only after a fertilizer profile is matched",
 });
 
 test("soil hydration uses regional annual rainfall and the current seasonal phase",()=>{
-  assert.match(runtime,/sampleTfcRegionalClimate\\(\\{x:block\\.location\\.x,z:block\\.location\\.z/);
+  assert.match(runtime,/sampleTfcRegionalClimate\(\{x:block\.location\.x,z:block\.location\.z/);
   assert.match(runtime,/calculateTfcInstantRainfall\\(soil\\.annualRainfallMm\\?\\?0,rainVariance,fractionOfYear\\)/);
   assert.match(runtime,/calculateTfcHydrationFromRainfall\\(currentRainfall\\)/);
   assert.doesNotMatch(runtime,/getRainfallMm\\(weather/);
   assert.doesNotMatch(runtime,/advanceSoilHydration\\(soil,elapsedHours/);
 });
 
-test("crop growth consumes hydration and applies each crop's NPK effects", () => {
-  assert.match(runtime, /soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
+test("crop growth leaves climate-derived hydration intact and applies each crop's NPK effects", () => {
+  const cropTickStart=runtime.indexOf("function cropTick(block){");
+  const cropTickEnd=runtime.indexOf("\nfunction fireTick",cropTickStart);
+  const cropTick=runtime.slice(cropTickStart,cropTickEnd);
+  assert.doesNotMatch(cropTick,/soil\.hydration=Math\.max\(0,soil\.hydration-/);
   assert.match(runtime, /advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
   assert.match(profiles, /"lentils":\s*\{[\s\S]*?"nitrogen": 0\.8/);
   assert.match(profiles, /"soybean":\s*\{[\s\S]*?"nitrogen": 0\.8/);
