@@ -1021,3 +1021,24 @@ test("crop planting checks reject missing water, support, and second-block clear
  const tall=evaluateCropPlantingConditions(CROP_PROFILES.maize,{availableSpace:1,hasFreshWater:true,hasSupport:true});
  assert.deepEqual(tall.failures,["insufficient_space"]);
 });
+
+
+test("29 crop profiles remain numerically stable through a full in-game year of daily nutrient updates",()=>{
+ assert.equal(Object.keys(CROP_PROFILES).length,29);
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  let soil=createSoilState({fertilityClass:"mollisol",nitrogen:55,phosphorus:55,potassium:55});
+  let absorbed={nitrogen:0,phosphorus:0,potassium:0};
+  for(let day=0;day<365;day++){
+   const cycle=advanceCropNutrientCycle(soil,profile,24,1,absorbed);
+   soil=cycle.soil;
+   absorbed=cycle.absorbed;
+   for(const nutrient of ["nitrogen","phosphorus","potassium"]){
+    assert.ok(Number.isFinite(soil[nutrient]),cropId+" day "+day+" "+nutrient+" soil");
+    assert.ok(soil[nutrient]>=0&&soil[nutrient]<=100,cropId+" day "+day+" "+nutrient+" soil bounds");
+    assert.ok(Number.isFinite(absorbed[nutrient]),cropId+" day "+day+" "+nutrient+" absorbed");
+    assert.ok(absorbed[nutrient]>=0&&absorbed[nutrient]<=(profile.nutrientDemand[nutrient]??0),cropId+" day "+day+" "+nutrient+" demand cap");
+   }
+   assert.ok(Number.isFinite(cycle.satisfaction)&&cycle.satisfaction>=0&&cycle.satisfaction<=1,cropId+" day "+day+" satisfaction");
+  }
+ }
+});
