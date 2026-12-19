@@ -14,7 +14,7 @@ test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
   assert.match(runtime,/const growthSoil=\{\.\.\.soil,hydration:calculateEffectiveSoilHydration\(soil,\{nearbyFreshWater\}\)\}/);
   assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},growthSoil\)/);
   assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
-  assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
+  assert.match(runtime,/const seasonalGrowthHours=calculateCropSeasonalGrowthHours\(profile,lastUpdate,nowGameTick\)/);\n  assert.match(runtime,/const growing=evaluation\\.suitable&&hasWater&&hasSupport&&hasSpace&&age<3/);
   assert.match(runtime,/block\.getLightLevel\(\)/);
   assert.match(runtime,/cropCanGrow=growing&&canCropGrowAtLightLevel\(cropLightLevel\)/);
   assert.match(runtime,/if\(!lifecycle\.expired&&cropCanGrow&&age<3\)/);
@@ -329,7 +329,7 @@ test("crop harvest aborts before mutation when any saved crop metadata cannot be
 });
 
 test("TFC crop seasonal rules are connected to planting, growth, and harvest runtime paths",()=>{
- assert.ok(runtime.includes('import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs"') || runtime.includes('import { evaluateCropSeason, getCropSeasonFromMonthIndex } from "./core/crop-season-cycle-service.mjs"'));
+ assert.match(runtime,/calculateCropSeasonalGrowthHours,?[^;]*from "\.\/core\/crop-season-cycle-service\.mjs"/);
  assert.match(runtime,/const season=getCropSeasonFromMonthIndex\(getTfcCalendarDate\(world\.getDay\(\)\)\.monthIndex\);const seasonEvaluation=evaluateCropSeason\(seedProfile,season\);if\(!seasonEvaluation\.canPlant\)/);
  assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
  assert.match(runtime,/const canHarvest=canHarvestCrop\(profile,age\)&&seasonEvaluation\.canHarvest/);
