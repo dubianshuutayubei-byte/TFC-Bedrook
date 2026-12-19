@@ -32,7 +32,8 @@
     "audit:worldgen": "node tools/audit-worldgen.mjs",
     "generate:weighted-ore-features": "node tools/generate-weighted-ore-vein-features.mjs",
     "check:weighted-ore-features": "node tools/generate-weighted-ore-vein-features.mjs --check",
-    "audit:fauna-ai": "node tools/audit-fauna-ai.mjs"
+    "audit:fauna-ai": "node tools/audit-fauna-ai.mjs",
+    "generate:wild-crop-textures": "node tools/generate-wild-crop-textures.mjs"
   },
   "devDependencies": {
     "@minecraft/server": "2.11.0",
