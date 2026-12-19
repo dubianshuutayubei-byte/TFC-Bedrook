@@ -88,7 +88,7 @@ test("breaking either half of a tall wild crop uses the pre-break permutation an
   assert.match(runtime, /const cropType=broken\.getState\("tfc:wild_crop_type"\)/);
   assert.match(runtime, /event\.dimension\.getBlock\(partnerLocation\)/);
   assert.match(runtime, /partner\.permutation\.getState\("tfc:wild_crop_part"\)!==expectedPart/);
-  assert.match(runtime, /onBreak:a=>wildCropBreak\(a\.block\)/);
+  assert.match(runtime, /onBreak:a=>wildCropBreak\(a\)/);
 });
 
 test("harvesting either half of a tall wild crop resolves and updates its matching half", () => {
