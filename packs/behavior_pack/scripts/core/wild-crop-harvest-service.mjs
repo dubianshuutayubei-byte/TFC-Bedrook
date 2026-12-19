@@ -1,5 +1,5 @@
 import { CROP_PROFILES } from "./crop-profiles.mjs";
-import { isWildCropMatureInMonthIndex } from "./crop-season-cycle-service.mjs";
+import { getWildCropSeasonState } from "./wild-crop-season-state.mjs";
 
 // Counts transcribed from the official TFC 1.21.x wild-crop block loot tables.
 // Pumpkin and melon wild plants drop seeds only; their fruit blocks are separate.
@@ -47,8 +47,8 @@ function rollInclusive(min, max, random) {
  * Wild crops are harvestable only during TFC month indices 5 through 9.
  * Pass a random function in tests to make loot counts deterministic.
  */
-export function resolveWildCropHarvest(cropType, monthIndex, random = Math.random) {
-  if (typeof cropType !== "string" || !Number.isInteger(monthIndex) || monthIndex < 0 || monthIndex > 11 || typeof random !== "function") {
+export function resolveWildCropHarvest(cropType, monthIndex, random = Math.random, isNorthernHemisphere = true) {
+  if (typeof cropType !== "string" || !Number.isInteger(monthIndex) || monthIndex < 0 || monthIndex > 11 || typeof random !== "function" || typeof isNorthernHemisphere !== "boolean") {
     return Object.freeze({ valid: false, mature: false, seed: null, amount: 0, product: null, productAmount: 0, reason: "invalid_input" });
   }
   const profile = CROP_PROFILES[cropType];
@@ -56,7 +56,7 @@ export function resolveWildCropHarvest(cropType, monthIndex, random = Math.rando
   if (!profile?.seed || !drops) {
     return Object.freeze({ valid: false, mature: false, seed: null, amount: 0, product: null, productAmount: 0, reason: "unknown_crop" });
   }
-  if (!isWildCropMatureInMonthIndex(monthIndex)) {
+  if (!getWildCropSeasonState(monthIndex, isNorthernHemisphere).mature) {
     return Object.freeze({ valid: true, mature: false, seed: profile.seed, amount: 0, product: profile.harvest ?? null, productAmount: 0, reason: "out_of_harvest_season" });
   }
   // Most crops use the canonical cultivated item; peppers need their own wild-crop color output.
