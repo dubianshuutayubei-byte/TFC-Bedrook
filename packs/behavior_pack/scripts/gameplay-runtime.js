@@ -2875,6 +2875,19 @@ function processWildCropChunk(player){
  if(processedWildCropChunks.size>2048)processedWildCropChunks.delete(processedWildCropChunks.values().next().value);
 }
 
+function wildCropSeasonTick(block){
+ if(!block||block.typeId!=="tfc:wild_crop")return;
+ try{
+  const current=block.permutation.getState("tfc:wild_crop_state");
+  if(current==="harvested")return;
+  const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
+  const next=isWildCropMatureInMonthIndex(monthIndex)?"mature":"immature";
+  if(current!==next)block.setPermutation(block.permutation.withState("tfc:wild_crop_state",next));
+ }catch(error){
+  console.warn("[TFC-Bedrook] wild crop scheduled seasonal refresh failed:",error);
+ }
+}
+
 async function wildCropInteract(player,block){
  if(!player||!block||block.typeId!=="tfc:wild_crop")return;
  const key=posKey(block,"wild_crop_harvest_lock");
@@ -2920,7 +2933,7 @@ async function wildCropInteract(player,block){
  }
 }
 
-event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_interaction",{onPlayerInteract:a=>{if(a.player)void wildCropInteract(a.player,a.block);}});
+event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_interaction",{onTick:a=>wildCropSeasonTick(a.block),onPlayerInteract:a=>{if(a.player)void wildCropInteract(a.player,a.block);}});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{}),onBreak:a=>fruitTreeSaplingBreak(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
