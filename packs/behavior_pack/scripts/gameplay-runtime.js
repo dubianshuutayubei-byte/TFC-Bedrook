@@ -15,6 +15,7 @@ import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, creat
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
 import { resolveWildCropHarvest } from "./core/wild-crop-harvest-service.mjs";
+import { getWildCropSeasonState } from "./core/wild-crop-season-state.mjs";
 import { planWildCropPatchLocations, selectWildCropForClimate } from "./core/wild-crop-patch-planner.mjs";
 
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
@@ -2898,7 +2899,9 @@ function wildCropSeasonTick(block){
   const current=block.permutation.getState("tfc:wild_crop_state");
   if(current==="harvested")return;
   const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
-  const next=isWildCropMatureInMonthIndex(monthIndex)?"mature":"dead";
+  const hemisphereState=getWildCropSeasonState(monthIndex,isTfcNorthernHemisphere(block.location.z));
+  if(!hemisphereState.valid)return;
+  const next=hemisphereState.appearance;
   if(current!==next)block.setPermutation(block.permutation.withState("tfc:wild_crop_state",next));
  }catch(error){
   console.warn("[TFC-Bedrook] wild crop scheduled seasonal refresh failed:",error);
@@ -2944,7 +2947,9 @@ async function wildCropInteract(player,block){
    if(lower?.typeId==="tfc:wild_crop"&&lower.permutation.getState("tfc:wild_crop_type")===cropType&&lower.permutation.getState("tfc:wild_crop_part")==="bottom")cropBlocks.push(lower);
   }
   const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
-  const seasonState=isWildCropMatureInMonthIndex(monthIndex)?"mature":"dead";
+  const hemisphereState=getWildCropSeasonState(monthIndex,isTfcNorthernHemisphere(block.location.z));
+  if(!hemisphereState.valid){player.sendMessage("§e季節情報を取得できないため収穫できません。");return;}
+  const seasonState=hemisphereState.appearance;
   if(state!==seasonState){
    try{
     for(const cropBlock of cropBlocks)cropBlock.setPermutation(cropBlock.permutation.withState("tfc:wild_crop_state",seasonState));
