@@ -64,6 +64,35 @@ export function getWildCropPatchPositions(centerX, centerZ, radius) {
   return Object.freeze(positions);
 }
 
+/** Plan deterministic patch geometry independently of a chunk-wide climate. */
+export function planWildCropPatchLocations({ chunkX, chunkZ, worldSeed = 0, candidatesPerChunk = DEFAULTS.candidatesPerChunk, patchRadius = DEFAULTS.patchRadius } = {}) {
+  finiteInteger(chunkX, 'chunkX'); finiteInteger(chunkZ, 'chunkZ');
+  worldSeed = normalizeWorldSeed(worldSeed);
+  finiteInteger(candidatesPerChunk, 'candidatesPerChunk'); finiteInteger(patchRadius, 'patchRadius');
+  if (candidatesPerChunk < 0 || candidatesPerChunk > 16) throw new RangeError('candidatesPerChunk must be between 0 and 16');
+  if (patchRadius < 0 || patchRadius > 8) throw new RangeError('patchRadius must be between 0 and 8');
+  const patches = [];
+  for (let index = 0; index < candidatesPerChunk; index += 1) {
+    const x = Math.floor(sample(worldSeed, chunkX, chunkZ, index, 23) * 16);
+    const z = Math.floor(sample(worldSeed, chunkX, chunkZ, index, 37) * 16);
+    const positions = getWildCropPatchPositions(x, z, patchRadius).slice().sort((left, right) => {
+      const l = sample(worldSeed, chunkX * 16 + left.x, chunkZ * 16 + left.z, index, 101);
+      const r = sample(worldSeed, chunkX * 16 + right.x, chunkZ * 16 + right.z, index, 101);
+      return l - r;
+    });
+    patches.push(Object.freeze({ x, z, radius: patchRadius, positions: Object.freeze(positions), candidateIndex: index }));
+  }
+  return Object.freeze(patches);
+}
+
+/** Select a crop from the climate measured at one absolute candidate location. */
+export function selectWildCropForClimate({ worldSeed = 0, blockX, blockZ, candidateIndex = 0, averageTemperatureC, averageRainfallMm } = {}) {
+  finiteInteger(blockX, 'blockX'); finiteInteger(blockZ, 'blockZ'); finiteInteger(candidateIndex, 'candidateIndex');
+  const suitable = getWildCropsForClimate(averageTemperatureC, averageRainfallMm);
+  if (!suitable.length) return null;
+  const seed = normalizeWorldSeed(worldSeed);
+  return suitable[Math.floor(sample(seed, blockX, blockZ, candidateIndex, 211) * suitable.length)];
+}
 /**
  * Plan stable wild-crop patch candidates for one chunk.
  *
