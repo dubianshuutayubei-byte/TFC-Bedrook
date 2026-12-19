@@ -2860,8 +2860,11 @@ function processWildCropChunk(player){
    if(dx*dx+dz*dz<64){deferredByPlayer=true;continue;}
    if(!top)continue;
    const isVegetation=replaceableVegetation.has(top.typeId);
-   const ground=isVegetation?top.below():top;
-   const plant=isVegetation?top:top.above();
+   // Wild rice occupies a shallow freshwater surface: replace the water block
+   // with a waterloggable crop while retaining its contained water.
+   const isFreshWaterSurface=isFreshWaterBlock(top);
+   const ground=isVegetation?top.below():isFreshWaterSurface?top.below():top;
+   const plant=isVegetation?top:isFreshWaterSurface?top:top.above();
    if(!ground||!naturalGround.has(ground.typeId))continue;
    if(!plant||(!plant.isAir&&!replaceableVegetation.has(plant.typeId)))continue;
    const biomeId=dimension.getBiome(ground.location).id;
@@ -2872,6 +2875,10 @@ function processWildCropChunk(player){
    if(rainfallMm===undefined){rainfallMm=composterAverageRainfallMm(biomeId);rainfallByBiome.set(biomeId,rainfallMm);}
    const cropId=selectWildCropForClimate({worldSeed,blockX:originX+patch.x,blockZ:originZ+patch.z,candidateIndex:patch.candidateIndex,averageTemperatureC:temperatureC,averageRainfallMm:rainfallMm});
     if(!cropId)continue;
+   // Rice alone is water-surface vegetation; never place terrestrial crops
+   // into water or rice onto dry soil.
+   if(cropId==="rice"&&!isFreshWaterSurface)continue;
+   if(isFreshWaterSurface&&cropId!=="rice")continue;
    const isTallCrop=CROP_PROFILES[cropId]?.twoBlock===true;
    const upperPlant=isTallCrop?plant.above():null;
    if(isTallCrop&&(!upperPlant||!upperPlant.isAir))continue;
@@ -2893,6 +2900,7 @@ function processWildCropChunk(player){
    // Treat a two-block plant as one placement transaction: never leave an orphaned lower half.
    try{
     plant.setPermutation(lowerPermutation);
+    if(cropId==="rice")plant.setWaterlogged(true);
     if(isTallCrop)upperPlant.setPermutation(upperPermutation);
    }catch(placementError){
     try{plant.setPermutation(originalLowerPermutation);}catch(rollbackError){
