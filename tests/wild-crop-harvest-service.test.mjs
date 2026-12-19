@@ -6,21 +6,50 @@ import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles
 
 test("all wild crop habitat entries resolve to registered crop seed profiles", () => {
   for (const cropType of Object.keys(WILD_CROP_HABITATS)) {
-    const result = resolveWildCropHarvest(cropType, 5);
+    const result = resolveWildCropHarvest(cropType, 5, () => 0);
     assert.equal(result.valid, true, cropType);
     assert.equal(result.mature, true, cropType);
     assert.match(result.seed, /^tfc:.*_seed$/);
+    assert.ok(result.amount >= 1 && result.amount <= 3);
+    assert.equal(result.product, ["pumpkin", "melon"].includes(cropType) ? null : CROP_PROFILES[cropType].harvest);
+    assert.ok(result.productAmount === 0 || (result.productAmount >= 1 && result.productAmount <= 3));
+  }
+});
+
+test("official seed counts are one except wheat, barley, oat, rice, and rye (two to three)", () => {
+  const multiSeedCrops = ["wheat", "barley", "oat", "rice", "rye"];
+  for (const cropType of Object.keys(WILD_CROP_HABITATS)) {
+    const low = resolveWildCropHarvest(cropType, 5, () => 0);
+    const high = resolveWildCropHarvest(cropType, 5, () => 0.999999);
+    assert.equal(low.amount, multiSeedCrops.includes(cropType) ? 2 : 1, cropType);
+    assert.equal(high.amount, multiSeedCrops.includes(cropType) ? 3 : 1, cropType);
+  }
+});
+
+test("official wild pumpkin and melon loot contains seeds but no fruit product", () => {
+  for (const cropType of ["pumpkin", "melon"]) {
+    const result = resolveWildCropHarvest(cropType, 5, () => 0);
+    assert.equal(result.seed, CROP_PROFILES[cropType].seed);
     assert.equal(result.amount, 1);
-    assert.equal(result.product, CROP_PROFILES[cropType].harvest);
-    assert.equal(result.productAmount, 1);
+    assert.equal(result.product, null);
+    assert.equal(result.productAmount, 0);
+  }
+});
+
+test("all ordinary wild crop harvest products use the official one-to-three range", () => {
+  for (const cropType of Object.keys(WILD_CROP_HABITATS).filter(id => !["pumpkin", "melon"].includes(id))) {
+    const low = resolveWildCropHarvest(cropType, 5, () => 0);
+    const high = resolveWildCropHarvest(cropType, 5, () => 0.999999);
+    assert.equal(low.productAmount, 1, cropType);
+    assert.equal(high.productAmount, 3, cropType);
   }
 });
 
 test("wild crops mature only during TFC month indices 5 through 9", () => {
   for (let monthIndex = 0; monthIndex < 12; monthIndex += 1) {
-    const result = resolveWildCropHarvest("wheat", monthIndex);
+    const result = resolveWildCropHarvest("wheat", monthIndex, () => 0);
     assert.equal(result.mature, monthIndex >= 5 && monthIndex <= 9);
-    assert.equal(result.amount, monthIndex >= 5 && monthIndex <= 9 ? 1 : 0);
+    assert.equal(result.amount, monthIndex >= 5 && monthIndex <= 9 ? 2 : 0);
     assert.equal(result.productAmount, monthIndex >= 5 && monthIndex <= 9 ? 1 : 0);
   }
 });
@@ -53,5 +82,5 @@ test("wild crop runtime delivers both configured seeds and crop products", async
 });
 
 test("harvest results are immutable", () => {
-  assert.equal(Object.isFrozen(resolveWildCropHarvest("wheat", 5)), true);
+  assert.equal(Object.isFrozen(resolveWildCropHarvest("wheat", 5, () => 0)), true);
 });
