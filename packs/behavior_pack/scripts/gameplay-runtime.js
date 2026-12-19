@@ -2948,14 +2948,16 @@ async function wildCropInteract(player,block){
    player.sendMessage("§c収穫状態を保存できませんでした。");
    return;
   }
-  const delivered=giveCropOutputs(player,[[harvest.seed,harvest.amount]]);
+  const outputs=[[harvest.seed,harvest.amount]];
+  if(harvest.product&&harvest.productAmount>0)outputs.push([harvest.product,harvest.productAmount]);
+  const delivered=giveCropOutputs(player,outputs);
   if(delivered===false){
    for(let index=0;index<cropBlocks.length;index++)try{cropBlocks[index].setPermutation(previous[index]);}catch(error){console.warn("[TFC-Bedrook] wild crop harvest rollback failed:",key,error);}
-   player.sendMessage("§cインベントリに空きがないか、種を配送できませんでした。作物は収穫前の状態に戻しました。");
+   player.sendMessage("§c収穫物を配送できませんでした。作物は収穫前の状態に戻しました。");
    return;
   }
-  if(delivered===null)player.sendMessage("§e種の一部配送後に復旧できませんでした。重複防止のため収穫済み状態を維持します。");
-  else player.sendMessage("§a野生の"+cropType+"から種を"+harvest.amount+"個採取しました。");
+  if(delivered===null)player.sendMessage("§e収穫物の一部配送後に復旧できませんでした。重複防止のため収穫済み状態を維持します。");
+  else player.sendMessage("§a野生の"+cropType+"から種と収穫物を採取しました。");
  }finally{
   if(wildCropInteractionLocks.get(key)===token)wildCropInteractionLocks.delete(key);
  }
