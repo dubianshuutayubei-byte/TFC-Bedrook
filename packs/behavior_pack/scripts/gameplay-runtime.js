@@ -1478,7 +1478,6 @@ function hasFreshWaterWithinFourBlocks(block){
  }
  // Duplicate callbacks at the same game time must not rescan the area or rewrite identical soil data.
  if(elapsedHours<=0)return;
- const nearbyWater=hasFreshWaterWithinFourBlocks(block);
  const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";
  const currentDay=world.getDay()+world.getTimeOfDay()/24000;
  const elapsedDays=elapsedHours/24;
