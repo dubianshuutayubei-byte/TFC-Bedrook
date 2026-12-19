@@ -859,7 +859,7 @@ test("crop yield nutrient quality uses capped actual growth rather than uncapped
 });
 
 test("crop nutrient uptake time stops at maturity within a long elapsed update",()=>{
- assert.match(runtime,/const activeGrowthHours=cropCanGrow\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
+ assert.match(runtime,/const activeGrowthHours=cropCanGrow\?Math\.min\(seasonalGrowthHours,hoursToMaturity\):0/);
  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
@@ -871,7 +871,7 @@ test("crop growth progress stops at maturity during long updates",()=>{
  const end=runtime.indexOf("function fireTick(block)",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(section,/const activeGrowthHours=cropCanGrow\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
+ assert.match(section,/const activeGrowthHours=cropCanGrow\?Math\.min\(seasonalGrowthHours,hoursToMaturity\):0/);
  assert.match(section,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
  assert.doesNotMatch(section,/soil\.hydration=Math\.max\(0,soil\.hydration-/);
  assert.doesNotMatch(section,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*elapsedHours\)/);
