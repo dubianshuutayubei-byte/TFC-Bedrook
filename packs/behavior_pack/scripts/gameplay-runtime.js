@@ -6,7 +6,7 @@ import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateEffectiveSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
+import { createSoilState, calculateEffectiveSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { planCropOutputDelivery } from "./core/crop-harvest-inventory-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
 import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs";
@@ -50,8 +50,8 @@ import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armad
 import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
 import { isWaterBlock, sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
-import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
-import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms, adjustTfcAverageTemperatureForElevation, calculateTfcAverageSeasonalRainfallFactor, isTfcNorthernHemisphere } from "./core/climate-service.mjs";
+import { normalizeDimensionId, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
+import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms, adjustTfcAverageTemperatureForElevation, isTfcNorthernHemisphere, calculateTfcInstantRainfall, calculateTfcHydrationFromRainfall, adjustTfcRainVarianceForHemisphere, sampleTfcRegionalClimate } from "./core/climate-service.mjs";
 import { findMatchingAlloys } from "./core/metal-service.mjs";
 import { classifyTemperature, coolItemTemperature } from "./core/heat-service.mjs";
 import { HEATED_METAL_PROFILES } from "./core/metal-vessel-item-bridge.mjs";
@@ -263,7 +263,6 @@ for(const profile of Object.values(FERTILIZER_PROFILES)){
  Object.freeze(profile.nutrients);
  Object.freeze(profile);
 }
-const WEATHER_BY_DIMENSION=new Map([["overworld","clear"]]);
 const ANIMAL_PROFILES={
  "tfc:deer":{speciesId:"deer",displayName:"シカ",adultAgeDays:30,requiredFamiliarity:30,breedingCooldownDays:1,gestationDays:210,customBreeding:true,feedItems:["minecraft:wheat","minecraft:wheat_seeds"],grazeBlocks:["minecraft:grass_block","minecraft:short_grass","minecraft:tall_grass"],kind:"terrestrial",domestic:false},
  "minecraft:cow":{adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.adultAgeDays,speciesId:"cow",displayName:"ウシ",gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.maxUses,productCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.productCooldownDays,productFamiliarityMin:15,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,dairy:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize"],grazeBlocks:["minecraft:grass_block"],kind:"terrestrial",domestic:true},
@@ -1438,7 +1437,7 @@ async function knap(player){
  }
 }
 function soilKey(block){return posKey(block,"soil");}
-function readSoil(block,savedInput){const raw=savedInput??readWorldState(soilKey(block),{});const saved=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{};const needsSubstrate=saved.soilType==null;const needsBiome=saved.fertilityClass==null||saved.rainfallMultiplier==null;let substrate,biomeId="minecraft:plains";try{if(needsSubstrate)substrate=block.below()?.typeId;if(needsBiome)biomeId=block.dimension.getBiome({x:Math.floor(block.location.x),y:Math.floor(block.location.y),z:Math.floor(block.location.z)}).id;}catch{}const inferredSoilType=needsSubstrate?inferSoilTypeFromBlockId(substrate):saved.soilType;return createSoilState({...saved,soilType:inferredSoilType,fertilityClass:saved.fertilityClass??inferSoilFertilityClassFromBiomeId(biomeId),rainfallMultiplier:saved.rainfallMultiplier??inferBiomeRainfallMultiplierFromBiomeId(biomeId)});}
+function readSoil(block,savedInput){const raw=savedInput??readWorldState(soilKey(block),{});const saved=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{};const needsSubstrate=saved.soilType==null;const needsBiome=saved.fertilityClass==null||saved.rainfallMultiplier==null;const needsRegionalClimate=saved.annualRainfallMm==null;let substrate,biomeId="minecraft:plains",regionalClimate=null;try{if(needsSubstrate)substrate=block.below()?.typeId;if(needsBiome)biomeId=block.dimension.getBiome({x:Math.floor(block.location.x),y:Math.floor(block.location.y),z:Math.floor(block.location.z)}).id;if(needsRegionalClimate){const seed=Number(world.seed??0);regionalClimate=sampleTfcRegionalClimate({x:block.location.x,z:block.location.z,seed:Number.isFinite(seed)?seed:0});}}catch{}const inferredSoilType=needsSubstrate?inferSoilTypeFromBlockId(substrate):saved.soilType;return createSoilState({...saved,...(regionalClimate?{annualRainfallMm:regionalClimate.averageRainfall,rainfallVariance:regionalClimate.rainfallVariance}:{}),soilType:inferredSoilType,fertilityClass:saved.fertilityClass??inferSoilFertilityClassFromBiomeId(biomeId),rainfallMultiplier:saved.rainfallMultiplier??inferBiomeRainfallMultiplierFromBiomeId(biomeId)});}
 function recoverPendingCropJournalAboveSoil(soilBlock){
  try{
   const crop=soilBlock.above();
@@ -1478,13 +1477,11 @@ function hasFreshWaterWithinFourBlocks(block){
  }
  // Duplicate callbacks at the same game time must not rescan the area or rewrite identical soil data.
  if(elapsedHours<=0)return;
- const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";
- const currentDay=world.getDay()+world.getTimeOfDay()/24000;
- const elapsedDays=elapsedHours/24;
- const seasonalRainfallFactor=calculateTfcAverageSeasonalRainfallFactor(soil.rainfallVariance,currentDay-elapsedDays,elapsedDays,isTfcNorthernHemisphere(block.location.z));
- const rainfallMm=getRainfallMm(weather,0.8*elapsedHours*seasonalRainfallFactor,soil.rainfallMultiplier);
- const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:0.15,shadeFactor:0.7});
- next.lastUpdateGameTick=nowGameTick;
+ const currentDay=((world.getDay()+world.getTimeOfDay()/24000)%96+96)%96;
+ const fractionOfYear=currentDay/96;
+ const rainVariance=adjustTfcRainVarianceForHemisphere(soil.rainfallVariance,isTfcNorthernHemisphere(block.location.z));
+ const currentRainfall=calculateTfcInstantRainfall(soil.annualRainfallMm??0,rainVariance,fractionOfYear);
+ const next={...soil,hydration:calculateTfcHydrationFromRainfall(currentRainfall),lastUpdateGameTick:nowGameTick};
  if(!writeWorldState(soilKey(block),next))console.warn("[TFC-Bedrook] soil update deferred; clock retained:",soilKey(block));
 }
 
@@ -2488,7 +2485,7 @@ function tickNearbyFaunaEcology(){
 }
 
 export function initializeGameplay(){
- loadTrackedFoodContainers();world.afterEvents.weatherChange.subscribe(event=>{const key=normalizeDimensionId(event.dimension?.id);if(key)WEATHER_BY_DIMENSION.set(key,normalizeWeather(event.newWeather));});
+ loadTrackedFoodContainers();
  world.afterEvents.entityPickupItem.subscribe(event=>{const player=event.entity;if(player?.typeId==="minecraft:player")recordCropSeedCriteria(player,event.itemStack?.typeId??null);});
 world.afterEvents.entityDie.subscribe(event=>{
  const entity=event.deadEntity;
