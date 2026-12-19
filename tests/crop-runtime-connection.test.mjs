@@ -14,7 +14,8 @@ test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
   assert.match(runtime,/const growthSoil=\{\.\.\.soil,hydration:calculateEffectiveSoilHydration\(soil,\{nearbyFreshWater\}\)\}/);
   assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},growthSoil\)/);
   assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
-  assert.match(runtime,/const seasonalGrowthHours=calculateCropSeasonalGrowthHours\(profile,lastUpdate,nowGameTick\)/);\n  assert.match(runtime,/const growing=evaluation\\.suitable&&hasWater&&hasSupport&&hasSpace&&age<3/);
+  assert.match(runtime,/calculateCropSeasonalGrowthHours\(profile,lastUpdate,nowGameTick\)/);
+  assert.match(runtime,/const growing=evaluation\.suitable&&hasWater&&hasSupport&&hasSpace&&age<3/);
   assert.match(runtime,/block\.getLightLevel\(\)/);
   assert.match(runtime,/cropCanGrow=growing&&canCropGrowAtLightLevel\(cropLightLevel\)/);
   assert.match(runtime,/if\(!lifecycle\.expired&&cropCanGrow&&age<3\)/);
@@ -342,10 +343,10 @@ test("seasonal dormancy pauses crop growth, nutrient uptake, and expiry potentia
  const end=runtime.indexOf("function fireTick(block)",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(section,/const seasonalGrowthHours=seasonEvaluation\.canGrow\?elapsedHours:0/);
+ assert.match(section,/const seasonalGrowthHours=calculateCropSeasonalGrowthHours\(profile,lastUpdate,nowGameTick\)/);
  assert.match(section,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
  assert.match(section,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(section,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
+ assert.match(section,/const growing=evaluation\.suitable&&hasWater&&hasSupport&&hasSpace&&age<3/);
 });
 
 test("harvest rechecks the live TFC season after the asynchronous status form closes",()=>{
