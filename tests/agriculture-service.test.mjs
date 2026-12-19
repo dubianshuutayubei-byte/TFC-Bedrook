@@ -974,3 +974,25 @@ test("malformed fertilizer values cannot poison soil nutrient state",()=>{
   {nitrogen:20,phosphorus:30,potassium:40}
  );
 });
+
+
+test("all 29 canonical crop profiles complete a bounded NPK lifecycle simulation",()=>{
+ assert.equal(Object.keys(CROP_PROFILES).length,29);
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  const soil=createSoilState({nitrogen:100,phosphorus:100,potassium:100});
+  const result=advanceCropNutrientCycle(soil,profile,288,1,{});
+  for(const nutrient of ["nitrogen","phosphorus","potassium"]){
+   const demand=profile.nutrientDemand[nutrient]??0;
+   assert.ok(Number.isFinite(result.soil[nutrient]),cropId+" "+nutrient+" soil must remain finite");
+   assert.ok(result.soil[nutrient]>=0&&result.soil[nutrient]<=100,cropId+" "+nutrient+" soil bounds");
+   assert.ok(Number.isFinite(result.absorbed[nutrient]),cropId+" "+nutrient+" absorption must remain finite");
+   assert.ok(result.absorbed[nutrient]>=0&&result.absorbed[nutrient]<=demand,cropId+" "+nutrient+" lifetime demand cap");
+   assert.ok(result.consumed[nutrient]>=0&&result.consumed[nutrient]<=demand,cropId+" "+nutrient+" consumption bounds");
+  }
+  assert.ok(Number.isFinite(result.satisfaction)&&result.satisfaction>=0&&result.satisfaction<=1,cropId+" nutrient satisfaction");
+  const quality=accumulateCropYieldQuality(0,0,result.satisfaction,1);
+  assert.ok(Number.isFinite(quality.quality)&&quality.quality>=0&&quality.quality<=1,cropId+" yield quality");
+  const yieldCount=calculateCropYield(quality.quality,0.5);
+  assert.ok(Number.isFinite(yieldCount)&&yieldCount>=0,cropId+" harvest yield");
+ }
+});
