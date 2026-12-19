@@ -28,9 +28,9 @@ export const WILD_CROP_HABITATS = Object.freeze({
   yellow_bell_pepper: Object.freeze({ minTemperatureC: 12.2, maxTemperatureC: 40, minRainfallMm: 190, maxRainfallMm: 450 }),
   pumpkin: Object.freeze({ minTemperatureC: -9.4, maxTemperatureC: 23, minRainfallMm: 120, maxRainfallMm: 390 }),
   melon: Object.freeze({ minTemperatureC: 5, maxTemperatureC: 40, minRainfallMm: 200, maxRainfallMm: 500 }),
-  canola: Object.freeze({ minTemperatureC: -13, maxTemperatureC: 3.2, minRainfallMm: 120, maxRainfallMm: 320 }),
-  radish: Object.freeze({ minTemperatureC: -11.2, maxTemperatureC: 6.8, minRainfallMm: 190, maxRainfallMm: 410 }),
-  alfalfa: Object.freeze({ minTemperatureC: -14.8, maxTemperatureC: 5, minRainfallMm: 240, maxRainfallMm: 480 }),
+  canola: Object.freeze({ minTemperatureC: -13, maxTemperatureC: 19.4, minRainfallMm: 120, maxRainfallMm: 320 }),
+  radish: Object.freeze({ minTemperatureC: -11.2, maxTemperatureC: 23, minRainfallMm: 190, maxRainfallMm: 410 }),
+  alfalfa: Object.freeze({ minTemperatureC: -9.4, maxTemperatureC: 15.8, minRainfallMm: 240, maxRainfallMm: 480 }),
   jute: Object.freeze({ minTemperatureC: 1.4, maxTemperatureC: 19.4, minRainfallMm: 100, maxRainfallMm: 410 }),
   papyrus: Object.freeze({ minTemperatureC: 12.2, maxTemperatureC: 40, minRainfallMm: 310, maxRainfallMm: 500 }),
   sugarcane: Object.freeze({ minTemperatureC: 17.6, maxTemperatureC: 40, minRainfallMm: 160, maxRainfallMm: 500 })
