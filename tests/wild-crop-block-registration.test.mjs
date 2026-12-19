@@ -35,7 +35,7 @@ test("wild crop block uses a registered resource-pack terrain texture", () => {
 test("wild crop interaction refreshes seasonal appearance without scanning the world", () => {
   assert.match(runtime, /const seasonState=isWildCropMatureInMonthIndex\(monthIndex\)\?"mature":"immature"/);
   assert.match(runtime, /wild crop seasonal appearance refresh failed/);
-  assert.match(runtime, /block\.permutation\.withState\("tfc:wild_crop_state",seasonState\)/);
+  assert.match(runtime, /cropBlock\.permutation\.withState\("tfc:wild_crop_state",seasonState\)/);
 });
 
 test("wild crop seasonal visuals refresh on a bounded 1200-tick schedule", () => {
