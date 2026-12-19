@@ -124,3 +124,42 @@ test("local crop selection is deterministic and filters by the sampled climate",
   assert.equal(isWildCropSuitableForClimate(selected, warm.averageTemperatureC, warm.averageRainfallMm), true);
   assert.equal(selectWildCropForClimate({ ...warm, averageTemperatureC: 100 }), null);
 });
+
+test("wild crop patch layouts preserve spacing and non-overlap across many seeds and chunks", () => {
+  for (let seed = 1; seed <= 64; seed += 1) {
+    for (const [chunkX, chunkZ] of [[-128, -64], [-1, 0], [0, 0], [37, -91], [1024, 2048]]) {
+      const patches = planWildCropPatchLocations({
+        chunkX,
+        chunkZ,
+        worldSeed: "stress-" + seed,
+        candidatesPerChunk: 3,
+        patchRadius: 2
+      });
+      assert.ok(patches.length <= 3);
+      const footprints = patches.map(patch => new Set(
+        patch.positions.map(({ x, z }) => x + "," + z)
+      ));
+      for (let left = 0; left < patches.length; left += 1) {
+        assert.ok(patches[left].positions.length > 0);
+        for (let right = left + 1; right < patches.length; right += 1) {
+          const dx = patches[left].x - patches[right].x;
+          const dz = patches[left].z - patches[right].z;
+          assert.ok(dx * dx + dz * dz >= 25);
+          for (const position of footprints[left]) {
+            assert.equal(footprints[right].has(position), false);
+          }
+        }
+      }
+      assert.deepEqual(
+        patches,
+        planWildCropPatchLocations({
+          chunkX,
+          chunkZ,
+          worldSeed: "stress-" + seed,
+          candidatesPerChunk: 3,
+          patchRadius: 2
+        })
+      );
+    }
+  }
+});
