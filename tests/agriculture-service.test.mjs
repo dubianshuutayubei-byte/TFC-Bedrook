@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   calculateCropYield, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, accumulateCropYieldQuality, advanceCropLifecycle, advanceCropNutrientCycle, canCropGrowAtLightLevel, canHarvestCrop, createSoilState, applyRegionalClimateToSoil, evaluateCropGrowth, applyNutrientUptake, applyFertilizer,
   advanceCropStage, advanceSoilHydration, calculateCropGrowthPoints,
-  advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId,
+  advanceSoilDay, applySoilCompost, inferSoilTypeFromBlockId, calculateEffectiveSoilHydration,
   advanceCropGrowthProgress, calculateCropGrowthAllocation, CROP_GROWTH_POINTS_PER_HOUR, applyCropNutrientEffects, getSoilFertilityMultiplier, calculateElapsedSoilHours, inferSoilFertilityClassFromBiomeId, evaluateCropPlantingConditions, resolveTwoBlockCropBreak
 } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
 
@@ -77,7 +77,16 @@ test("fertilizer and uptake change only selected nutrients", () => {
 test("growth points advance stages with remainder", () => {
   assert.deepEqual(advanceCropStage(1,5,240),{stage:3,remainder:40,mature:false});
 });
-test("rain replenishes soil and evaporation reduces it", () => {
+test("TFC hydration modifiers use fixed nearby water and substrate multipliers",()=>{
+  assert.equal(calculateEffectiveSoilHydration({hydration:30,soilType:"loam"},{nearbyFreshWater:true}),70);
+  assert.equal(calculateEffectiveSoilHydration({hydration:80,soilType:"sand"}),40);
+  assert.equal(calculateEffectiveSoilHydration({hydration:80,soilType:"gravel"}),40);
+  assert.equal(calculateEffectiveSoilHydration({hydration:60,soilType:"clay"}),100);
+  assert.equal(calculateEffectiveSoilHydration({hydration:30,soilType:"clay"},{nearbyFreshWater:true}),100);
+  assert.equal(calculateEffectiveSoilHydration({hydration:30,soilType:"loam"}),30);
+});
+
+test("rain replenishes soil and evaporation reduces it",()=>{
   assert.equal(advanceSoilHydration({hydration:40},4,{rainfallMm:10,evaporationPerHour:1}).hydration,46);
   assert.equal(advanceSoilHydration({hydration:40},4,{evaporationPerHour:1,shadeFactor:0.5}).hydration,38);
 });
@@ -100,6 +109,9 @@ test("compost replenishes nitrogen and potassium with no phosphorus",()=>{
 });
 test("substrate inference remains separate from fertility class", () => {
   assert.equal(inferSoilTypeFromBlockId("minecraft:clay"),"clay");
+  assert.equal(inferSoilTypeFromBlockId("minecraft:sand"),"sand");
+  assert.equal(inferSoilTypeFromBlockId("minecraft:red_sand"),"sand");
+  assert.equal(inferSoilTypeFromBlockId("minecraft:gravel"),"gravel");
   assert.equal(inferSoilTypeFromBlockId("minecraft:mud"),"silt");
   assert.equal(inferSoilTypeFromBlockId("minecraft:grass_block"),"loam");
   assert.equal(inferSoilTypeFromBlockId("minecraft:unknown"),"loam");
