@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveWildCropHarvest } from "../packs/behavior_pack/scripts/core/wild-crop-harvest-service.mjs";
 import { WILD_CROP_HABITATS } from "../packs/behavior_pack/scripts/core/wild-crop-habitat-service.mjs";
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 
 test("all wild crop habitat entries resolve to registered crop seed profiles", () => {
   for (const cropType of Object.keys(WILD_CROP_HABITATS)) {
@@ -10,7 +11,7 @@ test("all wild crop habitat entries resolve to registered crop seed profiles", (
     assert.equal(result.mature, true, cropType);
     assert.match(result.seed, /^tfc:.*_seed$/);
     assert.equal(result.amount, 1);
-    assert.equal(result.product, (await import("../packs/behavior_pack/scripts/core/crop-profiles.mjs")).CROP_PROFILES[cropType].harvest);
+    assert.equal(result.product, CROP_PROFILES[cropType].harvest);
     assert.equal(result.productAmount, 1);
   }
 });
