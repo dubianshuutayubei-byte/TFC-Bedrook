@@ -92,6 +92,13 @@ test("location-based patch geometry is independent of the chunk-center climate",
   assert.equal(locations.length, 3);
   assert.deepEqual(locations, planWildCropPatchLocations({ chunkX: -12, chunkZ: 37, worldSeed: 123456 }));
   assert.ok(locations.every(patch => !Object.hasOwn(patch, 'cropId')));
+  for (let left = 0; left < locations.length; left += 1) {
+    for (let right = left + 1; right < locations.length; right += 1) {
+      const dx = locations[left].x - locations[right].x;
+      const dz = locations[left].z - locations[right].z;
+      assert.ok(dx * dx + dz * dz >= 25, 'patch centers must remain at least five blocks apart');
+    }
+  }
 });
 
 test("local crop selection is deterministic and filters by the sampled climate", () => {
