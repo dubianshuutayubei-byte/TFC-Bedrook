@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getWildCropPatchPositions, planWildCropPatches } from "../packs/behavior_pack/scripts/core/wild-crop-patch-planner.mjs";
+import { getWildCropPatchPositions, planWildCropPatches, planWildCropPatchLocations, selectWildCropForClimate } from "../packs/behavior_pack/scripts/core/wild-crop-patch-planner.mjs";
 import { isWildCropSuitableForClimate } from "../packs/behavior_pack/scripts/core/wild-crop-habitat-service.mjs";
 
 const input = {
@@ -86,4 +86,19 @@ test("patch position traversal is deterministic but not biased to the first corn
     );
   }
   assert.ok(firstPositions.size > 1);
+});
+test("location-based patch geometry is independent of the chunk-center climate", () => {
+  const locations = planWildCropPatchLocations({ chunkX: -12, chunkZ: 37, worldSeed: 123456 });
+  assert.equal(locations.length, 3);
+  assert.deepEqual(locations, planWildCropPatchLocations({ chunkX: -12, chunkZ: 37, worldSeed: 123456 }));
+  assert.ok(locations.every(patch => !Object.hasOwn(patch, 'cropId')));
+});
+
+test("local crop selection is deterministic and filters by the sampled climate", () => {
+  const warm = { worldSeed: 'world-a', blockX: 120, blockZ: -45, candidateIndex: 1, averageTemperatureC: 25, averageRainfallMm: 350 };
+  const selected = selectWildCropForClimate(warm);
+  assert.ok(typeof selected === 'string' && selected.length > 0);
+  assert.equal(selectWildCropForClimate(warm), selected);
+  assert.equal(isWildCropSuitableForClimate(selected, warm.averageTemperatureC, warm.averageRainfallMm), true);
+  assert.equal(selectWildCropForClimate({ ...warm, averageTemperatureC: 100 }), null);
 });
