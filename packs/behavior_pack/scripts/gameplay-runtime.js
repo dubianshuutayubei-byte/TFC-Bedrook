@@ -2931,7 +2931,6 @@ function wildCropBreak(event){
   // The event block is the live block at this location; the broken permutation
   // preserves the plant's type/part after the original block has been destroyed.
   const broken=event.brokenBlockPermutation;
-  if(broken.type.id!=="tfc:wild_crop")return;
   const part=broken.getState("tfc:wild_crop_part");
   const cropType=broken.getState("tfc:wild_crop_type");
   const location=event.block.location;
