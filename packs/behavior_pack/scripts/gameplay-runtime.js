@@ -2876,6 +2876,9 @@ function processWildCropChunk(player){
    const isTallCrop=CROP_PROFILES[cropId]?.twoBlock===true;
    const upperPlant=isTallCrop?plant.above():null;
    if(isTallCrop&&(!upperPlant||!upperPlant.isAir))continue;
+   const candidateSeason=getWildCropSeasonState(monthIndex,isTfcNorthernHemisphere(z));
+   if(!candidateSeason.valid)continue;
+   const initialState=candidateSeason.appearance;
    const lowerPermutation=BlockPermutation.resolve("tfc:wild_crop",{
     "tfc:wild_crop_type":cropId,
     "tfc:wild_crop_state":initialState,
