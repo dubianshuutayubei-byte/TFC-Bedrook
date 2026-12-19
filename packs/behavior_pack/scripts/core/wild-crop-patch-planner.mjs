@@ -69,21 +69,24 @@ function getRankedPatchCenters(chunkX, chunkZ, worldSeed, candidatesPerChunk, pa
   const minimumCenterSpacing = Math.max(1, patchRadius * 2 + 1);
   const centers = [];
   for (let index = 0; index < candidatesPerChunk; index += 1) {
-    const rankedCells = Array.from({ length: 256 }, (_, cell) => {
+    // The former implementation sorted all 256 cells, then selected the
+    // first valid one. A single stable minimum scan is equivalent: ties keep
+    // the earlier cell index, matching JavaScript's stable sort behavior.
+    // This removes repeated O(256 log 256) sorting for every candidate/chunk.
+    let center = null;
+    for (let cell = 0; cell < 256; cell += 1) {
       const x = cell % 16;
       const z = Math.floor(cell / 16);
-      return {
-        x,
-        z,
-        rank: sample(worldSeed, chunkX * 16 + x, chunkZ * 16 + z, index, 53),
-        candidateIndex: index,
-      };
-    }).sort((left, right) => left.rank - right.rank);
-    const center = rankedCells.find(candidate => centers.every(existing => {
-      const dx = candidate.x - existing.x;
-      const dz = candidate.z - existing.z;
-      return dx * dx + dz * dz >= minimumCenterSpacing * minimumCenterSpacing;
-    }));
+      if (!centers.every(existing => {
+        const dx = x - existing.x;
+        const dz = z - existing.z;
+        return dx * dx + dz * dz >= minimumCenterSpacing * minimumCenterSpacing;
+      })) continue;
+      const rank = sample(worldSeed, chunkX * 16 + x, chunkZ * 16 + z, index, 53);
+      if (!center || rank < center.rank) {
+        center = { x, z, rank, candidateIndex: index };
+      }
+    }
     if (center) centers.push(center);
   }
   return centers;
