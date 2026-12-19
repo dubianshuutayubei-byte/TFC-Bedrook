@@ -2806,12 +2806,13 @@ function fruitPlantInteract(player,block,params={}){
  player.sendMessage("§a"+profile.product+"を"+harvestYield+"個収穫しました。");
 }
 
+const processedWildCropChunks=new Set();
 function processWildCropChunk(player){
  if(!player?.dimension||normalizeDimensionId(player.dimension.id)!=="overworld")return;
  const chunkX=Math.floor(player.location.x/16),chunkZ=Math.floor(player.location.z/16);
  const dimension=player.dimension,dimensionId=normalizeDimensionId(dimension.id);
- const processedKey="tfc:wild_crop_chunk:"+dimensionId+":"+chunkX+","+chunkZ;
- if(world.getDynamicProperty(processedKey)===true)return;
+ const processedKey=dimensionId+":"+chunkX+","+chunkZ;
+ if(processedWildCropChunks.has(processedKey))return;
  const originX=chunkX*16,originZ=chunkZ*16;
  if(!dimension.isChunkLoaded({x:originX+8,y:Math.floor(player.location.y),z:originZ+8}))return;
  const centerSurface=dimension.getTopmostBlock({x:originX+8,z:originZ+8});
@@ -2831,6 +2832,13 @@ function processWildCropChunk(player){
   "minecraft:rooted_dirt","minecraft:mycelium","minecraft:moss_block",
   "minecraft:sand","minecraft:red_sand","minecraft:gravel","minecraft:clay"
  ]);
+ const replaceableVegetation=new Set([
+  "minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern",
+  "minecraft:dead_bush","minecraft:dandelion","minecraft:poppy","minecraft:blue_orchid",
+  "minecraft:allium","minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip",
+  "minecraft:white_tulip","minecraft:pink_tulip","minecraft:oxeye_daisy","minecraft:cornflower",
+  "minecraft:lily_of_the_valley"
+ ]);
  const occupied=new Set();
  for(const patch of patches){
   let patchPlaced=0;
@@ -2838,13 +2846,19 @@ function processWildCropChunk(player){
    if(patchPlaced>=3)break;
    const x=originX+local.x,z=originZ+local.z,positionKey=x+","+z;
    if(occupied.has(positionKey))continue;
-   const surface=dimension.getTopmostBlock({x,z});
-   if(!surface||!naturalGround.has(surface.typeId))continue;
-   const plant=surface.above();
-   if(!plant?.isAir)continue;
-   const biomeId=dimension.getBiome(surface.location).id;
+   // Keep wild plants away from the player to avoid altering a base or current work area.
+   const dx=x+0.5-player.location.x,dz=z+0.5-player.location.z;
+   if(dx*dx+dz*dz<64)continue;
+   const top=dimension.getTopmostBlock({x,z});
+   if(!top)continue;
+   const isVegetation=replaceableVegetation.has(top.typeId);
+   const ground=isVegetation?top.below():top;
+   const plant=isVegetation?top:top.above();
+   if(!ground||!naturalGround.has(ground.typeId))continue;
+   if(!plant||(!plant.isAir&&!replaceableVegetation.has(plant.typeId)))continue;
+   const biomeId=dimension.getBiome(ground.location).id;
    const climate=getBiomeClimateProfile(biomeId);
-   const temperatureC=adjustTfcAverageTemperatureForElevation(surface.location.y,climate.meanAnnualTempC);
+   const temperatureC=adjustTfcAverageTemperatureForElevation(ground.location.y,climate.meanAnnualTempC);
    const rainfallMm=composterAverageRainfallMm(biomeId);
    if(!isWildCropSuitableForClimate(patch.cropId,temperatureC,rainfallMm))continue;
    const permutation=BlockPermutation.resolve("tfc:wild_crop",{
@@ -2856,9 +2870,9 @@ function processWildCropChunk(player){
    patchPlaced++;
   }
  }
- // A chunk is marked only after all reads and writes finish successfully.
- // Any thrown API error leaves it eligible for a later retry.
- world.setDynamicProperty(processedKey,true);
+ // Session cache avoids one persistent dynamic property per explored chunk.
+ processedWildCropChunks.add(processedKey);
+ if(processedWildCropChunks.size>2048)processedWildCropChunks.delete(processedWildCropChunks.values().next().value);
 }
 
 async function wildCropInteract(player,block){
