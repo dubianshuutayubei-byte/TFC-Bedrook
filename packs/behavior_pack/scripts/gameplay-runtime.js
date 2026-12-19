@@ -1469,19 +1469,21 @@ function hasFreshWaterWithinFourBlocks(block){
  if(!validSoilClock)soil.lastUpdateGameTick=null;
  const nowGameTick=soil.lastUpdateGameTick===null?requestedTick:Math.max(soil.lastUpdateGameTick,requestedTick);
  const elapsedHours=calculateElapsedSoilHours(soil.lastUpdateGameTick,nowGameTick);
- // The first tick establishes the clock only; it must not scan water or simulate elapsed weather.
- if(soil.lastUpdateGameTick===null){
-  soil.lastUpdateGameTick=nowGameTick;
-  if(!writeWorldState(soilKey(block),soil))console.warn("[TFC-Bedrook] soil clock initialization deferred:",soilKey(block));
-  return;
- }
- // Duplicate callbacks at the same game time must not rescan the area or rewrite identical soil data.
- if(elapsedHours<=0)return;
  const currentDay=((world.getDay()+world.getTimeOfDay()/24000)%96+96)%96;
  const fractionOfYear=currentDay/96;
  const rainVariance=adjustTfcRainVarianceForHemisphere(soil.rainfallVariance,isTfcNorthernHemisphere(block.location.z));
  const currentRainfall=calculateTfcInstantRainfall(soil.annualRainfallMm??0,rainVariance,fractionOfYear);
- const next={...soil,hydration:calculateTfcHydrationFromRainfall(currentRainfall),lastUpdateGameTick:nowGameTick};
+ const currentHydration=calculateTfcHydrationFromRainfall(currentRainfall);
+ // Initialize both the clock and current seasonal hydration on first contact.
+ if(soil.lastUpdateGameTick===null){
+  soil.hydration=currentHydration;
+  soil.lastUpdateGameTick=nowGameTick;
+  if(!writeWorldState(soilKey(block),soil))console.warn("[TFC-Bedrook] soil clock initialization deferred:",soilKey(block));
+  return;
+ }
+ // Duplicate callbacks at the same game time must not rewrite identical soil data.
+ if(elapsedHours<=0)return;
+ const next={...soil,hydration:currentHydration,lastUpdateGameTick:nowGameTick};
  if(!writeWorldState(soilKey(block),next))console.warn("[TFC-Bedrook] soil update deferred; clock retained:",soilKey(block));
 }
 
