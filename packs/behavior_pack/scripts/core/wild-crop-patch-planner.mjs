@@ -101,12 +101,19 @@ export function planWildCropPatches({
     const cropIndex = Math.floor(sample(worldSeed, chunkX, chunkZ, index, 11) * suitableCrops.length);
     const x = Math.floor(sample(worldSeed, chunkX, chunkZ, index, 23) * 16);
     const z = Math.floor(sample(worldSeed, chunkX, chunkZ, index, 37) * 16);
+    const positions = getWildCropPatchPositions(x, z, patchRadius)
+      .slice()
+      .sort((left, right) => {
+        const leftOrder = sample(worldSeed, chunkX + left.x, chunkZ + left.z, index, 101);
+        const rightOrder = sample(worldSeed, chunkX + right.x, chunkZ + right.z, index, 101);
+        return leftOrder - rightOrder;
+      });
     patches.push(Object.freeze({
       cropId: suitableCrops[cropIndex],
       x,
       z,
       radius: patchRadius,
-      positions: getWildCropPatchPositions(x, z, patchRadius),
+      positions: Object.freeze(positions),
       candidateIndex: index,
     }));
   }
