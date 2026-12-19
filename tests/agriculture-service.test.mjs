@@ -821,3 +821,224 @@ test("two-block crop break never removes an unrelated or malformed neighboring b
   assert.equal(plan.harvestAge,3);
  }
 });
+
+
+test("nutrient uptake is invariant when elapsed time is split across updates", () => {
+  const profile = { nutrientDemand: { nitrogen: 96, phosphorus: 48, potassium: 24 } };
+  const soil = createSoilState({ nitrogen: 80, phosphorus: 40, potassium: 30 });
+  const whole = advanceCropNutrientCycle(soil, profile, 48, 0, { nitrogen: 0, phosphorus: 0, potassium: 0 });
+  const first = advanceCropNutrientCycle(soil, profile, 24, 0, { nitrogen: 0, phosphorus: 0, potassium: 0 });
+  const second = advanceCropNutrientCycle(first.soil, profile, 24, 0, first.absorbed);
+  for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
+    assert.ok(Math.abs(whole.absorbed[nutrient] - second.absorbed[nutrient]) < 1e-9, nutrient + " uptake must not depend on tick batching");
+    assert.ok(Math.abs(whole.soil[nutrient] - second.soil[nutrient]) < 1e-9, nutrient + " soil stock must not depend on tick batching");
+  }
+});
+
+test("nutrient uptake stops at lifetime demand and cannot consume negative soil stock", () => {
+  const profile = { nutrientDemand: { nitrogen: 12, phosphorus: 6, potassium: 3 } };
+  const soil = createSoilState({ nitrogen: 2, phosphorus: 0, potassium: 1 });
+  const result = advanceCropNutrientCycle(soil, profile, 1000, 1, {});
+  assert.deepEqual(result.absorbed, { nitrogen: 2, phosphorus: 0, potassium: 1 });
+  assert.deepEqual(result.soil && {
+    nitrogen: result.soil.nitrogen,
+    phosphorus: result.soil.phosphorus,
+    potassium: result.soil.potassium
+  }, { nitrogen: 0, phosphorus: 0, potassium: 0 });
+  const exhausted = advanceCropNutrientCycle(result.soil, profile, 1000, 1, result.absorbed);
+  assert.deepEqual(exhausted.consumed, { nitrogen: 0, phosphorus: 0, potassium: 0 });
+  assert.deepEqual(exhausted.absorbed, result.absorbed);
+});
+
+test("positive crop nutrient effects replenish only during actual growth", () => {
+  const profile = {
+    nutrientDemand: { nitrogen: 24 },
+    nutrientEffects: { nitrogen: 4, phosphorus: 2, potassium: 1 }
+  };
+  const soil = createSoilState({ nitrogen: 40, phosphorus: 40, potassium: 40 });
+  const dormant = advanceCropNutrientCycle(soil, profile, 24, 0, {});
+  assert.deepEqual(dormant.soil, createSoilState({
+    nitrogen: 38, phosphorus: 40, potassium: 40
+  }));
+  const growing = advanceCropNutrientCycle(soil, profile, 24, 0.25, {});
+  assert.ok(growing.soil.nitrogen > dormant.soil.nitrogen);
+  assert.ok(growing.soil.phosphorus > dormant.soil.phosphorus);
+  assert.ok(growing.soil.potassium > dormant.soil.potassium);
+  for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
+    assert.ok(growing.soil[nutrient] >= 0 && growing.soil[nutrient] <= 100);
+  }
+});
+
+
+test("all crop nutrient profiles keep negative effects aligned with lifetime NPK demand", () => {
+  for (const [cropId, profile] of Object.entries(CROP_PROFILES)) {
+    for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
+      const demand = profile.nutrientDemand[nutrient] ?? 0;
+      const effect = profile.nutrientEffects[nutrient] ?? 0;
+      if (effect < 0) {
+        assert.ok(Math.abs(Math.abs(effect) - demand / 100) < 1e-9,
+          cropId + " " + nutrient + " depletion effect must match its demand");
+      } else if (effect > 0) {
+        assert.equal(demand, 0,
+          cropId + " " + nutrient + " soil-building effect must not also consume that nutrient");
+      }
+    }
+  }
+});
+
+test("multiple crops sharing one soil conserve NPK and never overdraw shared stock", () => {
+  const soil = createSoilState({ nitrogen: 1.5, phosphorus: 1, potassium: 0.75 });
+  const crops = [
+    { profile: CROP_PROFILES.wheat, absorbed: {} },
+    { profile: CROP_PROFILES.potato, absorbed: {} },
+    { profile: CROP_PROFILES.soybean, absorbed: {} }
+  ];
+  let shared = soil;
+  const totalTaken = { nitrogen: 0, phosphorus: 0, potassium: 0 };
+  for (const crop of crops) {
+    const result = advanceCropNutrientCycle(shared, crop.profile, 288, 0, crop.absorbed);
+    shared = result.soil;
+    for (const nutrient of Object.keys(totalTaken)) totalTaken[nutrient] += result.consumed[nutrient];
+  }
+  for (const nutrient of Object.keys(totalTaken)) {
+    assert.ok(shared[nutrient] >= 0 && shared[nutrient] <= 100, nutrient + " shared stock bounds");
+    assert.ok(Math.abs((soil[nutrient] - shared[nutrient]) - totalTaken[nutrient]) < 1e-9,
+      nutrient + " shared soil balance");
+    assert.ok(totalTaken[nutrient] <= soil[nutrient] + 1e-9,
+      nutrient + " total crop uptake cannot exceed shared stock");
+  }
+});
+
+
+test("fertilizer application clamps every nutrient to 100 and ignores negative inputs", () => {
+  const soil = createSoilState({ nitrogen: 95, phosphorus: 98, potassium: 40 });
+  const next = applyFertilizer(soil, { nitrogen: 50, phosphorus: 20, potassium: -500 });
+  assert.deepEqual(
+    { nitrogen: next.nitrogen, phosphorus: next.phosphorus, potassium: next.potassium },
+    { nitrogen: 100, phosphorus: 100, potassium: 40 }
+  );
+  assert.deepEqual(
+    { nitrogen: soil.nitrogen, phosphorus: soil.phosphorus, potassium: soil.potassium },
+    { nitrogen: 95, phosphorus: 98, potassium: 40 },
+    "fertilizer application must not mutate the caller's soil state"
+  );
+});
+
+test("soil day simulation changes hydration and leaching but does not regenerate nutrients passively", () => {
+  const soil = createSoilState({ hydration: 50, nitrogen: 30, phosphorus: 20, potassium: 10 });
+  const next = advanceSoilDay(soil, { rainfallMm: 5, evaporation: 1, nutrientLeaching: 0.2 });
+  assert.equal(next.hydration, 54);
+  assert.equal(next.nitrogen, 29.8);
+  assert.equal(next.phosphorus, 19.8);
+  assert.equal(next.potassium, 9.8);
+  assert.equal(soil.nitrogen, 30, "daily simulation must not mutate source soil");
+});
+
+test("cover-crop nutrient replenishment is proportional to growth and respects soil caps", () => {
+  const profile = { nutrientDemand: {}, nutrientEffects: { nitrogen: 0.9, phosphorus: 0.3, potassium: 0.2 } };
+  const soil = createSoilState({ nitrogen: 99, phosphorus: 50, potassium: 50 });
+  const dormant = advanceCropNutrientCycle(soil, profile, 24, 0, {});
+  assert.equal(dormant.soil.nitrogen, 99);
+  const growing = advanceCropNutrientCycle(soil, profile, 24, 0.5, {});
+  assert.ok(growing.soil.nitrogen > 99 && growing.soil.nitrogen <= 100);
+  assert.ok(growing.soil.phosphorus > 50);
+  assert.ok(growing.soil.potassium > 50);
+  assert.equal(soil.nitrogen, 99, "crop nutrient production must not mutate source soil");
+});
+
+
+test("fertilizer gains use the soil fertility multiplier and remain bounded",()=>{
+ const soil=createSoilState({fertilityClass:"mollisol",nitrogen:95,phosphorus:50,potassium:99});
+ const next=applyFertilizer(soil,{nitrogen:10,phosphorus:10,potassium:10});
+ assert.equal(getSoilFertilityMultiplier(soil),1.2);
+ assert.deepEqual(
+  {nitrogen:next.nitrogen,phosphorus:next.phosphorus,potassium:next.potassium},
+  {nitrogen:100,phosphorus:62,potassium:100}
+ );
+ assert.deepEqual(
+  {nitrogen:soil.nitrogen,phosphorus:soil.phosphorus,potassium:soil.potassium},
+  {nitrogen:95,phosphorus:50,potassium:99},
+  "fertilizer must not mutate saved source soil"
+ );
+});
+
+test("malformed fertilizer values cannot poison soil nutrient state",()=>{
+ const soil=createSoilState({nitrogen:20,phosphorus:30,potassium:40});
+ const next=applyFertilizer(soil,{nitrogen:NaN,phosphorus:Infinity,potassium:"not-a-number"});
+ for(const nutrient of ["nitrogen","phosphorus","potassium"]){
+  assert.ok(Number.isFinite(next[nutrient]),nutrient+" must stay finite");
+  assert.ok(next[nutrient]>=0&&next[nutrient]<=100,nutrient+" must stay bounded");
+ }
+ assert.deepEqual(
+  {nitrogen:next.nitrogen,phosphorus:next.phosphorus,potassium:next.potassium},
+  {nitrogen:20,phosphorus:30,potassium:40}
+ );
+});
+
+
+test("all 29 canonical crop profiles complete a bounded NPK lifecycle simulation",()=>{
+ assert.equal(Object.keys(CROP_PROFILES).length,29);
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  const soil=createSoilState({nitrogen:100,phosphorus:100,potassium:100});
+  const result=advanceCropNutrientCycle(soil,profile,288,1,{});
+  for(const nutrient of ["nitrogen","phosphorus","potassium"]){
+   const demand=profile.nutrientDemand[nutrient]??0;
+   assert.ok(Number.isFinite(result.soil[nutrient]),cropId+" "+nutrient+" soil must remain finite");
+   assert.ok(result.soil[nutrient]>=0&&result.soil[nutrient]<=100,cropId+" "+nutrient+" soil bounds");
+   assert.ok(Number.isFinite(result.absorbed[nutrient]),cropId+" "+nutrient+" absorption must remain finite");
+   assert.ok(result.absorbed[nutrient]>=0&&result.absorbed[nutrient]<=demand,cropId+" "+nutrient+" lifetime demand cap");
+   assert.ok(result.consumed[nutrient]>=0&&result.consumed[nutrient]<=demand,cropId+" "+nutrient+" consumption bounds");
+  }
+  assert.ok(Number.isFinite(result.satisfaction)&&result.satisfaction>=0&&result.satisfaction<=1,cropId+" nutrient satisfaction");
+  const quality=accumulateCropYieldQuality(0,0,result.satisfaction,1);
+  assert.ok(Number.isFinite(quality.quality)&&quality.quality>=0&&quality.quality<=1,cropId+" yield quality");
+  const yieldCount=calculateCropYield(8,quality.quality);
+  assert.ok(Number.isFinite(yieldCount)&&yieldCount>=0,cropId+" harvest yield");
+ }
+});
+
+
+test("all 29 crop profiles pass planting checks with their exact required space and supports",()=>{
+ assert.equal(Object.keys(CROP_PROFILES).length,29);
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  const requiredSpace=profile.twoBlock===true?2:1;
+  const result=evaluateCropPlantingConditions(profile,{
+   availableSpace:requiredSpace,
+   hasFreshWater:true,
+   hasSupport:true
+  });
+  assert.equal(result.requiredSpace,requiredSpace,cropId+" required space");
+  assert.equal(result.suitable,true,cropId+" should plant in a fully suitable environment");
+  assert.deepEqual(result.failures,[],cropId+" should have no planting failures");
+ }
+});
+
+test("crop planting checks reject missing water, support, and second-block clearance",()=>{
+ const rice=evaluateCropPlantingConditions(CROP_PROFILES.rice,{availableSpace:1,hasFreshWater:false,hasSupport:true});
+ assert.deepEqual(rice.failures,["fresh_water_required"]);
+ const beans=evaluateCropPlantingConditions(CROP_PROFILES.green_beans,{availableSpace:2,hasFreshWater:true,hasSupport:false});
+ assert.deepEqual(beans.failures,["support_required"]);
+ const tall=evaluateCropPlantingConditions(CROP_PROFILES.maize,{availableSpace:1,hasFreshWater:true,hasSupport:true});
+ assert.deepEqual(tall.failures,["insufficient_space"]);
+});
+
+
+test("29 crop profiles remain numerically stable through a full in-game year of daily nutrient updates",()=>{
+ assert.equal(Object.keys(CROP_PROFILES).length,29);
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  let soil=createSoilState({fertilityClass:"mollisol",nitrogen:55,phosphorus:55,potassium:55});
+  let absorbed={nitrogen:0,phosphorus:0,potassium:0};
+  for(let day=0;day<365;day++){
+   const cycle=advanceCropNutrientCycle(soil,profile,24,1,absorbed);
+   soil=cycle.soil;
+   absorbed=cycle.absorbed;
+   for(const nutrient of ["nitrogen","phosphorus","potassium"]){
+    assert.ok(Number.isFinite(soil[nutrient]),cropId+" day "+day+" "+nutrient+" soil");
+    assert.ok(soil[nutrient]>=0&&soil[nutrient]<=100,cropId+" day "+day+" "+nutrient+" soil bounds");
+    assert.ok(Number.isFinite(absorbed[nutrient]),cropId+" day "+day+" "+nutrient+" absorbed");
+    assert.ok(absorbed[nutrient]>=0&&absorbed[nutrient]<=(profile.nutrientDemand[nutrient]??0),cropId+" day "+day+" "+nutrient+" demand cap");
+   }
+   assert.ok(Number.isFinite(cycle.satisfaction)&&cycle.satisfaction>=0&&cycle.satisfaction<=1,cropId+" day "+day+" satisfaction");
+  }
+ }
+});
