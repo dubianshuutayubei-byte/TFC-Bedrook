@@ -155,7 +155,7 @@ test("offline crop growth counts only eligible months across seasonal boundaries
  const hours=(startMonth,startDay,endMonth,endDay)=>
   calculateCropSeasonalGrowthHours(profile,startMonth*month+startDay*24000,endMonth*month+endDay*24000);
  assert.equal(hours(1,0,5,0),24*8*3,"spring growth only; dormant months are excluded");
- assert.equal(hours(4,0,7,0),0,"summer interval has no eligible spring growth");
+ assert.equal(hours(4,0,7,0),24*8,"interval includes the final spring month before summer");
  assert.equal(hours(0,0,14,0),24*8*3,"year crossing counts the next spring once");
  assert.equal(calculateCropSeasonalGrowthHours({growingSeasons:[]},0,48000),48,"empty season list remains unrestricted");
  assert.equal(calculateCropSeasonalGrowthHours(profile,50000,50000),0,"duplicate timestamps add no growth");
