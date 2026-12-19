@@ -1,7 +1,50 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getWildCropPatchPositions, planWildCropPatches, planWildCropPatchLocations, selectWildCropForClimate } from "../packs/behavior_pack/scripts/core/wild-crop-patch-planner.mjs";
+import { getWildCropPatchPositions, getRankedPatchCenters, planWildCropPatches, planWildCropPatchLocations, selectWildCropForClimate } from "../packs/behavior_pack/scripts/core/wild-crop-patch-planner.mjs";
 import { isWildCropSuitableForClimate } from "../packs/behavior_pack/scripts/core/wild-crop-habitat-service.mjs";
+
+
+function referenceHash32(value) {
+  let hash = value >>> 0;
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x7feb352d);
+  hash ^= hash >>> 15;
+  hash = Math.imul(hash, 0x846ca68b);
+  hash ^= hash >>> 16;
+  return hash >>> 0;
+}
+
+function referenceSample(seed, chunkX, chunkZ, index, salt) {
+  let value = referenceHash32(seed);
+  value = referenceHash32(value ^ referenceHash32(chunkX));
+  value = referenceHash32(value ^ referenceHash32(chunkZ));
+  value = referenceHash32(value ^ referenceHash32(index));
+  return referenceHash32(value ^ referenceHash32(salt)) / 0x100000000;
+}
+
+function referenceSortedCenters(chunkX, chunkZ, worldSeed, candidatesPerChunk, patchRadius) {
+  const minimumCenterSpacing = Math.max(1, patchRadius * 2 + 1);
+  const centers = [];
+  for (let index = 0; index < candidatesPerChunk; index += 1) {
+    const rankedCells = Array.from({ length: 256 }, (_, cell) => {
+      const x = cell % 16;
+      const z = Math.floor(cell / 16);
+      return {
+        x,
+        z,
+        rank: referenceSample(worldSeed, chunkX * 16 + x, chunkZ * 16 + z, index, 53),
+        candidateIndex: index,
+      };
+    }).sort((left, right) => left.rank - right.rank);
+    const center = rankedCells.find(candidate => centers.every(existing => {
+      const dx = candidate.x - existing.x;
+      const dz = candidate.z - existing.z;
+      return dx * dx + dz * dz >= minimumCenterSpacing * minimumCenterSpacing;
+    }));
+    if (center) centers.push(center);
+  }
+  return centers;
+}
 
 const input = {
   chunkX: -12,
@@ -193,6 +236,20 @@ test("wild crop patch centers do not merge across neighboring chunk seams", () =
         const dx = centers[left].x - centers[right].x;
         const dz = centers[left].z - centers[right].z;
         assert.ok(dx * dx + dz * dz >= 25, "patch centers must remain five blocks apart across chunk seams");
+      }
+    }
+  }
+});
+
+test("single-pass patch center selection exactly matches the former stable-sort algorithm", () => {
+  for (let seed = 1; seed <= 32; seed += 1) {
+    for (const [chunkX, chunkZ] of [[-128, -64], [-1, 0], [0, 0], [37, -91], [1024, 2048]]) {
+      for (const patchRadius of [0, 1, 2, 4, 8]) {
+        const candidatesPerChunk = 1 + (seed % 6);
+        assert.deepEqual(
+          getRankedPatchCenters(chunkX, chunkZ, seed * 7919, candidatesPerChunk, patchRadius),
+          referenceSortedCenters(chunkX, chunkZ, seed * 7919, candidatesPerChunk, patchRadius)
+        );
       }
     }
   }
