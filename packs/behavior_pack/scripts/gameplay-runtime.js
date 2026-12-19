@@ -14,6 +14,7 @@ import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
+import { resolveWildCropHarvest } from "./core/wild-crop-harvest-service.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
 const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze(["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:plant/"+id+"_leaves"));
 
@@ -2811,26 +2812,26 @@ async function wildCropInteract(player,block){
  wildCropInteractionLocks.set(key,token);
  try{
   const cropType=block.permutation.getState("tfc:wild_crop_type");
-  const profile=CROP_PROFILES[cropType];
-  if(!profile?.seed){player.sendMessage("§cこの野生作物の種データが見つかりません。");return;}
   const state=block.permutation.getState("tfc:wild_crop_state");
   if(state==="harvested"){player.sendMessage("§eこの野生作物は収穫済みです。");return;}
   const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
-  if(!isWildCropMatureInMonthIndex(monthIndex)){
+  const harvest=resolveWildCropHarvest(cropType,monthIndex);
+  if(!harvest.valid){player.sendMessage("§cこの野生作物の種データが見つかりません。");return;}
+  if(!harvest.mature){
    player.sendMessage("§eこの野生作物はまだ成熟していません。TFC暦の6〜10月に収穫できます。");
    return;
   }
   const previous=block.permutation;
   try{block.setPermutation(previous.withState("tfc:wild_crop_state","harvested"));}
   catch(error){console.warn("[TFC-Bedrook] wild crop harvest state update failed:",error);player.sendMessage("§c収穫状態を保存できませんでした。");return;}
-  const delivered=giveCropOutputs(player,[[profile.seed,1]]);
+  const delivered=giveCropOutputs(player,[[harvest.seed,harvest.amount]]);
   if(delivered===false){
    try{block.setPermutation(previous);}catch(error){console.warn("[TFC-Bedrook] wild crop harvest rollback failed:",key,error);}
    player.sendMessage("§cインベントリに空きがないか、種を配送できませんでした。作物は収穫前の状態に戻しました。");
    return;
   }
   if(delivered===null)player.sendMessage("§e種の一部配送後に復旧できませんでした。重複防止のため収穫済み状態を維持します。");
-  else player.sendMessage("§a野生の"+cropType+"から種を1個採取しました。");
+  else player.sendMessage("§a野生の"+cropType+"から種を"+harvest.amount+"個採取しました。");
  }finally{
   if(wildCropInteractionLocks.get(key)===token)wildCropInteractionLocks.delete(key);
  }
