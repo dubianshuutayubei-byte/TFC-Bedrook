@@ -848,7 +848,7 @@ test("crop tick accounts for time spent mature during a long elapsed update",()=
  assert.match(runtime,/const growthAllocation=calculateCropGrowthAllocation\(age,progress,growthPoints,3,100\)/);
  assert.match(runtime,/const remainingGrowthPoints=growthAllocation\.remainingGrowthPoints/);
  assert.match(runtime,/const hoursToMaturity=cropCanGrow&&evaluation\.growthMultiplier>0\?remainingGrowthPoints\/\(CROP_GROWTH_POINTS_PER_HOUR\*evaluation\.growthMultiplier\):seasonalGrowthHours/);
- assert.match(runtime,/const matureElapsedHours=growing\?Math\.max\(0,elapsedHours-hoursToMaturity\):0/);
+ assert.match(runtime,/const matureElapsedHours=growing\?Math\.max\(0,seasonalGrowthHours-hoursToMaturity\):0/);
  assert.match(runtime,/matureElapsedHours,totalGrowthDelta,growthDelta\}\)/);
 });
 
