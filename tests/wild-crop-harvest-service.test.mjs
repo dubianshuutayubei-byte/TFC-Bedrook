@@ -103,3 +103,15 @@ test("breaking either half of a tall wild crop removes only its matching counter
   assert.match(runtime, /partner\.setType\("minecraft:air"\)/);
   assert.match(runtime, /onBreak:a=>wildCropBreak\(a\.block\)/);
 });
+
+
+test("every actual wild-crop harvest output has a registered item definition", async () => {
+  const { access } = await import("node:fs/promises");
+  for (const cropType of Object.keys(WILD_CROP_HABITATS)) {
+    const result = resolveWildCropHarvest(cropType, 5, () => 0);
+    for (const itemId of [result.seed, result.product].filter(Boolean)) {
+      const itemPath = new URL("../packs/behavior_pack/items/" + itemId.split(":")[1] + ".json", import.meta.url);
+      await assert.doesNotReject(access(itemPath), cropType + ": missing actual harvest output item " + itemId);
+    }
+  }
+});
