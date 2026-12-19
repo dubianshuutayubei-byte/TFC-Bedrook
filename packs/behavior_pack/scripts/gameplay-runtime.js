@@ -1,4 +1,4 @@
-import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
+import { BlockPermutation, GameMode, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { deserializePlayerState, serializePlayerState } from "./core/player-state-service.mjs";
 import { consumeFood } from "./core/food-service.mjs";
@@ -2953,6 +2953,8 @@ function wildCropBreak(event){
 function wildCropPlayerBreak(event){
  if(!event?.player||!event?.brokenBlockPermutation||!event.dimension||!event.block)return;
  try{
+  // Vanilla block loot is suppressed in Creative; keep custom drops consistent.
+  if(event.player.getGameMode()===GameMode.Creative)return;
   const broken=event.brokenBlockPermutation;
   const part=broken.getState("tfc:wild_crop_part");
   // Official TFC wild-crop loot is emitted by the single block or the lower
