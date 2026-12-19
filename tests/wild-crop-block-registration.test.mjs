@@ -110,3 +110,8 @@ test("wild crop discovery checks nearby player chunks every 200 ticks with a bou
   assert.match(runtime, /processedWildCropChunks\.size>2048\)processedWildCropChunks\.delete/);
   assert.match(runtime, /processWildCropChunk\(player\)[\s\S]*?\},200\);/);
 });
+
+
+test("all plants in a wild-crop patch use the patch center as their stable crop-selection seed", () => {
+  assert.match(runtime, /selectWildCropForClimate\(\{worldSeed:String\(world\.seed\?\?'0'\),blockX:originX\+patch\.x,blockZ:originZ\+patch\.z,candidateIndex:patch\.candidateIndex,averageTemperatureC:temperatureC/);
+});
