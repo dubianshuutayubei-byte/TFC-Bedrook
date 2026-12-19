@@ -107,7 +107,7 @@ test("tall wild crop variants expose paired block parts and are placed as two-bl
 
 test("tall wild crop placement rolls back the lower half if the upper half fails", () => {
   assert.match(runtime, /const upperPermutation=isTallCrop\?BlockPermutation\.resolve/);
-  assert.match(runtime, /try\{\s*plant\.setPermutation\(lowerPermutation\);\s*if\(isTallCrop\)upperPlant\.setPermutation\(upperPermutation\);\s*\}catch\(placementError\)/);
+  assert.match(runtime, /try\{\s*plant\.setPermutation\(lowerPermutation\);\s*(?:if\(cropId==="rice"\)plant\.setWaterlogged\(true\);\s*)?if\(isTallCrop\)upperPlant\.setPermutation\(upperPermutation\);\s*\}catch\(placementError\)/);
   assert.match(runtime, /const originalLowerPermutation=plant\.permutation/);
   assert.match(runtime, /plant\.setPermutation\(originalLowerPermutation\)/);
   assert.match(runtime, /wild crop pair placement failed/);
