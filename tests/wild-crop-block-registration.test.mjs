@@ -21,3 +21,10 @@ test("wild crop block has a separate harvest state and interaction component", (
 test("wild crop block uses a registered resource-pack terrain texture", () => {
   assert.ok(atlas.texture_data[block.components["minecraft:material_instances"]["*"].texture]);
 });
+
+
+test("wild crop interaction refreshes seasonal appearance without scanning the world", () => {
+  assert.match(runtime, /const seasonState=isWildCropMatureInMonthIndex\(monthIndex\)\?"mature":"immature"/);
+  assert.match(runtime, /wild crop seasonal appearance refresh failed/);
+  assert.match(runtime, /block\.permutation\.withState\("tfc:wild_crop_state",seasonState\)/);
+});
