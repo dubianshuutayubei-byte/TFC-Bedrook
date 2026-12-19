@@ -2960,7 +2960,7 @@ async function wildCropInteract(player,block){
     return;
    }
   }
-  const harvest=resolveWildCropHarvest(cropType,monthIndex);
+  const harvest=resolveWildCropHarvest(cropType,monthIndex,Math.random,isTfcNorthernHemisphere(block.location.z));
   if(!harvest.valid){player.sendMessage("§cこの野生作物の種データが見つかりません。");return;}
   if(!harvest.mature){
    player.sendMessage("§eこの野生作物はまだ成熟していません。TFC暦の6〜10月に収穫できます。");
