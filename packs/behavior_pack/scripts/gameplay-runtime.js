@@ -2902,6 +2902,24 @@ function wildCropSeasonTick(block){
  }
 }
 
+function wildCropBreak(block){
+ if(!block||block.typeId!=="tfc:wild_crop")return;
+ try{
+  const part=block.permutation.getState("tfc:wild_crop_part");
+  const cropType=block.permutation.getState("tfc:wild_crop_type");
+  const partner=part==="bottom"?block.above():part==="top"?block.below():null;
+  const expectedPart=part==="bottom"?"top":"bottom";
+  if(partner?.typeId!=="tfc:wild_crop")return;
+  if(partner.permutation.getState("tfc:wild_crop_type")!==cropType)return;
+  if(partner.permutation.getState("tfc:wild_crop_part")!==expectedPart)return;
+  // A two-block wild crop is one plant: breaking either half removes its counterpart.
+  // Wild crops have no block-item drop, so clearing the partner cannot duplicate drops.
+  partner.setType("minecraft:air");
+ }catch(error){
+  console.warn("[TFC-Bedrook] wild crop paired-block cleanup failed:",error);
+ }
+}
+
 async function wildCropInteract(player,block){
  if(!player||!block||block.typeId!=="tfc:wild_crop")return;
  const clickedPart=block.permutation.getState("tfc:wild_crop_part");
@@ -2963,7 +2981,7 @@ async function wildCropInteract(player,block){
   if(wildCropInteractionLocks.get(key)===token)wildCropInteractionLocks.delete(key);
  }
 }
-event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_interaction",{onTick:a=>wildCropSeasonTick(a.block),onPlayerInteract:a=>{if(a.player)void wildCropInteract(a.player,a.block);}});
+event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_interaction",{onTick:a=>wildCropSeasonTick(a.block),onPlayerInteract:a=>{if(a.player)void wildCropInteract(a.player,a.block);},onBreak:a=>wildCropBreak(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{}),onBreak:a=>fruitTreeSaplingBreak(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
