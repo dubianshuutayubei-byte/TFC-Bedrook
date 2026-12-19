@@ -14,7 +14,7 @@ import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
-import { resolveWildCropHarvest } from "./core/wild-crop-harvest-service.mjs";
+import { resolveWildCropHarvest, resolveWildCropBreakDrops } from "./core/wild-crop-harvest-service.mjs";
 import { getWildCropSeasonState } from "./core/wild-crop-season-state.mjs";
 import { planWildCropPatchLocations, selectWildCropForClimate } from "./core/wild-crop-patch-planner.mjs";
 
@@ -3024,11 +3024,10 @@ function wildCropPlayerBreak(event){
   // Official TFC wild-crop loot is emitted by the single block or the lower
   // half of a tall plant. The upper half never emits a second copy.
   if(part!=="single"&&part!=="bottom")return;
-  if(broken.getState("tfc:wild_crop_state")!=="mature")return;
   const cropType=broken.getState("tfc:wild_crop_type");
-  const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
-  const harvest=resolveWildCropHarvest(cropType,monthIndex,Math.random,isTfcNorthernHemisphere(event.block.location.z));
-  if(!harvest.valid||!harvest.mature)return;
+  const isMature=broken.getState("tfc:wild_crop_state")==="mature";
+  const harvest=resolveWildCropBreakDrops(cropType,isMature);
+  if(!harvest.valid)return;
   const location={x:event.block.location.x+0.5,y:event.block.location.y+0.5,z:event.block.location.z+0.5};
   const outputs=[[harvest.seed,harvest.amount]];
   if(harvest.product&&harvest.productAmount>0)outputs.push([harvest.product,harvest.productAmount]);
