@@ -81,6 +81,17 @@ test("every wild crop seed and harvest product has a registered item definition"
   }
 });
 
+test("seasonal refresh restores legacy harvested wild crops instead of leaving them permanently dormant", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const runtime = await readFile(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  const start = runtime.indexOf("function wildCropSeasonTick(block){");
+  const end = runtime.indexOf("function wildCropBreak(event){", start);
+  assert.ok(start >= 0 && end > start);
+  const seasonTick = runtime.slice(start, end);
+  assert.doesNotMatch(seasonTick, /current==="harvested"\)return/);
+  assert.match(seasonTick, /block\.setPermutation\(block\.permutation\.withState\("tfc:wild_crop_state",next\)\)/);
+});
+
 test("wild crop harvest follows official block-breaking behavior without a custom interaction harvest", async () => {
   const { readFile } = await import("node:fs/promises");
   const runtime = await readFile(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
