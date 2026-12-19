@@ -2822,7 +2822,7 @@ function processWildCropChunk(player){
  // Do not include sand, gravel, clay, or moss: they are not members of that tag.
  const naturalGround=new Set([
   "minecraft:grass_block","minecraft:dirt","minecraft:coarse_dirt",
-  "minecraft:podzol","minecraft:rooted_dirt","minecraft:mycelium"
+  "minecraft:podzol","minecraft:rooted_dirt","minecraft:mycelium","minecraft:mud"
  ]);
  const replaceableVegetation=new Set([
   "minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern",
