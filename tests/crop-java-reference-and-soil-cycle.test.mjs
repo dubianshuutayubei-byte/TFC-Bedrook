@@ -7,6 +7,7 @@ import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles
 import { advanceCropNutrientCycle, applyCropNutrientEffects, applySoilCompost, createSoilState, getSoilFertilityMultiplier } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
+const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 const javaNutrients={
  cassava:[-0.5,0.4,0.2],green_beans:[-0.8,0.5,0.4],lentils:[-0.8,0.2,0.2],peanuts:[-0.9,0.5,0.5],soybean:[-0.8,0.6,0.3],
  barley:[0.75,-0.2,-0.2],oat:[1,-0.4,-0.3],rye:[1,-0.2,-0.4],maize:[0.9,-0.25,-0.25],wheat:[1,-0.3,-0.3],rice:[0.4,0.3,0.3],
@@ -118,4 +119,21 @@ test("all crop profiles resolve to registered crop states, seed items, harvest i
    assert.equal(fruit.description.identifier,profile.fruitBlock,cropId+" fruit block identifier");
   }
  }
+});
+
+
+test("runtime keeps passive soil weather separate from crop NPK cycling",()=>{
+ const soilTickStart=runtime.indexOf("function soilTick(block){");
+ const soilTickEnd=runtime.indexOf("\\nfunction isFreshWaterBlock",soilTickStart);
+ assert.ok(soilTickStart>=0&&soilTickEnd>soilTickStart,"soil tick must remain discoverable");
+ const soilTick=runtime.slice(soilTickStart,soilTickEnd);
+ assert.match(soilTick,/advanceSoilHydration\\(soil,elapsedHours/);
+ assert.doesNotMatch(soilTick,/advanceCropNutrientCycle|applyCropNutrientEffects|applyFertilizer/,"weather updates must not regenerate or consume NPK");
+ const cropTickStart=runtime.indexOf("const nutrientCycle=advanceCropNutrientCycle");
+ const cropTickEnd=runtime.indexOf("function fireTick",cropTickStart);
+ assert.ok(cropTickStart>=0&&cropTickEnd>cropTickStart,"crop tick nutrient cycle must exist");
+ const cropTick=runtime.slice(cropTickStart,cropTickEnd);
+ assert.match(cropTick,/soil=nutrientCycle\\.soil/);
+ assert.match(cropTick,/soil,absorbed:nutrientCycle\\.absorbed/,"crop soil and lifetime uptake must be journaled together");
+ assert.match(runtime,/writeWorldState\\(soilKey\\(block\\),next\\)/,"soil weather updates must persist to the shared soil-block key");
 });
