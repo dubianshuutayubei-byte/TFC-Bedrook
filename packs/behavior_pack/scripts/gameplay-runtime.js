@@ -2925,12 +2925,19 @@ function wildCropSeasonTick(block){
  }
 }
 
-function wildCropBreak(block){
- if(!block||block.typeId!=="tfc:wild_crop")return;
+function wildCropBreak(event){
+ if(!event?.brokenBlockPermutation||!event.dimension||!event.block)return;
  try{
-  const part=block.permutation.getState("tfc:wild_crop_part");
-  const cropType=block.permutation.getState("tfc:wild_crop_type");
-  const partner=part==="bottom"?block.above():part==="top"?block.below():null;
+  // The event block is the live block at this location; the broken permutation
+  // preserves the plant's type/part after the original block has been destroyed.
+  const broken=event.brokenBlockPermutation;
+  if(broken.type.id!=="tfc:wild_crop")return;
+  const part=broken.getState("tfc:wild_crop_part");
+  const cropType=broken.getState("tfc:wild_crop_type");
+  const location=event.block.location;
+  const partnerLocation={x:location.x,y:location.y+(part==="bottom"?1:-1),z:location.z};
+  if(part!=="bottom"&&part!=="top")return;
+  const partner=event.dimension.getBlock(partnerLocation);
   const expectedPart=part==="bottom"?"top":"bottom";
   if(partner?.typeId!=="tfc:wild_crop")return;
   if(partner.permutation.getState("tfc:wild_crop_type")!==cropType)return;
