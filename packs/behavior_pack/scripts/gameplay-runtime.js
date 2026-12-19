@@ -2861,14 +2861,21 @@ function processWildCropChunk(player){
     "tfc:wild_crop_state":initialState,
     "tfc:wild_crop_part":isTallCrop?"bottom":"single"
    });
-   plant.setPermutation(lowerPermutation);
-   if(isTallCrop){
-    const upperPermutation=BlockPermutation.resolve("tfc:wild_crop",{
-     "tfc:wild_crop_type":cropId,
-     "tfc:wild_crop_state":initialState,
-     "tfc:wild_crop_part":"top"
-    });
-    upperPlant.setPermutation(upperPermutation);
+   const upperPermutation=isTallCrop?BlockPermutation.resolve("tfc:wild_crop",{
+    "tfc:wild_crop_type":cropId,
+    "tfc:wild_crop_state":initialState,
+    "tfc:wild_crop_part":"top"
+   }):null;
+   // Treat a two-block plant as one placement transaction: never leave an orphaned lower half.
+   try{
+    plant.setPermutation(lowerPermutation);
+    if(isTallCrop)upperPlant.setPermutation(upperPermutation);
+   }catch(placementError){
+    try{plant.setPermutation(BlockPermutation.resolve("minecraft:air"));}catch(rollbackError){
+     console.warn("[TFC-Bedrook] wild crop lower-half placement rollback failed:",rollbackError);
+    }
+    console.warn("[TFC-Bedrook] wild crop pair placement failed:",cropId,placementError);
+    continue;
    }
    occupied.add(positionKey);
    patchPlaced++;
