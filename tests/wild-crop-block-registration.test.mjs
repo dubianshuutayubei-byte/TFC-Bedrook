@@ -36,6 +36,24 @@ test("wild crop block can retain freshwater for naturally generated rice", () =>
   assert.match(runtime, /if\(cropId==="rice"\)plant\.setWaterlogged\(true\)/);
 });
 
+test("wild pumpkin and melon fruit spawn beside mature spreading crops and decay when detached", () => {
+  for (const [path, cropType, item] of [
+    ["../packs/behavior_pack/blocks/pumpkin_fruit.json", "pumpkin", "tfc:pumpkin"],
+    ["../packs/behavior_pack/blocks/melon_fruit.json", "melon", "tfc:melon"],
+  ]) {
+    const fruit = JSON.parse(fs.readFileSync(new URL(path, import.meta.url), "utf8"))["minecraft:block"];
+    assert.deepEqual(fruit.components["minecraft:tick"], { interval_range: [1200, 1200], looping: true });
+    assert.deepEqual(fruit.components["tfc:wild_crop_fruit"], { cropType, item });
+  }
+  assert.match(runtime, /CROP_PROFILES\[cropId\]\?\.spreading===true&&initialState==="mature"/);
+  assert.match(runtime, /fruit\.setType\(fruitId\)/);
+  assert.match(runtime, /function wildCropFruitTick\(block,params=\{\}\)/);
+  assert.match(runtime, /neighbor\.permutation\.getState\("tfc:wild_crop_state"\)==="mature"/);
+  assert.match(runtime, /if\(!attached\)block\.setType\("minecraft:air"\)/);
+  assert.match(runtime, /function wildCropFruitPlayerBreak\(event,params=\{\}\)/);
+  assert.match(runtime, /registerCustomComponent\("tfc:wild_crop_fruit"/);
+});
+
 test("wild crop block uses a registered resource-pack terrain texture", () => {
   assert.ok(atlas.texture_data[block.components["minecraft:material_instances"]["*"].texture]);
 });
