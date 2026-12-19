@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { WILD_CROP_HABITATS } from "../packs/behavior_pack/scripts/core/wild-crop-habitat-service.mjs";
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 
 const block = JSON.parse(fs.readFileSync(new URL("../packs/behavior_pack/blocks/wild_crop.json", import.meta.url), "utf8"))["minecraft:block"];
 const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
@@ -35,4 +36,20 @@ test("wild crop seasonal visuals refresh on a bounded 1200-tick schedule", () =>
   assert.match(runtime, /onTick:a=>wildCropSeasonTick\(a\.block\)/);
   assert.match(runtime, /if\(current==="harvested"\)return/);
   assert.match(runtime, /wild crop scheduled seasonal refresh failed/);
+});
+test("tall wild crop variants expose paired block parts and are placed as two-block plants", () => {
+  const parts = block.description.states["tfc:wild_crop_part"];
+  assert.deepEqual(parts, ["single", "bottom", "top"]);
+  const tallCrops = Object.entries(CROP_PROFILES).filter(([, profile]) => profile.twoBlock === true).map(([id]) => id).sort();
+  assert.deepEqual(tallCrops, ["green_beans", "jute", "maize", "papyrus", "sugarcane", "tomato"]);
+  assert.match(runtime, /const isTallCrop=CROP_PROFILES\[cropId\]\?\.twoBlock===true/);
+  assert.match(runtime, /tfc:wild_crop_part.*bottom/);
+  assert.match(runtime, /tfc:wild_crop_part.*top/);
+});
+
+test("harvesting either half of a tall wild crop resolves and updates its matching half", () => {
+  assert.match(runtime, /clickedPart==="top"\?block\.below\(\):block/);
+  assert.match(runtime, /upper\.permutation\.getState\("tfc:wild_crop_part"\)==="top"/);
+  assert.match(runtime, /lower\.permutation\.getState\("tfc:wild_crop_part"\)==="bottom"/);
+  assert.match(runtime, /for\(const cropBlock of cropBlocks\)cropBlock\.setPermutation\(cropBlock\.permutation\.withState\("tfc:wild_crop_state","harvested"\)\)/);
 });
