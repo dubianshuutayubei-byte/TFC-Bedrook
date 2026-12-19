@@ -20,6 +20,7 @@ import {
   calculateTfcDailyTemperatureOffset,
   calculateTfcTemperatureAtPosition,
   calculateTfcInstantRainfall,
+  calculateTfcHydrationFromRainfall,
   calculateTfcSeasonalRainfallFactor,
   calculateTfcAverageSeasonalRainfallFactor,
   calculateTfcInstantGroundwater,
@@ -159,6 +160,15 @@ test("TFC position temperature attenuates seasonal and daily effects underground
   assert.ok(Math.abs(calculateTfcTemperatureAtPosition({...base,y:0})-12) < 1e-8);
   assert.equal(calculateTfcTemperatureAtPosition({...base,y:-64}),15);
   assert.ok(calculateTfcTemperatureAtPosition({...base,y:31}) < 12);
+});
+
+test("TFC hydration converts current rainfall at 60 points per 600 mm",()=>{
+  assert.equal(calculateTfcHydrationFromRainfall(0),0);
+  assert.equal(calculateTfcHydrationFromRainfall(300),30);
+  assert.equal(calculateTfcHydrationFromRainfall(599),59);
+  assert.equal(calculateTfcHydrationFromRainfall(600),60);
+  assert.equal(calculateTfcHydrationFromRainfall(1000),100);
+  assert.equal(calculateTfcHydrationFromRainfall(-20),0);
 });
 
 test("TFC seasonal rainfall and instantaneous groundwater follow source triangle", () => {
