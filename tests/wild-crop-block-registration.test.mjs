@@ -84,3 +84,16 @@ test("harvesting either half of a tall wild crop resolves and updates its matchi
   assert.match(runtime, /lower\.permutation\.getState\("tfc:wild_crop_part"\)==="bottom"/);
   assert.match(runtime, /for\(const cropBlock of cropBlocks\)cropBlock\.setPermutation\(cropBlock\.permutation\.withState\("tfc:wild_crop_state","harvested"\)\)/);
 });
+
+test("every wild crop type and seasonal state has its own generated texture permutation", () => {
+  const types = block.description.states["tfc:wild_crop_type"];
+  const states = block.description.states["tfc:wild_crop_state"];
+  assert.equal(block.permutations.length, types.length * states.length);
+  for (const cropId of types) {
+    for (const state of states) {
+      const key = `tfc_wild_${cropId}_${state}`;
+      assert.ok(atlas.texture_data[key], `missing atlas texture ${key}`);
+      assert.ok(block.permutations.some((entry) => entry.condition.includes(`'${cropId}'`) && entry.condition.includes(`'${state}'`)), `missing block permutation ${key}`);
+    }
+  }
+});
