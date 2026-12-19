@@ -2883,9 +2883,21 @@ async function wildCropInteract(player,block){
  wildCropInteractionLocks.set(key,token);
  try{
   const cropType=block.permutation.getState("tfc:wild_crop_type");
-  const state=block.permutation.getState("tfc:wild_crop_state");
+  let state=block.permutation.getState("tfc:wild_crop_state");
   if(state==="harvested"){player.sendMessage("§eこの野生作物は収穫済みです。");return;}
   const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
+  const seasonState=isWildCropMatureInMonthIndex(monthIndex)?"mature":"immature";
+  // Refresh this plant lazily when a player visits it; avoid a costly world-wide block scan.
+  if(state!==seasonState){
+   try{
+    block.setPermutation(block.permutation.withState("tfc:wild_crop_state",seasonState));
+    state=seasonState;
+   }catch(error){
+    console.warn("[TFC-Bedrook] wild crop seasonal appearance refresh failed:",key,error);
+    player.sendMessage("§e季節表示を更新できませんでした。");
+    return;
+   }
+  }
   const harvest=resolveWildCropHarvest(cropType,monthIndex);
   if(!harvest.valid){player.sendMessage("§cこの野生作物の種データが見つかりません。");return;}
   if(!harvest.mature){
