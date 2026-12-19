@@ -163,3 +163,39 @@ test("wild crop patch layouts preserve spacing and non-overlap across many seeds
     }
   }
 });
+
+
+test("wild crop patch footprints never overlap across neighboring chunk seams", () => {
+  for (let seed = 1; seed <= 16; seed += 1) {
+    const chunks = [];
+    for (let chunkZ = -1; chunkZ <= 1; chunkZ += 1) {
+      for (let chunkX = -1; chunkX <= 1; chunkX += 1) {
+        chunks.push({
+          chunkX,
+          chunkZ,
+          patches: planWildCropPatchLocations({
+            chunkX,
+            chunkZ,
+            worldSeed: "footprint-seam-" + seed,
+            candidatesPerChunk: 3,
+            patchRadius: 2
+          })
+        });
+      }
+    }
+    const occupied = new Set();
+    for (const { chunkX, chunkZ, patches } of chunks) {
+      for (const patch of patches) {
+        for (const position of patch.positions) {
+          const absoluteKey = (chunkX * 16 + position.x) + "," + (chunkZ * 16 + position.z);
+          assert.equal(
+            occupied.has(absoluteKey),
+            false,
+            "separate wild-crop patches must not share a block across chunk seams"
+          );
+          occupied.add(absoluteKey);
+        }
+      }
+    }
+  }
+});
