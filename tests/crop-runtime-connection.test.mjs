@@ -394,3 +394,16 @@ test("standard crop yield matches TFC's 6-to-10 loot range and nutrient multipli
  assert.equal(calculateStandardCropYield(1,0),6);
  assert.equal(calculateStandardCropYield(1,0.99),10);
 });
+
+
+test("spreading fruit remains attached to mature cultivated crops as well as wild crops",()=>{
+ const start=runtime.indexOf("function wildCropFruitTick(block,params={})");
+ const end=runtime.indexOf("function wildCropPlayerBreak",start);
+ const tick=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"fruit lifecycle handler exists");
+ assert.match(tick,/neighbor\.typeId==="tfc:wild_crop"/);
+ assert.match(tick,/neighbor\.typeId==="tfc:crop"/);
+ assert.match(tick,/profile\?\.spreading===true&&profile\.fruitBlock===block\.typeId/);
+ assert.match(tick,/Number\(neighbor\.permutation\.getState\("tfc:age"\)\?\?0\)>=3/);
+ assert.match(tick,/readWorldState\(posKey\(neighbor,"crop_expired"\),false\)!==true/);
+});
