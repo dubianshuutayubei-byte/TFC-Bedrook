@@ -211,3 +211,10 @@ test("player-break handler uses block-break loot and emits seeds independently o
   assert.match(runtime, /const isMature=broken\.getState\("tfc:wild_crop_state"\)==="mature"/);
   assert.match(runtime, /onPlayerBreak:a=>wildCropPlayerBreak\(a\)/);
 });
+
+test("creative-mode wild crop breaks do not emit survival loot", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const runtime = await readFile(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /import \{ BlockPermutation, GameMode, ItemStack, system, world \} from "@minecraft\/server"/);
+  assert.match(runtime, /if\(event\.player\.getGameMode\(\)===GameMode\.Creative\)return/);
+});
