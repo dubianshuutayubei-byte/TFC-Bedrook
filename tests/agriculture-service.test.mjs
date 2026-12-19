@@ -996,3 +996,28 @@ test("all 29 canonical crop profiles complete a bounded NPK lifecycle simulation
   assert.ok(Number.isFinite(yieldCount)&&yieldCount>=0,cropId+" harvest yield");
  }
 });
+
+
+test("all 29 crop profiles pass planting checks with their exact required space and supports",()=>{
+ assert.equal(Object.keys(CROP_PROFILES).length,29);
+ for(const [cropId,profile] of Object.entries(CROP_PROFILES)){
+  const requiredSpace=profile.twoBlock===true?2:1;
+  const result=evaluateCropPlantingConditions(profile,{
+   availableSpace:requiredSpace,
+   hasFreshWater:true,
+   hasSupport:true
+  });
+  assert.equal(result.requiredSpace,requiredSpace,cropId+" required space");
+  assert.equal(result.suitable,true,cropId+" should plant in a fully suitable environment");
+  assert.deepEqual(result.failures,[],cropId+" should have no planting failures");
+ }
+});
+
+test("crop planting checks reject missing water, support, and second-block clearance",()=>{
+ const rice=evaluateCropPlantingConditions(CROP_PROFILES.rice,{availableSpace:1,hasFreshWater:false,hasSupport:true});
+ assert.deepEqual(rice.failures,["fresh_water_required"]);
+ const beans=evaluateCropPlantingConditions(CROP_PROFILES.green_beans,{availableSpace:2,hasFreshWater:true,hasSupport:false});
+ assert.deepEqual(beans.failures,["support_required"]);
+ const tall=evaluateCropPlantingConditions(CROP_PROFILES.maize,{availableSpace:1,hasFreshWater:true,hasSupport:true});
+ assert.deepEqual(tall.failures,["insufficient_space"]);
+});
