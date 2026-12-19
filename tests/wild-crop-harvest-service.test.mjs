@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveWildCropHarvest } from "../packs/behavior_pack/scripts/core/wild-crop-harvest-service.mjs";
+import { resolveWildCropHarvest, resolveWildCropBreakDrops } from "../packs/behavior_pack/scripts/core/wild-crop-harvest-service.mjs";
 import { WILD_CROP_HABITATS } from "../packs/behavior_pack/scripts/core/wild-crop-habitat-service.mjs";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 
@@ -151,4 +151,39 @@ test("player-breaking a mature wild crop drops official loot once from single or
   assert.match(runtime, /event\.dimension\.spawnItem\(new ItemStack\(itemId,amount\),location\)/);
   assert.match(runtime, /onPlayerBreak:a=>wildCropPlayerBreak\(a\)/);
   assert.match(runtime, /onBreak:a=>wildCropBreak\(a\)/);
+});
+
+test("official wild-crop block breaks always drop seeds, including immature plants", () => {
+  const immature = resolveWildCropBreakDrops("wheat", false, () => 0);
+  assert.equal(immature.valid, true);
+  assert.equal(immature.amount, 2);
+  assert.equal(immature.product, null);
+  assert.equal(immature.productAmount, 0);
+  const mature = resolveWildCropBreakDrops("wheat", true, () => 0);
+  assert.equal(mature.amount, 2);
+  assert.equal(mature.product, CROP_PROFILES.wheat.harvest);
+  assert.equal(mature.productAmount, 1);
+});
+
+test("wild-crop break loot respects single-seed crops and fruitless pumpkin and melon plants", () => {
+  for (const cropType of ["canola", "green_beans", "red_bell_pepper", "yellow_bell_pepper", "pumpkin", "melon"]) {
+    const immature = resolveWildCropBreakDrops(cropType, false, () => 0);
+    const mature = resolveWildCropBreakDrops(cropType, true, () => 0);
+    assert.equal(immature.amount, 1, cropType);
+    assert.equal(immature.product, null, cropType);
+    assert.equal(mature.productAmount, ["pumpkin", "melon"].includes(cropType) ? 0 : 1, cropType);
+  }
+});
+
+test("wild-crop break loot rejects invalid maturity and unknown crop inputs", () => {
+  assert.equal(resolveWildCropBreakDrops("wheat", "mature").valid, false);
+  assert.equal(resolveWildCropBreakDrops("unknown", true).valid, false);
+});
+
+test("player-break handler uses block-break loot and emits seeds independently of maturity", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const runtime = await readFile(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /resolveWildCropBreakDrops\(cropType,isMature\)/);
+  assert.match(runtime, /const isMature=broken\.getState\("tfc:wild_crop_state"\)==="mature"/);
+  assert.match(runtime, /onPlayerBreak:a=>wildCropPlayerBreak\(a\)/);
 });
