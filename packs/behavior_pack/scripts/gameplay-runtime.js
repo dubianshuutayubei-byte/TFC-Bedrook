@@ -15,8 +15,8 @@ import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, creat
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
 import { resolveWildCropHarvest } from "./core/wild-crop-harvest-service.mjs";
-import { planWildCropPatches } from "./core/wild-crop-patch-planner.mjs";
-import { isWildCropSuitableForClimate } from "./core/wild-crop-habitat-service.mjs";
+import { planWildCropPatchLocations, selectWildCropForClimate } from "./core/wild-crop-patch-planner.mjs";
+
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
 const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze(["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:plant/"+id+"_leaves"));
 
@@ -2815,17 +2815,8 @@ function processWildCropChunk(player){
  if(processedWildCropChunks.has(processedKey))return;
  const originX=chunkX*16,originZ=chunkZ*16;
  if(!dimension.isChunkLoaded({x:originX+8,y:Math.floor(player.location.y),z:originZ+8}))return;
- const centerSurface=dimension.getTopmostBlock({x:originX+8,z:originZ+8});
- if(!centerSurface)return;
- const centerBiome=dimension.getBiome(centerSurface.location).id;
- const centerClimate=getBiomeClimateProfile(centerBiome);
- const averageTemperatureC=adjustTfcAverageTemperatureForElevation(centerSurface.location.y,centerClimate.meanAnnualTempC);
- const averageRainfallMm=composterAverageRainfallMm(centerBiome);
- const patches=planWildCropPatches({
-  chunkX,chunkZ,averageTemperatureC,averageRainfallMm,
-  worldSeed:String(world.seed??"0"),candidatesPerChunk:3,patchRadius:2
- });
- const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
+ const patches=planWildCropPatchLocations({chunkX,chunkZ,worldSeed:String(world.seed??'0'),candidatesPerChunk:3,patchRadius:2});
+  const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
  const initialState=isWildCropMatureInMonthIndex(monthIndex)?"mature":"immature";
  const naturalGround=new Set([
   "minecraft:grass_block","minecraft:dirt","minecraft:coarse_dirt","minecraft:podzol",
@@ -2860,9 +2851,10 @@ function processWildCropChunk(player){
    const climate=getBiomeClimateProfile(biomeId);
    const temperatureC=adjustTfcAverageTemperatureForElevation(ground.location.y,climate.meanAnnualTempC);
    const rainfallMm=composterAverageRainfallMm(biomeId);
-   if(!isWildCropSuitableForClimate(patch.cropId,temperatureC,rainfallMm))continue;
+   const cropId=selectWildCropForClimate({worldSeed:String(world.seed??'0'),blockX:x,blockZ:z,candidateIndex:patch.candidateIndex,averageTemperatureC:temperatureC,averageRainfallMm:rainfallMm});
+    if(!cropId)continue;
    const permutation=BlockPermutation.resolve("tfc:wild_crop",{
-    "tfc:wild_crop_type":patch.cropId,
+    "tfc:wild_crop_type":cropId,
     "tfc:wild_crop_state":initialState
    });
    plant.setPermutation(permutation);
