@@ -37,6 +37,9 @@ jobs:
       - name: Check dependency security advisories
         if: matrix.node-version == 22
         run: npm audit --audit-level=high
+      - name: Generate crop-specific wild-crop textures and block permutations
+        if: matrix.node-version == 22
+        run: npm run generate:wild-crop-textures
       - name: Apply safe JSON formatting fixes
         if: matrix.node-version == 22
         run: npm run fix
