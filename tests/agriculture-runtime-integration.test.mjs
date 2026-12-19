@@ -15,10 +15,12 @@ test("fertilizer items are consumed only after a fertilizer profile is matched",
   assert.match(runtime,/const nextSoil=applyFertilizer\(soil,fertilizer\.nutrients\);if\(!writeWorldState\(soilKey\(block\),nextSoil\)\)/);
 });
 
-test("weather changes feed regional rainfall into soil hydration", () => {
-  assert.match(runtime, /world\.afterEvents\.weatherChange\.subscribe\(event=>\{const key=normalizeDimensionId\(event\.dimension\?\.id\);if\(key\)WEATHER_BY_DIMENSION\.set\(key,normalizeWeather\(event\.newWeather\)\);\}\)/);
-  assert.match(runtime, /getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
-  assert.match(runtime, /advanceSoilHydration\(soil,elapsedHours,\{rainfallMm/);
+test("soil hydration uses regional annual rainfall and the current seasonal phase",()=>{
+  assert.match(runtime,/sampleTfcRegionalClimate\\(\\{x:block\\.location\\.x,z:block\\.location\\.z/);
+  assert.match(runtime,/calculateTfcInstantRainfall\\(soil\\.annualRainfallMm\\?\\?0,rainVariance,fractionOfYear\\)/);
+  assert.match(runtime,/calculateTfcHydrationFromRainfall\\(currentRainfall\\)/);
+  assert.doesNotMatch(runtime,/getRainfallMm\\(weather/);
+  assert.doesNotMatch(runtime,/advanceSoilHydration\\(soil,elapsedHours/);
 });
 
 test("crop growth consumes hydration and applies each crop's NPK effects", () => {
