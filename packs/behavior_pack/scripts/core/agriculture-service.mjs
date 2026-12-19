@@ -88,6 +88,17 @@ export function evaluateCropGrowth(profile, environment, soilInput) {
   return { suitable, growing: suitable, healthy, failures, growthMultiplier, nutrientFactor, soil };
 }
 
+/** Apply TFC substrate and nearby-fresh-water modifiers without mutating stored base hydration. */
+export function calculateEffectiveSoilHydration(soilInput, options = {}) {
+  const soil = createSoilState(soilInput);
+  const { nearbyFreshWater = false } = asRecord(options);
+  let hydration = soil.hydration;
+  if (soil.soilType === "sand" || soil.soilType === "gravel") hydration *= 0.5;
+  else if (soil.soilType === "clay") hydration *= 2;
+  if (nearbyFreshWater === true) hydration += 40;
+  return clamp(hydration, 0, 100);
+}
+
 export function advanceSoilHydration(soilInput, elapsedHours, options = {}) {
   const { rainfallMm = 0, evaporationPerHour = 0.15, shadeFactor = 1 } = asRecord(options);
   const soil = createSoilState(soilInput);
@@ -145,6 +156,9 @@ export function applySoilCompost(input, options = {}) {
 
 const SOIL_TYPE_BY_BLOCK = Object.freeze({
   "minecraft:clay": "clay",
+  "minecraft:sand": "sand",
+  "minecraft:red_sand": "sand",
+  "minecraft:gravel": "gravel",
   "minecraft:mud": "silt",
   "minecraft:dirt": "loam",
   "minecraft:grass_block": "loam",
