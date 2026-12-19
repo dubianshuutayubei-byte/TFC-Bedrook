@@ -41,6 +41,7 @@
         "tfc:wild_crop_state": [
           "immature",
           "mature",
+          "dead",
           "harvested"
         ],
         "tfc:wild_crop_part": [
