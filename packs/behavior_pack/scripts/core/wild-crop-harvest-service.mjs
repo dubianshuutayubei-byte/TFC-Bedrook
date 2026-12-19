@@ -24,7 +24,7 @@ const WILD_CROP_DROP_PROFILES = Object.freeze({
   potato: Object.freeze({ seedMin: 1, seedMax: 1, productMin: 1, productMax: 3 }),
   pumpkin: Object.freeze({ seedMin: 1, seedMax: 1, productMin: 0, productMax: 0 }),
   radish: Object.freeze({ seedMin: 1, seedMax: 1, productMin: 1, productMax: 3 }),
-  red_bell_pepper: Object.freeze({ seedMin: 1, seedMax: 1, productMin: 1, productMax: 3 }),
+  red_bell_pepper: Object.freeze({ seedMin: 1, seedMax: 1, productMin: 1, productMax: 3, productItem: "tfc:red_bell_pepper" }),
   rice: Object.freeze({ seedMin: 2, seedMax: 3, productMin: 1, productMax: 3 }),
   rye: Object.freeze({ seedMin: 2, seedMax: 3, productMin: 1, productMax: 3 }),
   soybean: Object.freeze({ seedMin: 1, seedMax: 1, productMin: 1, productMax: 3 }),
@@ -32,7 +32,7 @@ const WILD_CROP_DROP_PROFILES = Object.freeze({
   sugarcane: Object.freeze({ seedMin: 1, seedMax: 1, productMin: 1, productMax: 3 }),
   tomato: Object.freeze({ seedMin: 1, seedMax: 1, productMin: 1, productMax: 3 }),
   wheat: Object.freeze({ seedMin: 2, seedMax: 3, productMin: 1, productMax: 3 }),
-  yellow_bell_pepper: Object.freeze({ seedMin: 1, seedMax: 1, productMin: 1, productMax: 3 }),
+  yellow_bell_pepper: Object.freeze({ seedMin: 1, seedMax: 1, productMin: 1, productMax: 3, productItem: "tfc:yellow_bell_pepper" }),
 });
 
 function rollInclusive(min, max, random) {
@@ -59,7 +59,8 @@ export function resolveWildCropHarvest(cropType, monthIndex, random = Math.rando
   if (!isWildCropMatureInMonthIndex(monthIndex)) {
     return Object.freeze({ valid: true, mature: false, seed: profile.seed, amount: 0, product: profile.harvest ?? null, productAmount: 0, reason: "out_of_harvest_season" });
   }
-  const product = drops.productMax > 0 ? profile.harvest ?? null : null;
+  // Most crops use the canonical cultivated item; peppers need their own wild-crop color output.
+  const product = drops.productMax > 0 ? drops.productItem ?? profile.harvest ?? null : null;
   return Object.freeze({
     valid: true,
     mature: true,
