@@ -2817,7 +2817,7 @@ function processWildCropChunk(player){
  if(!dimension.isChunkLoaded({x:originX+8,y:Math.floor(player.location.y),z:originZ+8}))return;
  const patches=planWildCropPatchLocations({chunkX,chunkZ,worldSeed:String(world.seed??'0'),candidatesPerChunk:3,patchRadius:2});
   const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
- const initialState=isWildCropMatureInMonthIndex(monthIndex)?"mature":"immature";
+ const initialState=isWildCropMatureInMonthIndex(monthIndex)?"mature":"dead";
  // Match TFC 1.21.x tfc:wild_crop_grows_on, which delegates to #minecraft:dirt.
  // Do not include sand, gravel, clay, or moss: they are not members of that tag.
  const naturalGround=new Set([
@@ -2895,7 +2895,7 @@ function wildCropSeasonTick(block){
   const current=block.permutation.getState("tfc:wild_crop_state");
   if(current==="harvested")return;
   const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
-  const next=isWildCropMatureInMonthIndex(monthIndex)?"mature":"immature";
+  const next=isWildCropMatureInMonthIndex(monthIndex)?"mature":"dead";
   if(current!==next)block.setPermutation(block.permutation.withState("tfc:wild_crop_state",next));
  }catch(error){
   console.warn("[TFC-Bedrook] wild crop scheduled seasonal refresh failed:",error);
@@ -2923,7 +2923,7 @@ async function wildCropInteract(player,block){
    if(lower?.typeId==="tfc:wild_crop"&&lower.permutation.getState("tfc:wild_crop_type")===cropType&&lower.permutation.getState("tfc:wild_crop_part")==="bottom")cropBlocks.push(lower);
   }
   const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
-  const seasonState=isWildCropMatureInMonthIndex(monthIndex)?"mature":"immature";
+  const seasonState=isWildCropMatureInMonthIndex(monthIndex)?"mature":"dead";
   if(state!==seasonState){
    try{
     for(const cropBlock of cropBlocks)cropBlock.setPermutation(cropBlock.permutation.withState("tfc:wild_crop_state",seasonState));
