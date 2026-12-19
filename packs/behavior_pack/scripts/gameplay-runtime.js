@@ -209,6 +209,7 @@ let trackedFoodContainersDirty=false;
 let trackedFoodContainerCursor=0;
 const containerInteractionLocks=new Map();
 const cropInteractionLocks=new Map();
+const wildCropInteractionLocks=new Map();
 async function runContainerInteraction(key,player,action){
  if(containerInteractionLocks.has(key)){player?.sendMessage?.("§e別のプレイヤーがこの容器を操作中です。少し待ってから再試行してください。");return;}
  const token={playerId:player?.id??"unknown"};containerInteractionLocks.set(key,token);
@@ -2802,6 +2803,40 @@ function fruitPlantInteract(player,block,params={}){
  player.sendMessage("§a"+profile.product+"を"+harvestYield+"個収穫しました。");
 }
 
+async function wildCropInteract(player,block){
+ if(!player||!block||block.typeId!=="tfc:wild_crop")return;
+ const key=posKey(block,"wild_crop_harvest_lock");
+ if(wildCropInteractionLocks.has(key)){player.sendMessage("§eこの野生作物は別のプレイヤーが操作中です。");return;}
+ const token={playerId:player.id??"unknown"};
+ wildCropInteractionLocks.set(key,token);
+ try{
+  const cropType=block.permutation.getState("tfc:wild_crop_type");
+  const profile=CROP_PROFILES[cropType];
+  if(!profile?.seed){player.sendMessage("§cこの野生作物の種データが見つかりません。");return;}
+  const state=block.permutation.getState("tfc:wild_crop_state");
+  if(state==="harvested"){player.sendMessage("§eこの野生作物は収穫済みです。");return;}
+  const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
+  if(!isWildCropMatureInMonthIndex(monthIndex)){
+   player.sendMessage("§eこの野生作物はまだ成熟していません。TFC暦の6〜10月に収穫できます。");
+   return;
+  }
+  const previous=block.permutation;
+  try{block.setPermutation(previous.withState("tfc:wild_crop_state","harvested"));}
+  catch(error){console.warn("[TFC-Bedrook] wild crop harvest state update failed:",error);player.sendMessage("§c収穫状態を保存できませんでした。");return;}
+  const delivered=giveCropOutputs(player,[[profile.seed,1]]);
+  if(delivered===false){
+   try{block.setPermutation(previous);}catch(error){console.warn("[TFC-Bedrook] wild crop harvest rollback failed:",key,error);}
+   player.sendMessage("§cインベントリに空きがないか、種を配送できませんでした。作物は収穫前の状態に戻しました。");
+   return;
+  }
+  if(delivered===null)player.sendMessage("§e種の一部配送後に復旧できませんでした。重複防止のため収穫済み状態を維持します。");
+  else player.sendMessage("§a野生の"+cropType+"から種を1個採取しました。");
+ }finally{
+  if(wildCropInteractionLocks.get(key)===token)wildCropInteractionLocks.delete(key);
+ }
+}
+
+event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_interaction",{onPlayerInteract:a=>{if(a.player)void wildCropInteract(a.player,a.block);}});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{}),onBreak:a=>fruitTreeSaplingBreak(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
