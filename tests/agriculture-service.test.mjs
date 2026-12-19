@@ -868,3 +868,43 @@ test("positive crop nutrient effects replenish only during actual growth", () =>
     assert.ok(growing.soil[nutrient] >= 0 && growing.soil[nutrient] <= 100);
   }
 });
+
+
+test("all crop nutrient profiles keep negative effects aligned with lifetime NPK demand", () => {
+  for (const [cropId, profile] of Object.entries(CROP_PROFILES)) {
+    for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
+      const demand = profile.nutrientDemand[nutrient] ?? 0;
+      const effect = profile.nutrientEffects[nutrient] ?? 0;
+      if (effect < 0) {
+        assert.ok(Math.abs(Math.abs(effect) - demand / 100) < 1e-9,
+          cropId + " " + nutrient + " depletion effect must match its demand");
+      } else if (effect > 0) {
+        assert.equal(demand, 0,
+          cropId + " " + nutrient + " soil-building effect must not also consume that nutrient");
+      }
+    }
+  }
+});
+
+test("multiple crops sharing one soil conserve NPK and never overdraw shared stock", () => {
+  const soil = createSoilState({ nitrogen: 1.5, phosphorus: 1, potassium: 0.75 });
+  const crops = [
+    { profile: CROP_PROFILES.wheat, absorbed: {} },
+    { profile: CROP_PROFILES.potato, absorbed: {} },
+    { profile: CROP_PROFILES.soybean, absorbed: {} }
+  ];
+  let shared = soil;
+  const totalTaken = { nitrogen: 0, phosphorus: 0, potassium: 0 };
+  for (const crop of crops) {
+    const result = advanceCropNutrientCycle(shared, crop.profile, 288, 0, crop.absorbed);
+    shared = result.soil;
+    for (const nutrient of Object.keys(totalTaken)) totalTaken[nutrient] += result.consumed[nutrient];
+  }
+  for (const nutrient of Object.keys(totalTaken)) {
+    assert.ok(shared[nutrient] >= 0 && shared[nutrient] <= 100, nutrient + " shared stock bounds");
+    assert.ok(Math.abs((soil[nutrient] - shared[nutrient]) - totalTaken[nutrient]) < 1e-9,
+      nutrient + " shared soil balance");
+    assert.ok(totalTaken[nutrient] <= soil[nutrient] + 1e-9,
+      nutrient + " total crop uptake cannot exceed shared stock");
+  }
+});
