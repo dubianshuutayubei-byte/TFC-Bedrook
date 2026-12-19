@@ -124,3 +124,16 @@ test("wild crop seed rewards map directly to the cultivated crop seed profiles",
     assert.equal(wildHarvest.seed, CROP_PROFILES[cropType].seed, cropType + ": wild seed cannot be planted as its matching crop");
   }
 });
+
+test("southern hemisphere harvest availability follows its local June through October season", () => {
+  for (let monthIndex = 0; monthIndex < 12; monthIndex += 1) {
+    const result = resolveWildCropHarvest("wheat", monthIndex, () => 0, false);
+    const locallyMature = [11, 0, 1, 2, 3].includes(monthIndex);
+    assert.equal(result.mature, locallyMature, `month ${monthIndex}`);
+    assert.equal(result.amount, locallyMature ? 2 : 0, `month ${monthIndex}`);
+  }
+});
+
+test("invalid hemisphere values fail closed", () => {
+  assert.equal(resolveWildCropHarvest("wheat", 5, () => 0, "south").valid, false);
+});
