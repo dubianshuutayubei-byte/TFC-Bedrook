@@ -30,3 +30,22 @@ test("generated crop texture files contain no unexpected files",()=>{
   const files=fs.readdirSync(textureDir).filter(name=>name.endsWith(".png"));
   assert.equal(files.length,116);
 });
+
+test("every crop state has exactly one block permutation and a matching atlas texture",()=>{
+  const atlas=JSON.parse(fs.readFileSync("packs/resource_pack/textures/terrain_texture.json","utf8"));
+  const permutations=block.permutations??[];
+  const expected=[];
+  for(const crop of cropTypes)for(const state of states){
+    const key=`tfc_wild_${crop}_${state}`;
+    const condition=`q.block_state('tfc:wild_crop_type') == '${crop}' && q.block_state('tfc:wild_crop_state') == '${state}'`;
+    expected.push({key,condition,path:`textures/blocks/wild_crops/${crop}_${state}`});
+  }
+  assert.equal(permutations.length,expected.length,"each crop/state pair needs one permutation");
+  assert.equal(new Set(permutations.map(entry=>entry.condition)).size,expected.length,"permutation conditions must be unique");
+  for(const entry of expected){
+    const matches=permutations.filter(permutation=>permutation.condition===entry.condition);
+    assert.equal(matches.length,1,`missing or duplicate permutation: ${entry.condition}`);
+    assert.equal(matches[0].components["minecraft:material_instances"]["*"].texture,entry.key);
+    assert.deepEqual(atlas.texture_data[entry.key],{textures:entry.path},`atlas entry mismatch: ${entry.key}`);
+  }
+});
