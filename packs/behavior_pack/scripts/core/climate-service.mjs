@@ -353,7 +353,7 @@ export function calculateTfcInstantRainfall(averageRainfall, rainVariance, fract
 /** TFC 1.21.1-4.0.4 hydration contribution: 600 mm rainfall corresponds to 60 hydration points. */
 export function calculateTfcHydrationFromRainfall(rainfallMm) {
   const rainfall = finite(rainfallMm, "rainfallMm");
-  return clamp(Math.floor(Math.max(0, rainfall)) / 10, 0, 100);
+  return clamp(Math.floor(Math.max(0, rainfall) / 10), 0, 100);
 }
 
 
