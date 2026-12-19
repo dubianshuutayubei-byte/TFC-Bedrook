@@ -53,8 +53,10 @@ test("wild pumpkin and melon fruit spawn beside mature spreading crops and decay
     assert.deepEqual(fruit.components["minecraft:tick"], { interval_range: [1200, 1200], looping: true });
     assert.deepEqual(fruit.components["tfc:wild_crop_fruit"], { cropType, item });
   }
-  assert.match(runtime, /CROP_PROFILES\[cropId\]\?\.spreading===true&&initialState==="mature"/);
-  assert.match(runtime, /fruit\.setType\(fruitId\)/);
+  assert.match(runtime, /function ensureWildCropSpreadingFruit\(block\)/);
+  assert.match(runtime, /profile\?\.spreading/);
+  assert.match(runtime, /target\.setType\(profile\.fruitBlock\)/);
+  assert.match(runtime, /if\(initialState==="mature"\)ensureWildCropSpreadingFruit\(plant\)/);
   assert.match(runtime, /function wildCropFruitTick\(block,params=\{\}\)/);
   assert.match(runtime, /neighbor\.permutation\.getState\("tfc:wild_crop_state"\)==="mature"/);
   assert.match(runtime, /if\(!attached\)block\.setType\("minecraft:air"\)/);
