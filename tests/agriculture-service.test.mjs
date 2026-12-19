@@ -992,7 +992,7 @@ test("all 29 canonical crop profiles complete a bounded NPK lifecycle simulation
   assert.ok(Number.isFinite(result.satisfaction)&&result.satisfaction>=0&&result.satisfaction<=1,cropId+" nutrient satisfaction");
   const quality=accumulateCropYieldQuality(0,0,result.satisfaction,1);
   assert.ok(Number.isFinite(quality.quality)&&quality.quality>=0&&quality.quality<=1,cropId+" yield quality");
-  const yieldCount=calculateCropYield(quality.quality,0.5);
+  const yieldCount=calculateCropYield(8,quality.quality);
   assert.ok(Number.isFinite(yieldCount)&&yieldCount>=0,cropId+" harvest yield");
  }
 });
