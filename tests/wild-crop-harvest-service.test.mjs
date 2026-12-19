@@ -218,3 +218,14 @@ test("creative-mode wild crop breaks do not emit survival loot", async () => {
   assert.match(runtime, /import \{ BlockPermutation, GameMode, ItemStack, system, world \} from "@minecraft\/server"/);
   assert.match(runtime, /if\(event\.player\.getGameMode\(\)===GameMode\.Creative\)return/);
 });
+
+test("wild crop seasonal ticks reuse the calendar month until the world day changes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const runtime = await readFile(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /let cachedWildCropCalendarDay=null/);
+  assert.match(runtime, /let cachedWildCropCalendarMonthIndex=null/);
+  assert.match(runtime, /function getWildCropCalendarMonthIndex\(\)/);
+  assert.match(runtime, /if\(day!==cachedWildCropCalendarDay\)/);
+  assert.match(runtime, /cachedWildCropCalendarMonthIndex=getTfcCalendarDate\(\(\(day%96\)\+96\)%96\)\.monthIndex/);
+  assert.match(runtime, /const monthIndex=getWildCropCalendarMonthIndex\(\)/);
+});
