@@ -27,6 +27,15 @@ test("wild crop block has a separate harvest state and interaction component", (
   assert.match(runtime, /registerCustomComponent\("tfc:wild_crop_interaction"/);
 });
 
+test("wild crop block can retain freshwater for naturally generated rice", () => {
+  const rules = block.components["minecraft:liquid_detection"]?.detection_rules ?? [];
+  assert.ok(rules.some(rule => rule.liquid_type === "water" && rule.can_contain_liquid === true));
+  assert.match(runtime, /const isFreshWaterSurface=isFreshWaterBlock\(top\)/);
+  assert.match(runtime, /if\(cropId==="rice"&&!isFreshWaterSurface\)continue/);
+  assert.match(runtime, /if\(isFreshWaterSurface&&cropId!=="rice"\)continue/);
+  assert.match(runtime, /if\(cropId==="rice"\)plant\.setWaterlogged\(true\)/);
+});
+
 test("wild crop block uses a registered resource-pack terrain texture", () => {
   assert.ok(atlas.texture_data[block.components["minecraft:material_instances"]["*"].texture]);
 });
