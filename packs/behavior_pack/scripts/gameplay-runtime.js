@@ -2912,11 +2912,22 @@ function processWildCropChunk(player){
  if(processedWildCropChunks.size>2048)processedWildCropChunks.delete(processedWildCropChunks.values().next().value);
 }
 
+let cachedWildCropCalendarDay=null;
+let cachedWildCropCalendarMonthIndex=null;
+function getWildCropCalendarMonthIndex(){
+ const day=world.getDay();
+ if(day!==cachedWildCropCalendarDay){
+  cachedWildCropCalendarMonthIndex=getTfcCalendarDate(((day%96)+96)%96).monthIndex;
+  cachedWildCropCalendarDay=day;
+ }
+ return cachedWildCropCalendarMonthIndex;
+}
+
 function wildCropSeasonTick(block){
  if(!block||block.typeId!=="tfc:wild_crop")return;
  try{
   const current=block.permutation.getState("tfc:wild_crop_state");
-  const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
+  const monthIndex=getWildCropCalendarMonthIndex();
   const hemisphereState=getWildCropSeasonState(monthIndex,isTfcNorthernHemisphere(block.location.z));
   if(!hemisphereState.valid)return;
   const next=hemisphereState.appearance;
