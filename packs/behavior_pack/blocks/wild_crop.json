@@ -42,6 +42,11 @@
           "immature",
           "mature",
           "harvested"
+        ],
+        "tfc:wild_crop_part": [
+          "single",
+          "bottom",
+          "top"
         ]
       }
     },
