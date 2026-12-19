@@ -8,6 +8,6 @@ The TFC 1.21 Field Guide describes wild crops as mature from June through Octobe
 - Month indices 0–4 and 10–11: `dead` appearance.
 - Invalid month values: `unknown` with `valid: false`; callers must not apply a block state.
 
-This is a data-level helper only. It does not place vegetation, change block permutations, or create a tick loop. Runtime integration must update state only at calendar-month transitions and must preserve existing chunk/vegetation safety checks.
+This state is also used by the wild-crop block permutations. `tools/generate-wild-crop-textures.mjs` creates four 16×16 PNG variants per crop, registers each texture in the terrain atlas, and generates the matching block permutations. CI runs the generator before validation and packaging. The generated pixel art is a first-pass Bedrock-native visual set; it still requires in-game inspection and artistic refinement.
 
 Reference: TFC 1.21 Field Guide — Wild Crops: https://terrafirmacraft.github.io/Field-Guide/ja_jp/the_world/wild_crops.html
