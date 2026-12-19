@@ -41,6 +41,8 @@ test("brined and pickled traits reduce food freshness decay",()=>{
 test("barrel traits are translated into food preservation methods",()=>{
  assert.equal(readStackPreservation(["§0TFCBARRELTRAITS:[\"brined\"]"]),"salted");
  assert.equal(readStackPreservation(["§0TFCBARRELTRAITS:[\"pickled\"]"]),"pickled");
+ assert.equal(readStackPreservation([`§0TFCBARRELTRAITS:${JSON.stringify(["brined","preserved_in_vinegar"])}`]),"pickled");
+ assert.equal(readStackPreservation([`§0TFCBARRELTRAITS:${JSON.stringify(["brined","pickled"])}`]),"pickled");
  assert.equal(readStackPreservation([]),"none");
 });
 
