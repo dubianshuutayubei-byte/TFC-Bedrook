@@ -2909,6 +2909,20 @@ function processWildCropChunk(player){
     console.warn("[TFC-Bedrook] wild crop pair placement failed:",cropId,placementError);
     continue;
    }
+   // TFC spreading crops produce a single adjacent fruit beside a mature wild plant.
+   if(CROP_PROFILES[cropId]?.spreading===true&&initialState==="mature"){
+    const fruitId=CROP_PROFILES[cropId].fruitBlock;
+    const fruitOffsets=[{x:1,z:0},{x:0,z:1},{x:-1,z:0},{x:0,z:-1}];
+    const start=(Math.abs(x*31+z*17+patch.candidateIndex*13))%fruitOffsets.length;
+    for(let offsetIndex=0;offsetIndex<fruitOffsets.length;offsetIndex++){
+     const offset=fruitOffsets[(start+offsetIndex)%fruitOffsets.length];
+     const fruit=dimension.getBlock({x:x+offset.x,y:plant.location.y,z:z+offset.z});
+     if(!fruit?.isAir)continue;
+     try{fruit.setType(fruitId);break;}catch(fruitError){
+      console.warn("[TFC-Bedrook] wild spreading fruit placement failed:",cropId,fruitError);
+     }
+    }
+   }
    occupied.add(positionKey);
    patchPlaced++;
   }
@@ -2945,6 +2959,35 @@ function wildCropSeasonTick(block){
   if(current!==next)block.setPermutation(block.permutation.withState("tfc:wild_crop_state",next));
  }catch(error){
   console.warn("[TFC-Bedrook] wild crop scheduled seasonal refresh failed:",error);
+ }
+}
+
+function wildCropFruitTick(block,params={}){
+ if(!block||!["tfc:pumpkin_fruit","tfc:melon_fruit"].includes(block.typeId))return;
+ try{
+  const cropType=params.cropType??(block.typeId==="tfc:pumpkin_fruit"?"pumpkin":"melon");
+  const offsets=[{x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}];
+  const attached=offsets.some(offset=>{
+   const neighbor=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});
+   return neighbor?.typeId==="tfc:wild_crop"
+    &&neighbor.permutation.getState("tfc:wild_crop_type")===cropType
+    &&neighbor.permutation.getState("tfc:wild_crop_state")==="mature";
+  });
+  if(!attached)block.setType("minecraft:air");
+ }catch(error){
+  console.warn("[TFC-Bedrook] wild spreading fruit decay check failed:",error);
+ }
+}
+function wildCropFruitPlayerBreak(event,params={}){
+ if(!event?.player||!event?.dimension||!event?.block)return;
+ try{
+  if(event.player.getGameMode()===GameMode.Creative)return;
+  const itemId=params.item??(event.block.typeId==="tfc:pumpkin_fruit"?"tfc:pumpkin":"tfc:melon");
+  event.dimension.spawnItem(new ItemStack(itemId,1),{
+   x:event.block.location.x+0.5,y:event.block.location.y+0.5,z:event.block.location.z+0.5
+  });
+ }catch(error){
+  console.warn("[TFC-Bedrook] wild spreading fruit harvest failed:",error);
  }
 }
 
@@ -3001,6 +3044,7 @@ function wildCropPlayerBreak(event){
 }
 
 event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_interaction",{onTick:a=>wildCropSeasonTick(a.block),onBreak:a=>wildCropBreak(a),onPlayerBreak:a=>wildCropPlayerBreak(a)});
+event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_fruit",{onTick:a=>wildCropFruitTick(a.block,a.params??{}),onPlayerBreak:a=>wildCropFruitPlayerBreak(a,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{}),onBreak:a=>fruitTreeSaplingBreak(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
