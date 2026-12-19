@@ -61,3 +61,16 @@ test("wild crop seed availability follows the official June through October matu
  for(const month of [-1,12,1.5,NaN,"5"])assert.equal(isWildCropMatureInMonthIndex(month),false);
  assert.match(runtime,/isWildCropMatureInMonthIndex\(wildCropMonth\)/);
 });
+
+
+test("wild rice placement allows freshwater surfaces through the replaceability guard",()=>{
+ const start=runtime.indexOf("function processWildCropChunk(player)");
+ const end=runtime.indexOf("let cachedWildCropCalendarDay",start);
+ assert.ok(start>=0&&end>start,"wild crop chunk placement routine must exist");
+ const section=runtime.slice(start,end);
+ assert.match(section,/const isFreshWaterSurface=isFreshWaterBlock\(top\)/);
+ assert.match(section,/const plant=isVegetation\?top:isFreshWaterSurface\?top:top\.above\(\)/);
+ assert.match(section,/if\(!plant\|\|\(!plant\.isAir&&!replaceableVegetation\.has\(plant\.typeId\)&&!isFreshWaterSurface\)\)continue/);
+ assert.match(section,/if\(cropId==="rice"&&!isFreshWaterSurface\)continue/);
+ assert.match(section,/if\(isFreshWaterSurface&&cropId!=="rice"\)continue/);
+});
