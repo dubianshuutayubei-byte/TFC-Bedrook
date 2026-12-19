@@ -2828,13 +2828,12 @@ function processWildCropChunk(player){
  if(processedWildCropChunks.has(processedKey))return;
  const originX=chunkX*16,originZ=chunkZ*16;
  if(!dimension.isChunkLoaded({x:originX+8,y:Math.floor(player.location.y),z:originZ+8}))return;
- const patches=planWildCropPatchLocations({chunkX,chunkZ,worldSeed:String(world.seed??'0'),candidatesPerChunk:3,patchRadius:2});
-  const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
- 
+ const worldSeed=String(world.seed??"0");
+ const patches=planWildCropPatchLocations({chunkX,chunkZ,worldSeed,candidatesPerChunk:3,patchRadius:2});
+ const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
  // Reuse immutable block-ID sets across chunk scans.
  const naturalGround=WILD_CROP_NATURAL_GROUND;
  const replaceableVegetation=WILD_CROP_REPLACEABLE_VEGETATION;
- const worldSeed=String(world.seed??"0");
  const climateByBiome=new Map();
  const rainfallByBiome=new Map();
  const occupied=new Set();
@@ -2854,7 +2853,7 @@ function processWildCropChunk(player){
   let patchPlaced=0;
   for(const candidate of candidates){
    if(patchPlaced>=3)break;
-   const {local,x,z,top}=candidate,positionKey=x+","+z;
+   const {x,z,top}=candidate,positionKey=x+","+z;
    if(occupied.has(positionKey))continue;
    // Keep wild plants away from the player to avoid altering a base or current work area.
    const dx=x+0.5-player.location.x,dz=z+0.5-player.location.z;
