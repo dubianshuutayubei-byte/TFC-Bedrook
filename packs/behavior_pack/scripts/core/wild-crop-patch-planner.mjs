@@ -17,6 +17,17 @@ function hash32(value) {
   return hash >>> 0;
 }
 
+function normalizeWorldSeed(value) {
+  if (Number.isSafeInteger(value)) return value;
+  if (typeof value !== "string" || value.length === 0) throw new TypeError("worldSeed must be a safe integer or non-empty string");
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
 function sample(seed, chunkX, chunkZ, index, salt) {
   let value = hash32(seed);
   value = hash32(value ^ hash32(chunkX));
@@ -71,7 +82,7 @@ export function planWildCropPatches({
 } = {}) {
   finiteInteger(chunkX, "chunkX");
   finiteInteger(chunkZ, "chunkZ");
-  finiteInteger(worldSeed, "worldSeed");
+  worldSeed = normalizeWorldSeed(worldSeed);
   finiteInteger(candidatesPerChunk, "candidatesPerChunk");
   finiteInteger(patchRadius, "patchRadius");
   if (candidatesPerChunk < 0 || candidatesPerChunk > 16) {
