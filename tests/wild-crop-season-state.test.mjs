@@ -8,6 +8,7 @@ test("wild crops use mature appearance from June through October", () => {
       valid: true,
       mature: true,
       appearance: "mature",
+      effectiveMonthIndex: monthIndex,
     });
   }
 });
@@ -18,6 +19,7 @@ test("wild crops use dead appearance outside the June through October window", (
       valid: true,
       mature: false,
       appearance: "dead",
+      effectiveMonthIndex: monthIndex,
     });
   }
 });
@@ -28,6 +30,7 @@ test("invalid calendar months never become mature or dead placements", () => {
       valid: false,
       mature: false,
       appearance: "unknown",
+      effectiveMonthIndex: null,
     });
   }
 });
@@ -35,4 +38,20 @@ test("invalid calendar months never become mature or dead placements", () => {
 test("season state results are immutable", () => {
   assert.equal(Object.isFrozen(getWildCropSeasonState(5)), true);
   assert.equal(Object.isFrozen(getWildCropSeasonState(4)), true);
+});
+
+test("southern hemisphere shifts the wild-crop maturity window by six months", () => {
+  for (const monthIndex of [11, 0, 1, 2, 3]) {
+    const state = getWildCropSeasonState(monthIndex, false);
+    assert.equal(state.mature, true, `southern month ${monthIndex} should be in its local summer window`);
+    assert.equal(state.appearance, "mature");
+  }
+  for (const monthIndex of [5, 6, 7, 8, 9]) {
+    const state = getWildCropSeasonState(monthIndex, false);
+    assert.equal(state.mature, false, `southern month ${monthIndex} should be in its local winter window`);
+  }
+});
+
+test("invalid hemisphere flags are rejected", () => {
+  assert.equal(getWildCropSeasonState(5, "south").valid, false);
 });
