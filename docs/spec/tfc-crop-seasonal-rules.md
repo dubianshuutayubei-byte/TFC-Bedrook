@@ -31,7 +31,7 @@ This corresponds to the TFC calendar: Spring is March–May, Summer June–Augus
 
 ## Wild crop season
 
-The 1.21 Field Guide states that wild crops are mature only from June through October and appear dead outside that interval. The current Bedrock approximation applies that window to the existing wild-vegetation seed recovery path. It does not yet render dedicated wild-crop patches or their dormant/dead appearance; that remains a separate world-generation/vegetation task.
+The 1.21 Field Guide states that wild crops are mature only from June through October and appear dead outside that interval. The Bedrock runtime now lazily plans deterministic wild-crop patches in loaded overworld chunks as players enter them. Candidate placement checks natural ground, local climate and elevation, rainfall, replaceable vegetation, and the hemisphere-adjusted seasonal appearance. Freshwater surfaces are reserved for wild rice; terrestrial crops are rejected on water. Mature spreading crops may create adjacent fruit, and seasonal block ticks switch wild crops between mature and dead appearances. This is player-proximity-driven chunk vegetation placement, not a custom terrain or biome generator.
 
 ## Scope and verification
 
