@@ -122,18 +122,19 @@ test("all crop profiles resolve to registered crop states, seed items, harvest i
 });
 
 
+
 test("runtime keeps passive soil weather separate from crop NPK cycling",()=>{
  const soilTickStart=runtime.indexOf("function soilTick(block){");
- const soilTickEnd=runtime.indexOf("\\nfunction isFreshWaterBlock",soilTickStart);
+ const soilTickEnd=runtime.indexOf("\nfunction isFreshWaterBlock",soilTickStart);
  assert.ok(soilTickStart>=0&&soilTickEnd>soilTickStart,"soil tick must remain discoverable");
  const soilTick=runtime.slice(soilTickStart,soilTickEnd);
- assert.match(soilTick,/advanceSoilHydration\\(soil,elapsedHours/);
+ assert.match(soilTick,/advanceSoilHydration\(soil,elapsedHours/);
  assert.doesNotMatch(soilTick,/advanceCropNutrientCycle|applyCropNutrientEffects|applyFertilizer/,"weather updates must not regenerate or consume NPK");
  const cropTickStart=runtime.indexOf("const nutrientCycle=advanceCropNutrientCycle");
  const cropTickEnd=runtime.indexOf("function fireTick",cropTickStart);
  assert.ok(cropTickStart>=0&&cropTickEnd>cropTickStart,"crop tick nutrient cycle must exist");
  const cropTick=runtime.slice(cropTickStart,cropTickEnd);
- assert.match(cropTick,/soil=nutrientCycle\\.soil/);
- assert.match(cropTick,/soil,absorbed:nutrientCycle\\.absorbed/,"crop soil and lifetime uptake must be journaled together");
- assert.match(runtime,/writeWorldState\\(soilKey\\(block\\),next\\)/,"soil weather updates must persist to the shared soil-block key");
+ assert.match(cropTick,/soil=nutrientCycle\.soil/);
+ assert.match(cropTick,/soil,absorbed:nutrientCycle\.absorbed/,"crop soil and lifetime uptake must be journaled together");
+ assert.match(runtime,/writeWorldState\(soilKey\(block\),next\)/,"soil weather updates must persist to the shared soil-block key");
 });
