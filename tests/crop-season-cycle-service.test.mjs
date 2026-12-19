@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { advanceSeason, canPlantInSeason, evaluateCropSeason, getCropSeasonFromMonthIndex, getSeasonOrder } from "../packs/behavior_pack/scripts/core/crop-season-cycle-service.mjs";
+import { advanceSeason, canPlantInSeason, evaluateCropSeason, getCropSeasonFromMonthIndex, getSeasonOrder, calculateCropSeasonalGrowthHours } from "../packs/behavior_pack/scripts/core/crop-season-cycle-service.mjs";
 
 test("season order is a complete twelve-part annual cycle", () => {
   const seasons = getSeasonOrder();
@@ -60,4 +60,55 @@ test("TFC calendar month indices map to the twelve crop season segments", () => 
   assert.equal(getCropSeasonFromMonthIndex(-1), null);
   assert.equal(getCropSeasonFromMonthIndex(12), null);
   assert.equal(getCropSeasonFromMonthIndex(1.5), null);
+});
+
+
+test("seasonal growth hours count only eligible calendar months across a full TFC year", () => {
+  const ticksPerMonth = 8 * 24000;
+  const elapsed = calculateCropSeasonalGrowthHours(
+    { growingSeasons: ["early_spring", "late_summer"] },
+    0,
+    ticksPerMonth * 12
+  );
+  assert.equal(elapsed, 16 * 24);
+});
+
+test("seasonal growth interval crosses the annual boundary without losing eligible ticks", () => {
+  const ticksPerMonth = 8 * 24000;
+  const start = ticksPerMonth * 11 + ticksPerMonth - 1000;
+  const end = ticksPerMonth * 12 + 1000;
+  const elapsed = calculateCropSeasonalGrowthHours(
+    { growingSeasons: ["late_winter", "early_winter"] },
+    start,
+    end
+  );
+  assert.equal(elapsed, 2);
+});
+
+test("seasonal growth intervals pause exactly at month boundaries", () => {
+  const ticksPerMonth = 8 * 24000;
+  const start = ticksPerMonth * 2;
+  const end = ticksPerMonth * 4;
+  assert.equal(
+    calculateCropSeasonalGrowthHours({ growingSeasons: ["early_spring"] }, start, end),
+    8 * 24
+  );
+  assert.equal(
+    calculateCropSeasonalGrowthHours({ growingSeasons: ["mid_spring"] }, start, end),
+    8 * 24
+  );
+});
+
+test("missing growing-season configuration preserves year-round growth", () => {
+  const start = 12000;
+  const end = 12000 + 24000 * 3;
+  assert.equal(calculateCropSeasonalGrowthHours({}, start, end), 72);
+  assert.equal(calculateCropSeasonalGrowthHours(undefined, start, end), 72);
+});
+
+test("invalid or reversed tick intervals contribute no seasonal growth", () => {
+  assert.equal(calculateCropSeasonalGrowthHours({}, 100, 100), 0);
+  assert.equal(calculateCropSeasonalGrowthHours({}, 200, 100), 0);
+  assert.equal(calculateCropSeasonalGrowthHours({}, NaN, 1000), 0);
+  assert.equal(calculateCropSeasonalGrowthHours({}, 0, Infinity), 0);
 });
