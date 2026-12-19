@@ -44,3 +44,27 @@ test("every two-block crop has counterpart cleanup and uses counterpart maturity
   assert.match(breakHandler, /if\(counterpart\.counterpartMatches\)other\.setType\("minecraft:air"\)/);
   assert.match(breakHandler, /canHarvestCrop\(profile,harvestAge\)/);
 });
+
+
+test("pickable pepper harvests return the matching ripe pepper and reset the living plant for regrowth", () => {
+  const start = runtime.indexOf("async function cropInteractUnlocked");
+  const end = runtime.indexOf("async function cropInteract(", start);
+  const interaction = runtime.slice(start, end);
+  assert.match(interaction, /if\(profile\.pickable\)\{[\s\S]*?const harvestItem=currentAge>=3\?"tfc:"\+cropType:profile\.harvest/);
+  assert.match(interaction, /prepareCropHarvestReset\(block,1\)/);
+  assert.match(interaction, /giveCropOutputs\(player,\[\[harvestItem,yieldCount\]\]\)/);
+  assert.match(interaction, /実を収穫しました。株は残り、再び成長します/);
+  for (const cropId of ["red_bell_pepper", "yellow_bell_pepper"]) {
+    assert.equal(CROP_PROFILES[cropId].pickable, true);
+    assert.equal(CROP_PROFILES[cropId].twoBlock, undefined);
+  }
+});
+
+test("ordinary crop harvest resets the plant to its first growth stage and returns one seed", () => {
+  const start = runtime.indexOf("async function cropInteractUnlocked");
+  const end = runtime.indexOf("async function cropInteract(", start);
+  const interaction = runtime.slice(start, end);
+  assert.match(interaction, /const rollback=prepareCropHarvestReset\(block,0\)/);
+  assert.match(interaction, /giveCropOutputs\(player,\[\[profile\.harvest,yieldCount\],\[profile\.seed,1\]\]\)/);
+  assert.match(interaction, /if\(profile\.spreading\)return/);
+});
