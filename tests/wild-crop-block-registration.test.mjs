@@ -36,6 +36,14 @@ test("wild crop block can retain freshwater for naturally generated rice", () =>
   assert.match(runtime, /if\(cropId==="rice"\)plant\.setWaterlogged\(true\)/);
 });
 
+test("mature wild spreading crops create fruit on seasonal refresh without duplicates", () => {
+  assert.match(runtime, /function ensureWildCropSpreadingFruit\(block\)/);
+  assert.match(runtime, /if\(next==="mature"\)ensureWildCropSpreadingFruit\(block\)/);
+  assert.match(runtime, /neighbor\?\.typeId===profile\.fruitBlock/);
+  assert.match(runtime, /target\.setType\(profile\.fruitBlock\)/);
+  assert.match(runtime, /if\(initialState==="mature"\)ensureWildCropSpreadingFruit\(plant\)/);
+});
+
 test("wild pumpkin and melon fruit spawn beside mature spreading crops and decay when detached", () => {
   for (const [path, cropType, item] of [
     ["../packs/behavior_pack/blocks/pumpkin_fruit.json", "pumpkin", "tfc:pumpkin"],
