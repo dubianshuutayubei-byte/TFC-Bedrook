@@ -2993,7 +2993,8 @@ event.blockComponentRegistry.registerCustomComponent("tfc:farmland_interaction",
 event.blockComponentRegistry.registerCustomComponent("tfc:nest_box_interaction",{onPlayerInteract:a=>{if(a.player)void nestBoxInteract(a.player,a.block);},onTick:a=>nestBoxTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:crop_growth",{onTick:a=>runSampledAgricultureTick("crop-growth-tick",()=>cropTick(a.block)),onPlayerInteract:a=>{void cropInteract(a.player,a.block);}});
 system.runInterval(()=>{try{tickNearbyFaunaEcology();}catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology scheduler failed:",error);}},100);
-system.runInterval(()=>{for(const player of world.getAllPlayers()){try{processWildCropChunk(player);}catch(error){console.warn("[TFC-Bedrook] wild crop chunk generation deferred:",error);}}},1200);
+// Check the player's current chunk every 10 seconds; processed chunks are skipped by the bounded session cache.
+system.runInterval(()=>{for(const player of world.getAllPlayers()){try{processWildCropChunk(player);}catch(error){console.warn("[TFC-Bedrook] wild crop chunk generation deferred:",error);}}},200);
 system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers()){
  let entities=[];
  try{entities=player.dimension.getEntities({location:player.location,maxDistance:96,families:["animal"]});}
