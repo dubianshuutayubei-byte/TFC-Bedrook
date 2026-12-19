@@ -1,4 +1,4 @@
-import { ItemStack, system, world } from "@minecraft/server";
+import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { deserializePlayerState, serializePlayerState } from "./core/player-state-service.mjs";
 import { consumeFood } from "./core/food-service.mjs";
@@ -15,6 +15,8 @@ import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, creat
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
 import { resolveWildCropHarvest } from "./core/wild-crop-harvest-service.mjs";
+import { planWildCropPatches } from "./core/wild-crop-patch-planner.mjs";
+import { isWildCropSuitableForClimate } from "./core/wild-crop-habitat-service.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
 const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze(["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:plant/"+id+"_leaves"));
 
@@ -2804,6 +2806,61 @@ function fruitPlantInteract(player,block,params={}){
  player.sendMessage("§a"+profile.product+"を"+harvestYield+"個収穫しました。");
 }
 
+function processWildCropChunk(player){
+ if(!player?.dimension||normalizeDimensionId(player.dimension.id)!=="overworld")return;
+ const chunkX=Math.floor(player.location.x/16),chunkZ=Math.floor(player.location.z/16);
+ const dimension=player.dimension,dimensionId=normalizeDimensionId(dimension.id);
+ const processedKey="tfc:wild_crop_chunk:"+dimensionId+":"+chunkX+","+chunkZ;
+ if(world.getDynamicProperty(processedKey)===true)return;
+ const originX=chunkX*16,originZ=chunkZ*16;
+ if(!dimension.isChunkLoaded({x:originX+8,y:Math.floor(player.location.y),z:originZ+8}))return;
+ const centerSurface=dimension.getTopmostBlock({x:originX+8,z:originZ+8});
+ if(!centerSurface)return;
+ const centerBiome=dimension.getBiome(centerSurface.location).id;
+ const centerClimate=getBiomeClimateProfile(centerBiome);
+ const averageTemperatureC=adjustTfcAverageTemperatureForElevation(centerSurface.location.y,centerClimate.meanAnnualTempC);
+ const averageRainfallMm=composterAverageRainfallMm(centerBiome);
+ const patches=planWildCropPatches({
+  chunkX,chunkZ,averageTemperatureC,averageRainfallMm,
+  worldSeed:String(world.seed??"0"),candidatesPerChunk:3,patchRadius:2
+ });
+ const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
+ const initialState=isWildCropMatureInMonthIndex(monthIndex)?"mature":"immature";
+ const naturalGround=new Set([
+  "minecraft:grass_block","minecraft:dirt","minecraft:coarse_dirt","minecraft:podzol",
+  "minecraft:rooted_dirt","minecraft:mycelium","minecraft:moss_block",
+  "minecraft:sand","minecraft:red_sand","minecraft:gravel","minecraft:clay"
+ ]);
+ const occupied=new Set();
+ for(const patch of patches){
+  let patchPlaced=0;
+  for(const local of patch.positions){
+   if(patchPlaced>=3)break;
+   const x=originX+local.x,z=originZ+local.z,positionKey=x+","+z;
+   if(occupied.has(positionKey))continue;
+   const surface=dimension.getTopmostBlock({x,z});
+   if(!surface||!naturalGround.has(surface.typeId))continue;
+   const plant=surface.above();
+   if(!plant?.isAir)continue;
+   const biomeId=dimension.getBiome(surface.location).id;
+   const climate=getBiomeClimateProfile(biomeId);
+   const temperatureC=adjustTfcAverageTemperatureForElevation(surface.location.y,climate.meanAnnualTempC);
+   const rainfallMm=composterAverageRainfallMm(biomeId);
+   if(!isWildCropSuitableForClimate(patch.cropId,temperatureC,rainfallMm))continue;
+   const permutation=BlockPermutation.resolve("tfc:wild_crop",{
+    "tfc:wild_crop_type":patch.cropId,
+    "tfc:wild_crop_state":initialState
+   });
+   plant.setPermutation(permutation);
+   occupied.add(positionKey);
+   patchPlaced++;
+  }
+ }
+ // A chunk is marked only after all reads and writes finish successfully.
+ // Any thrown API error leaves it eligible for a later retry.
+ world.setDynamicProperty(processedKey,true);
+}
+
 async function wildCropInteract(player,block){
  if(!player||!block||block.typeId!=="tfc:wild_crop")return;
  const key=posKey(block,"wild_crop_harvest_lock");
@@ -2849,6 +2906,7 @@ event.blockComponentRegistry.registerCustomComponent("tfc:farmland_interaction",
 event.blockComponentRegistry.registerCustomComponent("tfc:nest_box_interaction",{onPlayerInteract:a=>{if(a.player)void nestBoxInteract(a.player,a.block);},onTick:a=>nestBoxTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:crop_growth",{onTick:a=>runSampledAgricultureTick("crop-growth-tick",()=>cropTick(a.block)),onPlayerInteract:a=>{void cropInteract(a.player,a.block);}});
 system.runInterval(()=>{try{tickNearbyFaunaEcology();}catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology scheduler failed:",error);}},100);
+system.runInterval(()=>{for(const player of world.getAllPlayers()){try{processWildCropChunk(player);}catch(error){console.warn("[TFC-Bedrook] wild crop chunk generation deferred:",error);}}},1200);
 system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers()){
  let entities=[];
  try{entities=player.dimension.getEntities({location:player.location,maxDistance:96,families:["animal"]});}
