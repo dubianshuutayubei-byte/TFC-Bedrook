@@ -26,6 +26,11 @@ test("official seed counts are one except wheat, barley, oat, rice, and rye (two
   }
 });
 
+test("red and yellow wild bell peppers drop their matching color item", () => {
+  assert.equal(resolveWildCropHarvest("red_bell_pepper", 5, () => 0).product, "tfc:red_bell_pepper");
+  assert.equal(resolveWildCropHarvest("yellow_bell_pepper", 5, () => 0).product, "tfc:yellow_bell_pepper");
+});
+
 test("official wild pumpkin and melon loot contains seeds but no fruit product", () => {
   for (const cropType of ["pumpkin", "melon"]) {
     const result = resolveWildCropHarvest(cropType, 5, () => 0);
