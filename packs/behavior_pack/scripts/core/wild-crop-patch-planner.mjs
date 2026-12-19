@@ -65,7 +65,7 @@ export function getWildCropPatchPositions(centerX, centerZ, radius) {
 }
 
 /** Plan deterministic patch geometry independently of a chunk-wide climate. */
-function getRankedPatchCenters(chunkX, chunkZ, worldSeed, candidatesPerChunk, patchRadius) {
+export function getRankedPatchCenters(chunkX, chunkZ, worldSeed, candidatesPerChunk, patchRadius) {
   const minimumCenterSpacing = Math.max(1, patchRadius * 2 + 1);
   const centers = [];
   for (let index = 0; index < candidatesPerChunk; index += 1) {
