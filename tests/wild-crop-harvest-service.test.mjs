@@ -34,6 +34,14 @@ test("unknown crops and invalid months fail closed", () => {
   });
 });
 
+test("wild crop runtime delivers both configured seeds and crop products", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const runtime = await readFile(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /const outputs=\[\[harvest\.seed,harvest\.amount\]\]/);
+  assert.match(runtime, /outputs\.push\(\[harvest\.product,harvest\.productAmount\]\)/);
+  assert.match(runtime, /giveCropOutputs\(player,outputs\)/);
+});
+
 test("harvest results are immutable", () => {
   assert.equal(Object.isFrozen(resolveWildCropHarvest("wheat", 5)), true);
 });
