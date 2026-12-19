@@ -65,37 +65,81 @@ export function getWildCropPatchPositions(centerX, centerZ, radius) {
 }
 
 /** Plan deterministic patch geometry independently of a chunk-wide climate. */
-export function planWildCropPatchLocations({ chunkX, chunkZ, worldSeed = 0, candidatesPerChunk = DEFAULTS.candidatesPerChunk, patchRadius = DEFAULTS.patchRadius } = {}) {
-  finiteInteger(chunkX, 'chunkX'); finiteInteger(chunkZ, 'chunkZ');
-  worldSeed = normalizeWorldSeed(worldSeed);
-  finiteInteger(candidatesPerChunk, 'candidatesPerChunk'); finiteInteger(patchRadius, 'patchRadius');
-  if (candidatesPerChunk < 0 || candidatesPerChunk > 16) throw new RangeError('candidatesPerChunk must be between 0 and 16');
-  if (patchRadius < 0 || patchRadius > 8) throw new RangeError('patchRadius must be between 0 and 8');
-  const patches = [];
+function getRankedPatchCenters(chunkX, chunkZ, worldSeed, candidatesPerChunk, patchRadius) {
   const minimumCenterSpacing = Math.max(1, patchRadius * 2 + 1);
   const centers = [];
   for (let index = 0; index < candidatesPerChunk; index += 1) {
-    // Rank all cells with a world/chunk/index-specific hash, then choose the
-    // first center far enough from earlier patches to avoid merged clusters.
-    const rankedCells = Array.from({ length: 256 }, (_, cell) => ({
-      x: cell % 16,
-      z: Math.floor(cell / 16),
-      rank: sample(worldSeed, chunkX * 16 + cell % 16, chunkZ * 16 + Math.floor(cell / 16), index, 53),
-    })).sort((left, right) => left.rank - right.rank);
+    const rankedCells = Array.from({ length: 256 }, (_, cell) => {
+      const x = cell % 16;
+      const z = Math.floor(cell / 16);
+      return {
+        x,
+        z,
+        rank: sample(worldSeed, chunkX * 16 + x, chunkZ * 16 + z, index, 53),
+        candidateIndex: index,
+      };
+    }).sort((left, right) => left.rank - right.rank);
     const center = rankedCells.find(candidate => centers.every(existing => {
       const dx = candidate.x - existing.x;
       const dz = candidate.z - existing.z;
       return dx * dx + dz * dz >= minimumCenterSpacing * minimumCenterSpacing;
     }));
-    if (!center) continue;
-    const { x, z } = center;
-    centers.push(center);
+    if (center) centers.push(center);
+  }
+  return centers;
+}
+
+/** Plan deterministic patch geometry independently of a chunk-wide climate. */
+export function planWildCropPatchLocations({ chunkX, chunkZ, worldSeed = 0, candidatesPerChunk = DEFAULTS.candidatesPerChunk, patchRadius = DEFAULTS.patchRadius } = {}) {
+  finiteInteger(chunkX, "chunkX");
+  finiteInteger(chunkZ, "chunkZ");
+  worldSeed = normalizeWorldSeed(worldSeed);
+  finiteInteger(candidatesPerChunk, "candidatesPerChunk");
+  finiteInteger(patchRadius, "patchRadius");
+  if (candidatesPerChunk < 0 || candidatesPerChunk > 16) throw new RangeError("candidatesPerChunk must be between 0 and 16");
+  if (patchRadius < 0 || patchRadius > 8) throw new RangeError("patchRadius must be between 0 and 8");
+
+  const minimumCenterSpacing = Math.max(1, patchRadius * 2 + 1);
+  const localCenters = getRankedPatchCenters(chunkX, chunkZ, worldSeed, candidatesPerChunk, patchRadius);
+  // Neighboring chunks are planned independently, so arbitrate close centers
+  // with the same deterministic rank to prevent patch clusters joining at seams.
+  const chunkReach = Math.ceil(minimumCenterSpacing / 16);
+  const neighboringCenters = [];
+  for (let dz = -chunkReach; dz <= chunkReach; dz += 1) {
+    for (let dx = -chunkReach; dx <= chunkReach; dx += 1) {
+      if (dx === 0 && dz === 0) continue;
+      neighboringCenters.push(...getRankedPatchCenters(chunkX + dx, chunkZ + dz, worldSeed, candidatesPerChunk, patchRadius)
+        .map(center => ({
+          ...center,
+          absoluteX: (chunkX + dx) * 16 + center.x,
+          absoluteZ: (chunkZ + dz) * 16 + center.z,
+          chunkX: chunkX + dx,
+          chunkZ: chunkZ + dz,
+        })));
+    }
+  }
+
+  const patches = [];
+  for (const center of localCenters) {
+    const absoluteX = chunkX * 16 + center.x;
+    const absoluteZ = chunkZ * 16 + center.z;
+    const blockedByNeighbor = neighboringCenters.some(neighbor => {
+      const dx = absoluteX - neighbor.absoluteX;
+      const dz = absoluteZ - neighbor.absoluteZ;
+      if (dx * dx + dz * dz >= minimumCenterSpacing * minimumCenterSpacing) return false;
+      if (neighbor.rank !== center.rank) return neighbor.rank < center.rank;
+      return neighbor.absoluteX < absoluteX ||
+        (neighbor.absoluteX === absoluteX && neighbor.absoluteZ < absoluteZ) ||
+        (neighbor.absoluteX === absoluteX && neighbor.absoluteZ === absoluteZ && neighbor.candidateIndex < center.candidateIndex);
+    });
+    if (blockedByNeighbor) continue;
+    const { x, z, candidateIndex } = center;
     const positions = getWildCropPatchPositions(x, z, patchRadius).slice().sort((left, right) => {
-      const l = sample(worldSeed, chunkX * 16 + left.x, chunkZ * 16 + left.z, index, 101);
-      const r = sample(worldSeed, chunkX * 16 + right.x, chunkZ * 16 + right.z, index, 101);
+      const l = sample(worldSeed, chunkX * 16 + left.x, chunkZ * 16 + left.z, candidateIndex, 101);
+      const r = sample(worldSeed, chunkX * 16 + right.x, chunkZ * 16 + right.z, candidateIndex, 101);
       return l - r;
     });
-    patches.push(Object.freeze({ x, z, radius: patchRadius, positions: Object.freeze(positions), candidateIndex: index }));
+    patches.push(Object.freeze({ x, z, radius: patchRadius, positions: Object.freeze(positions), candidateIndex }));
   }
   return Object.freeze(patches);
 }
