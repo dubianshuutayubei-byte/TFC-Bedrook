@@ -31,6 +31,21 @@ test("wild crop block uses a registered resource-pack terrain texture", () => {
   assert.ok(atlas.texture_data[block.components["minecraft:material_instances"]["*"].texture]);
 });
 
+test("wild crop generation matches the official TFC 1.21.x dirt ground tag", () => {
+  const expectedGround = [
+    "minecraft:grass_block",
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:rooted_dirt",
+    "minecraft:mycelium",
+  ];
+  const runtimeGround = runtime.match(/const naturalGround=new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
+  const actualGround = [...runtimeGround.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(actualGround.sort(), expectedGround.sort());
+  assert.doesNotMatch(runtimeGround, /minecraft:(?:sand|red_sand|gravel|clay|moss_block)/);
+});
+
 
 test("wild crop interaction refreshes seasonal appearance without scanning the world", () => {
   assert.match(runtime, /const seasonState=isWildCropMatureInMonthIndex\(monthIndex\)\?"mature":"immature"/);
