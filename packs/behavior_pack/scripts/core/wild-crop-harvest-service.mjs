@@ -7,14 +7,14 @@ import { isWildCropMatureInMonthIndex } from "./crop-season-cycle-service.mjs";
  */
 export function resolveWildCropHarvest(cropType, monthIndex) {
   if (typeof cropType !== "string" || !Number.isInteger(monthIndex) || monthIndex < 0 || monthIndex > 11) {
-    return Object.freeze({ valid: false, mature: false, seed: null, amount: 0, reason: "invalid_input" });
+    return Object.freeze({ valid: false, mature: false, seed: null, amount: 0, product: null, productAmount: 0, reason: "invalid_input" });
   }
   const profile = CROP_PROFILES[cropType];
   if (!profile?.seed) {
-    return Object.freeze({ valid: false, mature: false, seed: null, amount: 0, reason: "unknown_crop" });
+    return Object.freeze({ valid: false, mature: false, seed: null, amount: 0, product: null, productAmount: 0, reason: "unknown_crop" });
   }
   if (!isWildCropMatureInMonthIndex(monthIndex)) {
-    return Object.freeze({ valid: true, mature: false, seed: profile.seed, amount: 0, reason: "out_of_harvest_season" });
+    return Object.freeze({ valid: true, mature: false, seed: profile.seed, amount: 0, product: profile.harvest ?? null, productAmount: 0, reason: "out_of_harvest_season" });
   }
-  return Object.freeze({ valid: true, mature: true, seed: profile.seed, amount: 1, reason: "ready" });
+  return Object.freeze({ valid: true, mature: true, seed: profile.seed, amount: 1, product: profile.harvest ?? null, productAmount: profile.harvest ? 1 : 0, reason: "ready" });
 }
