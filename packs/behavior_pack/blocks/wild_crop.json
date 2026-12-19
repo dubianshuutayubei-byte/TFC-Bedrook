@@ -61,7 +61,14 @@
       "minecraft:collision_box": false,
       "minecraft:selection_box": false,
       "tfc:wild_crop_interaction": {},
-      "minecraft:display_name": "tile.tfc:wild_crop.name"
+      "minecraft:display_name": "tile.tfc:wild_crop.name",
+      "minecraft:tick": {
+        "interval_range": [
+          1200,
+          1200
+        ],
+        "looping": true
+      }
     }
   }
 }
