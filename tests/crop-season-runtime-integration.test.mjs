@@ -23,11 +23,11 @@ test("all crop profiles deliberately default to year-round planting, growth and 
   assert.equal(Object.keys(CROP_PROFILES).length, 29);
 });
 
-test("runtime crop growth is gated by the configured growing season and seasonal nutrient clock", () => {
-  assert.match(cropTick, /const seasonEvaluation=evaluateCropSeason\(profile,season\)/);
-  assert.match(cropTick, /const growing=evaluation\.suitable&&seasonEvaluation\.canGrow/);
-  assert.match(cropTick, /const seasonalGrowthHours=seasonEvaluation\.canGrow\?elapsedHours:0/);
-  assert.match(cropTick, /advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours/);
+test("runtime crop growth is gated by historical growing seasons and seasonal nutrient clock",()=>{
+  assert.match(cropTick,/calculateCropSeasonalGrowthHours\(profile,lastUpdate,nowGameTick\)/);
+  assert.match(cropTick,/const growing=evaluation\.suitable&&hasWater&&hasSupport&&hasSpace&&age<3/);
+  assert.match(cropTick,/const seasonalGrowthHours=calculateCropSeasonalGrowthHours\(profile,lastUpdate,nowGameTick\)/);
+  assert.match(cropTick,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours/);
 });
 
 test("runtime harvest requires maturity, a valid crop state and the configured harvest season", () => {
