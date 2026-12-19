@@ -81,7 +81,9 @@ test("TFC hydration modifiers use fixed nearby water and substrate multipliers",
   assert.equal(calculateEffectiveSoilHydration({hydration:30,soilType:"loam"},{nearbyFreshWater:true}),70);
   assert.equal(calculateEffectiveSoilHydration({hydration:80,soilType:"sand"}),40);
   assert.equal(calculateEffectiveSoilHydration({hydration:80,soilType:"gravel"}),40);
+  assert.equal(calculateEffectiveSoilHydration({hydration:80,soilType:"sand"},{nearbyFreshWater:true}),60);
   assert.equal(calculateEffectiveSoilHydration({hydration:60,soilType:"clay"}),100);
+  assert.equal(calculateEffectiveSoilHydration({hydration:20,soilType:"clay"},{nearbyFreshWater:true}),100);
   assert.equal(calculateEffectiveSoilHydration({hydration:30,soilType:"clay"},{nearbyFreshWater:true}),100);
   assert.equal(calculateEffectiveSoilHydration({hydration:30,soilType:"loam"}),30);
 });
