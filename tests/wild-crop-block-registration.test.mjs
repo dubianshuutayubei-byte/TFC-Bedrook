@@ -50,19 +50,22 @@ test("wild crop generation matches the official TFC 1.21.x dirt ground tag", () 
 });
 
 
-test("wild crop interaction refreshes seasonal appearance without scanning the world", () => {
-  assert.match(runtime, /const hemisphereState=getWildCropSeasonState\(monthIndex,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
-  assert.match(runtime, /const seasonState=hemisphereState\.appearance/);
-  assert.match(runtime, /resolveWildCropHarvest\(cropType,monthIndex,Math\.random,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
-  assert.match(runtime, /wild crop seasonal appearance refresh failed/);
-  assert.match(runtime, /cropBlock\.permutation\.withState\("tfc:wild_crop_state",seasonState\)/);
+test("wild crop seasonal appearance refresh is local to each ticking crop block", () => {
+  const start = runtime.indexOf("function wildCropSeasonTick(block){");
+  const end = runtime.indexOf("function wildCropBreak(event){", start);
+  assert.ok(start >= 0 && end > start);
+  const tick = runtime.slice(start, end);
+  assert.match(tick, /getWildCropSeasonState\(monthIndex,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
+  assert.match(tick, /const next=hemisphereState\.appearance/);
+  assert.match(tick, /block\.setPermutation\(block\.permutation\.withState\("tfc:wild_crop_state",next\)\)/);
+  assert.match(tick, /wild crop scheduled seasonal refresh failed/);
 });
 
 test("wild crop seasonal visuals refresh on a bounded 1200-tick schedule", () => {
   assert.deepEqual(block.components["minecraft:tick"], { interval_range: [1200, 1200], looping: true });
   assert.match(runtime, /function wildCropSeasonTick\(block\)/);
   assert.match(runtime, /onTick:a=>wildCropSeasonTick\(a\.block\)/);
-  assert.match(runtime, /if\(current==="harvested"\)return/);
+  assert.doesNotMatch(runtime.slice(runtime.indexOf("function wildCropSeasonTick(block){"), runtime.indexOf("function wildCropBreak(event){")), /current==="harvested"\)return/);
   assert.match(runtime, /wild crop scheduled seasonal refresh failed/);
 });
 test("tall wild crop variants expose paired block parts and are placed as two-block plants", () => {
@@ -93,11 +96,11 @@ test("breaking either half of a tall wild crop uses the pre-break permutation an
   assert.match(runtime, /onBreak:a=>wildCropBreak\(a\)/);
 });
 
-test("harvesting either half of a tall wild crop resolves and updates its matching half", () => {
-  assert.match(runtime, /clickedPart==="top"\?block\.below\(\):block/);
-  assert.match(runtime, /upper\.permutation\.getState\("tfc:wild_crop_part"\)==="top"/);
-  assert.match(runtime, /lower\.permutation\.getState\("tfc:wild_crop_part"\)==="bottom"/);
-  assert.match(runtime, /for\(const cropBlock of cropBlocks\)cropBlock\.setPermutation\(cropBlock\.permutation\.withState\("tfc:wild_crop_state","harvested"\)\)/);
+test("tall wild crop harvest uses the lower-half-only official player-break loot path", () => {
+  assert.match(runtime, /if\(part!=="single"&&part!=="bottom"\)return/);
+  assert.match(runtime, /resolveWildCropBreakDrops\(cropType,isMature\)/);
+  assert.match(runtime, /onPlayerBreak:a=>wildCropPlayerBreak\(a\)/);
+  assert.match(runtime, /onBreak:a=>wildCropBreak\(a\)/);
 });
 
 test("every wild crop type, seasonal state, and plant part has its own generated texture permutation", () => {
@@ -138,14 +141,13 @@ test("wild crop chunks deferred near the player remain eligible for a later retr
   assert.match(runtime, /if\(deferredByPlayer\)return;[\s\S]*?processedWildCropChunks\.add\(processedKey\)/);
 });
 
-test("wild crop runtime resolves maturity using the local hemisphere for ticks and harvest",()=>{
+test("wild crop runtime resolves maturity using the local hemisphere for seasonal ticks",()=>{
   const runtime=fs.readFileSync("packs/behavior_pack/scripts/gameplay-runtime.js","utf8");
   assert.match(runtime,/getWildCropSeasonState\(monthIndex,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
   assert.match(runtime,/const next=hemisphereState\.appearance/);
-  assert.match(runtime,/const seasonState=hemisphereState\.appearance/);
 });
 
-test("wild crop maturity guidance does not hardcode northern-hemisphere months",()=>{
-  assert.match(runtime,/現在の季節には成熟していません/);
+test("wild crop maturity is not hardcoded to northern-hemisphere months",()=>{
+  assert.match(runtime,/getWildCropSeasonState\(monthIndex,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
   assert.doesNotMatch(runtime,/TFC暦の6〜10月に収穫できます/);
 });
