@@ -74,3 +74,16 @@ test("Bedrock string world seeds produce stable independent layouts", () => {
   assert.notDeepEqual(planWildCropPatches(seeded), planWildCropPatches({ ...seeded, worldSeed: "1234567890123456790" }));
   assert.throws(() => planWildCropPatches({ ...input, worldSeed: "" }), TypeError);
 });
+
+test("patch position traversal is deterministic but not biased to the first corner", () => {
+  const firstPositions = new Set();
+  for (let seed = 1; seed <= 24; seed += 1) {
+    const [patch] = planWildCropPatches({ ...input, worldSeed: seed });
+    firstPositions.add(patch.positions[0].x + "," + patch.positions[0].z);
+    assert.deepEqual(
+      patch.positions,
+      planWildCropPatches({ ...input, worldSeed: seed })[0].positions
+    );
+  }
+  assert.ok(firstPositions.size > 1);
+});
