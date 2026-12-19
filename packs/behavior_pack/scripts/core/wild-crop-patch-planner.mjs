@@ -26,6 +26,34 @@ function sample(seed, chunkX, chunkZ, index, salt) {
 }
 
 /**
+ * Expand one patch into local chunk coordinates.
+ *
+ * Positions are circular, unique, and clipped to the owning 16x16 chunk so a
+ * runtime adapter never needs to read or write a neighboring chunk.
+ */
+export function getWildCropPatchPositions(centerX, centerZ, radius) {
+  finiteInteger(centerX, "centerX");
+  finiteInteger(centerZ, "centerZ");
+  finiteInteger(radius, "radius");
+  if (centerX < 0 || centerX > 15 || centerZ < 0 || centerZ > 15) {
+    throw new RangeError("patch center must be inside the chunk");
+  }
+  if (radius < 0 || radius > 8) throw new RangeError("radius must be between 0 and 8");
+
+  const positions = [];
+  for (let dz = -radius; dz <= radius; dz += 1) {
+    for (let dx = -radius; dx <= radius; dx += 1) {
+      if (dx * dx + dz * dz > radius * radius) continue;
+      const x = centerX + dx;
+      const z = centerZ + dz;
+      if (x < 0 || x > 15 || z < 0 || z > 15) continue;
+      positions.push(Object.freeze({ x, z }));
+    }
+  }
+  return Object.freeze(positions);
+}
+
+/**
  * Plan stable wild-crop patch candidates for one chunk.
  *
  * This pure planner intentionally does not place blocks or load chunks. The
@@ -60,11 +88,14 @@ export function planWildCropPatches({
   const patches = [];
   for (let index = 0; index < candidatesPerChunk; index += 1) {
     const cropIndex = Math.floor(sample(worldSeed, chunkX, chunkZ, index, 11) * suitableCrops.length);
+    const x = Math.floor(sample(worldSeed, chunkX, chunkZ, index, 23) * 16);
+    const z = Math.floor(sample(worldSeed, chunkX, chunkZ, index, 37) * 16);
     patches.push(Object.freeze({
       cropId: suitableCrops[cropIndex],
-      x: Math.floor(sample(worldSeed, chunkX, chunkZ, index, 23) * 16),
-      z: Math.floor(sample(worldSeed, chunkX, chunkZ, index, 37) * 16),
+      x,
+      z,
       radius: patchRadius,
+      positions: getWildCropPatchPositions(x, z, patchRadius),
       candidateIndex: index,
     }));
   }
