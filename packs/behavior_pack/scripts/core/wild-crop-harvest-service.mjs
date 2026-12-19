@@ -47,6 +47,33 @@ function rollInclusive(min, max, random) {
  * Wild crops are harvestable only during TFC month indices 5 through 9.
  * Pass a random function in tests to make loot counts deterministic.
  */
+
+/**
+ * Resolve the official block-break loot separately from the optional interact harvest.
+ * TFC always drops seeds when a wild-crop block is broken; produce is conditional
+ * on the block's mature state. Tall crops call this only for their bottom half.
+ */
+export function resolveWildCropBreakDrops(cropType, isMature, random = Math.random) {
+  if (typeof cropType !== "string" || typeof isMature !== "boolean" || typeof random !== "function") {
+    return Object.freeze({ valid: false, mature: false, seed: null, amount: 0, product: null, productAmount: 0, reason: "invalid_input" });
+  }
+  const profile = CROP_PROFILES[cropType];
+  const drops = WILD_CROP_DROP_PROFILES[cropType];
+  if (!profile?.seed || !drops) {
+    return Object.freeze({ valid: false, mature: false, seed: null, amount: 0, product: null, productAmount: 0, reason: "unknown_crop" });
+  }
+  const product = isMature && drops.productMax > 0 ? drops.productItem ?? profile.harvest ?? null : null;
+  return Object.freeze({
+    valid: true,
+    mature: isMature,
+    seed: profile.seed,
+    amount: rollInclusive(drops.seedMin, drops.seedMax, random),
+    product,
+    productAmount: product ? rollInclusive(drops.productMin, drops.productMax, random) : 0,
+    reason: isMature ? "ready" : "immature",
+  });
+}
+
 export function resolveWildCropHarvest(cropType, monthIndex, random = Math.random, isNorthernHemisphere = true) {
   if (typeof cropType !== "string" || !Number.isInteger(monthIndex) || monthIndex < 0 || monthIndex > 11 || typeof random !== "function" || typeof isNorthernHemisphere !== "boolean") {
     return Object.freeze({ valid: false, mature: false, seed: null, amount: 0, product: null, productAmount: 0, reason: "invalid_input" });
