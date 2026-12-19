@@ -47,6 +47,13 @@ test("tall wild crop variants expose paired block parts and are placed as two-bl
   assert.match(runtime, /tfc:wild_crop_part.*top/);
 });
 
+test("tall wild crop placement rolls back the lower half if the upper half fails", () => {
+  assert.match(runtime, /const upperPermutation=isTallCrop\?BlockPermutation\.resolve/);
+  assert.match(runtime, /try\{\s*plant\.setPermutation\(lowerPermutation\);\s*if\(isTallCrop\)upperPlant\.setPermutation\(upperPermutation\);\s*\}catch\(placementError\)/);
+  assert.match(runtime, /plant\.setPermutation\(BlockPermutation\.resolve\("minecraft:air"\)\)/);
+  assert.match(runtime, /wild crop pair placement failed/);
+});
+
 test("harvesting either half of a tall wild crop resolves and updates its matching half", () => {
   assert.match(runtime, /clickedPart==="top"\?block\.below\(\):block/);
   assert.match(runtime, /upper\.permutation\.getState\("tfc:wild_crop_part"\)==="top"/);
