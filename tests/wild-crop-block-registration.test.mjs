@@ -28,3 +28,11 @@ test("wild crop interaction refreshes seasonal appearance without scanning the w
   assert.match(runtime, /wild crop seasonal appearance refresh failed/);
   assert.match(runtime, /block\.permutation\.withState\("tfc:wild_crop_state",seasonState\)/);
 });
+
+test("wild crop seasonal visuals refresh on a bounded 1200-tick schedule", () => {
+  assert.deepEqual(block.components["minecraft:tick"], { interval_range: [1200, 1200], looping: true });
+  assert.match(runtime, /function wildCropSeasonTick\(block\)/);
+  assert.match(runtime, /onTick:a=>wildCropSeasonTick\(a\.block\)/);
+  assert.match(runtime, /if\(current==="harvested"\)return/);
+  assert.match(runtime, /wild crop scheduled seasonal refresh failed/);
+});
