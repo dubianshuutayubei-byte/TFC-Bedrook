@@ -101,6 +101,21 @@ test("location-based patch geometry is independent of the chunk-center climate",
   }
 });
 
+test("planned patch footprints never overlap within a chunk", () => {
+  const patches = planWildCropPatchLocations({ ...input, candidatesPerChunk: 3, patchRadius: 2 });
+  const footprints = patches.map(patch => new Set(
+    getWildCropPatchPositions(patch.x, patch.z, patch.radius)
+      .map(({ x, z }) => x + "," + z)
+  ));
+  for (let left = 0; left < footprints.length; left += 1) {
+    for (let right = left + 1; right < footprints.length; right += 1) {
+      for (const position of footprints[left]) {
+        assert.equal(footprints[right].has(position), false, "separate patches must not share candidate blocks");
+      }
+    }
+  }
+});
+
 test("local crop selection is deterministic and filters by the sampled climate", () => {
   const warm = { worldSeed: 'world-a', blockX: 120, blockZ: -45, candidateIndex: 1, averageTemperatureC: 25, averageRainfallMm: 350 };
   const selected = selectWildCropForClimate(warm);
