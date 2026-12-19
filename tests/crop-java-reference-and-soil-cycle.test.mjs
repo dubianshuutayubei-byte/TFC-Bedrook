@@ -124,9 +124,9 @@ test("all crop profiles resolve to registered crop states, seed items, harvest i
 
 
 test("runtime uses fixed 4-block water and substrate hydration modifiers",()=>{
- assert.match(runtime,/function hasFreshWaterWithinFourBlocks\\(block\\)/);
- assert.match(runtime,/calculateEffectiveSoilHydration\\(soil,\\{nearbyFreshWater\\}\\)/);
- assert.doesNotMatch(runtime,/next\\.hydration=Math\\.min\\(100,next\\.hydration\\+0\\.5\\*elapsedHours\\)/);
+ assert.ok(runtime.includes("function hasFreshWaterWithinFourBlocks(block)"));
+ assert.ok(runtime.includes("calculateEffectiveSoilHydration(soil,{nearbyFreshWater})"));
+ assert.ok(!runtime.includes("next.hydration=Math.min(100,next.hydration+0.5*elapsedHours)"));
 });
 
 test("runtime keeps passive soil weather separate from crop NPK cycling",()=>{
