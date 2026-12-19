@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 import { advanceCropNutrientCycle, applyCropNutrientEffects, applySoilCompost, createSoilState, getSoilFertilityMultiplier } from "../packs/behavior_pack/scripts/core/agriculture-service.mjs";
+import { calculateCropSeasonalGrowthHours } from "../packs/behavior_pack/scripts/core/crop-season-cycle-service.mjs";
 
 const root=join(fileURLToPath(new URL(".",import.meta.url)),"..");
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
@@ -145,4 +146,23 @@ test("regional soil hydration stays separate from crop NPK cycling",()=>{
  assert.doesNotMatch(cropTick,/soil\.hydration=Math\.max\(0,soil\.hydration-/,"regional rainfall hydration must not be depleted by crop growth");
  assert.match(cropTick,/soil,absorbed:nutrientCycle\.absorbed/,"crop soil and lifetime uptake must be journaled together");
  assert.match(runtime,/writeWorldState\(soilKey\(block\),next\)/,"soil weather updates must persist to the shared soil-block key");
+});
+
+
+test("offline crop growth counts only eligible months across seasonal boundaries",()=>{
+ const profile={growingSeasons:["early_spring","mid_spring","late_spring"]};
+ const month=8*24000;
+ const hours=(startMonth,startDay,endMonth,endDay)=>
+  calculateCropSeasonalGrowthHours(profile,startMonth*month+startDay*24000,endMonth*month+endDay*24000);
+ assert.equal(hours(1,0,5,0),24*8,"spring growth only; dormant months are excluded");
+ assert.equal(hours(4,0,7,0),0,"summer interval has no eligible spring growth");
+ assert.equal(hours(0,0,14,0),24*8,"year crossing counts the next spring once");
+ assert.equal(calculateCropSeasonalGrowthHours({growingSeasons:[]},0,48000),48,"empty season list remains unrestricted");
+ assert.equal(calculateCropSeasonalGrowthHours(profile,50000,50000),0,"duplicate timestamps add no growth");
+});
+
+test("runtime uses historical seasonal hours rather than applying the current season retroactively",()=>{
+ assert.match(runtime,/calculateCropSeasonalGrowthHours\(profile,lastUpdate,nowGameTick\)/);
+ assert.match(runtime,/CROP_GROWTH_POINTS_PER_HOUR\*seasonalGrowthHours\*evaluation\.growthMultiplier/);
+ assert.doesNotMatch(runtime,/seasonEvaluation\.canGrow\?elapsedHours:0/);
 });
