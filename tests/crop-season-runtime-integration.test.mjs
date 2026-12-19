@@ -54,8 +54,8 @@ test("the twelve TFC months map to valid season identifiers used by runtime crop
 });
 
 test("all ordinary crops use the shared maturity threshold check", () => {
-  for (const id of Object.keys(CROP_PROFILES)) {
-    assert.equal(canHarvestCrop(CROP_PROFILES[id], 2), false, id + " must not harvest before maturity");
-    assert.equal(canHarvestCrop(CROP_PROFILES[id], 3), true, id + " must harvest at maturity");
+  for (const [id, profile] of Object.entries(CROP_PROFILES)) {
+    assert.equal(canHarvestCrop(profile, 2), profile.pickable === true, id + " maturity threshold");
+    assert.equal(canHarvestCrop(profile, 3), profile.spreading !== true, id + " mature harvest availability");
   }
 });
