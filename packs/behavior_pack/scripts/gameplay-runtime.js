@@ -2917,7 +2917,6 @@ function wildCropSeasonTick(block){
  if(!block||block.typeId!=="tfc:wild_crop")return;
  try{
   const current=block.permutation.getState("tfc:wild_crop_state");
-  if(current==="harvested")return;
   const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
   const hemisphereState=getWildCropSeasonState(monthIndex,isTfcNorthernHemisphere(block.location.z));
   if(!hemisphereState.valid)return;
