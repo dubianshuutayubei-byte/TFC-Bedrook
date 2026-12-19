@@ -131,3 +131,8 @@ test("wild crop runtime resolves maturity using the local hemisphere for ticks a
   assert.match(runtime,/const next=hemisphereState\.appearance/);
   assert.match(runtime,/const seasonState=hemisphereState\.appearance/);
 });
+
+test("wild crop maturity guidance does not hardcode northern-hemisphere months",()=>{
+  assert.match(runtime,/現在の季節には成熟していません/);
+  assert.doesNotMatch(runtime,/TFC暦の6〜10月に収穫できます/);
+});
