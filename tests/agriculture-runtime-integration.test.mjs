@@ -182,7 +182,7 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
 
 
 test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=>{
- assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier"));
+ assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*seasonalGrowthHours*evaluation.growthMultiplier"));
  assert.ok(runtime.includes("calculateCropGrowthAllocation(age,progress,growthPoints,3,100)"));
  assert.ok(runtime.includes("calculateCropTotalGrowthDelta(seasonalGrowthHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
  assert.ok(runtime.includes("totalGrowthDelta,growthDelta"));
@@ -847,7 +847,7 @@ test("malformed crop numeric state cannot create an invalid crop journal payload
 test("crop tick accounts for time spent mature during a long elapsed update",()=>{
  assert.match(runtime,/const growthAllocation=calculateCropGrowthAllocation\(age,progress,growthPoints,3,100\)/);
  assert.match(runtime,/const remainingGrowthPoints=growthAllocation\.remainingGrowthPoints/);
- assert.match(runtime,/const hoursToMaturity=cropCanGrow&&evaluation\.growthMultiplier>0\?remainingGrowthPoints\/\(CROP_GROWTH_POINTS_PER_HOUR\*evaluation\.growthMultiplier\):elapsedHours/);
+ assert.match(runtime,/const hoursToMaturity=cropCanGrow&&evaluation\.growthMultiplier>0\?remainingGrowthPoints\/\(CROP_GROWTH_POINTS_PER_HOUR\*evaluation\.growthMultiplier\):seasonalGrowthHours/);
  assert.match(runtime,/const matureElapsedHours=growing\?Math\.max\(0,elapsedHours-hoursToMaturity\):0/);
  assert.match(runtime,/matureElapsedHours,totalGrowthDelta,growthDelta\}\)/);
 });
