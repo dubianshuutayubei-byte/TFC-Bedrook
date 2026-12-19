@@ -72,9 +72,24 @@ export function planWildCropPatchLocations({ chunkX, chunkZ, worldSeed = 0, cand
   if (candidatesPerChunk < 0 || candidatesPerChunk > 16) throw new RangeError('candidatesPerChunk must be between 0 and 16');
   if (patchRadius < 0 || patchRadius > 8) throw new RangeError('patchRadius must be between 0 and 8');
   const patches = [];
+  const minimumCenterSpacing = Math.max(1, patchRadius * 2 + 1);
+  const centers = [];
   for (let index = 0; index < candidatesPerChunk; index += 1) {
-    const x = Math.floor(sample(worldSeed, chunkX, chunkZ, index, 23) * 16);
-    const z = Math.floor(sample(worldSeed, chunkX, chunkZ, index, 37) * 16);
+    // Rank all cells with a world/chunk/index-specific hash, then choose the
+    // first center far enough from earlier patches to avoid merged clusters.
+    const rankedCells = Array.from({ length: 256 }, (_, cell) => ({
+      x: cell % 16,
+      z: Math.floor(cell / 16),
+      rank: sample(worldSeed, chunkX * 16 + cell % 16, chunkZ * 16 + Math.floor(cell / 16), index, 53),
+    })).sort((left, right) => left.rank - right.rank);
+    const center = rankedCells.find(candidate => centers.every(existing => {
+      const dx = candidate.x - existing.x;
+      const dz = candidate.z - existing.z;
+      return dx * dx + dz * dz >= minimumCenterSpacing * minimumCenterSpacing;
+    }));
+    if (!center) continue;
+    const { x, z } = center;
+    centers.push(center);
     const positions = getWildCropPatchPositions(x, z, patchRadius).slice().sort((left, right) => {
       const l = sample(worldSeed, chunkX * 16 + left.x, chunkZ * 16 + left.z, index, 101);
       const r = sample(worldSeed, chunkX * 16 + right.x, chunkZ * 16 + right.z, index, 101);
