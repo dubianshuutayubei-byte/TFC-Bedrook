@@ -17,10 +17,10 @@ test("fertilizer items are consumed only after a fertilizer profile is matched",
 
 test("soil hydration uses regional annual rainfall and the current seasonal phase",()=>{
   assert.match(runtime,/sampleTfcRegionalClimate\(\{x:block\.location\.x,z:block\.location\.z/);
-  assert.match(runtime,/calculateTfcInstantRainfall\\(soil\\.annualRainfallMm\\?\\?0,rainVariance,fractionOfYear\\)/);
-  assert.match(runtime,/calculateTfcHydrationFromRainfall\\(currentRainfall\\)/);
-  assert.doesNotMatch(runtime,/getRainfallMm\\(weather/);
-  assert.doesNotMatch(runtime,/advanceSoilHydration\\(soil,elapsedHours/);
+  assert.match(runtime,/calculateTfcInstantRainfall\(soil\.annualRainfallMm\?\?0,rainVariance,fractionOfYear\)/);
+  assert.match(runtime,/calculateTfcHydrationFromRainfall\(currentRainfall\)/);
+  assert.doesNotMatch(runtime,/getRainfallMm\(weather/);
+  assert.doesNotMatch(runtime,/advanceSoilHydration\(soil,elapsedHours/);
 });
 
 test("crop growth leaves climate-derived hydration intact and applies each crop's NPK effects", () => {
