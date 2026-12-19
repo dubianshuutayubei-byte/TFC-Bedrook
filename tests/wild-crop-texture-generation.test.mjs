@@ -15,8 +15,9 @@ test("all wild crop texture variants are generated as valid 16x16 PNGs",()=>{
   assert.equal(cropTypes.length,29);
   assert.deepEqual(states,["immature","mature","dead","harvested"]);
   const hashes=new Set();
-  for(const crop of cropTypes)for(const state of states){
-    const file=path.join(textureDir,`${crop}_${state}.png`);
+  for(const crop of cropTypes)for(const state of states)for(const part of variants(crop)){
+    const suffix=part==="single"?"":`_${part}`;
+    const file=path.join(textureDir,`${crop}_${state}${suffix}.png`);
     assert.ok(fs.existsSync(file),`missing generated texture ${file}`);
     const png=fs.readFileSync(file);
     assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
