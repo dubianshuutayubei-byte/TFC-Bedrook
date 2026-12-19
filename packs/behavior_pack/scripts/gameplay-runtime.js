@@ -2839,21 +2839,21 @@ function processWildCropChunk(player){
  const occupied=new Set();
  let deferredByPlayer=false;
  for(const patch of patches){
-  // Rebuild-safe idempotency: if this planned footprint already contains a
-  // wild crop, do not seed another batch into the same patch after cache loss
-  // or a world reload. Cache surface reads so each candidate is sampled once.
+  // Rebuild-safe idempotency: inspect each candidate independently so a
+  // partially placed patch can finish after a nearby-player deferral.
+  // Count existing plants toward the per-patch cap and never overwrite them.
   const candidates=patch.positions.map(local=>{
    const x=originX+local.x,z=originZ+local.z;
-   return {local,x,z,top:dimension.getTopmostBlock({x,z})};
+   return {x,z,top:dimension.getTopmostBlock({x,z})};
   });
-  const hasExistingWildCrop=candidates.some(({top})=>
-   top?.typeId==="tfc:wild_crop"||top?.below()?.typeId==="tfc:wild_crop"
-  );
-  if(hasExistingWildCrop)continue;
   let patchPlaced=0;
   for(const candidate of candidates){
-   if(patchPlaced>=3)break;
    const {x,z,top}=candidate,positionKey=x+","+z;
+   if(top?.typeId==="tfc:wild_crop"||top?.below()?.typeId==="tfc:wild_crop"){
+    patchPlaced++;
+    continue;
+   }
+   if(patchPlaced>=3)break;
    if(occupied.has(positionKey))continue;
    // Keep wild plants away from the player to avoid altering a base or current work area.
    const dx=x+0.5-player.location.x,dz=z+0.5-player.location.z;
