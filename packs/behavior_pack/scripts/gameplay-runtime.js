@@ -1,4 +1,4 @@
-import { ItemStack, system, world } from "@minecraft/server";
+import { BlockPermutation, GameMode, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { deserializePlayerState, serializePlayerState } from "./core/player-state-service.mjs";
 import { consumeFood } from "./core/food-service.mjs";
@@ -6,14 +6,18 @@ import { readStackFreshness, advanceStackFreshness, writeStackFreshness } from "
 import { createLargeVesselState, insertLargeVesselItem, removeLargeVesselItem, toggleLargeVesselSeal, advanceLargeVesselState } from "./core/large-vessel-service.mjs";
 import { createSmallVesselState, insertSmallVesselItem, removeSmallVesselItem, advanceSmallVesselState } from "./core/small-vessel-service.mjs";
 import { createFireState, addFuel, advanceFire, canProcessAtTemperature } from "./core/firepit-service.mjs";
-import { createSoilState, advanceSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
+import { createSoilState, calculateEffectiveSoilHydration, calculateElapsedSoilHours, evaluateCropGrowth, calculateStandardCropYield, calculatePickableCropYield, accumulateCropYieldQuality, calculateCropNutrientSatisfaction, calculateCropTotalGrowthDelta, applyFertilizer, advanceCropNutrientCycle, inferSoilTypeFromBlockId, inferSoilFertilityClassFromBiomeId, advanceCropGrowthProgress, calculateCropGrowthAllocation, canCropGrowAtLightLevel, CROP_GROWTH_POINTS_PER_HOUR, advanceCropLifecycle, evaluateCropPlantingConditions, canHarvestCrop, resolveTwoBlockCropBreak } from "./core/agriculture-service.mjs";
 import { planCropOutputDelivery } from "./core/crop-harvest-inventory-service.mjs";
 import { CROP_PROFILES } from "./core/crop-profiles.mjs";
-import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs";
+import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex, calculateCropSeasonalGrowthHours } from "./core/crop-season-cycle-service.mjs";
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
+import { resolveWildCropBreakDrops } from "./core/wild-crop-harvest-service.mjs";
+import { getWildCropSeasonState } from "./core/wild-crop-season-state.mjs";
+import { planWildCropPatchLocations, selectWildCropForClimate } from "./core/wild-crop-patch-planner.mjs";
+
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
 const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze(["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:plant/"+id+"_leaves"));
 
@@ -23,7 +27,7 @@ const CROP_NUTRIENT_DEMAND_TOTALS=Object.freeze(Object.fromEntries(
   cropType,Object.values(profile.nutrientDemand??{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0)
  ])
 ));
-const SOIL_WATER_SCAN_OFFSETS=Object.freeze(Array.from({length:25},(_,index)=>({x:index%5-2,z:Math.floor(index/5)-2})));
+const SOIL_WATER_SCAN_OFFSETS=Object.freeze(Array.from({length:81},(_,index)=>({x:index%9-4,z:Math.floor(index/9)-4})).filter(offset=>offset.x*offset.x+offset.z*offset.z<=16));
 const CROP_WATER_SCAN_OFFSETS=Object.freeze(
  [-1,0,1].flatMap(dx=>[-1,0,1].flatMap(dz=>dx||dz?[-1,0,1].map(dy=>({x:dx,y:dy,z:dz})):[]))
 );
@@ -46,8 +50,8 @@ import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armad
 import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
 import { isWaterBlock, sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
-import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
-import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms, adjustTfcAverageTemperatureForElevation, calculateTfcAverageSeasonalRainfallFactor, isTfcNorthernHemisphere } from "./core/climate-service.mjs";
+import { normalizeDimensionId, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
+import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms, adjustTfcAverageTemperatureForElevation, isTfcNorthernHemisphere, calculateTfcInstantRainfall, calculateTfcHydrationFromRainfall, adjustTfcRainVarianceForHemisphere, sampleTfcRegionalClimate } from "./core/climate-service.mjs";
 import { findMatchingAlloys } from "./core/metal-service.mjs";
 import { classifyTemperature, coolItemTemperature } from "./core/heat-service.mjs";
 import { HEATED_METAL_PROFILES } from "./core/metal-vessel-item-bridge.mjs";
@@ -259,7 +263,6 @@ for(const profile of Object.values(FERTILIZER_PROFILES)){
  Object.freeze(profile.nutrients);
  Object.freeze(profile);
 }
-const WEATHER_BY_DIMENSION=new Map([["overworld","clear"]]);
 const ANIMAL_PROFILES={
  "tfc:deer":{speciesId:"deer",displayName:"シカ",adultAgeDays:30,requiredFamiliarity:30,breedingCooldownDays:1,gestationDays:210,customBreeding:true,feedItems:["minecraft:wheat","minecraft:wheat_seeds"],grazeBlocks:["minecraft:grass_block","minecraft:short_grass","minecraft:tall_grass"],kind:"terrestrial",domestic:false},
  "minecraft:cow":{adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.adultAgeDays,speciesId:"cow",displayName:"ウシ",gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.maxUses,productCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.productCooldownDays,productFamiliarityMin:15,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,dairy:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize"],grazeBlocks:["minecraft:grass_block"],kind:"terrestrial",domestic:true},
@@ -1434,7 +1437,7 @@ async function knap(player){
  }
 }
 function soilKey(block){return posKey(block,"soil");}
-function readSoil(block,savedInput){const raw=savedInput??readWorldState(soilKey(block),{});const saved=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{};const needsSubstrate=saved.soilType==null;const needsBiome=saved.fertilityClass==null||saved.rainfallMultiplier==null;let substrate,biomeId="minecraft:plains";if(needsSubstrate||needsBiome){try{if(needsSubstrate)substrate=block.below()?.typeId;if(needsBiome)biomeId=block.dimension.getBiome({x:Math.floor(block.location.x),y:Math.floor(block.location.y),z:Math.floor(block.location.z)}).id;}catch{}}return createSoilState({...saved,soilType:saved.soilType??inferSoilTypeFromBlockId(substrate),fertilityClass:saved.fertilityClass??inferSoilFertilityClassFromBiomeId(biomeId),rainfallMultiplier:saved.rainfallMultiplier??inferBiomeRainfallMultiplierFromBiomeId(biomeId)});}
+function readSoil(block,savedInput){const raw=savedInput??readWorldState(soilKey(block),{});const saved=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{};const needsSubstrate=saved.soilType==null;const needsBiome=saved.fertilityClass==null||saved.rainfallMultiplier==null;const needsRegionalClimate=saved.annualRainfallMm==null;let substrate,biomeId="minecraft:plains",regionalClimate=null;try{if(needsSubstrate)substrate=block.below()?.typeId;if(needsBiome)biomeId=block.dimension.getBiome({x:Math.floor(block.location.x),y:Math.floor(block.location.y),z:Math.floor(block.location.z)}).id;if(needsRegionalClimate){const seed=Number(world.seed??0);regionalClimate=sampleTfcRegionalClimate({x:block.location.x,z:block.location.z,seed:Number.isFinite(seed)?seed:0});}}catch{}const inferredSoilType=needsSubstrate?inferSoilTypeFromBlockId(substrate):saved.soilType;return createSoilState({...saved,...(regionalClimate?{annualRainfallMm:regionalClimate.averageRainfall,rainfallVariance:regionalClimate.rainfallVariance}:{}),soilType:inferredSoilType,fertilityClass:saved.fertilityClass??inferSoilFertilityClassFromBiomeId(biomeId),rainfallMultiplier:saved.rainfallMultiplier??inferBiomeRainfallMultiplierFromBiomeId(biomeId)});}
 function recoverPendingCropJournalAboveSoil(soilBlock){
  try{
   const crop=soilBlock.above();
@@ -1451,7 +1454,12 @@ function recoverPendingCropJournalAboveSoil(soilBlock){
   return false;
  }
 }
-function soilTick(block){
+function hasFreshWaterWithinFourBlocks(block){
+  if(!block)return false;
+  for(const offset of SOIL_WATER_SCAN_OFFSETS){try{const nearby=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});if(nearby?.typeId==="minecraft:water")return true;}catch{}}
+  return false;
+ }
+ function soilTick(block){
  if(!recoverPendingCropJournalAboveSoil(block))return;
  const rawSoilState=readWorldState(soilKey(block),{});
  const soil=readSoil(block,rawSoilState);
@@ -1461,27 +1469,21 @@ function soilTick(block){
  if(!validSoilClock)soil.lastUpdateGameTick=null;
  const nowGameTick=soil.lastUpdateGameTick===null?requestedTick:Math.max(soil.lastUpdateGameTick,requestedTick);
  const elapsedHours=calculateElapsedSoilHours(soil.lastUpdateGameTick,nowGameTick);
- // The first tick establishes the clock only; it must not scan water or simulate elapsed weather.
+ const currentDay=((world.getDay()+world.getTimeOfDay()/24000)%96+96)%96;
+ const fractionOfYear=currentDay/96;
+ const rainVariance=adjustTfcRainVarianceForHemisphere(soil.rainfallVariance,isTfcNorthernHemisphere(block.location.z));
+ const currentRainfall=calculateTfcInstantRainfall(soil.annualRainfallMm??0,rainVariance,fractionOfYear);
+ const currentHydration=calculateTfcHydrationFromRainfall(currentRainfall);
+ // Initialize both the clock and current seasonal hydration on first contact.
  if(soil.lastUpdateGameTick===null){
+  soil.hydration=currentHydration;
   soil.lastUpdateGameTick=nowGameTick;
   if(!writeWorldState(soilKey(block),soil))console.warn("[TFC-Bedrook] soil clock initialization deferred:",soilKey(block));
   return;
  }
- // Duplicate callbacks at the same game time must not rescan the area or rewrite identical soil data.
+ // Duplicate callbacks at the same game time must not rewrite identical soil data.
  if(elapsedHours<=0)return;
- let nearbyWater=false;
- for(const offset of SOIL_WATER_SCAN_OFFSETS){
-  if(nearbyWater)break;
-  try{const b=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});if(b&&b.typeId==="minecraft:water")nearbyWater=true;}catch{}
- }
- const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";
- const currentDay=world.getDay()+world.getTimeOfDay()/24000;
- const elapsedDays=elapsedHours/24;
- const seasonalRainfallFactor=calculateTfcAverageSeasonalRainfallFactor(soil.rainfallVariance,currentDay-elapsedDays,elapsedDays,isTfcNorthernHemisphere(block.location.z));
- const rainfallMm=getRainfallMm(weather,0.8*elapsedHours*seasonalRainfallFactor,soil.rainfallMultiplier);
- const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:nearbyWater?0.02:0.15,shadeFactor:0.7});
- if(nearbyWater)next.hydration=Math.min(100,next.hydration+0.5*elapsedHours);
- next.lastUpdateGameTick=nowGameTick;
+ const next={...soil,hydration:currentHydration,lastUpdateGameTick:nowGameTick};
  if(!writeWorldState(soilKey(block),next))console.warn("[TFC-Bedrook] soil update deferred; clock retained:",soilKey(block));
 }
 
@@ -1551,7 +1553,7 @@ if(seedProfile){const cropType=Object.keys(CROP_PROFILES).find(key=>CROP_PROFILE
  player.sendMessage("§a"+(({"tfc:grain":"小麦","tfc:maize":"トウモロコシ","tfc:potato":"ジャガイモ","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:rice":"米","tfc:cassava":"キャッサバ","tfc:green_beans":"インゲン","tfc:pumpkin":"カボチャ","tfc:melon":"メロン","tfc:tomato":"トマト","tfc:red_bell_pepper":"赤パプリカ","tfc:yellow_bell_pepper":"黄パプリカ","tfc:alfalfa":"アルファルファ","tfc:canola":"カノーラ","tfc:radish":"ラディッシュ","tfc:sugarcane":"サトウキビ","tfc:jute":"ジュート","tfc:papyrus":"パピルス"}[cropType]??"作物"))+"を植えました。");
  }return;}
 const fertilizer=FERTILIZER_PROFILES[held?.typeId];if(fertilizer){if(take(player,held.typeId,1)){const nextSoil=applyFertilizer(soil,fertilizer.nutrients);if(!writeWorldState(soilKey(block),nextSoil)){const refunded=give(player,held.typeId,1);player.sendMessage(refunded?"§c土壌保存に失敗したため肥料を返却しました。":"§c土壌保存と肥料返却に失敗しました。管理者に報告してください。");return;}if(["nitrogen","phosphorus","potassium"].every(nutrient=>Number(nextSoil[nutrient]??0)>=100))recordAchievement(player,"world.full_fertilizer");player.sendMessage("§a"+fertilizer.name+"を混ぜました。"+Object.entries(fertilizer.nutrients).map(([name,value])=>name+" +"+value).join(" / ")+"（土壌肥沃度補正後）");}return;}
-const soilNames={loam:"壌土",silt:"シルト",clay:"粘土質"};const fertilityNames={entisol:"エンティソル",andisol:"アンドソル",fluvisol:"フルビソル",alfisol:"アルフィソル",mollisol:"モリソル",podzol:"ポドゾル",aridisol:"アリディソル",oxisol:"オキシソル"};const form=new ActionFormData().title("土壌状態").body("基質: "+(soilNames[soil.soilType]??soil.soilType)+"\n土壌肥沃度: "+(fertilityNames[soil.fertilityClass]??soil.fertilityClass)+"（肥料効果 ×"+({entisol:1,andisol:1.1,fluvisol:1.1,alfisol:1.1,mollisol:1.2,podzol:0.9,aridisol:0.9,oxisol:0.8}[soil.fertilityClass]??1).toFixed(1)+"）\n推定気温: "+temperatureAt(block.dimension,block.location).toFixed(1)+"°C\n年間降水量: "+(soil.annualRainfallMm==null?"未設定":Math.round(soil.annualRainfallMm)+" mm / TFC年")+"\n雨量季節変動: "+(soil.annualRainfallMm==null?"地域気候未接続":Math.round(soil.rainfallVariance*100)+"%")+"\n水分: "+Math.floor(soil.hydration)+"%\n窒素: "+Math.floor(soil.nitrogen)+"\nリン: "+Math.floor(soil.phosphorus)+"\nカリウム: "+Math.floor(soil.potassium)+"\n\n骨粉・堆肥・木灰・硝石粉末・シルバイト粉末を持って操作すると、土壌肥沃度に応じた肥料効果が得られます。").button("閉じる");try{await form.show(player);}catch{}
+const soilNames={loam:"壌土",silt:"シルト",clay:"粘土質"};const fertilityNames={entisol:"エンティソル",andisol:"アンドソル",fluvisol:"フルビソル",alfisol:"アルフィソル",mollisol:"モリソル",podzol:"ポドゾル",aridisol:"アリディソル",oxisol:"オキシソル"};const form=new ActionFormData().title("土壌状態").body("基質: "+(soilNames[soil.soilType]??soil.soilType)+"\n土壌肥沃度: "+(fertilityNames[soil.fertilityClass]??soil.fertilityClass)+"（肥料効果 ×"+({entisol:1,andisol:1.1,fluvisol:1.1,alfisol:1.1,mollisol:1.2,podzol:0.9,aridisol:0.9,oxisol:0.8}[soil.fertilityClass]??1).toFixed(1)+"）\n推定気温: "+temperatureAt(block.dimension,block.location).toFixed(1)+"°C\n年間降水量: "+(soil.annualRainfallMm==null?"未設定":Math.round(soil.annualRainfallMm)+" mm / TFC年")+"\n雨量季節変動: "+(soil.annualRainfallMm==null?"地域気候未接続":Math.round(soil.rainfallVariance*100)+"%")+"\n水分: "+Math.floor(soil.hydration)+"%\n窒素: "+Math.floor(soil.nitrogen)+"\nリン: "+Math.floor(soil.phosphorus)+"\nカリウム: "+Math.floor(soil.potassium)+"\n\n骨粉・堆肥・木灰・硝石粉末・シルバイト粉末・グアノ・貝類を持って操作すると、土壌肥沃度に応じた肥料効果が得られます。").button("閉じる");try{await form.show(player);}catch{}
 }
 function currentTemperatureC(y=63,biomeId="minecraft:plains",z=0){const profile=getBiomeClimateProfile(biomeId);const day=((world.getDay()%96)+96)%96;const randoms=sampleTfcDailyTemperatureRandoms(day,Math.floor(z));return calculateTfcTemperatureAtPosition({averageSeaLevelTemperatureC:profile.meanAnnualTempC,y:Math.floor(y),z:Math.floor(z),dayOfYear:day,fractionOfDay:world.getTimeOfDay()/24000,...randoms});}
 function temperatureAt(dimension,location){let biomeId="minecraft:plains";try{biomeId=dimension.getBiome({x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)}).id;}catch{}return currentTemperatureC(location.y,biomeId,location.z);}
@@ -1876,22 +1878,22 @@ function cropTick(block){
  const hasWater=profile.requiresWater&&cropType==="rice"?isFreshWaterloggedCrop(block):nearby.hasWater,hasSupport=nearby.hasSupport;
  const upperBlock=profile.twoBlock&&age<2?block.above():null;
  const hasSpace=!profile.twoBlock||age>=2||upperBlock?.isAir===true;
- const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},soil);
- const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);
- const seasonEvaluation=evaluateCropSeason(profile,season);
- const growing=evaluation.suitable&&seasonEvaluation.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3;
+ const nearbyFreshWater=hasFreshWaterWithinFourBlocks(soilBlock);
+  const growthSoil={...soil,hydration:calculateEffectiveSoilHydration(soil,{nearbyFreshWater})};
+  const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},growthSoil);
+ const growing=evaluation.suitable&&hasWater&&hasSupport&&hasSpace&&age<3;
  const healthy=evaluation.healthy;
  let cropLightLevel=null;try{cropLightLevel=block.getLightLevel();}catch{}
- const cropCanGrow=growing&&canCropGrowAtLightLevel(cropLightLevel);
- const growthPoints=cropCanGrow?CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier:0;
+ const seasonalGrowthHours=calculateCropSeasonalGrowthHours(profile,lastUpdate,nowGameTick);
+ const cropCanGrow=growing&&seasonalGrowthHours>0&&canCropGrowAtLightLevel(cropLightLevel);
+ const growthPoints=cropCanGrow?CROP_GROWTH_POINTS_PER_HOUR*seasonalGrowthHours*evaluation.growthMultiplier:0;
  let progress=readCropNumber(block,"crop_progress",0,0,99.999999);
  const growthAllocation=calculateCropGrowthAllocation(age,progress,growthPoints,3,100);
  const growthDelta=growthAllocation.growthDelta;
  const remainingGrowthPoints=growthAllocation.remainingGrowthPoints;
- const hoursToMaturity=cropCanGrow&&evaluation.growthMultiplier>0?remainingGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*evaluation.growthMultiplier):elapsedHours;
- const activeGrowthHours=cropCanGrow?Math.min(elapsedHours,hoursToMaturity):0;
- const matureElapsedHours=growing?Math.max(0,elapsedHours-hoursToMaturity):0;
- const seasonalGrowthHours=seasonEvaluation.canGrow?elapsedHours:0;
+ const hoursToMaturity=cropCanGrow&&evaluation.growthMultiplier>0?remainingGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*evaluation.growthMultiplier):seasonalGrowthHours;
+ const activeGrowthHours=cropCanGrow?Math.min(seasonalGrowthHours,hoursToMaturity):0;
+ const matureElapsedHours=growing?Math.max(0,seasonalGrowthHours-hoursToMaturity):0;
  const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
  const nutrientCycle=advanceCropNutrientCycle(soil,profile,seasonalGrowthHours,growthDelta,absorbed);
  const growthNutrientCycle=advanceCropNutrientCycle(soil,profile,activeGrowthHours,growthDelta,absorbed);
@@ -1908,7 +1910,6 @@ function cropTick(block){
   quality=accumulated.quality;weight=accumulated.weight;
   const growth=advanceCropGrowthProgress(progress,evaluation.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours);
   progress=growth.progress;
-  soil.hydration=Math.max(0,soil.hydration-2*evaluation.growthMultiplier*activeGrowthHours);
   if(growth.stagesAdvanced>0)nextAge=Math.min(3,age+growth.stagesAdvanced);
  }
  const update={
@@ -2483,7 +2484,7 @@ function tickNearbyFaunaEcology(){
 }
 
 export function initializeGameplay(){
- loadTrackedFoodContainers();world.afterEvents.weatherChange.subscribe(event=>{const key=normalizeDimensionId(event.dimension?.id);if(key)WEATHER_BY_DIMENSION.set(key,normalizeWeather(event.newWeather));});
+ loadTrackedFoodContainers();
  world.afterEvents.entityPickupItem.subscribe(event=>{const player=event.entity;if(player?.typeId==="minecraft:player")recordCropSeedCriteria(player,event.itemStack?.typeId??null);});
 world.afterEvents.entityDie.subscribe(event=>{
  const entity=event.deadEntity;
@@ -2802,6 +2803,269 @@ function fruitPlantInteract(player,block,params={}){
  player.sendMessage("§a"+profile.product+"を"+harvestYield+"個収穫しました。");
 }
 
+const processedWildCropChunks=new Set();
+const WILD_CROP_NATURAL_GROUND= new Set([
+ "minecraft:grass_block","minecraft:dirt","minecraft:coarse_dirt",
+ "minecraft:podzol","minecraft:rooted_dirt","minecraft:mycelium",
+ "minecraft:moss_block","minecraft:mud","minecraft:muddy_mangrove_roots"
+]);
+const WILD_CROP_REPLACEABLE_VEGETATION=new Set([
+ "minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern",
+ "minecraft:dead_bush","minecraft:dandelion","minecraft:poppy","minecraft:blue_orchid",
+ "minecraft:allium","minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip",
+ "minecraft:white_tulip","minecraft:pink_tulip","minecraft:oxeye_daisy","minecraft:cornflower",
+ "minecraft:lily_of_the_valley"
+]);
+
+function processWildCropChunk(player){
+ if(!player?.dimension||normalizeDimensionId(player.dimension.id)!=="overworld")return;
+ const chunkX=Math.floor(player.location.x/16),chunkZ=Math.floor(player.location.z/16);
+ const dimension=player.dimension,dimensionId=normalizeDimensionId(dimension.id);
+ const processedKey=dimensionId+":"+chunkX+","+chunkZ;
+ if(processedWildCropChunks.has(processedKey))return;
+ const originX=chunkX*16,originZ=chunkZ*16;
+ if(!dimension.isChunkLoaded({x:originX+8,y:Math.floor(player.location.y),z:originZ+8}))return;
+ const worldSeed=String(world.seed??"0");
+ const patches=planWildCropPatchLocations({chunkX,chunkZ,worldSeed,candidatesPerChunk:3,patchRadius:2});
+ const monthIndex=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
+ // Reuse immutable block-ID sets across chunk scans.
+ const naturalGround=WILD_CROP_NATURAL_GROUND;
+ const replaceableVegetation=WILD_CROP_REPLACEABLE_VEGETATION;
+ const climateByBiome=new Map();
+ const rainfallByBiome=new Map();
+ const occupied=new Set();
+ let deferredByPlayer=false;
+ for(const patch of patches){
+  // Rebuild-safe idempotency: inspect each candidate independently so a
+  // partially placed patch can finish after a nearby-player deferral.
+  // Count existing plants toward the per-patch cap and never overwrite them.
+  const candidates=patch.positions.map(local=>{
+   const x=originX+local.x,z=originZ+local.z;
+   return {x,z,top:dimension.getTopmostBlock({x,z})};
+  });
+  let patchPlaced=0;
+  for(const candidate of candidates){
+   const {x,z,top}=candidate,positionKey=x+","+z;
+   if(top?.typeId==="tfc:wild_crop"||top?.below()?.typeId==="tfc:wild_crop"){
+    patchPlaced++;
+    continue;
+   }
+   if(patchPlaced>=3)break;
+   if(occupied.has(positionKey))continue;
+   // Keep wild plants away from the player to avoid altering a base or current work area.
+   const dx=x+0.5-player.location.x,dz=z+0.5-player.location.z;
+   if(dx*dx+dz*dz<64){deferredByPlayer=true;continue;}
+   if(!top)continue;
+   const isVegetation=replaceableVegetation.has(top.typeId);
+   // Wild rice occupies a shallow freshwater surface: replace the water block
+   // with a waterloggable crop while retaining its contained water.
+   const isFreshWaterSurface=isFreshWaterBlock(top);
+   const ground=isVegetation?top.below():isFreshWaterSurface?top.below():top;
+   const plant=isVegetation?top:isFreshWaterSurface?top:top.above();
+   if(!ground||!naturalGround.has(ground.typeId))continue;
+   if(!plant||(!plant.isAir&&!replaceableVegetation.has(plant.typeId)))continue;
+   const biomeId=dimension.getBiome(ground.location).id;
+   let climate=climateByBiome.get(biomeId);
+   if(!climate){climate=getBiomeClimateProfile(biomeId);climateByBiome.set(biomeId,climate);}
+   const temperatureC=adjustTfcAverageTemperatureForElevation(ground.location.y,climate.meanAnnualTempC);
+   let rainfallMm=rainfallByBiome.get(biomeId);
+   if(rainfallMm===undefined){rainfallMm=composterAverageRainfallMm(biomeId);rainfallByBiome.set(biomeId,rainfallMm);}
+   const cropId=selectWildCropForClimate({worldSeed,blockX:originX+patch.x,blockZ:originZ+patch.z,candidateIndex:patch.candidateIndex,averageTemperatureC:temperatureC,averageRainfallMm:rainfallMm});
+    if(!cropId)continue;
+   // Rice alone is water-surface vegetation; never place terrestrial crops
+   // into water or rice onto dry soil.
+   if(cropId==="rice"&&!isFreshWaterSurface)continue;
+   if(isFreshWaterSurface&&cropId!=="rice")continue;
+   const isTallCrop=CROP_PROFILES[cropId]?.twoBlock===true;
+   const upperPlant=isTallCrop?plant.above():null;
+   if(isTallCrop&&(!upperPlant||!upperPlant.isAir))continue;
+   const candidateSeason=getWildCropSeasonState(monthIndex,isTfcNorthernHemisphere(z));
+   if(!candidateSeason.valid)continue;
+   const initialState=candidateSeason.appearance;
+   const lowerPermutation=BlockPermutation.resolve("tfc:wild_crop",{
+    "tfc:wild_crop_type":cropId,
+    "tfc:wild_crop_state":initialState,
+    "tfc:wild_crop_part":isTallCrop?"bottom":"single"
+   });
+   const upperPermutation=isTallCrop?BlockPermutation.resolve("tfc:wild_crop",{
+    "tfc:wild_crop_type":cropId,
+    "tfc:wild_crop_state":initialState,
+    "tfc:wild_crop_part":"top"
+   }):null;
+   // Preserve replaceable grass/flowers if either half of a tall plant fails to place.
+   const originalLowerPermutation=plant.permutation;
+   // Treat a two-block plant as one placement transaction: never leave an orphaned lower half.
+   try{
+    plant.setPermutation(lowerPermutation);
+    if(cropId==="rice")plant.setWaterlogged(true);
+    if(isTallCrop)upperPlant.setPermutation(upperPermutation);
+   }catch(placementError){
+    try{plant.setPermutation(originalLowerPermutation);}catch(rollbackError){
+     console.warn("[TFC-Bedrook] wild crop lower-half placement rollback failed:",rollbackError);
+    }
+    console.warn("[TFC-Bedrook] wild crop pair placement failed:",cropId,placementError);
+    continue;
+   }
+   if(initialState==="mature")ensureWildCropSpreadingFruit(plant);
+   occupied.add(positionKey);
+   patchPlaced++;
+  }
+ }
+ // A chunk skipped near the player is retried after the player moves away.
+ if(deferredByPlayer)return;
+ // Session cache avoids one persistent dynamic property per explored chunk.
+ processedWildCropChunks.add(processedKey);
+ if(processedWildCropChunks.size>2048)processedWildCropChunks.delete(processedWildCropChunks.values().next().value);
+}
+
+let cachedWildCropCalendarDay=null;
+let cachedWildCropCalendarMonthIndex=null;
+function getWildCropCalendarMonthIndex(){
+ const day=world.getDay();
+ if(day!==cachedWildCropCalendarDay){
+  cachedWildCropCalendarMonthIndex=getTfcCalendarDate(((day%96)+96)%96).monthIndex;
+  cachedWildCropCalendarDay=day;
+ }
+ return cachedWildCropCalendarMonthIndex;
+}
+
+function ensureWildCropSpreadingFruit(block){
+ if(!block||block.typeId!=="tfc:wild_crop")return false;
+ try{
+  const cropType=block.permutation.getState("tfc:wild_crop_type");
+  const profile=CROP_PROFILES[cropType];
+  if(!profile?.spreading||!profile.fruitBlock||block.permutation.getState("tfc:wild_crop_state")!=="mature")return false;
+  const offsets=[{x:1,z:0},{x:0,z:1},{x:-1,z:0},{x:0,z:-1}];
+  // Do not create duplicate fruit when the mature crop receives another seasonal tick.
+  for(const offset of offsets){
+   const neighbor=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});
+   if(neighbor?.typeId===profile.fruitBlock)return true;
+  }
+  const start=Math.abs(block.location.x*31+block.location.z*17)%offsets.length;
+  for(let i=0;i<offsets.length;i++){
+   const offset=offsets[(start+i)%offsets.length];
+   const target=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});
+   if(!target?.isAir)continue;
+   try{target.setType(profile.fruitBlock);return true;}catch(error){
+    console.warn("[TFC-Bedrook] wild spreading fruit placement failed:",cropType,error);
+   }
+  }
+ }catch(error){
+  console.warn("[TFC-Bedrook] wild spreading fruit growth check failed:",error);
+ }
+ return false;
+}
+
+function wildCropSeasonTick(block){
+ if(!block||block.typeId!=="tfc:wild_crop")return;
+ try{
+  const current=block.permutation.getState("tfc:wild_crop_state");
+  const monthIndex=getWildCropCalendarMonthIndex();
+  const hemisphereState=getWildCropSeasonState(monthIndex,isTfcNorthernHemisphere(block.location.z));
+  if(!hemisphereState.valid)return;
+  const next=hemisphereState.appearance;
+  // A legacy harvested plant stays harvested through the current mature season.
+  // It may become dormant now and regrow when the next mature season begins.
+  if(current==="harvested"&&next==="mature")return;
+  if(current!==next)block.setPermutation(block.permutation.withState("tfc:wild_crop_state",next));
+  if(next==="mature")ensureWildCropSpreadingFruit(block);
+ }catch(error){
+  console.warn("[TFC-Bedrook] wild crop scheduled seasonal refresh failed:",error);
+ }
+}
+
+function wildCropFruitTick(block,params={}){
+ if(!block||!["tfc:pumpkin_fruit","tfc:melon_fruit"].includes(block.typeId))return;
+ try{
+  const cropType=params.cropType??(block.typeId==="tfc:pumpkin_fruit"?"pumpkin":"melon");
+  const offsets=[{x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}];
+  const attached=offsets.some(offset=>{
+   const neighbor=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});
+   if(!neighbor)return false;
+   if(neighbor.typeId==="tfc:wild_crop"){
+    return neighbor.permutation.getState("tfc:wild_crop_type")===cropType
+     &&neighbor.permutation.getState("tfc:wild_crop_state")==="mature";
+   }
+   if(neighbor.typeId==="tfc:crop"){
+    const profile=CROP_PROFILES[neighbor.permutation.getState("tfc:crop_type")];
+    return profile?.spreading===true&&profile.fruitBlock===block.typeId
+     &&Number(neighbor.permutation.getState("tfc:age")??0)>=3
+     &&readWorldState(posKey(neighbor,"crop_expired"),false)!==true;
+   }
+   return false;
+  });
+  if(!attached)block.setType("minecraft:air");
+ }catch(error){
+  console.warn("[TFC-Bedrook] wild spreading fruit decay check failed:",error);
+ }
+}
+function wildCropFruitPlayerBreak(event,params={}){
+ if(!event?.player||!event?.dimension||!event?.block)return;
+ try{
+  if(event.player.getGameMode()===GameMode.Creative)return;
+  const itemId=params.item??(event.block.typeId==="tfc:pumpkin_fruit"?"tfc:pumpkin":"tfc:melon");
+  event.dimension.spawnItem(new ItemStack(itemId,1),{
+   x:event.block.location.x+0.5,y:event.block.location.y+0.5,z:event.block.location.z+0.5
+  });
+ }catch(error){
+  console.warn("[TFC-Bedrook] wild spreading fruit harvest failed:",error);
+ }
+}
+
+function wildCropBreak(event){
+ if(!event?.brokenBlockPermutation||!event.dimension||!event.block)return;
+ try{
+  // The event block is the live block at this location; the broken permutation
+  // preserves the plant's type/part after the original block has been destroyed.
+  const broken=event.brokenBlockPermutation;
+  const part=broken.getState("tfc:wild_crop_part");
+  const cropType=broken.getState("tfc:wild_crop_type");
+  const location=event.block.location;
+  const partnerLocation={x:location.x,y:location.y+(part==="bottom"?1:-1),z:location.z};
+  if(part!=="bottom"&&part!=="top")return;
+  const partner=event.dimension.getBlock(partnerLocation);
+  const expectedPart=part==="bottom"?"top":"bottom";
+  if(partner?.typeId!=="tfc:wild_crop")return;
+  if(partner.permutation.getState("tfc:wild_crop_type")!==cropType)return;
+  if(partner.permutation.getState("tfc:wild_crop_part")!==expectedPart)return;
+  // A two-block wild crop is one plant: breaking either half removes its counterpart.
+  // Wild crops have no block-item drop, so clearing the partner cannot duplicate drops.
+  partner.setType("minecraft:air");
+ }catch(error){
+  console.warn("[TFC-Bedrook] wild crop paired-block cleanup failed:",error);
+ }
+}
+
+function wildCropPlayerBreak(event){
+ if(!event?.player||!event?.brokenBlockPermutation||!event.dimension||!event.block)return;
+ try{
+  // Vanilla block loot is suppressed in Creative; keep custom drops consistent.
+  if(event.player.getGameMode()===GameMode.Creative)return;
+  const broken=event.brokenBlockPermutation;
+  const part=broken.getState("tfc:wild_crop_part");
+  // Official TFC wild-crop loot is emitted by the single block or the lower
+  // half of a tall plant. The upper half never emits a second copy.
+  if(part!=="single"&&part!=="bottom")return;
+  // Legacy saves may contain harvested-state plants whose loot was already granted; do not grant it again.
+  if(broken.getState("tfc:wild_crop_state")==="harvested")return;
+  const cropType=broken.getState("tfc:wild_crop_type");
+  const isMature=broken.getState("tfc:wild_crop_state")==="mature";
+  const harvest=resolveWildCropBreakDrops(cropType,isMature);
+  if(!harvest.valid)return;
+  const location={x:event.block.location.x+0.5,y:event.block.location.y+0.5,z:event.block.location.z+0.5};
+  const outputs=[[harvest.seed,harvest.amount]];
+  if(harvest.product&&harvest.productAmount>0)outputs.push([harvest.product,harvest.productAmount]);
+  for(const [itemId,amount] of outputs){
+   if(!itemId||!Number.isInteger(amount)||amount<1)continue;
+   event.dimension.spawnItem(new ItemStack(itemId,amount),location);
+  }
+ }catch(error){
+  console.warn("[TFC-Bedrook] wild crop player-break drops failed:",error);
+ }
+}
+
+event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_interaction",{onTick:a=>wildCropSeasonTick(a.block),onBreak:a=>wildCropBreak(a),onPlayerBreak:a=>wildCropPlayerBreak(a)});
+event.blockComponentRegistry.registerCustomComponent("tfc:wild_crop_fruit",{onTick:a=>wildCropFruitTick(a.block,a.params??{}),onPlayerBreak:a=>wildCropFruitPlayerBreak(a,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{}),onBreak:a=>fruitTreeSaplingBreak(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
@@ -2813,6 +3077,8 @@ event.blockComponentRegistry.registerCustomComponent("tfc:farmland_interaction",
 event.blockComponentRegistry.registerCustomComponent("tfc:nest_box_interaction",{onPlayerInteract:a=>{if(a.player)void nestBoxInteract(a.player,a.block);},onTick:a=>nestBoxTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:crop_growth",{onTick:a=>runSampledAgricultureTick("crop-growth-tick",()=>cropTick(a.block)),onPlayerInteract:a=>{void cropInteract(a.player,a.block);}});
 system.runInterval(()=>{try{tickNearbyFaunaEcology();}catch(error){console.warn("[TFC-Bedrook] nearby fauna ecology scheduler failed:",error);}},100);
+// Check the player's current chunk every 10 seconds; processed chunks are skipped by the bounded session cache.
+system.runInterval(()=>{for(const player of world.getAllPlayers()){try{processWildCropChunk(player);}catch(error){console.warn("[TFC-Bedrook] wild crop chunk generation deferred:",error);}}},200);
 system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers()){
  let entities=[];
  try{entities=player.dimension.getEntities({location:player.location,maxDistance:96,families:["animal"]});}

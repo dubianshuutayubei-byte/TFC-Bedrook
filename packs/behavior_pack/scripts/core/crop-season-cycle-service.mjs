@@ -89,3 +89,31 @@ export function isWildCropMatureInMonthIndex(monthIndex) {
 export function getSeasonOrder() {
   return [...SEASONS];
 }
+
+
+/**
+ * Count only the hours that fall inside a crop profile's growing seasons.
+ * Bedrock absolute game ticks use 24,000 ticks per day; TFC months are
+ * eight days long and the calendar repeats every 96 days.
+ */
+export function calculateCropSeasonalGrowthHours(profile, previousGameTick, currentGameTick) {
+  const previous = Number(previousGameTick);
+  const current = Number(currentGameTick);
+  if (!Number.isFinite(previous) || !Number.isFinite(current) || current <= previous) return 0;
+  const growing = normalizeSeasonList(profile?.growingSeasons);
+  if (growing.length === 0) return (current - previous) / 1000;
+  const growingSet = new Set(growing);
+  const ticksPerMonth = 8 * 24000;
+  let cursor = Math.max(0, previous);
+  const end = Math.max(cursor, current);
+  let eligibleTicks = 0;
+  while (cursor < end) {
+    const monthNumber = Math.floor(cursor / ticksPerMonth);
+    const monthIndex = ((monthNumber % 12) + 12) % 12;
+    const segmentEnd = Math.min(end, (monthNumber + 1) * ticksPerMonth);
+    const season = getCropSeasonFromMonthIndex(monthIndex);
+    if (season && growingSet.has(season)) eligibleTicks += segmentEnd - cursor;
+    cursor = segmentEnd;
+  }
+  return eligibleTicks / 1000;
+}

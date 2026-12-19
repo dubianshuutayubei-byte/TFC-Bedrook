@@ -11,11 +11,13 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 
 test("in-world wheat growth uses crop climate and soil suitability checks",()=>{
-  assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},soil\)/);
+  assert.match(runtime,/const growthSoil=\{\.\.\.soil,hydration:calculateEffectiveSoilHydration\(soil,\{nearbyFreshWater\}\)\}/);
+  assert.match(runtime,/evaluateCropGrowth\(profile,\{temperatureC:temperatureAt\(block\.dimension,block\.location\)\},growthSoil\)/);
   assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
-  assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
+  assert.match(runtime,/calculateCropSeasonalGrowthHours\(profile,lastUpdate,nowGameTick\)/);
+  assert.match(runtime,/const growing=evaluation\.suitable&&hasWater&&hasSupport&&hasSpace&&age<3/);
   assert.match(runtime,/block\.getLightLevel\(\)/);
-  assert.match(runtime,/cropCanGrow=growing&&canCropGrowAtLightLevel\(cropLightLevel\)/);
+  assert.match(runtime,/cropCanGrow=growing&&seasonalGrowthHours>0&&canCropGrowAtLightLevel\(cropLightLevel\)/);
   assert.match(runtime,/if\(!lifecycle\.expired&&cropCanGrow&&age<3\)/);
   assert.match(runtime,/requirements\.push\("光量: 12以上"\)/);
   assert.match(runtime,/光量が不足しています（12以上必要）/);
@@ -328,9 +330,8 @@ test("crop harvest aborts before mutation when any saved crop metadata cannot be
 });
 
 test("TFC crop seasonal rules are connected to planting, growth, and harvest runtime paths",()=>{
- assert.ok(runtime.includes('import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMonthIndex } from "./core/crop-season-cycle-service.mjs"') || runtime.includes('import { evaluateCropSeason, getCropSeasonFromMonthIndex } from "./core/crop-season-cycle-service.mjs"'));
+ assert.match(runtime,/calculateCropSeasonalGrowthHours,?[^;]*from "\.\/core\/crop-season-cycle-service\.mjs"/);
  assert.match(runtime,/const season=getCropSeasonFromMonthIndex\(getTfcCalendarDate\(world\.getDay\(\)\)\.monthIndex\);const seasonEvaluation=evaluateCropSeason\(seedProfile,season\);if\(!seasonEvaluation\.canPlant\)/);
- assert.match(runtime,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
  assert.match(runtime,/const canHarvest=canHarvestCrop\(profile,age\)&&seasonEvaluation\.canHarvest/);
  assert.match(runtime,/現在の季節は成長休止期間です/);
  assert.match(runtime,/現在の季節は収穫期間外です/);
@@ -341,10 +342,10 @@ test("seasonal dormancy pauses crop growth, nutrient uptake, and expiry potentia
  const end=runtime.indexOf("function fireTick(block)",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(section,/const seasonalGrowthHours=seasonEvaluation\.canGrow\?elapsedHours:0/);
+ assert.match(section,/const seasonalGrowthHours=calculateCropSeasonalGrowthHours\(profile,lastUpdate,nowGameTick\)/);
  assert.match(section,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
  assert.match(section,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(section,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
+ assert.match(section,/const growing=evaluation\.suitable&&hasWater&&hasSupport&&hasSpace&&age<3/);
 });
 
 test("harvest rechecks the live TFC season after the asynchronous status form closes",()=>{
@@ -393,4 +394,17 @@ test("standard crop yield matches TFC's 6-to-10 loot range and nutrient multipli
  assert.equal(calculateStandardCropYield(0.5,0),3);
  assert.equal(calculateStandardCropYield(1,0),6);
  assert.equal(calculateStandardCropYield(1,0.99),10);
+});
+
+
+test("spreading fruit remains attached to mature cultivated crops as well as wild crops",()=>{
+ const start=runtime.indexOf("function wildCropFruitTick(block,params={})");
+ const end=runtime.indexOf("function wildCropPlayerBreak",start);
+ const tick=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"fruit lifecycle handler exists");
+ assert.match(tick,/neighbor\.typeId==="tfc:wild_crop"/);
+ assert.match(tick,/neighbor\.typeId==="tfc:crop"/);
+ assert.match(tick,/profile\?\.spreading===true&&profile\.fruitBlock===block\.typeId/);
+ assert.match(tick,/Number\(neighbor\.permutation\.getState\("tfc:age"\)\?\?0\)>=3/);
+ assert.match(tick,/readWorldState\(posKey\(neighbor,"crop_expired"\),false\)!==true/);
 });

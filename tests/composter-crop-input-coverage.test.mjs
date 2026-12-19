@@ -2,9 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { classifyCompostInput } from "../packs/behavior_pack/scripts/core/composter-service.mjs";
 
-test("every harvested vegetable crop is a high-green compost input",()=>{
- const vegetables=["tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:lentils","tfc:soybean","tfc:peanuts","tfc:cassava","tfc:green_beans","tfc:pumpkin","tfc:tomato","tfc:green_bell_pepper","tfc:radish"];
+test("harvested vegetables use high-green inputs except pumpkin, which is high-brown",()=>{
+ const vegetables=["tfc:beet","tfc:cabbage","tfc:carrot","tfc:garlic","tfc:onion","tfc:squash","tfc:potato","tfc:lentils","tfc:soybean","tfc:peanuts","tfc:cassava","tfc:green_beans","tfc:tomato","tfc:green_bell_pepper","tfc:radish"];
  for(const item of vegetables)assert.deepEqual(classifyCompostInput(item),{type:"green",amount:4},item);
+});
+
+test("pumpkin and melon harvests use high-brown compost inputs",()=>{
+ for(const item of ["tfc:pumpkin","tfc:melon"])assert.deepEqual(classifyCompostInput(item),{type:"brown",amount:4},item);
 });
 
 test("grain crops provide medium-green compost contribution",()=>{

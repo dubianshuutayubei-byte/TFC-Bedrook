@@ -1,0 +1,89 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "tfc:wild_crop",
+      "menu_category": {
+        "category": "nature"
+      },
+      "states": {
+        "tfc:wild_crop_type": [
+          "cassava",
+          "green_beans",
+          "lentils",
+          "peanuts",
+          "soybean",
+          "barley",
+          "oat",
+          "rye",
+          "maize",
+          "wheat",
+          "rice",
+          "beet",
+          "cabbage",
+          "carrot",
+          "garlic",
+          "onion",
+          "potato",
+          "squash",
+          "tomato",
+          "red_bell_pepper",
+          "yellow_bell_pepper",
+          "pumpkin",
+          "melon",
+          "canola",
+          "radish",
+          "alfalfa",
+          "jute",
+          "papyrus",
+          "sugarcane"
+        ],
+        "tfc:wild_crop_state": [
+          "immature",
+          "mature",
+          "dead",
+          "harvested"
+        ],
+        "tfc:wild_crop_part": [
+          "single",
+          "bottom",
+          "top"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "tfc_crop",
+          "render_method": "alpha_test_single_sided",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "tfc:wild_crop_interaction": {},
+      "minecraft:display_name": "tile.tfc:wild_crop.name",
+      "minecraft:tick": {
+        "interval_range": [
+          1200,
+          1200
+        ],
+        "looping": true
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "can_contain_liquid": true,
+            "on_liquid_touches": "blocking"
+          }
+        ]
+      }
+    }
+  }
+}

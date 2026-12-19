@@ -20,7 +20,18 @@
       },
       "minecraft:collision_box": true,
       "minecraft:selection_box": true,
-      "minecraft:display_name": "カボチャの実"
+      "minecraft:display_name": "カボチャの実",
+      "minecraft:tick": {
+        "interval_range": [
+          1200,
+          1200
+        ],
+        "looping": true
+      },
+      "tfc:wild_crop_fruit": {
+        "cropType": "pumpkin",
+        "item": "tfc:pumpkin"
+      }
     }
   }
 }
