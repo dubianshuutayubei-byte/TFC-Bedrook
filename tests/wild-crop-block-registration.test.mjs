@@ -22,7 +22,7 @@ test("wild crop block exposes every climate-profile crop type", () => {
 });
 
 test("wild crop block has a separate harvest state and interaction component", () => {
-  assert.deepEqual(block.description.states["tfc:wild_crop_state"], ["immature", "mature", "harvested"]);
+  assert.deepEqual(block.description.states["tfc:wild_crop_state"], ["immature", "mature", "dead", "harvested"]);
   assert.ok(block.components["tfc:wild_crop_interaction"]);
   assert.match(runtime, /registerCustomComponent\("tfc:wild_crop_interaction"/);
 });
