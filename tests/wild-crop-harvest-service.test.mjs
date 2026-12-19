@@ -34,6 +34,16 @@ test("unknown crops and invalid months fail closed", () => {
   });
 });
 
+test("every wild crop seed and harvest product has a registered item definition", async () => {
+  const { access } = await import("node:fs/promises");
+  for (const [cropType, profile] of Object.entries(CROP_PROFILES)) {
+    for (const itemId of [profile.seed, profile.harvest]) {
+      const itemPath = new URL("../packs/behavior_pack/items/" + itemId.split(":")[1] + ".json", import.meta.url);
+      await assert.doesNotReject(access(itemPath), `${cropType}: missing item definition for ${itemId}`);
+    }
+  }
+});
+
 test("wild crop runtime delivers both configured seeds and crop products", async () => {
   const { readFile } = await import("node:fs/promises");
   const runtime = await readFile(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
