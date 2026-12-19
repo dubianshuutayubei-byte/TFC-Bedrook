@@ -1881,21 +1881,19 @@ function cropTick(block){
  const nearbyFreshWater=hasFreshWaterWithinFourBlocks(soilBlock);
   const growthSoil={...soil,hydration:calculateEffectiveSoilHydration(soil,{nearbyFreshWater})};
   const evaluation=evaluateCropGrowth(profile,{temperatureC:temperatureAt(block.dimension,block.location)},growthSoil);
- const season=getCropSeasonFromMonthIndex(getTfcCalendarDate(world.getDay()).monthIndex);
- const seasonEvaluation=evaluateCropSeason(profile,season);
  const growing=evaluation.suitable&&hasWater&&hasSupport&&hasSpace&&age<3;
  const healthy=evaluation.healthy;
  let cropLightLevel=null;try{cropLightLevel=block.getLightLevel();}catch{}
- const cropCanGrow=growing&&canCropGrowAtLightLevel(cropLightLevel);
- const growthPoints=cropCanGrow?CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier:0;
+ const seasonalGrowthHours=calculateCropSeasonalGrowthHours(profile,lastUpdate,nowGameTick);
+ const cropCanGrow=growing&&seasonalGrowthHours>0&&canCropGrowAtLightLevel(cropLightLevel);
+ const growthPoints=cropCanGrow?CROP_GROWTH_POINTS_PER_HOUR*seasonalGrowthHours*evaluation.growthMultiplier:0;
  let progress=readCropNumber(block,"crop_progress",0,0,99.999999);
  const growthAllocation=calculateCropGrowthAllocation(age,progress,growthPoints,3,100);
  const growthDelta=growthAllocation.growthDelta;
  const remainingGrowthPoints=growthAllocation.remainingGrowthPoints;
- const hoursToMaturity=cropCanGrow&&evaluation.growthMultiplier>0?remainingGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*evaluation.growthMultiplier):elapsedHours;
- const activeGrowthHours=cropCanGrow?Math.min(elapsedHours,hoursToMaturity):0;
- const matureElapsedHours=growing?Math.max(0,elapsedHours-hoursToMaturity):0;
- const seasonalGrowthHours=seasonEvaluation.canGrow?elapsedHours:0;
+ const hoursToMaturity=cropCanGrow&&evaluation.growthMultiplier>0?remainingGrowthPoints/(CROP_GROWTH_POINTS_PER_HOUR*evaluation.growthMultiplier):seasonalGrowthHours;
+ const activeGrowthHours=cropCanGrow?Math.min(seasonalGrowthHours,hoursToMaturity):0;
+ const matureElapsedHours=growing?Math.max(0,seasonalGrowthHours-hoursToMaturity):0;
  const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
  const nutrientCycle=advanceCropNutrientCycle(soil,profile,seasonalGrowthHours,growthDelta,absorbed);
  const growthNutrientCycle=advanceCropNutrientCycle(soil,profile,activeGrowthHours,growthDelta,absorbed);
