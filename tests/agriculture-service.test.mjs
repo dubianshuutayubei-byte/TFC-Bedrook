@@ -908,3 +908,40 @@ test("multiple crops sharing one soil conserve NPK and never overdraw shared sto
       nutrient + " total crop uptake cannot exceed shared stock");
   }
 });
+
+
+test("fertilizer application clamps every nutrient to 100 and ignores negative inputs", () => {
+  const soil = createSoilState({ nitrogen: 95, phosphorus: 98, potassium: 40 });
+  const next = applyFertilizer(soil, { nitrogen: 50, phosphorus: 20, potassium: -500 });
+  assert.deepEqual(
+    { nitrogen: next.nitrogen, phosphorus: next.phosphorus, potassium: next.potassium },
+    { nitrogen: 100, phosphorus: 100, potassium: 40 }
+  );
+  assert.deepEqual(
+    { nitrogen: soil.nitrogen, phosphorus: soil.phosphorus, potassium: soil.potassium },
+    { nitrogen: 95, phosphorus: 98, potassium: 40 },
+    "fertilizer application must not mutate the caller's soil state"
+  );
+});
+
+test("soil day simulation changes hydration and leaching but does not regenerate nutrients passively", () => {
+  const soil = createSoilState({ hydration: 50, nitrogen: 30, phosphorus: 20, potassium: 10 });
+  const next = advanceSoilDay(soil, { rainfallMm: 5, evaporation: 1, nutrientLeaching: 0.2 });
+  assert.equal(next.hydration, 54);
+  assert.equal(next.nitrogen, 29.8);
+  assert.equal(next.phosphorus, 19.8);
+  assert.equal(next.potassium, 9.8);
+  assert.equal(soil.nitrogen, 30, "daily simulation must not mutate source soil");
+});
+
+test("cover-crop nutrient replenishment is proportional to growth and respects soil caps", () => {
+  const profile = { nutrientDemand: {}, nutrientEffects: { nitrogen: 0.9, phosphorus: 0.3, potassium: 0.2 } };
+  const soil = createSoilState({ nitrogen: 99, phosphorus: 50, potassium: 50 });
+  const dormant = advanceCropNutrientCycle(soil, profile, 24, 0, {});
+  assert.equal(dormant.soil.nitrogen, 99);
+  const growing = advanceCropNutrientCycle(soil, profile, 24, 0.5, {});
+  assert.ok(growing.soil.nitrogen > 99 && growing.soil.nitrogen <= 100);
+  assert.ok(growing.soil.phosphorus > 50);
+  assert.ok(growing.soil.potassium > 50);
+  assert.equal(soil.nitrogen, 99, "crop nutrient production must not mutate source soil");
+});
