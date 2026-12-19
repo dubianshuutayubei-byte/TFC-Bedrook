@@ -821,3 +821,50 @@ test("two-block crop break never removes an unrelated or malformed neighboring b
   assert.equal(plan.harvestAge,3);
  }
 });
+
+
+test("nutrient uptake is invariant when elapsed time is split across updates", () => {
+  const profile = { nutrientDemand: { nitrogen: 96, phosphorus: 48, potassium: 24 } };
+  const soil = createSoilState({ nitrogen: 80, phosphorus: 40, potassium: 30 });
+  const whole = advanceCropNutrientCycle(soil, profile, 48, 0, { nitrogen: 0, phosphorus: 0, potassium: 0 });
+  const first = advanceCropNutrientCycle(soil, profile, 24, 0, { nitrogen: 0, phosphorus: 0, potassium: 0 });
+  const second = advanceCropNutrientCycle(first.soil, profile, 24, 0, first.absorbed);
+  for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
+    assert.ok(Math.abs(whole.absorbed[nutrient] - second.absorbed[nutrient]) < 1e-9, nutrient + " uptake must not depend on tick batching");
+    assert.ok(Math.abs(whole.soil[nutrient] - second.soil[nutrient]) < 1e-9, nutrient + " soil stock must not depend on tick batching");
+  }
+});
+
+test("nutrient uptake stops at lifetime demand and cannot consume negative soil stock", () => {
+  const profile = { nutrientDemand: { nitrogen: 12, phosphorus: 6, potassium: 3 } };
+  const soil = createSoilState({ nitrogen: 2, phosphorus: 0, potassium: 1 });
+  const result = advanceCropNutrientCycle(soil, profile, 1000, 1, {});
+  assert.deepEqual(result.absorbed, { nitrogen: 2, phosphorus: 0, potassium: 1 });
+  assert.deepEqual(result.soil && {
+    nitrogen: result.soil.nitrogen,
+    phosphorus: result.soil.phosphorus,
+    potassium: result.soil.potassium
+  }, { nitrogen: 0, phosphorus: 0, potassium: 0 });
+  const exhausted = advanceCropNutrientCycle(result.soil, profile, 1000, 1, result.absorbed);
+  assert.deepEqual(exhausted.consumed, { nitrogen: 0, phosphorus: 0, potassium: 0 });
+  assert.deepEqual(exhausted.absorbed, result.absorbed);
+});
+
+test("positive crop nutrient effects replenish only during actual growth", () => {
+  const profile = {
+    nutrientDemand: { nitrogen: 24 },
+    nutrientEffects: { nitrogen: 4, phosphorus: 2, potassium: 1 }
+  };
+  const soil = createSoilState({ nitrogen: 40, phosphorus: 40, potassium: 40 });
+  const dormant = advanceCropNutrientCycle(soil, profile, 24, 0, {});
+  assert.deepEqual(dormant.soil, createSoilState({
+    nitrogen: 38, phosphorus: 40, potassium: 40
+  }));
+  const growing = advanceCropNutrientCycle(soil, profile, 24, 0.25, {});
+  assert.ok(growing.soil.nitrogen > dormant.soil.nitrogen);
+  assert.ok(growing.soil.phosphorus > dormant.soil.phosphorus);
+  assert.ok(growing.soil.potassium > dormant.soil.potassium);
+  for (const nutrient of ["nitrogen", "phosphorus", "potassium"]) {
+    assert.ok(growing.soil[nutrient] >= 0 && growing.soil[nutrient] <= 100);
+  }
+});
