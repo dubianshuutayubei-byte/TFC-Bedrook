@@ -2810,7 +2810,7 @@ function fruitPlantInteract(player,block,params={}){
 const processedWildCropChunks=new Set();
 const WILD_CROP_NATURAL_GROUND= new Set([
  "minecraft:grass_block","minecraft:dirt","minecraft:coarse_dirt",
- "minecraft:podzol","minecraft:rooted_dirt","minecraft:mycelium","minecraft:mud"
+ "minecraft:podzol","minecraft:rooted_dirt","minecraft:mycelium"
 ]);
 const WILD_CROP_REPLACEABLE_VEGETATION=new Set([
  "minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern",
