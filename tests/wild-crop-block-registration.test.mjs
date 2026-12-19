@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { WILD_CROP_HABITATS } from "../packs/behavior_pack/scripts/core/wild-crop-habitat-service.mjs";
+
+const block = JSON.parse(fs.readFileSync(new URL("../packs/behavior_pack/blocks/wild_crop.json", import.meta.url), "utf8"))["minecraft:block"];
+const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+const atlas = JSON.parse(fs.readFileSync(new URL("../packs/resource_pack/textures/terrain_texture.json", import.meta.url), "utf8"));
+
+test("wild crop block exposes every climate-profile crop type", () => {
+  const types = block.description.states["tfc:wild_crop_type"];
+  assert.deepEqual([...types].sort(), Object.keys(WILD_CROP_HABITATS).sort());
+});
+
+test("wild crop block has a separate harvest state and interaction component", () => {
+  assert.deepEqual(block.description.states["tfc:wild_crop_state"], ["immature", "mature", "harvested"]);
+  assert.ok(block.components["tfc:wild_crop_interaction"]);
+  assert.match(runtime, /registerCustomComponent\("tfc:wild_crop_interaction"/);
+});
+
+test("wild crop block uses a registered resource-pack terrain texture", () => {
+  assert.ok(atlas.texture_data[block.components["minecraft:material_instances"]["*"].texture]);
+});
