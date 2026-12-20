@@ -9,7 +9,7 @@ const BIOMES = Object.freeze({
   "tfc:old_mountains": { temperatureC: 4, rainfallMm: 300, suitableCount: 16 },
   "tfc:rolling_hills": { temperatureC: 10, rainfallMm: 300, suitableCount: 14 },
   "tfc:highlands": { temperatureC: 12, rainfallMm: 250, suitableCount: 11 },
-  "tfc:plateau": { temperatureC: 20, rainfallMm: 175, suitableCount: 4 },
+  "tfc:plateau": { temperatureC: 20, rainfallMm: 175, suitableCount: 1 },
   "tfc:mountains": { temperatureC: 4, rainfallMm: 250, suitableCount: 16 },
   "tfc:glaciated_mountains": { temperatureC: -2, rainfallMm: 225, suitableCount: 14 },
   "tfc:river": { temperatureC: 12, rainfallMm: 275, suitableCount: 12 }
