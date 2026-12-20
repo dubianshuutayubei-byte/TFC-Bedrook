@@ -49,9 +49,9 @@ fruit-plant-climate-profiles.mjs には20種すべてのTFC 1.21.x温度・水�
 - 支持面を grass_block / dirt / podzol / coarse_dirt に限定すること。
 - 置換対象を air / short_grass / tall_grass に限定すること。
 - survivability / placement rule enforcement が有効であること。
-- surface_pass、共通候補地タグ tfc_wild_fruit、種ごとの設定抽選率を検査すること。
+- surface_pass、森林候補地タグ tfc_small_bush_forest_habitat、種ごとの設定抽選率を検査すること。
 
-このテストは設定・参照の整合性を確認するもので、FeatureのBedrock 26.60実機動作や、自然生成の分布・密度を証明するものではない。固定型ベリーを残りの種類へ展開する前に、新規チャンクでの配置を実機確認する必要がある。
+このテストは設定・参照の整合性を確認するもので、FeatureのBedrock 26.60実機動作や、自然生成の分布・密度を証明するものではない。新規チャンクでの配置確認は引き続き必要。
 
 
 ## 固定型ベリーの森林候補地フィルター（追記）
