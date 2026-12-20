@@ -46,8 +46,9 @@ test("mature fruit saplings grow into species-tagged dynamic branch blocks", () 
   assert.match(runtime, /function growFruitTreeBranchStructure\(block,treeId\)[\s\S]*current\.setType\("tfc:fruit_tree_branch"\)/);
   assert.match(runtime, /withState\("tfc:tree_species",species\)/);
   assert.match(runtime, /withState\("tfc:branch_role","growing_tip"\)/);
-  assert.match(runtime, /const initialSaplingCount=Math\.random\(\)<0\.5\?2:1/);
-  assert.match(runtime, /withState\("tfc:sapling_count",initialSaplingCount\)/);
+  assert.match(runtime, /createFruitTreeSaplingMatureBranchState\(/);
+  assert.match(runtime, /withState\("tfc:branch_stage",initialBranchState\.branchStage\)/);
+  assert.match(runtime, /withState\("tfc:sapling_count",initialBranchState\.saplingCount\)/);
   assert.match(runtime, /stemPos:\{x:base\.x,y:base\.y,z:base\.z\}/);
   assert.match(runtime, /if\(state\.status==="mature"\)\{if\(growFruitTreeBranchStructure\(block,treeId\)\)/);
   assert.match(runtime, /if\(advanced\.state\.status==="mature"\)\{if\(growFruitTreeBranchStructure\(block,treeId\)\)/);
