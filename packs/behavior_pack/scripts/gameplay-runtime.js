@@ -2659,25 +2659,26 @@ function growFruitTreeStructure(block,treeId){
  const logPositions=[...layout.trunk,...layout.branches];
  const leafPositions=layout.leaves;
  const positions=[...logPositions.filter(p=>p.y!==0).map(p=>({...p,type:logId})),...leafPositions.map(p=>({...p,type:leafId}))];
- const snapshots=[];
+ const placements=[],placed=[];
  try{
   const saplingBlock=dimension.getBlock({x:base.x,y:base.y,z:base.z});
-  if(!saplingBlock)return false;
-  snapshots.push({x:base.x,y:base.y,z:base.z,typeId:saplingBlock.typeId});
+  if(!saplingBlock||saplingBlock.typeId!==block.typeId)return false;
+  // Resolve and validate every target before changing any block. Keep the block
+  // handles so the commit and rollback never re-query across chunk boundaries.
   for(const p of positions){
    const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});
    if(!target||!target.isAir)return false;
-   snapshots.push({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z,typeId:target.typeId});
+   placements.push({block:target,type:p.type});
   }
-  for(const p of logPositions)dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z}).setType(logId);
-  for(const p of leafPositions){
-   const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});
-   if(target)target.setType(leafId);
+  for(const placement of placements){
+   placement.block.setType(placement.type);
+   placed.push(placement.block);
   }
   return true;
  }catch(error){
-  for(const snapshot of snapshots){
-   try{dimension.getBlock({x:snapshot.x,y:snapshot.y,z:snapshot.z})?.setType(snapshot.typeId);}catch(rollbackError){console.warn("[TFC-Bedrook] fruit tree rollback failed:",treeId,rollbackError);}
+  for(let i=placed.length-1;i>=0;i--){
+   try{placed[i].setType("minecraft:air");}
+   catch(rollbackError){console.warn("[TFC-Bedrook] fruit tree rollback failed:",treeId,rollbackError);}
   }
   console.warn("[TFC-Bedrook] fruit tree structure growth deferred:",treeId,error);return false;
  }
