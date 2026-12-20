@@ -102,8 +102,8 @@ test("wild seed progress follows successful seed item spawn", () => {
   const end = runtime.indexOf("\n }catch(error)", start);
   const section = runtime.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.ok(section.includes("const droppedSeed=player.dimension.spawnItem"));
-  assert.ok(section.indexOf('if(droppedSeed)recordAchievement(player,"world.seeds")') > section.indexOf("spawnItem"));
+  assert.ok(section.includes("const delivered=spawnBreakDrop(player,seed,1,event.block.location)"));
+  assert.ok(section.indexOf('if(delivered){recordAchievement(player,"world.seeds")') > section.indexOf("spawnBreakDrop"));
 });
 
 
