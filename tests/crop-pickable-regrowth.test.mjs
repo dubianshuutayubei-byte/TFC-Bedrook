@@ -21,7 +21,6 @@ test("pickable harvest resets growth and quality state while preserving the livi
     ["crop_spread_parent", "null"],
     ["crop_spread_used", "null"]
   ]) {
-    assert.ok(helper.includes('[ "' + key + '"'), key + " reset entry exists");
     assert.ok(helper.includes('["' + key + '",' + value + ']'), key + " resets to baseline");
   }
   assert.ok(helper.includes("block.setPermutation(block.permutation.withState(\"tfc:age\",nextAge))"));
