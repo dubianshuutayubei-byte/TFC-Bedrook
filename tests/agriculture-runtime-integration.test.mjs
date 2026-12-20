@@ -183,9 +183,9 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
 
 
 test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=>{
- assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier"));
+ assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours*evaluation.growthMultiplier"));
  assert.ok(runtime.includes("calculateCropGrowthAllocation(age,progress,growthPoints,3,100)"));
- assert.ok(runtime.includes("calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
+ assert.ok(runtime.includes("calculateCropTotalGrowthDelta(seasonalElapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
  assert.ok(runtime.includes("totalGrowthDelta,growthDelta"));
  assert.ok(!runtime.includes("expiryGrowthPotential"));
 });
@@ -694,7 +694,7 @@ test("crop tick carries the soil weather clock through its nutrient journal",()=
  const end=runtime.indexOf("function fireTick",start);
  const section=runtime.slice(start,end);
  assert.ok(section.includes("soil=readSoil(soilBlock)"));
- assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed)"));
+ assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,seasonalElapsedHours,growthDelta,absorbed)"));
  assert.ok(section.includes("soil=nutrientCycle.soil"));
  assert.ok(section.includes("version:1,soil,absorbed:nutrientCycle.absorbed"));
  assert.ok(section.includes("if(!applyCropTickJournal(block,update))"));
