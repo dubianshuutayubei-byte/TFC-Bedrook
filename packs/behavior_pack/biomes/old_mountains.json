@@ -28,7 +28,17 @@
           "tfc_veins",
           "tfc_montane_veins",
           "tfc_kaolin_veins",
-          "tfc_wild_fruit"
+          "tfc_wild_fruit",
+          "tfc_wild_blackberry",
+          "tfc_wild_raspberry",
+          "tfc_wild_elderberry",
+          "tfc_wild_blueberry",
+          "tfc_wild_cherry",
+          "tfc_wild_green_apple",
+          "tfc_wild_olive",
+          "tfc_wild_peach",
+          "tfc_wild_plum",
+          "tfc_wild_red_apple"
         ]
       }
     }
