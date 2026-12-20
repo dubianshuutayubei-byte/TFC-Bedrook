@@ -30,7 +30,7 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes("function fruitPlantInteract(player,block,params={})"));
   assert.ok(runtime.includes("function fruitPlantClimate(block,plantId)"));
   assert.ok(runtime.includes("evaluateFruitPlantClimate(plantId,{temperatureC,hydration})"));
-  assert.ok(runtime.includes("calculateTfcTemperatureAtPosition({averageSeaLevelTemperatureC:biomeClimate.meanAnnualTempC,y:block.location.y,z:block.location.z,dayOfYear:world.getDay(),fractionOfDay:0.5,randomA:0.5,randomB:0.5})"));
+  assert.match(runtime,/calculateTfcTemperatureAtPosition\(\{averageSeaLevelTemperatureC:biomeClimate\.meanAnnualTempC,y:(?:block|climateBlock)\.location\.y,z:(?:block|climateBlock)\.location\.z,dayOfYear:world\.getDay\(\),fractionOfDay:0\.5,randomA:0\.5,randomB:0\.5\}\)/);
   assert.ok(runtime.includes("composterAverageRainfallMm(biomeId)/10"));
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable})"));
   assert.ok(runtime.includes("advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable})"));

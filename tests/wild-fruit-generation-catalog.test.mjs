@@ -48,6 +48,12 @@ test("all wild fruit single-block features use the shared natural ground and veg
   ];
 
   for (const plant of plants) {
+    if (plant.id === "banana") {
+      const column = read("features/wild_banana_column_feature.json")["minecraft:multipart_block_column_feature"];
+      assert.deepEqual(column.may_place_on, expectedTop, "banana supported natural ground");
+      assert.deepEqual(column.may_replace, expectedReplace, "banana replaceable vegetation");
+      continue;
+    }
     const single = read(`features/${plant.stem}_single_feature.json`)[ "minecraft:single_block_feature" ];
     assert.deepEqual(single.may_attach_to.top, expectedTop, plant.id + " supported natural ground");
     assert.equal(single.may_attach_to.min_sides_must_attach, 1, plant.id + " attachment requirement");
