@@ -1046,16 +1046,19 @@ test("async harvest revalidates the live crop season after the player confirms",
  assert.ok(form>=0&&liveCalendar>form&&guard>liveCalendar&&output>guard);
 });
 
-test("breaking a two-block crop at an unloaded chunk edge still cleans anchor metadata and delivers drops",()=>{
+test("breaking a two-block crop at an unloaded chunk edge defers metadata cleanup and drops",()=>{
  const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
  const end=runtime.indexOf('const seeds=WILD_SEED_DROPS[brokenId]',start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(section,/let other=null;\s*try\{other=player\.dimension\.getBlock\(otherLocation\);\}/);
- assert.match(section,/two-block crop counterpart unavailable at chunk boundary/);
- assert.match(section,/if\(counterpart\.counterpartMatches&&other\)try\{other\.setType\("minecraft:air"\);\}/);
- const counterpartRead=section.indexOf("let other=null");
- const metadataCleanup=section.indexOf("for(const kind of cropStateKinds)");
- assert.ok(metadataCleanup>counterpartRead,"metadata cleanup must continue after an unavailable counterpart read");
- assert.match(section,/spawnBreakDrop\(player,profile\.seed/);
+ assert.match(section,/let other=null, counterpartReadSucceeded=false;/);
+ assert.match(section,/try\{other=player\.dimension\.getBlock\(otherLocation\);counterpartReadSucceeded=true;\}/);
+ assert.match(section,/two-block crop counterpart unavailable; preserving crop metadata and deferring drops/);
+ assert.match(section,/if\(counterpartReady\)for\(const kind of cropStateKinds\)/);
+ assert.match(section,/if\(profile&&counterpartReady\)/);
+ assert.doesNotMatch(section,/two-block crop counterpart unavailable at chunk boundary/);
+ const readFailure=section.indexOf("counterpartReadSucceeded=false");
+ const metadataCleanup=section.indexOf("if(counterpartReady)for(const kind of cropStateKinds)");
+ assert.ok(metadataCleanup>readFailure,"metadata cleanup must be gated on successful counterpart resolution");
+ assert.ok(section.indexOf("if(profile&&counterpartReady)")>metadataCleanup,"drops must be gated on successful counterpart resolution");
 });
