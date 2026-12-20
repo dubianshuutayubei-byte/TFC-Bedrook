@@ -35,7 +35,7 @@ export function getFruitTreeStructureLayout(treeId = "green_apple") {
     }
   };
   addLayer(3, width, (x, z) => Math.abs(x) + Math.abs(z) <= width + 1 && (!sparse || (Math.abs(x) + Math.abs(z)) % 2 === 0));
-  addLayer(4, width, (x, z) => Math.abs(x) + Math.abs(z) <= width + 1 && (!sparse || (x === 0 || z === 0)));
+  addLayer(4, width, (x, z) => Math.abs(x) + Math.abs(z) <= width + 1 && (!sparse || (x === 0 || z === 0 || Math.abs(x) + Math.abs(z) === 2)));
   addLayer(5, upper, (x, z) => Math.abs(x) + Math.abs(z) <= upper + 1 && (!sparse || x === 0 || z === 0));
   if (tall) addLayer(6, 1, (x, z) => Math.abs(x) + Math.abs(z) <= 1);
   return { trunk, branches, leaves };

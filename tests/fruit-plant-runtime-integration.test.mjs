@@ -253,8 +253,8 @@ test("all eight fruit tree species have distinct valid canopy layouts", async ()
   const signatures = new Set();
   for (const id of ids) {
     const layout = getFruitTreeStructureLayout(id);
-    assert.equal(layout.trunk.length, 4, id + " trunk");
-    assert.equal(layout.branches.length, 4, id + " branches");
+    assert.equal(layout.trunk.length, 6, id + " trunk");
+    assert.equal(layout.branches.length, 12, id + " branches");
     assert.ok(layout.leaves.length >= 5, id + " canopy");
     const key = p => p.x + "," + p.y + "," + p.z;
     const logKeys = new Set([...layout.trunk, ...layout.branches].map(key));
