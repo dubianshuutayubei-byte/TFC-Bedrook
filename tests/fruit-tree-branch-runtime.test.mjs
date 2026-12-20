@@ -28,10 +28,10 @@ test("unsupported fruit-tree branches are removed after a complete neighbor samp
 });
 
 
-test("fruit tree branch runtime persists terminal roles and clocks only growing tips", () => {
+test("fruit tree branch runtime persists initial growing tips and clocks only growing tips", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
-  assert.match(runtime, /branchRole:position\.branchRole/);
-  assert.match(runtime, /withState\("tfc:branch_role",placement\.branchRole\?\?"body"\)/);
+  assert.match(runtime, /withState\("tfc:branch_role","growing_tip"\)/);
+  assert.match(runtime, /withState\("tfc:sapling_count",2\)/);
   assert.match(runtime, /const isGrowingTip=branchRole==="growing_tip"/);
   assert.match(runtime, /isGrowingTip\?advanceFruitTreeBranchGrowthState\(savedGrowth,1200\):savedGrowth/);
 });
