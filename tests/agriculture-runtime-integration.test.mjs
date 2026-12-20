@@ -970,6 +970,22 @@ test("soil clock initializes without retroactive weather simulation and ignores 
 });
 
 
+test("soil weather simulation tolerates unloaded chunk edges and retains the persisted clock when a write fails",()=>{
+ const start=runtime.indexOf("function soilTick(block){");
+ const end=runtime.indexOf("function evaluateCropNearbyRequirements",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ const waterScan=section.indexOf("for(const offset of SOIL_WATER_SCAN_OFFSETS)");
+ const guardedRead=section.indexOf("try{const b=block.dimension.getBlock",waterScan);
+ const catchRead=section.indexOf("}catch{}",guardedRead);
+ assert.ok(waterScan>=0&&guardedRead>waterScan&&catchRead>guardedRead,"unloaded neighboring chunks must not abort soil simulation");
+ const clockAdvance=section.indexOf("next.lastUpdateGameTick=nowGameTick");
+ const save=section.indexOf("writeWorldState(soilKey(block),next)",clockAdvance);
+ assert.ok(clockAdvance>=0&&save>clockAdvance);
+ assert.match(section,/if\(!writeWorldState\(soilKey\(block\),next\)\)console\.warn\([^\n]*clock retained/);
+ assert.doesNotMatch(section,/catch\{[^}]*lastUpdateGameTick=nowGameTick/);
+});
+
 test("soil runtime applies hemisphere-aware seasonal rainfall averaged across offline time",()=>{
  assert.match(runtime,/calculateTfcAverageSeasonalRainfallFactor\(soil\.rainfallVariance,currentDay-elapsedDays,elapsedDays,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
  assert.match(runtime,/const currentDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000/);
