@@ -31,7 +31,7 @@ test("failed station delivery remains recoverable", () => {
   assert.equal(next.deliveredOutputs["tfc:copper_ingot"], true);
 });
 
-test("station food output freshness is the weighted freshness of consumed edible inputs",()=>{
+test("station food output freshness is the weighted freshness of consumed edible inputs",async()=>{
  const stacks=[
   {typeId:"tfc:food/blackberry",amount:2,freshness:80},
   {typeId:"tfc:salt",amount:1,freshness:100},
