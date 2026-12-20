@@ -164,11 +164,14 @@ test("fruit tree structure placement snapshots and restores blocks on partial fa
   const start = runtime.indexOf("function growFruitTreeStructure(block,treeId){");
   const end = runtime.indexOf("\nfunction fruitTreeSaplingTick", start);
   const helper = runtime.slice(start, end);
-  assert.ok(helper.includes("const snapshots=[]"));
-  assert.ok(helper.includes("typeId:saplingBlock.typeId"));
-  assert.ok(helper.includes("typeId:target.typeId"));
-  assert.ok(helper.includes("setType(snapshot.typeId)"));
+  assert.ok(helper.includes("const placements=[],placed=[]"));
+  assert.ok(helper.includes("placements.push({block:target,type:p.type})"));
+  assert.ok(helper.includes("for(const placement of placements)"));
+  assert.ok(helper.includes("placed.push(placement.block)"));
+  assert.ok(helper.includes('placed[i].setType("minecraft:air")'));
   assert.ok(helper.includes("fruit tree rollback failed"));
+  assert.ok(helper.indexOf("placements.push({block:target,type:p.type})")<helper.indexOf("for(const placement of placements)"));
+  assert.ok(!helper.includes("dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z}).setType"));
 });
 
 test("breaking a fruit tree leaf clears its saved seasonal fruit state without dropping a leaf block", () => {
@@ -186,7 +189,7 @@ test("fruit tree growth requires dry air clearance and includes rollback snapsho
   const helper = runtime.slice(start, end);
   assert.ok(helper.includes("if(!target||!target.isAir)return false"));
   assert.ok(!helper.includes("target.isLiquid"));
-  assert.ok(helper.includes("setType(snapshot.typeId)"));
+  assert.ok(helper.includes('placed[i].setType("minecraft:air")'));
   assert.ok(helper.includes("const logPositions="));
   assert.ok(helper.includes("const leafPositions="));
 });
