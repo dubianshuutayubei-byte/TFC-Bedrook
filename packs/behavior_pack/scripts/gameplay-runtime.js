@@ -14,7 +14,8 @@ import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout, getFruitTreeBranchPlacementPlan } from "./core/fruit-tree-structure.mjs";
-import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport, createFruitTreeBranchGrowthState, advanceFruitTreeBranchGrowthState } from "./core/fruit-tree-branch-service.mjs";
+import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport, createFruitTreeBranchGrowthState, advanceFruitTreeBranchGrowthState, resetFruitTreeBranchGrowthState, evaluateFruitTreeBranchClimate } from "./core/fruit-tree-branch-service.mjs";
+import { FRUIT_PLANT_CLIMATE_PROFILES } from "./core/fruit-plant-climate-profiles.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
 const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze(["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:plant/"+id+"_leaves"));
 
@@ -2729,6 +2730,42 @@ function fruitTreeBranchTick(block){
   const savedGrowth=readWorldState(growthKey,{ticksSinceUpdate:0,stemPos:null});
   const growthState=advanceFruitTreeBranchGrowthState(savedGrowth,1200);
   if(!writeWorldStateIfChanged(growthKey,growthState))return;
+  // TFC evaluates branch climate at the original sapling stem position and
+  // hydration at the block immediately below that stem.
+  const stemPos=growthState.stemPos;
+  const species=String(block.permutation.getState("tfc:tree_species")??"");
+  const climateProfile=FRUIT_PLANT_CLIMATE_PROFILES[species];
+  if(stemPos&&climateProfile){
+   try{
+    const rootSoil=dimension.getBlock({x:stemPos.x,y:stemPos.y-1,z:stemPos.z});
+    if(rootSoil){
+     const soil=readSoil(rootSoil);
+     const temperatureC=temperatureAt(dimension,stemPos);
+     const climate=evaluateFruitTreeBranchClimate({
+      hydration:soil.hydration,temperature:temperatureC,
+      range:{
+       minHydration:climateProfile.minHydration??0,
+       maxHydration:climateProfile.maxHydration??100,
+       minTemperature:climateProfile.minTemperatureC,
+       maxTemperature:climateProfile.maxTemperatureC
+      }
+     });
+     if(climate.status==="defer")return;
+     if(climate.resetGrowthCounter){
+      writeWorldStateIfChanged(growthKey,resetFruitTreeBranchGrowthState(growthState));
+      return;
+     }
+    }
+   }catch(error){
+    // Climate data can be unavailable at a chunk edge; retain the accumulated
+    // clock and retry rather than incorrectly resetting a healthy tree.
+    console.warn("[TFC-Bedrook] fruit tree climate sample deferred:",error);
+    return;
+   }
+  }else if(!climateProfile){
+   console.warn("[TFC-Bedrook] fruit tree climate profile missing for species:",species);
+   return;
+  }
   const get=(offset)=>dimension.getBlock({x:base.x+offset.x,y:base.y+offset.y,z:base.z+offset.z});
   const sampled={};
   for(const [direction,offset] of Object.entries(FRUIT_TREE_BRANCH_OFFSETS)){
