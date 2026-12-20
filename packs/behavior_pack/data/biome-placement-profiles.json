@@ -16,7 +16,17 @@
         "tfc_veins",
         "tfc_montane_veins",
         "tfc_collisional_mountains_veins",
-        "tfc_wild_fruit"
+        "tfc_wild_fruit",
+        "tfc_wild_blackberry",
+        "tfc_wild_raspberry",
+        "tfc_wild_elderberry",
+        "tfc_wild_blueberry",
+        "tfc_wild_cherry",
+        "tfc_wild_green_apple",
+        "tfc_wild_olive",
+        "tfc_wild_peach",
+        "tfc_wild_plum",
+        "tfc_wild_red_apple"
       ],
       "targets": [
         "jagged_peaks",
@@ -35,7 +45,17 @@
         "tfc_veins",
         "tfc_montane_veins",
         "tfc_kaolin_veins",
-        "tfc_wild_fruit"
+        "tfc_wild_fruit",
+        "tfc_wild_blackberry",
+        "tfc_wild_raspberry",
+        "tfc_wild_elderberry",
+        "tfc_wild_blueberry",
+        "tfc_wild_cherry",
+        "tfc_wild_green_apple",
+        "tfc_wild_olive",
+        "tfc_wild_peach",
+        "tfc_wild_plum",
+        "tfc_wild_red_apple"
       ],
       "targets": [
         "windswept_hills",
@@ -53,7 +73,18 @@
       "tags": [
         "tfc_veins",
         "tfc_kaolin_veins",
-        "tfc_wild_fruit"
+        "tfc_wild_fruit",
+        "tfc_wild_blackberry",
+        "tfc_wild_raspberry",
+        "tfc_wild_elderberry",
+        "tfc_wild_cherry",
+        "tfc_wild_green_apple",
+        "tfc_wild_lemon",
+        "tfc_wild_olive",
+        "tfc_wild_orange",
+        "tfc_wild_peach",
+        "tfc_wild_plum",
+        "tfc_wild_red_apple"
       ],
       "targets": [
         "forest",
@@ -72,7 +103,16 @@
       "tags": [
         "tfc_veins",
         "tfc_kaolin_veins",
-        "tfc_wild_fruit"
+        "tfc_wild_fruit",
+        "tfc_wild_blackberry",
+        "tfc_wild_raspberry",
+        "tfc_wild_elderberry",
+        "tfc_wild_cherry",
+        "tfc_wild_lemon",
+        "tfc_wild_olive",
+        "tfc_wild_orange",
+        "tfc_wild_peach",
+        "tfc_wild_plum"
       ],
       "targets": [
         "meadow",
@@ -91,7 +131,10 @@
         "tfc_veins",
         "tfc_kaolin_veins",
         "tfc_wild_fruit",
-        "tfc_warm_fruit_habitat"
+        "tfc_warm_fruit_habitat",
+        "tfc_wild_lemon",
+        "tfc_wild_olive",
+        "tfc_wild_orange"
       ],
       "targets": [
         "savanna_plateau",
@@ -109,7 +152,17 @@
       "tags": [
         "tfc_veins",
         "tfc_montane_veins",
-        "tfc_wild_fruit"
+        "tfc_wild_fruit",
+        "tfc_wild_blackberry",
+        "tfc_wild_raspberry",
+        "tfc_wild_elderberry",
+        "tfc_wild_cherry",
+        "tfc_wild_green_apple",
+        "tfc_wild_olive",
+        "tfc_wild_peach",
+        "tfc_wild_plum",
+        "tfc_wild_red_apple",
+        "tfc_wild_blueberry"
       ],
       "targets": [
         "jagged_peaks",
@@ -128,7 +181,16 @@
       "tags": [
         "tfc_veins",
         "tfc_montane_veins",
-        "tfc_wild_fruit"
+        "tfc_wild_fruit",
+        "tfc_wild_blackberry",
+        "tfc_wild_raspberry",
+        "tfc_wild_elderberry",
+        "tfc_wild_blueberry",
+        "tfc_wild_cherry",
+        "tfc_wild_green_apple",
+        "tfc_wild_peach",
+        "tfc_wild_plum",
+        "tfc_wild_red_apple"
       ],
       "targets": [
         "frozen_peaks",
@@ -147,7 +209,16 @@
         "tfc_veins",
         "tfc_river_veins",
         "tfc_wild_fruit",
-        "tfc_river_fruit_habitat"
+        "tfc_river_fruit_habitat",
+        "tfc_wild_blackberry",
+        "tfc_wild_raspberry",
+        "tfc_wild_elderberry",
+        "tfc_wild_cherry",
+        "tfc_wild_lemon",
+        "tfc_wild_olive",
+        "tfc_wild_orange",
+        "tfc_wild_peach",
+        "tfc_wild_plum"
       ],
       "targets": [
         "river",
