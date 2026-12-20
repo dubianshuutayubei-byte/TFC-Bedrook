@@ -1,0 +1,114 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { enqueueRecoverableDrop } from "../packs/behavior_pack/scripts/core/drop-recovery-service.mjs";
+import {
+  DROP_RECOVERY_MAX_ATTEMPTS_PER_TICK,
+  DROP_RECOVERY_MAX_RECORDS_PER_TICK,
+  processDropRecoveryBatch
+} from "../packs/behavior_pack/scripts/core/drop-recovery-worker.mjs";
+
+function record(token) {
+  return {
+    token, dimensionId: "minecraft:overworld", location: { x: 1, y: 64, z: 1 },
+    stack: { typeId: "tfc:food/apple", amount: 1, lore: ["fresh"], dynamicProperties: [] },
+    createdAt: 1
+  };
+}
+function journalWith(...tokens) {
+  return tokens.reduce((journal, token) => enqueueRecoverableDrop(journal, record(token)), {});
+}
+
+test("worker persists attempting before spawning and persists delivery after tagging", async () => {
+  const events = [];
+  const result = await processDropRecoveryBatch({
+    journal: journalWith("a"),
+    findTaggedDrop: async () => { events.push("find"); return false; },
+    persist: async journal => { events.push("persist:" + journal.entries[0].status); return true; },
+    spawnTaggedDrop: async () => { events.push("spawn_and_tag"); return true; }
+  });
+  assert.deepEqual(events, ["find", "persist:attempting", "spawn_and_tag", "persist:delivered"]);
+  assert.equal(result.journal.entries[0].status, "delivered");
+  assert.equal(result.outcomes[0].status, "delivered");
+});
+
+test("worker does not spawn when attempting state cannot be persisted", async () => {
+  let spawns = 0;
+  const result = await processDropRecoveryBatch({
+    journal: journalWith("a"),
+    findTaggedDrop: async () => false,
+    persist: async () => false,
+    spawnTaggedDrop: async () => { spawns++; return true; }
+  });
+  assert.equal(spawns, 0);
+  assert.equal(result.journal.entries[0].status, "queued");
+  assert.equal(result.outcomes[0].status, "deferred_before_spawn");
+});
+
+test("worker reconciles an existing tagged entity without spawning again", async () => {
+  let spawns = 0;
+  const result = await processDropRecoveryBatch({
+    journal: journalWith("a"),
+    findTaggedDrop: async () => true,
+    persist: async () => true,
+    spawnTaggedDrop: async () => { spawns++; return true; }
+  });
+  assert.equal(spawns, 0);
+  assert.equal(result.journal.entries[0].status, "delivered");
+});
+
+test("worker converts an absent attempted drop to uncertain and never retries", async () => {
+  const attempted = journalWith("a");
+  attempted.entries[0].status = "attempting";
+  let spawns = 0;
+  const result = await processDropRecoveryBatch({
+    journal: attempted,
+    findTaggedDrop: async () => false,
+    persist: async () => true,
+    spawnTaggedDrop: async () => { spawns++; return true; }
+  });
+  assert.equal(spawns, 0);
+  assert.equal(result.journal.entries[0].status, "uncertain");
+  assert.equal(result.outcomes[0].status, "uncertain_no_retry");
+});
+
+test("query and spawn uncertainty never trigger an automatic second spawn", async () => {
+  let spawns = 0;
+  const first = await processDropRecoveryBatch({
+    journal: journalWith("a"),
+    findTaggedDrop: async () => null,
+    persist: async () => true,
+    spawnTaggedDrop: async () => { spawns++; return true; }
+  });
+  assert.equal(first.journal.entries[0].status, "queued");
+  assert.equal(first.outcomes[0].status, "deferred_query");
+  const second = await processDropRecoveryBatch({
+    journal: first.journal,
+    findTaggedDrop: async () => false,
+    persist: async () => true,
+    spawnTaggedDrop: async () => { spawns++; return false; }
+  });
+  assert.equal(second.journal.entries[0].status, "attempting");
+  assert.equal(second.outcomes[0].status, "uncertain_spawn_result");
+  assert.equal(spawns, 1);
+});
+
+test("worker enforces per-tick spawn and scan bounds", async () => {
+  let scans = 0, spawns = 0;
+  const result = await processDropRecoveryBatch({
+    journal: journalWith("a", "b", "c", "d", "e", "f"),
+    findTaggedDrop: async () => { scans++; return false; },
+    persist: async () => true,
+    spawnTaggedDrop: async () => { spawns++; return true; },
+    maxAttempts: 1,
+    maxRecords: 3
+  });
+  assert.equal(scans, 3);
+  assert.equal(spawns, 1);
+  assert.equal(result.attempts, 1);
+  assert.equal(DROP_RECOVERY_MAX_ATTEMPTS_PER_TICK, 2);
+  assert.equal(DROP_RECOVERY_MAX_RECORDS_PER_TICK, 4);
+});
+
+test("worker rejects invalid limits and missing adapters", async () => {
+  await assert.rejects(() => processDropRecoveryBatch({ maxRecords: -1 }));
+});
