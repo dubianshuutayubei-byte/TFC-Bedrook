@@ -61,7 +61,7 @@ test("pruning advances the baseline without losing continuity", () => {
   assert.equal(stream.coverageStartTick, 3000);
   const result = integrateWeatherRainfall(ledger, "overworld", 3000, (WEATHER_HISTORY_MAX_TRANSITIONS + 4) * 1000);
   assert.ok(result.rainfallMm > 0);
-  assert.equal(result.uncoveredTicks, 3000000);
+  assert.equal(result.uncoveredTicks, 3000);
 });
 
 test("duplicate, same-tick, and backward transitions are deterministic", () => {
