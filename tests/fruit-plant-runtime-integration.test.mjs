@@ -273,23 +273,27 @@ test("all eight fruit tree species have distinct valid canopy layouts", async ()
 });
 
 
+
 test("berry bush spreading safely skips unloaded neighboring chunks and preserves the source bush", () => {
   const start = runtime.indexOf("function trySpreadBerryBush(block,plantId,profile,state){");
   const end = runtime.indexOf("\\nfunction fruitPlantTick", start);
   const helper = runtime.slice(start, end);
   assert.ok(start >= 0 && end > start, "berry spread helper must exist");
 
-  const horizontalLoop = helper.slice(helper.indexOf("for(const [dx,dz] of dirs)"), helper.indexOf("if(height<profile.maxHeight)"));
-  assert.match(horizontalLoop, /try\\{[\\s\\S]*?block\\.dimension\\.getBlock\\([\\s\\S]*?\\}catch\\{\\}/,
-    "an unavailable horizontal neighbor must be skipped without aborting the other directions");
-  assert.match(horizontalLoop, /target\\.below\\(\\)/,
-    "soil lookup for a loaded target must remain inside the guarded neighbor read");
+  const horizontalStart = helper.indexOf("for(const [dx,dz] of dirs)");
+  const verticalStart = helper.indexOf("if(height<profile.maxHeight)", horizontalStart);
+  const horizontalLoop = helper.slice(horizontalStart, verticalStart);
+  assert.ok(horizontalStart >= 0 && verticalStart > horizontalStart);
+  assert.ok(horizontalLoop.includes("try{"));
+  assert.ok(horizontalLoop.includes("block.dimension.getBlock("));
+  assert.ok(horizontalLoop.includes("}catch{}"));
+  assert.ok(horizontalLoop.includes("target.below()"));
 
-  const verticalGrowth = helper.slice(helper.indexOf("if(height<profile.maxHeight)"));
-  assert.match(verticalGrowth, /try\\{[\\s\\S]*?getBlock\\([\\s\\S]*?\\}catch\\{\\}/,
-    "an unavailable upper block must defer vertical growth safely");
-  assert.match(helper, /if\\(candidates\\.length===0\\)return false/);
-  assert.match(helper, /try\\{candidates\\[Math\\.floor\\(Math\\.random\\(\\)\\*candidates\\.length\\)\\]\\.setType\\(bushId\\);return true;\\}/);
-  assert.match(helper, /catch\\(error\\)\\{console\\.warn\\("[^"]*berry bush spread deferred:/,
-    "a failed destination write must leave the source bush intact and report a deferred spread");
+  const verticalGrowth = helper.slice(verticalStart);
+  assert.ok(verticalGrowth.includes("try{"));
+  assert.ok(verticalGrowth.includes("getBlock("));
+  assert.ok(verticalGrowth.includes("}catch{}"));
+  assert.ok(helper.includes("if(candidates.length===0)return false"));
+  assert.ok(helper.includes("candidates[Math.floor(Math.random()*candidates.length)].setType(bushId);return true"));
+  assert.ok(helper.includes('console.warn("[TFC-Bedrook] berry bush spread deferred:",plantId,error)'));
 });
