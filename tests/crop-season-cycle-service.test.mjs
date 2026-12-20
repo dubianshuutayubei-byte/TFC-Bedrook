@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { advanceSeason, canPlantInSeason, evaluateCropSeason, getCropSeasonFromMonthIndex, getSeasonOrder } from "../packs/behavior_pack/scripts/core/crop-season-cycle-service.mjs";
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 
 test("season order is a complete twelve-part annual cycle", () => {
   const seasons = getSeasonOrder();
@@ -60,4 +61,21 @@ test("TFC calendar month indices map to the twelve crop season segments", () => 
   assert.equal(getCropSeasonFromMonthIndex(-1), null);
   assert.equal(getCropSeasonFromMonthIndex(12), null);
   assert.equal(getCropSeasonFromMonthIndex(1.5), null);
+});
+
+
+test("official crop profiles remain season-unrestricted until per-crop seasonal windows are source-confirmed", () => {
+  const seasons = getSeasonOrder();
+  assert.equal(Object.keys(CROP_PROFILES).length, 29);
+  for (const [cropId, profile] of Object.entries(CROP_PROFILES)) {
+    for (const field of ["plantingSeasons", "growingSeasons", "harvestSeasons"]) {
+      assert.equal(profile[field], undefined, cropId + " must not invent " + field);
+    }
+    for (const season of seasons) {
+      const result = evaluateCropSeason(profile, season);
+      assert.equal(result.canPlant, true, cropId + " planting in " + season);
+      assert.equal(result.canGrow, true, cropId + " growth in " + season);
+      assert.equal(result.canHarvest, true, cropId + " harvest in " + season);
+    }
+  }
 });
