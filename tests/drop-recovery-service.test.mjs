@@ -9,13 +9,24 @@ import {
   pruneDeliveredRecoverableDrops
 } from "../packs/behavior_pack/scripts/core/drop-recovery-service.mjs";
 
-const record = { token: "batch_slot_0", dimensionId: "minecraft:overworld",
-  location: { x: 1, y: 2, z: 3 }, itemId: "tfc:food/apple", amount: 2, createdAt: 10 };
+const record = {
+  token: "batch_slot_0",
+  dimensionId: "minecraft:overworld",
+  location: { x: 1, y: 2, z: 3 },
+  stack: {
+    typeId: "tfc:food/apple",
+    amount: 2,
+    lore: ["TFC_FRESHNESS:92"],
+    dynamicProperties: [{ id: "tfc:temperature_c", value: 80 }]
+  },
+  createdAt: 10
+};
 
-test("drop journal validates and stores a bounded serializable record", () => {
+test("drop journal preserves item lore and dynamic properties in JSON-safe payloads", () => {
   const journal = enqueueRecoverableDrop(createDropJournal(), record);
   assert.equal(journal.entries.length, 1);
   assert.deepEqual(journal.entries[0].location, record.location);
+  assert.deepEqual(journal.entries[0].stack, record.stack);
   assert.equal(journal.entries[0].status, "queued");
   assert.doesNotThrow(() => JSON.stringify(journal));
 });
@@ -25,7 +36,7 @@ test("enqueue is idempotent by unique drop token", () => {
   assert.equal(journal.entries.length, 1);
 });
 
-test("attempt is durably marked before external spawn and cannot be started twice", () => {
+test("attempt is marked before external spawn and cannot be started twice", () => {
   const queued = enqueueRecoverableDrop(createDropJournal(), record);
   const started = beginRecoverableDropAttempt(queued, record.token);
   assert.equal(started.started, true);
@@ -51,13 +62,13 @@ test("known tagged entity resolves an attempted drop as delivered", () => {
   assert.equal(result.journal.entries[0].status, "delivered");
 });
 
-test("missing entity after an attempt is ambiguous and never safe to respawn", () => {
+test("missing entity after an attempt becomes uncertain and is never respawned", () => {
   const queued = enqueueRecoverableDrop(createDropJournal(), record);
   const started = beginRecoverableDropAttempt(queued, record.token);
   const result = resolveRecoverableDrop(started.journal, record.token,
     { querySucceeded: true, taggedEntityFound: false });
   assert.equal(result.resolution, "ambiguous");
-  assert.equal(result.journal.entries[0].status, "attempting");
+  assert.equal(result.journal.entries[0].status, "uncertain");
 });
 
 test("queued drop with successful empty query remains safe to attempt", () => {
@@ -73,9 +84,13 @@ test("delivered entries can be pruned without changing pending entries", () => {
   assert.equal(pruneDeliveredRecoverableDrops(delivered).entries.length, 0);
 });
 
-test("journal refuses to exceed its bounded capacity", () => {
-  let journal = createDropJournal();
-  for (let i = 0; i < 128; i++) journal = enqueueRecoverableDrop(journal,
-    { ...record, token: "token_" + i });
-  assert.throws(() => enqueueRecoverableDrop(journal, { ...record, token: "overflow" }), /full/);
+test("invalid entries, unsupported versions, duplicate tokens, and overflow fail closed", () => {
+  assert.throws(() => createDropJournal({ version: 2, entries: [] }), /unsupported/);
+  assert.throws(() => enqueueRecoverableDrop({}, { ...record, stack: { ...record.stack, amount: 0 } }), /invalid/);
+  assert.throws(() => createDropJournal({ entries: [{ ...record, status: "queued" }, { ...record, status: "queued" }] }), /duplicate/);
+  const full = { version: 1, entries: Array.from({ length: 128 }, (_, i) => ({
+    ...record, token: "token_" + i, status: "queued"
+  })) };
+  assert.throws(() => enqueueRecoverableDrop(full, { ...record, token: "overflow" }), /full/);
+  assert.throws(() => createDropJournal({ entries: [...full.entries, record] }), /oversized/);
 });
