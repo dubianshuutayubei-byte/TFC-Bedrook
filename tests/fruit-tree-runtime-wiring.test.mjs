@@ -84,3 +84,12 @@ test("fruit tree leaves persist when player placed and decay when no branch is a
     assert.equal(leaf.description.states["tfc:persistent"], false, tree + " persistent state default");
   }
 });
+
+
+test("fruit sapling runtime enforces TFC branch-only placement limits during its tick", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /function fruitTreeSaplingBranchSupport\(block\)[\s\S]*canFruitTreeSaplingSurviveOnBranch\(/);
+  assert.match(runtime, /branchStage:below\.permutation\.getState\("tfc:branch_stage"\)/);
+  assert.match(runtime, /if\(branchSupport===false\)\{removeUnsupportedFruitTreeSapling\(block\);return;\}/);
+  assert.match(runtime, /if\(branchSupport===null\)return/);
+});

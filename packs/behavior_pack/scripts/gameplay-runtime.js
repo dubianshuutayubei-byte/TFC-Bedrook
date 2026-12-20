@@ -14,7 +14,7 @@ import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
-import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport, createFruitTreeBranchGrowthState, advanceFruitTreeBranchGrowthState, resetFruitTreeBranchGrowthState, evaluateFruitTreeBranchClimate, getFruitTreeBranchStageFromStem, consumeFruitTreeBranchGrowthCycles, createFruitTreeSaplingMatureBranchState, FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY } from "./core/fruit-tree-branch-service.mjs";
+import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport, createFruitTreeBranchGrowthState, advanceFruitTreeBranchGrowthState, resetFruitTreeBranchGrowthState, evaluateFruitTreeBranchClimate, getFruitTreeBranchStageFromStem, consumeFruitTreeBranchGrowthCycles, createFruitTreeSaplingMatureBranchState, canFruitTreeSaplingSurviveOnBranch, FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY } from "./core/fruit-tree-branch-service.mjs";
 import { FRUIT_PLANT_CLIMATE_PROFILES } from "./core/fruit-plant-climate-profiles.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
 const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze(["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:plant/"+id+"_leaves"));
@@ -3054,10 +3054,38 @@ function growFruitTreeStructure(block,treeId){
   console.warn("[TFC-Bedrook] fruit tree structure growth deferred:",treeId,error);return false;
  }
 }
+function fruitTreeSaplingBranchSupport(block){
+ const below=block.dimension.getBlock({x:block.location.x,y:block.location.y-1,z:block.location.z});
+ if(!below)return null;
+ if(below.typeId!=="tfc:fruit_tree_branch")return true;
+ const branchConnections={
+  north:below.permutation.getState("tfc:branch_north")===true,
+  east:below.permutation.getState("tfc:branch_east")===true,
+  south:below.permutation.getState("tfc:branch_south")===true,
+  west:below.permutation.getState("tfc:branch_west")===true
+ };
+ return canFruitTreeSaplingSurviveOnBranch({
+  branchStage:below.permutation.getState("tfc:branch_stage"),
+  branchConnections
+ });
+}
+function removeUnsupportedFruitTreeSapling(block){
+ const key=posKey(block,"fruit_tree_sapling_state");
+ writeWorldState(key,null);
+ try{
+  const location=block.location;
+  const itemId=block.typeId;
+  block.setType("minecraft:air");
+  block.dimension.spawnItem(new ItemStack(itemId,1),{x:location.x+0.5,y:location.y+0.5,z:location.z+0.5});
+ }catch(error){console.warn("[TFC-Bedrook] unsupported fruit sapling cleanup deferred:",block.typeId,error);}
+}
 function fruitTreeSaplingTick(block,params={}){
  const treeId=String(params.treeId??"");
  const profile=FRUIT_PLANT_PROFILES[treeId];
  if(!profile||profile.kind!=="fruit_tree")return;
+ const branchSupport=fruitTreeSaplingBranchSupport(block);
+ if(branchSupport===false){removeUnsupportedFruitTreeSapling(block);return;}
+ if(branchSupport===null)return;
  const climate=fruitPlantClimate(block,treeId);
  const key=posKey(block,"fruit_tree_sapling_state");
  const raw=readWorldState(key,null);
