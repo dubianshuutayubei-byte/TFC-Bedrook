@@ -253,3 +253,10 @@ test("seasonal rainfall interval averages preserve annual mean across full cycle
  assert.ok(wetQuarter>1);
  assert.ok(Math.abs((dryQuarter+wetQuarter)/2-1)<0.02);
 });
+
+test("seasonal rainfall averages retain partial days after one or more complete years",()=>{
+ const partial100=calculateTfcAverageSeasonalRainfallFactor(0.25,10,4,true);
+ assert.ok(Math.abs(calculateTfcAverageSeasonalRainfallFactor(0.25,10,100,true)-(96+4*partial100)/100)<1e-12);
+ const partial200=calculateTfcAverageSeasonalRainfallFactor(0.25,10,8,false);
+ assert.ok(Math.abs(calculateTfcAverageSeasonalRainfallFactor(0.25,10,200,false)-(192+8*partial200)/200)<1e-12);
+});
