@@ -39,3 +39,33 @@ export function getFruitTreeStructureLayout(treeId = "green_apple") {
   if (tall) addLayer(6, 1, (x, z) => Math.abs(x) + Math.abs(z) <= 1);
   return { trunk, branches, leaves };
 }
+
+
+/**
+ * Produces a non-mutating migration plan for the dynamic branch-block renderer.
+ * The existing fixed-log structure remains the runtime default until branch
+ * textures and in-game geometry are validated.
+ */
+export function getFruitTreeBranchPlacementPlan(treeId = "green_apple") {
+  const layout = getFruitTreeStructureLayout(treeId);
+  const branchPositions = [...layout.trunk, ...layout.branches];
+  const seen = new Set();
+  const branches = branchPositions.map(position => {
+    const key = position.x + "," + position.y + "," + position.z;
+    if (seen.has(key)) throw new Error("Duplicate fruit tree branch position: " + key);
+    seen.add(key);
+    return Object.freeze({
+      ...position,
+      type: "tfc:fruit_tree_branch",
+      treeId,
+      branchStage: 0,
+      saplingCount: 0
+    });
+  });
+  const leaves = layout.leaves.map(position => Object.freeze({ ...position, type: "tfc:plant/" + treeId + "_leaves" }));
+  return Object.freeze({
+    treeId,
+    branches: Object.freeze(branches),
+    leaves: Object.freeze(leaves)
+  });
+}
