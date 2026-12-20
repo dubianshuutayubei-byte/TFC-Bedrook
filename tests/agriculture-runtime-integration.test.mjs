@@ -987,6 +987,9 @@ test("berry bush spreading only selects destinations with suitable local climate
  assert.match(section,/if\(!soilIds\.includes\(soil\?\.typeId\)\)continue/);
  assert.match(section,/const candidateClimate=fruitPlantClimate\(target,plantId\)/);
  assert.match(section,/if\(candidateClimate\.suitable\)candidates\.push\(target\)/);
+ const chance=section.indexOf("if(Math.random()>=0.001)return false");
+ const neighborScan=section.indexOf("block.dimension.getBlock");
+ assert.ok(chance>=0&&neighborScan>chance,"rare spread roll must happen before expensive neighbor and climate scans");
 });
 
 test("crop planting validates measured space, fresh water and trellis support before consuming a seed",()=>{
