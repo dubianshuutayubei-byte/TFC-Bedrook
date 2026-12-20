@@ -301,7 +301,7 @@ test("berry bush spreading safely skips unloaded neighboring chunks and preserve
 
 test("fruit tree growth preflights every chunk-boundary target before mutating any block", () => {
   const start = runtime.indexOf("function growFruitTreeStructure(block,treeId){");
-  const end = runtime.indexOf("\\nfunction fruitTreeSaplingTick", start);
+  const end = runtime.indexOf("\nfunction fruitTreeSaplingTick", start);
   const helper = runtime.slice(start, end);
   assert.ok(start >= 0 && end > start);
 
