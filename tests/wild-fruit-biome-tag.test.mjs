@@ -21,6 +21,6 @@ test("wild fruit biome tag is present in every custom TFC biome", () => {
 test("wild strawberry feature rule uses the shared custom-biome vegetation tag", () => {
   const rule = read("feature_rules/wild_strawberry_rule.json")["minecraft:feature_rules"];
   assert.deepEqual(rule.conditions["minecraft:biome_filter"], [
-    { test: "has_biome_tag", operator: "==", value: "tfc_wild_fruit" },
+    { test: "has_biome_tag", operator: "==", value: "tfc_small_bush_forest_habitat" },
   ]);
 });
