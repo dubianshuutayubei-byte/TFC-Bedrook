@@ -1496,25 +1496,38 @@ function soilTick(block){
  if(!validSoilClock)soil.lastUpdateGameTick=null;
  const nowGameTick=soil.lastUpdateGameTick===null?requestedTick:Math.max(soil.lastUpdateGameTick,requestedTick);
  const elapsedHours=calculateElapsedSoilHours(soil.lastUpdateGameTick,nowGameTick);
- // The first tick establishes the clock only; it must not scan water or simulate elapsed weather.
+ // Observe water now; only the previously persisted observation may affect elapsed time.
+ let observedNearbyWater=false;
+ let waterScanComplete=true;
+ for(const offset of SOIL_WATER_SCAN_OFFSETS){
+  if(observedNearbyWater)break;
+  try{
+   const b=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});
+   if(!b){waterScanComplete=false;continue;}
+   if(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water")observedNearbyWater=true;
+  }catch{waterScanComplete=false;}
+ }
+ const nextObservedWater=waterScanComplete?observedNearbyWater:null;
+ // The first tick establishes both the soil clock and its first water observation.
  if(soil.lastUpdateGameTick===null){
   soil.lastUpdateGameTick=nowGameTick;
+  soil.nearbyWater=nextObservedWater;
+  soil.nearbyWaterObservedGameTick=nowGameTick;
   if(!writeWorldState(soilKey(block),soil))console.warn("[TFC-Bedrook] soil clock initialization deferred:",soilKey(block));
   return;
  }
- // Duplicate callbacks at the same game time must not rescan the area or rewrite identical soil data.
+ // Duplicate callbacks at the same game time must not rescan or rewrite the soil state.
  if(elapsedHours<=0)return;
- let nearbyWater=false;
- for(const offset of SOIL_WATER_SCAN_OFFSETS){
-  if(nearbyWater)break;
-  try{const b=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});if(b&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water"))nearbyWater=true;}catch{}
- }
-  const soilDimensionId=normalizeDimensionId(block.dimension.id);
-  const rainfallResult=WEATHER_DIMENSIONS.includes(soilDimensionId)?integrateTfcWeatherRainfall(WEATHER_HISTORY_LEDGER,soilDimensionId,soil.lastUpdateGameTick,nowGameTick,{rainVariance:soil.rainfallVariance,isNorthernHemisphere:isTfcNorthernHemisphere(block.location.z),regionalMultiplier:soil.rainfallMultiplier}):{rainfallMm:0,coveredTicks:0,uncoveredTicks:nowGameTick-soil.lastUpdateGameTick};
-  const rainfallMm=rainfallResult.rainfallMm;
- const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:nearbyWater?0.02:0.15,shadeFactor:0.7});
- if(nearbyWater)next.hydration=Math.min(100,next.hydration+0.5*elapsedHours);
+ const priorWaterObservationIsCurrent=soil.nearbyWaterObservedGameTick===soil.lastUpdateGameTick;
+ const priorNearbyWater=priorWaterObservationIsCurrent&&soil.nearbyWater===true;
+ const soilDimensionId=normalizeDimensionId(block.dimension.id);
+ const rainfallResult=WEATHER_DIMENSIONS.includes(soilDimensionId)?integrateTfcWeatherRainfall(WEATHER_HISTORY_LEDGER,soilDimensionId,soil.lastUpdateGameTick,nowGameTick,{rainVariance:soil.rainfallVariance,isNorthernHemisphere:isTfcNorthernHemisphere(block.location.z),regionalMultiplier:soil.rainfallMultiplier}):{rainfallMm:0,coveredTicks:0,uncoveredTicks:nowGameTick-soil.lastUpdateGameTick};
+ const rainfallMm=rainfallResult.rainfallMm;
+ const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:priorNearbyWater?0.02:0.15,shadeFactor:0.7});
+ if(priorNearbyWater)next.hydration=Math.min(100,next.hydration+0.5*elapsedHours);
  next.lastUpdateGameTick=nowGameTick;
+ next.nearbyWater=nextObservedWater;
+ next.nearbyWaterObservedGameTick=nowGameTick;
  if(!writeWorldState(soilKey(block),next))console.warn("[TFC-Bedrook] soil update deferred; clock retained:",soilKey(block));
 }
 
