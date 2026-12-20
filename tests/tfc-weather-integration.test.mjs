@@ -15,7 +15,7 @@ test("TFC weather integration preserves annual-average rainfall when variance is
     rainVariance: 0,
     isNorthernHemisphere: true,
   });
-  assert.equal(result.rainfallMm, 0.8 * 24 * 96);
+  assert.ok(Math.abs(result.rainfallMm - 0.8 * 24 * 96) < 1e-9);
   assert.equal(result.coveredTicks, 24000 * 96);
 });
 
