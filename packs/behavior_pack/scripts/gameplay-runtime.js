@@ -2771,7 +2771,12 @@ function fruitTreeBranchNeighborKind(neighbor){
  if(neighbor.typeId?.startsWith("tfc:plant/")&&neighbor.typeId.endsWith("_sapling"))return "sapling";
  const id=String(neighbor.typeId??"");
  if(neighbor.isAir===true)return "other";
- if(/(?:^|:)(?:dirt|grass_block|podzol|mycelium|rooted_dirt|moss_block|farmland|mud|clay|coarse_dirt)(?:_|$)/.test(id)||id.startsWith("tfc:soil/")||id.startsWith("tfc:dirt/"))return "plantable";
+ const registeredPlantableSoils=new Set([
+  "minecraft:dirt","minecraft:coarse_dirt","minecraft:rooted_dirt",
+  "minecraft:grass_block","minecraft:podzol","minecraft:mycelium",
+  "minecraft:farmland","minecraft:mud","tfc:farmland"
+ ]);
+ if(registeredPlantableSoils.has(id))return "plantable";
  return "other";
 }
 function fruitTreeBranchCanGrowInto(block){

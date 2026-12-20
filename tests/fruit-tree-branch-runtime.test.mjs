@@ -88,6 +88,12 @@ test("horizontal branch leaf placement never overwrites a new branch", () => {
   assert.match(runtime, /four horizontal neighbors and one above the new branch/);
 });
 
+test("fruit tree branch support accepts only registered plantable soil blocks", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /const registeredPlantableSoils=new Set\([\s\S]*"minecraft:dirt"[\s\S]*"minecraft:farmland"[\s\S]*"tfc:farmland"[\s\S]*\]\)/);
+  assert.doesNotMatch(runtime, /id\.startsWith\("tfc:soil\/"\)|id\.startsWith\("tfc:dirt\/"\)|"minecraft:moss_block"/);
+});
+
 test("ground fruit-tree saplings use the TFC plantable-soil support rule", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
   assert.ok(runtime.includes('if(below.typeId!=="tfc:fruit_tree_branch")return canFruitTreeSaplingSurviveOnSoil({soilBlockId:below.typeId});'));
