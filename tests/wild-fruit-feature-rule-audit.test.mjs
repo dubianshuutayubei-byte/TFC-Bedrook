@@ -48,3 +48,54 @@ test("all twenty wild fruit feature rules preserve their species habitat and bou
     assert.deepEqual(rule.distribution.z, { distribution: "uniform", extent: [0, 15] }, plant + " Z chunk spread");
   }
 });
+
+
+test("all reference-backed wild plant profiles have exactly one matching feature rule", () => {
+  const plantReference = read("data/wild-plant-worldgen-reference.json").entries;
+  const fixedBerryReference = read("data/wild-fixed-berry-worldgen-reference.json").entries;
+  const plantRuleNames = Object.keys(plantReference).map(name =>
+    name === "banana" ? "banana" : name.endsWith("_") ? name : ({
+      cherry: "cherry_sapling",
+      green_apple: "green_apple_sapling",
+      lemon: "lemon_sapling",
+      olive: "olive_sapling",
+      orange: "orange_sapling",
+      peach: "peach_sapling",
+      plum: "plum_sapling",
+      red_apple: "red_apple_sapling",
+    }[name] ?? name)
+  );
+  const fixedBerryRuleNames = Object.keys(fixedBerryReference);
+  const referenceRuleNames = [...plantRuleNames, ...fixedBerryRuleNames].sort();
+  const expectedReferenceRuleNames = Object.keys(expectedRules)
+    .filter(name => name !== "cranberry")
+    .sort();
+
+  assert.deepEqual(referenceRuleNames, expectedReferenceRuleNames);
+  assert.equal(referenceRuleNames.length, 19);
+
+  for (const [name, profile] of Object.entries(plantReference)) {
+    const ruleName = ({
+      cherry: "cherry_sapling",
+      green_apple: "green_apple_sapling",
+      lemon: "lemon_sapling",
+      olive: "olive_sapling",
+      orange: "orange_sapling",
+      peach: "peach_sapling",
+      plum: "plum_sapling",
+      red_apple: "red_apple_sapling",
+    }[name] ?? name);
+    assert.equal(expectedRules[ruleName][1], profile.rarityChance, name + " source rarity mapping");
+  }
+
+  for (const [name, profile] of Object.entries(fixedBerryReference)) {
+    const expectedDenominator = name === "strawberry" ? 8 : 16;
+    assert.equal(profile.rarityChance, 30, name + " source rarity");
+    assert.equal(expectedRules[name][1], expectedDenominator, name + " Bedrock scatter approximation");
+  }
+
+  // Cranberry is intentionally outside the 19 generic reference entries:
+  // its source feature is fluid-aware and has a dedicated river-habitat audit.
+  assert.ok(expectedRules.cranberry);
+  assert.equal(expectedRules.cranberry[0], "tfc_river_fruit_habitat");
+});
