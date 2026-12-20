@@ -2610,7 +2610,7 @@ function fruitPlantClimate(block,plantId){
  let biomeId="minecraft:plains";
  try{biomeId=block.dimension.getBiome(block.location).id;}catch{}
  const biomeClimate=getBiomeClimateProfile(biomeId);
- const temperatureC=adjustTfcAverageTemperatureForElevation(block.location.y,biomeClimate.meanAnnualTempC);
+ const temperatureC=calculateTfcTemperatureAtPosition({averageSeaLevelTemperatureC:biomeClimate.meanAnnualTempC,y:block.location.y,z:block.location.z,dayOfYear:world.getDay(),fractionOfDay:0.5,randomA:0.5,randomB:0.5});
  // TFC maps 0..600 mm average rainfall to 0..60 rain hydration; Bedrock biome rainfall remains an approximation.
  let hydration=Math.max(0,Math.min(60,Math.round(composterAverageRainfallMm(biomeId)/10)));
  try{
