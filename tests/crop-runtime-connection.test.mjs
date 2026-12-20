@@ -402,3 +402,15 @@ test("standard crop yield matches TFC's 6-to-10 loot range and nutrient multipli
  assert.equal(calculateStandardCropYield(1,0),6);
  assert.equal(calculateStandardCropYield(1,0.99),10);
 });
+
+test("crop harvest interaction lock is dimension-and-position scoped and remains held across the async form",()=>{
+ const start=runtime.indexOf("async function cropInteract(player,clicked){");
+ const end=runtime.indexOf("function applyCropTickJournal",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(runtime,/function posKey\(block,kind\)\{const l=block\.location;return "tfc:"\+kind\+":"\+block\.dimension\.id\+":"\+Math\.floor\(l\.x\)\+","\+Math\.floor\(l\.y\)\+","\+Math\.floor\(l\.z\);\}/);
+ assert.ok(section.indexOf("cropInteractionLocks.has(key)")<section.indexOf("cropInteractionLocks.set(key,token)"));
+ assert.ok(section.indexOf("cropInteractionLocks.set(key,token)")<section.indexOf("await cropInteractUnlocked(player,clicked)"));
+ assert.ok(section.indexOf("await cropInteractUnlocked(player,clicked)")<section.indexOf("cropInteractionLocks.delete(key)"));
+ assert.match(section,/finally\{if\(cropInteractionLocks\.get\(key\)===token\)cropInteractionLocks\.delete\(key\);\}/);
+});
