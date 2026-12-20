@@ -63,8 +63,8 @@ test("banana stalk resolver validates a contiguous 6-9 segment staged column", (
   const resolved = resolveBananaStalkSegments({ segments });
   assert.equal(resolved.valid, true);
   assert.equal(resolved.positions.length, 7);
-  assert.equal(resolveBananaStalkSegments({ segments: segments.slice(0, 5) }).valid, true);
-  assert.equal(resolveBananaStalkSegments({ segments: segments.map((entry, index) => index === 3 ? { ...entry, y: entry.y + 1 } : entry }).valid, false);
+  assert.equal(resolveBananaStalkSegments({ segments: segments.slice(0, 5) }).valid, false);
+  assert.equal(resolveBananaStalkSegments({ segments: segments.map((entry, index) => index === 3 ? { ...entry, y: entry.y + 1 } : entry) }).valid, false);
   assert.equal(resolveBananaStalkSegments({ segments: segments.map((entry, index) => index === 4 ? { ...entry, stage: 2 } : entry) }).valid, false);
   assert.equal(resolveBananaStalkSegments({ segments: segments.map((entry, index) => index === 0 ? { ...entry, typeId: "minecraft:air" } : entry) }).valid, false);
 });
