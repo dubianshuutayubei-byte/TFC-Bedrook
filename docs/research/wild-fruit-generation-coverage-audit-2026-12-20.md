@@ -1,0 +1,41 @@
+# 野生果実の自然生成カバレッジ監査（2026-12-20）
+
+## 対象と範囲
+
+TFC 1.21.x の果実・ベリー20種を対象に、Bedrock 26.60向けの Feature / Scatter Feature / Feature Rule の登録状況を整理する。「追加済み」はJSONと参照関係をリポジトリに追加した意味であり、Bedrock実機で生成を確認した意味ではない。
+
+## 生成ルールの実装状況
+
+| 分類 | 種類 | 生成ルール |
+|---|---:|---|
+| 固定型ベリー | strawberry, snowberry, bunchberry, gooseberry, cloudberry, wintergreen_berry | 1/8（strawberry）、他5種は1/16 |
+| 群生型ベリー | blackberry, raspberry, blueberry, elderberry | 1/20 |
+| 果樹 | cherry, green_apple, lemon, olive, orange, peach, plum, red_apple | 1/50 |
+| 熱帯植物 | banana | warm + overworld、1/50 |
+| 湿地植物 | cranberry | overworld + river/shore/swamp、1/16 |
+
+## 重要な互換性上の制約
+
+- Java版TFCの配置Featureタイプ（spreading bush / fruit trees / bananas / block with fluid）はBedrockのFeatureタイプと同一ではない。Bedrockのsingle_block_featureとscatter_featureへ置き換えた。
+- Java版の配置条件にある気温・地下水・森林度は、Bedrock Feature RuleのBiome Filterで同じ数値条件として直接再現できていない。
+- 20種すべてに tfc_wild_fruit を付けた共通バイオームタグは、初期の生成可能範囲を確保する暫定策。個別植物の気候帯・湿度帯を正確に表すものではない。
+- バナナの warm タグ、クランベリーの河川・海岸・沼地タグは、TFCの温度・水没配置条件そのものではなく、Bedrock側の粗い候補地フィルター。
+- クランベリーのFeatureは水中共存を保証しない。既存ランタイムの隣接水判定も、実際の水没状態の代用に留まる。
+- 果樹のFeatureは苗木を配置する。TFCの成熟樹木の枝・葉の構造をワールド生成時に直接作る機能ではない。
+- Banana Featureは単一ブロック配置であり、複数段の植物モデルや独立した果房モデルを生成しない。
+
+## 既存の気候モデル
+
+fruit-plant-climate-profiles.mjs には20種すべてのTFC 1.21.x温度・水分範囲が登録され、fruit-plant-climate.test.mjs が数値・境界値・異常値を検査する。これは植生の生育・維持判定向けであり、Feature Ruleによる初期ワールド配置に自動適用されるものではない。
+
+## 次の優先作業
+
+1. BedrockのBiome Filterで利用可能なタグを実機・公式スキーマで再確認する。
+2. 8つのカスタムバイオームに植物別の候補タグを割り当て、共通タグへの依存を減らす。
+3. 水辺植物は水ブロックの存在・配置面・水没状態を別々に検証する。
+4. 果樹の苗木生成後に成熟樹形へ成長できることを確認する。
+5. 新規ワールドで各気候帯を巡回し、自然生成頻度・誤配置・チャンク境界を実機確認する。
+
+## 完了判定
+
+現段階は「20種の生成ルール登録と静的参照テスト」。植物別の気候適合・実機生成・密度バランスが確認されるまでは、野生果実の自然生成を完成とは扱わない。
