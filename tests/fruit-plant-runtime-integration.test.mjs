@@ -37,7 +37,7 @@ test("berry bush runtime advances seasonal lifecycle and harvests canonical frui
   assert.ok(runtime.includes("harvestFruitPlant(state,world.getDay(),harvestYield)"));
   assert.ok(runtime.includes("give(player,profile.product,harvestYield)"));
   assert.ok(runtime.includes("TFC_PLANTABLE_FRUIT_BUSH_BLOCKS.includes(brokenId)"));
-  assert.ok(runtime.includes('spawnItem(new ItemStack(brokenId,1),event.block.location)'));
+  assert.ok(runtime.includes('spawnBreakDrop(player,brokenId,1,event.block.location)'));
   assert.ok(runtime.includes('import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs"'));
 });
 
