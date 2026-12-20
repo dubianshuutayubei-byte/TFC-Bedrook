@@ -76,3 +76,16 @@
 - 枝段階が0または1でも、枝の水平接続のうち少なくとも1方向が有効である必要がある。
 - Bedrock版では苗木の定期tickで真下の枝状態を確認し、条件を満たさない枝上苗木を除去する。読み取り不能時は削除せず次回へ延期する。
 - 通常の土壌上の設置可否はこの枝専用判定の対象外。別途、TFCのBushBlock基準との照合が必要。
+
+## 通常土壌上の苗木支持判定
+
+- TFC 1.21.x の `FruitTreeSaplingBlock.canSurvive()` は、枝上の特別条件を先に判定し、それ以外はバニラ `BushBlock` の生存条件、または `tfc:bush_plantable_on` タグを許可する。
+- 本家タグは `#minecraft:dirt`、`#tfc:farmlands`、`#tfc:clays` の3系統。
+- Bedrock側はタグをそのまま参照できないため、現行バニラ土壌IDとTFCのfarmland/clay系IDを明示した純粋関数で照合する。
+- 読み取り不能な下ブロックは既存どおり defer。既知の非対応ブロック上では苗木を除去する。
+- TFC 1.21.x公式参照:
+  - FruitTreeSaplingBlock.canSurvive(): https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/plant/fruit/FruitTreeSaplingBlock.java
+  - bush_plantable_on: https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/generated/resources/data/tfc/tags/block/bush_plantable_on.json
+  - farmlands: https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/generated/resources/data/tfc/tags/block/farmlands.json
+  - clays: https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/generated/resources/data/tfc/tags/block/clays.json
+- 注意: TFC clay系ブロックIDは将来の対応用に含めている。現行Bedrock BPに未登録のIDはワールド内では出現しない。

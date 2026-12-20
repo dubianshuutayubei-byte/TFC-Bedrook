@@ -56,6 +56,30 @@ export function canFruitTreeBranchSurvive(input = {}) {
   return false;
 }
 
+const FRUIT_TREE_SAPLING_PLANTABLE_SOILS = new Set([
+  "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:rooted_dirt",
+  "minecraft:grass_block", "minecraft:podzol", "minecraft:mycelium",
+  "minecraft:farmland",
+  "tfc:farmland/entisol", "tfc:farmland/aridisol", "tfc:farmland/oxisol",
+  "tfc:farmland/fluvisol", "tfc:farmland/andisol", "tfc:farmland/podzol",
+  "tfc:farmland/alfisol", "tfc:farmland/mollisol",
+  "tfc:clay/entisol", "tfc:clay/aridisol", "tfc:clay/oxisol",
+  "tfc:clay/fluvisol", "tfc:clay/andisol", "tfc:clay/podzol",
+  "tfc:clay/alfisol", "tfc:clay/mollisol", "tfc:clay/kaolin",
+  "tfc:clay_grass/entisol", "tfc:clay_grass/aridisol", "tfc:clay_grass/oxisol",
+  "tfc:clay_grass/fluvisol", "tfc:clay_grass/andisol", "tfc:clay_grass/podzol",
+  "tfc:clay_grass/alfisol", "tfc:clay_grass/mollisol",
+  "tfc:clay_duff/entisol", "tfc:clay_duff/aridisol", "tfc:clay_duff/oxisol",
+  "tfc:clay_duff/fluvisol", "tfc:clay_duff/andisol", "tfc:clay_duff/podzol",
+  "tfc:clay_duff/alfisol", "tfc:clay_duff/mollisol"
+]);
+
+/** Mirrors FruitTreeSaplingBlock.canSurvive after its special branch case. */
+export function canFruitTreeSaplingSurviveOnSoil(input = {}) {
+  const soilBlockId = recordOf(input).soilBlockId;
+  return typeof soilBlockId === "string" && FRUIT_TREE_SAPLING_PLANTABLE_SOILS.has(soilBlockId);
+}
+
 export function canFruitTreeSaplingSurviveOnBranch(input = {}) {
   const { branchStage, branchConnections } = recordOf(input);
   if (!Number.isInteger(branchStage) || branchStage < 0 || branchStage > 3) return false;
