@@ -25,9 +25,20 @@
 - converts an absent `attempting` record to `uncertain`, never automatically retrying it;
 - defers when entity queries or journal persistence are unavailable.
 
-The worker is currently a tested core service only. It is **not yet scheduled or wired into gameplay-runtime.js**, and no real entity-query or tag adapter has been connected.\n\n`packs/behavior_pack/scripts/core/drop-item-stack-codec.mjs` adds a loss-aware ItemStack snapshot/restore codec. It preserves lore and supported string, number, boolean, and Vector3 dynamic properties. It refuses unsupported property types and stackable items carrying custom dynamic properties rather than silently losing metadata. This codec is also not yet connected to the break handlers.
+The worker is currently a tested core service only. It is **not yet scheduled or wired into gameplay-runtime.js**, and no real entity-query or tag adapter has been connected.
 
-## Script API constraints checked\n\nThe stable Microsoft Learn Script API references confirm:\n- `World.getDynamicProperty` / `setDynamicProperty` support string values; `getDynamicPropertyTotalByteCount()` exposes aggregate world property size.\n- `ItemStack.getDynamicPropertyIds()` and `getDynamicProperty()` can enumerate metadata.\n- `ItemStack.setDynamicProperty()` is documented as working only with non-stackable items. Runtime restoration must therefore reject or specially handle dynamic-property-bearing stacks that are stackable; it must not assume arbitrary ItemStacks can accept custom properties.\n\nSources: [World API](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/world?view=minecraft-bedrock-stable), [ItemStack API](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/itemstack?view=minecraft-bedrock-stable).\n\n## Critical delivery semantics
+`packs/behavior_pack/scripts/core/drop-item-stack-codec.mjs` adds a loss-aware ItemStack snapshot/restore codec. It preserves lore and supported string, number, boolean, and Vector3 dynamic properties. It refuses unsupported property types and stackable items carrying custom dynamic properties rather than silently losing metadata. This codec is also not yet connected to the break handlers.
+
+## Script API constraints checked
+
+The stable Microsoft Learn Script API references confirm:
+- `World.getDynamicProperty` / `setDynamicProperty` support string values; `getDynamicPropertyTotalByteCount()` exposes aggregate world property size.
+- `ItemStack.getDynamicPropertyIds()` and `getDynamicProperty()` can enumerate metadata.
+- `ItemStack.setDynamicProperty()` is documented as working only with non-stackable items. Runtime restoration must therefore reject or specially handle dynamic-property-bearing stacks that are stackable; it must not assume arbitrary ItemStacks can accept custom properties.
+
+Sources: [World API](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/world?view=minecraft-bedrock-stable), [ItemStack API](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/itemstack?view=minecraft-bedrock-stable).
+
+## Critical delivery semantics
 
 A spawn and a world dynamic-property write are not atomic. An absent entity after an attempt may mean the spawn failed, but it may also mean the item moved or was picked up. The service therefore never automatically respawns an `attempting` or `uncertain` record. This reduces duplication risk at the cost of potentially requiring manual recovery.
 
