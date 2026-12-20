@@ -38,6 +38,16 @@ test("brined and pickled traits reduce food freshness decay",()=>{
  assert.ok(pickledNext.food.freshness>brinedNext.food.freshness);
 });
 
+test("freshness updates preserve barrel treatment traits in lore",()=>{
+ const brined=writeStackFreshness(["品質: 上質",'§0TFCBARRELTRAITS:["brined","pickled"]'],73.25,1200);
+ const advanced=advanceStackFreshness(brined,1200,{temperatureC:20,baseDecayPerHour:10});
+ assert.equal(readStackPreservation(advanced.lore),"pickled");
+ assert.ok(advanced.lore.includes('§0TFCBARRELTRAITS:["brined","pickled"]'));
+ assert.ok(advanced.lore.includes("品質: 上質"));
+ const rewritten=writeStackFreshness(advanced.lore,advanced.food.freshness,2400);
+ assert.equal(readStackPreservation(rewritten),"pickled");
+ assert.equal(readStackFreshness(rewritten).lastTick,2400);
+});
 test("barrel traits are translated into food preservation methods",()=>{
  assert.equal(readStackPreservation(["§0TFCBARRELTRAITS:[\"brined\"]"]),"salted");
  assert.equal(readStackPreservation(["§0TFCBARRELTRAITS:[\"pickled\"]"]),"pickled");
