@@ -74,3 +74,50 @@ export function createBananaStalkStateSyncPlan(input = {}) {
     }
   }));
 }
+
+
+export function resolveBananaStalkSegments(input = {}) {
+  const segments = input.segments;
+  if (!Array.isArray(segments) || segments.length < 2 || segments.length > 9) {
+    return { valid: false, reason: "invalid_segment_count", positions: [] };
+  }
+  const normalized = segments.map(segment => ({
+    x: segment?.x, y: segment?.y, z: segment?.z,
+    typeId: segment?.typeId, stage: segment?.stage
+  })).sort((a, b) => a.y - b.y);
+  const first = normalized[0];
+  if (!first || ![first.x, first.y, first.z].every(isInteger) ||
+      normalized.some((segment, index) =>
+        ![segment.x, segment.y, segment.z].every(isInteger) ||
+        segment.x !== first.x || segment.z !== first.z ||
+        segment.typeId !== "tfc:plant/banana_plant" ||
+        !isInteger(segment.stage) || segment.stage < 0 || segment.stage > 2 ||
+        (index > 0 && segment.y !== normalized[index - 1].y + 1) ||
+        (index > 0 && segment.stage < normalized[index - 1].stage))) {
+    return { valid: false, reason: "disconnected_or_invalid_segment", positions: [] };
+  }
+  if (normalized[0].stage !== 0 || normalized[normalized.length - 1].stage !== 2 ||
+      normalized.slice(1, -1).some(segment => segment.stage !== 1)) {
+    return { valid: false, reason: "invalid_stage_sequence", positions: [] };
+  }
+  return {
+    valid: true,
+    reason: null,
+    positions: normalized.map(({ x, y, z, stage }) => ({ x, y, z, stage }))
+  };
+}
+
+export function createBananaStalkDeathSyncPlan(input = {}) {
+  const resolved = resolveBananaStalkSegments(input);
+  if (!resolved.valid) return null;
+  return resolved.positions.map(position => ({
+    x: position.x, y: position.y, z: position.z,
+    states: {
+      "tfc:banana_stage": position.stage,
+      "tfc:banana_dead": true,
+      "tfc:lifecycle": "dormant",
+      "tfc:banana_bunch_stage": "none",
+      "tfc:fruit_count": 0
+    }
+  }));
+}

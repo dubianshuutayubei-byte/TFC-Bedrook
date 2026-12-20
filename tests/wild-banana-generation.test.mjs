@@ -43,7 +43,7 @@ test("only the top banana segment runs fruit lifecycle and interactions use root
   assert.ok(runtime.includes("function bananaStalkRootBlock(block){"));
   assert.ok(runtime.includes('if(plantId==="banana"){'));
   assert.ok(runtime.includes('try{if(block.permutation.getState("tfc:banana_stage")!==2)return;}catch{return;}'));
-  assert.match(runtime, /const climateBlock=plantId==="banana"?bananaStalkRootBlock(block):block/);
-  assert.match(runtime, /const ground=climateBlock.below()/);
+  assert.ok(runtime.includes('const climateBlock=plantId==="banana"?bananaStalkRootBlock(block):block;'));
+  assert.ok(runtime.includes("const ground=climateBlock.below();"));
   assert.match(runtime, /fruitPlantClimate(block,plantId)/);
 });

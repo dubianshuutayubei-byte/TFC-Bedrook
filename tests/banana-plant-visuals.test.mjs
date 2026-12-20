@@ -61,3 +61,14 @@ test("banana model supports TFC three-stage stalk segments", () => {
   assert.match(visibility.banana_bunch, /banana_stage.*== 2/);
   assert.match(visibility.banana_fruits, /banana_stage.*== 2/);
 });
+
+test("dead banana state suppresses leaves, flowers and fruit visuals", () => {
+  const block = read("../packs/behavior_pack/blocks/plant_banana_plant.json")["minecraft:block"];
+  const states = block.description.states;
+  const visibility = block.components["minecraft:geometry"].bone_visibility;
+  assert.deepEqual(states["tfc:banana_dead"], [false, true]);
+  for (const part of ["banana_leaf_left", "banana_leaf_right", "banana_leaf_back", "banana_bunch", "banana_flower", "banana_fruits"]) {
+    assert.match(visibility[part], /tfc:banana_dead/);
+    assert.match(visibility[part], /== false/);
+  }
+});

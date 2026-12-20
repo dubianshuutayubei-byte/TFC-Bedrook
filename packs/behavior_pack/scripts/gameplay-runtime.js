@@ -2659,6 +2659,45 @@ function syncFruitPlantBlock(block,state){
   return true;
  }catch(error){console.warn("[TFC-Bedrook] fruit plant block-state sync deferred:",block.typeId,error);return false;}
 }
+function syncBananaStalkDead(block,dead=true){
+ const root=bananaStalkRootBlock(block);
+ if(!root)return{ok:false,reason:"root_unavailable",rollback:()=>false};
+ const segments=[];
+ let stage=-1;
+ for(let offset=0;offset<9;offset++){
+  let segment;
+  try{segment=root.dimension.getBlock({x:root.location.x,y:root.location.y+offset,z:root.location.z});}catch{return{ok:false,reason:"scan_failed",rollback:()=>false};}
+  if(!segment)return{ok:false,reason:"scan_incomplete",rollback:()=>false};
+  if(segment.typeId!=="tfc:plant/banana_plant")break;
+  let currentStage;
+  try{currentStage=segment.permutation.getState("tfc:banana_stage");}catch{return{ok:false,reason:"stage_unavailable",rollback:()=>false};}
+  if(!Number.isInteger(currentStage)||currentStage<0||currentStage>2||currentStage<stage)return{ok:false,reason:"invalid_stage_sequence",rollback:()=>false};
+  stage=currentStage;
+  segments.push({block:segment,permutation:segment.permutation,stage:currentStage});
+  if(offset===8){
+   let above;
+   try{above=root.dimension.getBlock({x:root.location.x,y:root.location.y+9,z:root.location.z});}catch{return{ok:false,reason:"scan_incomplete",rollback:()=>false};}
+   if(above?.typeId==="tfc:plant/banana_plant")return{ok:false,reason:"stalk_too_tall",rollback:()=>false};
+  }
+ }
+ if(segments.length<2||segments[0].stage!==0||segments[segments.length-1].stage!==2||segments.slice(1,-1).some(entry=>entry.stage!==1))return{ok:false,reason:"incomplete_stalk",rollback:()=>false};
+ const rollback=()=>{
+  let restored=true;
+  for(const entry of segments.slice().reverse())try{entry.block.setPermutation(entry.permutation);}catch{restored=false;}
+  return restored;
+ };
+ try{
+  for(const entry of segments){
+   const next=entry.permutation.withState("tfc:banana_dead",dead);
+   entry.block.setPermutation(next);
+  }
+  return{ok:true,reason:null,rollback};
+ }catch(error){
+  const restored=rollback();
+  console.warn("[TFC-Bedrook] banana stalk state sync failed; rollback:",restored,error);
+  return{ok:false,reason:"write_failed",rollback:()=>restored};
+ }
+}
 function fruitPlantHabitatSuitable(block,plantId){
  const profile=FRUIT_PLANT_PROFILES[plantId];
  if(profile?.kind!=="waterlogged_berry_bush")return true;
@@ -3258,10 +3297,11 @@ function fruitPlantTick(block,params={}){
  const plantId=String(params.plantId??"");
  if(!FRUIT_PLANT_PROFILES[plantId])return;
  if(plantId==="banana"){
-  try{if(block.permutation.getState("tfc:banana_stage")!==2)return;}catch{return;}
+  try{if(block.permutation.getState("tfc:banana_stage")!==2||block.permutation.getState("tfc:banana_dead")===true)return;}catch{return;}
  }
  if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(block.typeId)&&fruitTreeLeafSupportTick(block)!==true)return;
  const climate=fruitPlantClimate(block,plantId);
+ if(plantId==="banana"&&!climate.suitable){const result=syncBananaStalkDead(block,true);if(!result.ok)console.warn("[TFC-Bedrook] banana climate death deferred:",result.reason);return;}
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
  let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
@@ -3280,7 +3320,7 @@ function fruitPlantInteract(player,block,params={}){
  const profile=FRUIT_PLANT_PROFILES[plantId];
  if(!profile)return;
  if(plantId==="banana"){
-  try{if(block.permutation.getState("tfc:banana_stage")!==2)return;}catch{return;}
+  try{if(block.permutation.getState("tfc:banana_stage")!==2||block.permutation.getState("tfc:banana_dead")===true)return;}catch{return;}
  }
  const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
@@ -3294,6 +3334,7 @@ function fruitPlantInteract(player,block,params={}){
   if(!writeWorldState(key,state)){player.sendMessage("§c果樹データの保存に失敗しました。");return;}
  }
  if(!climate.suitable){
+  if(plantId==="banana"){const result=syncBananaStalkDead(block,true);if(!result.ok)player.sendMessage("§e株全体の状態更新を保留しました。");}
   player.sendMessage("§7この植物の気候条件に適していません。（気温 "+climate.temperatureC.toFixed(1)+"°C / 水分 "+Math.floor(climate.hydration)+"%）");
   syncFruitPlantBlock(block,state);
   return;
@@ -3308,8 +3349,11 @@ function fruitPlantInteract(player,block,params={}){
  const harvested=harvestFruitPlant(state,world.getDay(),harvestYield);
  if(!harvested.ok){player.sendMessage("§eまだ収穫できません。");return;}
  if(!writeWorldState(key,harvested.state)){player.sendMessage("§c収穫状態の保存に失敗しました。");return;}
+ const bananaDeath=plantId==="banana"?syncBananaStalkDead(block,true):null;
+ if(bananaDeath&&!bananaDeath.ok){writeWorldState(key,state);player.sendMessage("§c株全体を安全に更新できないため収穫を中止しました。");return;}
  if(!give(player,profile.product,harvestYield)){
   if(!writeWorldState(key,state))console.warn("[TFC-Bedrook] fruit harvest rollback failed:",key);
+  if(bananaDeath&&!bananaDeath.rollback())console.warn("[TFC-Bedrook] banana stalk rollback failed");
   syncFruitPlantBlock(block,state);
   player.sendMessage("§cインベントリに空きがないため収穫できません。");
   return;

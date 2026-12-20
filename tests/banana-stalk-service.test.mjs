@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import {
   createBananaStalkPlacementPlan,
   evaluateBananaStalkPlacement,
-  createBananaStalkStateSyncPlan
+  createBananaStalkStateSyncPlan,
+  resolveBananaStalkSegments,
+  createBananaStalkDeathSyncPlan
 } from "../packs/behavior_pack/scripts/core/banana-stalk-service.mjs";
 
 const origin = { x: 12, y: 64, z: -4 };
@@ -49,4 +51,34 @@ test("banana stalk state sync shares lifecycle while showing fruit only on visua
   assert.ok(sync.filter(entry => entry.states["tfc:banana_bunch_stage"] === "none").every(entry => entry.states["tfc:fruit_count"] === 0));
   assert.equal(createBananaStalkStateSyncPlan({ plan, lifecycle: "unknown" }), null);
   assert.equal(createBananaStalkStateSyncPlan({ plan, lifecycle: "dead" }), null);
+});
+
+
+test("banana stalk resolver validates a contiguous 6-9 segment staged column", () => {
+  const segments = Array.from({ length: 7 }, (_, index) => ({
+    x: 12, y: 64 + index, z: -4,
+    typeId: "tfc:plant/banana_plant",
+    stage: index === 0 ? 0 : index === 6 ? 2 : 1
+  }));
+  const resolved = resolveBananaStalkSegments({ segments });
+  assert.equal(resolved.valid, true);
+  assert.equal(resolved.positions.length, 7);
+  assert.equal(resolveBananaStalkSegments({ segments: segments.slice(0, 5) }).valid, true);
+  assert.equal(resolveBananaStalkSegments({ segments: segments.map((entry, index) => index === 3 ? { ...entry, y: entry.y + 1 } : entry }).valid, false);
+  assert.equal(resolveBananaStalkSegments({ segments: segments.map((entry, index) => index === 4 ? { ...entry, stage: 2 } : entry) }).valid, false);
+  assert.equal(resolveBananaStalkSegments({ segments: segments.map((entry, index) => index === 0 ? { ...entry, typeId: "minecraft:air" } : entry) }).valid, false);
+});
+
+test("banana death sync clears bunch state across every segment", () => {
+  const segments = Array.from({ length: 6 }, (_, index) => ({
+    x: 1, y: 20 + index, z: 2,
+    typeId: "tfc:plant/banana_plant",
+    stage: index === 0 ? 0 : index === 5 ? 2 : 1
+  }));
+  const plan = createBananaStalkDeathSyncPlan({ segments });
+  assert.equal(plan.length, 6);
+  assert.ok(plan.every(entry => entry.states["tfc:banana_dead"] === true));
+  assert.ok(plan.every(entry => entry.states["tfc:banana_bunch_stage"] === "none"));
+  assert.ok(plan.every(entry => entry.states["tfc:fruit_count"] === 0));
+  assert.equal(createBananaStalkDeathSyncPlan({ segments: segments.slice(1) }), null);
 });
