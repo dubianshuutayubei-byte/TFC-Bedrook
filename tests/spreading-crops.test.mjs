@@ -32,6 +32,9 @@ test("mature fruit spreading is rate-limited by the crop's long tick interval",(
  const tick=runtime.slice(start,end);
  const spread=tick.indexOf("trySpreadFruit(block,profile)");
  assert.ok(spread>tick.indexOf("applyCropTickJournal(block,update)"),"fruit spread only runs after crop state is committed");
+ const chance=helper.indexOf("if(Math.random()>=0.2)return");
+ const neighborScan=helper.indexOf("block.dimension.getBlock");
+ assert.ok(chance>=0&&neighborScan>chance,"fruit spread probability must be checked before neighbor scans");
  assert.match(tick,/!lifecycle\.expired&&profile\.spreading&&\(age>=3\|\|nextAge===3\)\)trySpreadFruit\(block,profile\)/);
  const helperStart=runtime.indexOf("function trySpreadFruit(block,profile)");
  const helperEnd=runtime.indexOf("function removeTwoBlockCropUpperForHarvest",helperStart);
