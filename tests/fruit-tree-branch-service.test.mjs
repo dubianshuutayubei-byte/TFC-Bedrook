@@ -189,8 +189,8 @@ test("branch growth planner emits an upward branch only when every vertical chec
   });
   assert.equal(plan.mode, "upward");
   assert.deepEqual(plan.placements, [
-    { x: 4, y: 10, z: -2, type: "tfc:fruit_tree_branch", branchStage: 1 },
-    { x: 4, y: 11, z: -2, type: "tfc:fruit_tree_branch", branchStage: 1 }
+    { x: 4, y: 10, z: -2, role: "body", branchStage: 1 },
+    { x: 4, y: 11, z: -2, role: "growing_tip", branchStage: 1 }
   ]);
   assert.equal(Object.isFrozen(plan.placements), true);
   assert.equal(createFruitTreeBranchGrowthPlan({
@@ -222,4 +222,20 @@ test("branch growth planner rejects incomplete positions and malformed candidate
   assert.equal(createFruitTreeBranchGrowthPlan({
     origin: { x: 0, y: 0, z: 0 }, branchStage: 4, saplingCount: 1
   }).mode, "none");
+});
+
+
+test("branch growth planner distinguishes static body from the next growing tip", async () => {
+  const { createFruitTreeBranchGrowthPlan } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  const plan = createFruitTreeBranchGrowthPlan({
+    origin: { x: 0, y: 0, z: 0 }, branchStage: 0, saplingCount: 2,
+    aboveClear: false,
+    branchCandidates: [
+      { direction: "east", targetClear: true, belowClear: true, sideNeighborsClear: true, doubleTargetClear: true }
+    ]
+  });
+  assert.deepEqual(plan.placements, [
+    { x: 1, y: 0, z: 0, role: "body", branchStage: 1 },
+    { x: 2, y: 0, z: 0, role: "growing_tip", branchStage: 1 }
+  ]);
 });

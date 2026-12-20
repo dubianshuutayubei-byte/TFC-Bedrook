@@ -181,8 +181,8 @@ export function createFruitTreeBranchGrowthPlan(input = {}) {
     return Object.freeze({
       mode: "upward",
       placements: Object.freeze([
-        Object.freeze({ ...originPos, type: "tfc:fruit_tree_branch", branchStage: stage }),
-        Object.freeze({ x: origin.x, y: origin.y + 1, z: origin.z, type: "tfc:fruit_tree_branch", branchStage: stage })
+        Object.freeze({ ...originPos, role: "body", branchStage: stage }),
+        Object.freeze({ x: origin.x, y: origin.y + 1, z: origin.z, role: "growing_tip", branchStage: stage })
       ])
     });
   }
@@ -202,10 +202,19 @@ export function createFruitTreeBranchGrowthPlan(input = {}) {
       north: [0, 0, -1], east: [1, 0, 0],
       south: [0, 0, 1], west: [-1, 0, 0]
     }[candidate.direction];
-    placements.push(Object.freeze({
+    const child = {
       x: origin.x + offset[0], y: origin.y, z: origin.z + offset[2],
-      type: "tfc:fruit_tree_branch", branchStage: stage + 1
-    }));
+      role: "growing_tip", branchStage: stage + 1
+    };
+    if (candidate.doubleTargetClear === true) {
+      const second = {
+        x: origin.x + offset[0] * 2, y: origin.y, z: origin.z + offset[2] * 2,
+        role: "growing_tip", branchStage: stage + 1
+      };
+      placements.push(Object.freeze({ ...child, role: "body" }), Object.freeze(second));
+    } else {
+      placements.push(Object.freeze(child));
+    }
   }
   return Object.freeze({
     mode: placements.length ? "branch" : "body",
