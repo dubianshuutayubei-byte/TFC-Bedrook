@@ -22,3 +22,17 @@ test("wild cranberry generation uses an explicit custom river habitat tag", () =
   assert.ok(river.components["minecraft:tags"].tags.includes("tfc_river_fruit_habitat"));
   assert.equal(rule.distribution.scatter_chance.denominator, 16);
 });
+
+
+test("cranberry generation and survival require water on at least one adjacent face", () => {
+  const block = read("../packs/behavior_pack/blocks/plant_cranberry_bush.json")["minecraft:block"];
+  const filter = block.components["minecraft:placement_filter"];
+  assert.deepEqual(filter.conditions, [{
+    allowed_faces: ["north", "south", "east", "west", "up", "down"],
+    block_filter: ["minecraft:water", "minecraft:flowing_water"],
+  }]);
+
+  const feature = read("../packs/behavior_pack/features/wild_cranberry_single_feature.json")["minecraft:single_block_feature"];
+  assert.equal(feature.enforce_placement_rules, true);
+  assert.equal(feature.enforce_survivability_rules, true);
+});
