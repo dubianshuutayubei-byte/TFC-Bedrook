@@ -337,15 +337,15 @@ test("TFC crop seasonal rules are connected to planting, growth, and harvest run
  assert.match(runtime,/現在の季節は収穫期間外です/);
 });
 
-test("seasonal dormancy pauses crop growth, nutrient uptake, and expiry potential without killing healthy crops",()=>{
+test("seasonal dormancy blocks crop growth but still consumes nutrients and advances expiry",()=>{
  const start=runtime.indexOf("function cropTick(block){");
  const end=runtime.indexOf("function fireTick(block)",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(section,/const seasonalGrowthHours=seasonEvaluation\.canGrow\?elapsedHours:0/);
- assert.match(section,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
- assert.match(section,/calculateCropTotalGrowthDelta\(seasonalGrowthHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
- assert.match(section,/const growing=evaluation\.suitable&&seasonEvaluation\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
+ assert.match(section,/const growing=evaluation\\.suitable&&seasonEvaluation\\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
+ assert.match(section,/const nutrientCycle=advanceCropNutrientCycle\\(soil,profile,elapsedHours,growthDelta,absorbed\\)/);
+ assert.match(section,/const totalGrowthDelta=calculateCropTotalGrowthDelta\\(elapsedHours\\/576,nutrientCycle\\.totalConsumed,nutrientsForGrowth\\)/);
+ assert.match(section,/const activeGrowthHours=cropCanGrow\\?Math\\.min\\(elapsedHours,hoursToMaturity\\):0/);
 });
 
 test("harvest rechecks the live TFC season after the asynchronous status form closes",()=>{
