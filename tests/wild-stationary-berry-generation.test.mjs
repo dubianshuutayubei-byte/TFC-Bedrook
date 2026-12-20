@@ -21,7 +21,7 @@ test("stationary wild berry rules target TFC vegetation biomes with bounded plac
     const rule = read(`../packs/behavior_pack/feature_rules/wild_${plant}_rule.json`)["minecraft:feature_rules"];
     assert.equal(rule.conditions.placement_pass, "surface_pass");
     assert.deepEqual(rule.conditions["minecraft:biome_filter"], [
-      { test: "has_biome_tag", operator: "==", value: "tfc_wild_fruit" },
+      { test: "has_biome_tag", operator: "==", value: "tfc_small_bush_forest_habitat" },
     ]);
     assert.equal(rule.distribution.scatter_chance.numerator, 1);
     assert.equal(rule.distribution.scatter_chance.denominator, 16);
