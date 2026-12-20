@@ -11,7 +11,7 @@
         {
           "test": "has_biome_tag",
           "operator": "==",
-          "value": "tfc_wild_fruit"
+          "value": "tfc_wild_cherry"
         }
       ]
     },
