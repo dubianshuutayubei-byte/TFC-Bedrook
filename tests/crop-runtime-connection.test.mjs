@@ -79,7 +79,13 @@ test("pumpkin and melon create harvestable fruit blocks beside mature plants",()
  assert.match(runtime,/profile\.spreading&&\(age>=3\|\|nextAge===3\)\)trySpreadFruit\(block,profile\)/);
  assert.match(runtime,/brokenId==="tfc:pumpkin_fruit"/);
  assert.match(runtime,/brokenId==="tfc:melon_fruit"/);
- assert.match(runtime,/if\(existing>=2\|\|candidates\.length===0\|\|Math\.random\(\)>=0\.2\)return/);
+ const spreadStart=runtime.indexOf("function trySpreadFruit(block,profile)");
+ const spreadEnd=runtime.indexOf("function removeTwoBlockCropUpperForHarvest",spreadStart);
+ const spreadHelper=runtime.slice(spreadStart,spreadEnd);
+ const chance=spreadHelper.indexOf("if(Math.random()>=0.2)return");
+ const neighborScan=spreadHelper.indexOf("block.dimension.getBlock");
+ assert.ok(chance>=0&&neighborScan>chance,"fruit spread probability is checked before neighbor scans");
+ assert.match(spreadHelper,/existing>=2\|\|candidates\.length===0/);
 });
 
 test("pumpkin and melon fruit blocks have registered produce drops and matching crop profiles",()=>{
