@@ -19,11 +19,23 @@
             "max": 64
           }
         },
-        "tfc:banana_bunch_stage": ["none", "developing", "flowering", "ripe"]
+        "tfc:banana_bunch_stage": [
+          "none",
+          "developing",
+          "flowering",
+          "ripe"
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:geometry": {
+        "identifier": "geometry.tfc.banana_plant",
+        "bone_visibility": {
+          "banana_bunch": "query.block_state('tfc:banana_bunch_stage') == 'developing' || query.block_state('tfc:banana_bunch_stage') == 'ripe'",
+          "banana_flower": "query.block_state('tfc:banana_bunch_stage') == 'flowering'",
+          "banana_fruits": "query.block_state('tfc:banana_bunch_stage') == 'ripe'"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "tfc_crop",
