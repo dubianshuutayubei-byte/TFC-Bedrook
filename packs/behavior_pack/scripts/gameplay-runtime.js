@@ -2668,15 +2668,31 @@ function fruitPlantHabitatSuitable(block,plantId){
  }
  return false;
 }
+function bananaStalkRootBlock(block){
+ let root=block;
+ for(let depth=0;depth<8;depth++){
+  let below;
+  try{below=block.dimension.getBlock({x:root.location.x,y:root.location.y-1,z:root.location.z});}catch{return null;}
+  if(!below)return null;
+  if(below.typeId!=="tfc:plant/banana_plant")return root;
+  root=below;
+ }
+ let below;
+ try{below=block.dimension.getBlock({x:root.location.x,y:root.location.y-1,z:root.location.z});}catch{return null;}
+ if(!below)return null;
+ return below.typeId==="tfc:plant/banana_plant"?null:root;
+}
 function fruitPlantClimate(block,plantId){
+ const climateBlock=plantId==="banana"?bananaStalkRootBlock(block):block;
+ if(!climateBlock)return{...evaluateFruitPlantClimate(plantId,{temperatureC:NaN,hydration:NaN}),suitable:false,deferred:true,temperatureC:NaN,hydration:NaN,biomeId:"unknown"};
  let biomeId="minecraft:plains";
- try{biomeId=block.dimension.getBiome(block.location).id;}catch{}
+ try{biomeId=climateBlock.dimension.getBiome(climateBlock.location).id;}catch{}
  const biomeClimate=getBiomeClimateProfile(biomeId);
- const temperatureC=calculateTfcTemperatureAtPosition({averageSeaLevelTemperatureC:biomeClimate.meanAnnualTempC,y:block.location.y,z:block.location.z,dayOfYear:world.getDay(),fractionOfDay:0.5,randomA:0.5,randomB:0.5});
+ const temperatureC=calculateTfcTemperatureAtPosition({averageSeaLevelTemperatureC:biomeClimate.meanAnnualTempC,y:climateBlock.location.y,z:climateBlock.location.z,dayOfYear:world.getDay(),fractionOfDay:0.5,randomA:0.5,randomB:0.5});
  // TFC maps 0..600 mm average rainfall to 0..60 rain hydration; Bedrock biome rainfall remains an approximation.
  let hydration=Math.max(0,Math.min(60,Math.round(composterAverageRainfallMm(biomeId)/10)));
  try{
-  const ground=block.below();
+  const ground=climateBlock.below();
   const saved=ground?readWorldState(soilKey(ground),null):null;
   // Live soil hydration is authoritative. If no soil simulation has been stored
   // yet, use the regional annual-rainfall climate value before biome fallback.
@@ -3241,6 +3257,9 @@ function fruitTreeLeafSupportTick(block){
 function fruitPlantTick(block,params={}){
  const plantId=String(params.plantId??"");
  if(!FRUIT_PLANT_PROFILES[plantId])return;
+ if(plantId==="banana"){
+  try{if(block.permutation.getState("tfc:banana_stage")!==2)return;}catch{return;}
+ }
  if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(block.typeId)&&fruitTreeLeafSupportTick(block)!==true)return;
  const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
@@ -3260,6 +3279,9 @@ function fruitPlantInteract(player,block,params={}){
  const plantId=String(params.plantId??"");
  const profile=FRUIT_PLANT_PROFILES[plantId];
  if(!profile)return;
+ if(plantId==="banana"){
+  try{if(block.permutation.getState("tfc:banana_stage")!==2)return;}catch{return;}
+ }
  const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);

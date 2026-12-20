@@ -4,15 +4,30 @@ import fs from "node:fs";
 
 const read = path => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), "utf8"));
 
-test("wild banana feature targets the registered banana plant block", () => {
+test("wild banana generation uses a 6-9 block multipart column with three visible stages", () => {
   const block = read("../packs/behavior_pack/blocks/plant_banana_plant.json");
-  const feature = read("../packs/behavior_pack/features/wild_banana_single_feature.json")["minecraft:single_block_feature"];
-  assert.equal(feature.places_block, block["minecraft:block"].description.identifier);
-  assert.equal(feature.enforce_survivability_rules, true);
-  assert.equal(feature.enforce_placement_rules, true);
+  const feature = read("../packs/behavior_pack/features/wild_banana_column_feature.json")["minecraft:multipart_block_column_feature"];
+  const id = block["minecraft:block"].description.identifier;
+  assert.equal(feature.tip_block.name, id);
+  assert.equal(feature.frustum_block.name, id);
+  assert.equal(feature.middle_block.name, id);
+  assert.equal(feature.base_block.name, id);
+  assert.equal(feature.tip_block.states["tfc:banana_stage"], 2);
+  assert.equal(feature.frustum_block.states["tfc:banana_stage"], 1);
+  assert.equal(feature.middle_block.states["tfc:banana_stage"], 1);
+  assert.equal(feature.base_block.states["tfc:banana_stage"], 0);
+  assert.deepEqual(feature.height_range, { range_min: 6, range_max: 9 });
+  assert.equal(feature.direction, "UP");
+  assert.ok(feature.may_place_on.includes("minecraft:dirt"));
 });
 
-test("wild banana generation uses an explicit custom warm-fruit habitat tag", () => {
+test("wild banana scatter feature references the multipart column", () => {
+  const scatter = read("../packs/behavior_pack/features/wild_banana_scatter_feature.json")["minecraft:scatter_feature"];
+  assert.equal(scatter.places_feature, "tfc:wild_banana_column_feature");
+  assert.equal(scatter.project_input_to_floor, true);
+});
+
+test("wild banana generation remains restricted to the custom warm-fruit habitat", () => {
   const rule = read("../packs/behavior_pack/feature_rules/wild_banana_rule.json")["minecraft:feature_rules"];
   assert.equal(rule.conditions.placement_pass, "surface_pass");
   assert.deepEqual(rule.conditions["minecraft:biome_filter"], [
@@ -21,4 +36,13 @@ test("wild banana generation uses an explicit custom warm-fruit habitat tag", ()
   const plateau = read("../packs/behavior_pack/biomes/plateau.json")["minecraft:biome"];
   assert.ok(plateau.components["minecraft:tags"].tags.includes("tfc_warm_fruit_habitat"));
   assert.equal(rule.distribution.scatter_chance.denominator, 50);
+});
+
+test("only the top banana segment runs fruit lifecycle and interactions use root soil climate", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /function bananaStalkRootBlock(block)/);
+  assert.match(runtime, /if(plantId==="banana"){s*try{if(block.permutation.getState("tfc:banana_stage")!==2)return;}catch{return;}/);
+  assert.match(runtime, /const climateBlock=plantId==="banana"?bananaStalkRootBlock(block):block/);
+  assert.match(runtime, /const ground=climateBlock.below()/);
+  assert.match(runtime, /fruitPlantClimate(block,plantId)/);
 });
