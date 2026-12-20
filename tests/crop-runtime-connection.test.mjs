@@ -414,3 +414,31 @@ test("crop harvest interaction lock is dimension-and-position scoped and remains
  assert.ok(section.indexOf("await cropInteractUnlocked(player,clicked)")<section.indexOf("cropInteractionLocks.delete(key)"));
  assert.match(section,/finally\{if\(cropInteractionLocks\.get\(key\)===token\)cropInteractionLocks\.delete\(key\);\}/);
 });
+
+
+test("crop harvest distinguishes safe no-delivery rollback from ambiguous partial delivery",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ const pickable=section.slice(section.indexOf("const delivery= giveCropOutputs"),section.indexOf("player.sendMessage(\"§a実を収穫しました。"));
+ const standard=section.slice(section.indexOf("const delivery=giveCropOutputs"),section.indexOf("player.sendMessage(\"§a収穫しました。"));
+ assert.match(pickable,/if\(delivery===false\)\{const restored=rollback\(\)/);
+ assert.match(standard,/if\(delivery===false\)\{const upperRestored=restoreUpper\(\);const cropRestored=rollback\(\)/);
+ assert.match(pickable,/else player\.sendMessage\(["][^\n]*重複防止のため株は収穫済み状態を維持します/);
+ assert.match(standard,/else player\.sendMessage\(["][^\n]*重複防止のため株は収穫済み状態を維持します/);
+ const ambiguousPickable=pickable.slice(pickable.indexOf("else player.sendMessage"));
+ const ambiguousStandard=standard.slice(standard.indexOf("else player.sendMessage"));
+ assert.doesNotMatch(ambiguousPickable,/rollback\(\)/);
+ assert.doesNotMatch(ambiguousStandard,/restoreUpper\(\)|rollback\(\)/);
+});
+
+test("two-block crop rollback restores the upper half before restoring lower crop metadata and age",()=>{
+ const start=runtime.indexOf("async function cropInteractUnlocked(player,clicked){");
+ const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
+ const section=runtime.slice(start,end);
+ const failure=section.slice(section.indexOf("if(delivery!==true)",section.indexOf("const delivery=giveCropOutputs")),section.indexOf("return;",section.indexOf("if(delivery!==true)",section.indexOf("const delivery=giveCropOutputs"))));
+ const upper=failure.indexOf("restoreUpper()");
+ const lower=failure.indexOf("rollback()");
+ assert.ok(upper>=0&&lower>upper,"upper block must be restored before lower crop state");
+ assert.match(runtime,/const restore=\(\)=>\{[\s\S]*?world\.setDynamicProperty\(posKey\(block,kind\),raw\)/);
+});
