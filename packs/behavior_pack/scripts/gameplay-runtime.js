@@ -2802,6 +2802,90 @@ function tryGrowFruitTreeBranchUpward(block,stemPos,species,stage,saplingCount,c
   return "defer";
  }
 }
+function tryGrowFruitTreeBranchHorizontally(block,stemPos,species,stage,saplingCount,cycles){
+ if(stage>=2)return "blocked";
+ const attempts=Math.max(0,saplingCount-stage);
+ if(attempts===0)return "blocked";
+ const dimension=block.dimension,base=block.location;
+ const directions=[
+  {name:"north",x:0,z:-1,back:"south",state:"tfc:branch_south"},
+  {name:"east",x:1,z:0,back:"west",state:"tfc:branch_west"},
+  {name:"south",x:0,z:1,back:"north",state:"tfc:branch_north"},
+  {name:"west",x:-1,z:0,back:"east",state:"tfc:branch_east"}
+ ];
+ const get=(x,y,z)=>dimension.getBlock({x:base.x+x,y:base.y+y,z:base.z+z});
+ const candidates=[];
+ for(const direction of directions){
+  const target=get(direction.x,0,direction.z),below=get(direction.x,-1,direction.z);
+  if(!target||!below)return "defer";
+  if(!fruitTreeBranchCanGrowInto(target)||!fruitTreeBranchCanGrowInto(below))continue;
+  let clear=true;
+  for(const side of directions){
+   if(side.name===direction.back)continue;
+   const neighbor=get(direction.x+side.x,0,direction.z+side.z);
+   if(!neighbor)return "defer";
+   if(!fruitTreeBranchCanGrowInto(neighbor)){clear=false;break;}
+  }
+  if(clear)candidates.push({direction,target});
+ }
+ const selected=candidates.slice(0,attempts);
+ if(!selected.length)return "blocked";
+ const leafType=FRUIT_TREE_WOOD[species]?.[1];
+ const leafTargets=[];
+ if(leafType){
+  for(const {direction} of selected){
+   for(const [x,y,z] of [[direction.x,0,direction.z],[direction.x,1,direction.z],[direction.x,-1,direction.z],[direction.x+1,0,direction.z],[direction.x-1,0,direction.z],[direction.x,0,direction.z+1],[direction.x,0,direction.z-1]]){
+    if(x===0&&z===0)continue;
+    const target=get(x,y,z);if(!target)return "defer";
+    if(target.isAir===true&&!leafTargets.includes(target))leafTargets.push(target);
+   }
+  }
+ }
+ const oldPermutation=block.permutation;
+ const oldGrowthKey=posKey(block,"fruit_tree_branch_growth");
+ const changedBranches=[],changedLeaves=[];
+ const childGrowthKeys=[];
+ try{
+  for(const {direction,target} of selected){
+   const key=posKey(target,"fruit_tree_branch_growth");
+   childGrowthKeys.push(key);
+   changedBranches.push({target,type:target.typeId,permutation:target.permutation});
+   target.setType("tfc:fruit_tree_branch");
+   let child=target.permutation;
+   child=child.withState("tfc:tree_species",species);
+   child=child.withState("tfc:branch_stage",stage+1);
+   child=child.withState("tfc:branch_role","growing_tip");
+   child=child.withState("tfc:sapling_count",saplingCount);
+   child=child.withState("tfc:branch_down",true);
+   child=child.withState(direction.state,true);
+   target.setPermutation(child);
+   const carried=createFruitTreeBranchGrowthState({
+    ticksSinceUpdate:FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY*5*Math.max(0,cycles-1),
+    stemPos
+   });
+   if(!writeWorldState(key,carried))throw new Error("failed to save horizontal branch growth state");
+  }
+  for(const leaf of leafTargets){
+   changedLeaves.push({block:leaf,type:leaf.typeId,permutation:leaf.permutation});
+   leaf.setType(leafType);
+  }
+  let body=oldPermutation.withState("tfc:branch_role","body");
+  for(const {direction} of selected){
+   const state=direction.name==="north"?"tfc:branch_north":direction.name==="east"?"tfc:branch_east":direction.name==="south"?"tfc:branch_south":"tfc:branch_west";
+   body=body.withState(state,true);
+  }
+  block.setPermutation(body);
+  if(!writeWorldState(oldGrowthKey,null))throw new Error("failed to clear previous branch growth state");
+  return "grown";
+ }catch(error){
+  for(let i=changedLeaves.length-1;i>=0;i--){try{changedLeaves[i].block.setType(changedLeaves[i].type);if(changedLeaves[i].type!=="minecraft:air")changedLeaves[i].block.setPermutation(changedLeaves[i].permutation);}catch{}}
+  for(let i=changedBranches.length-1;i>=0;i--){try{changedBranches[i].target.setType(changedBranches[i].type);if(changedBranches[i].type!=="minecraft:air")changedBranches[i].target.setPermutation(changedBranches[i].permutation);}catch{}}
+  for(const key of childGrowthKeys){try{writeWorldState(key,null);}catch{}}
+  try{block.setPermutation(oldPermutation);}catch{}
+  console.warn("[TFC-Bedrook] fruit tree horizontal growth rolled back:",species,error);
+  return "defer";
+ }
+}
 function fruitTreeBranchTick(block){
  try{
   const base=block.location,dimension=block.dimension;
@@ -2875,8 +2959,10 @@ function fruitTreeBranchTick(block){
    const result=tryGrowFruitTreeBranchUpward(block,growthState.stemPos,String(treeSpecies??""),Number(branchStage)||0,Number(saplingCount)||0,completedGrowthCycles);
    if(result==="defer")return;
    if(result==="grown")return;
-   // TFC converts a terminal branch to its static body when it cannot grow
-   // upward and has no remaining branch attempts.
+   const horizontal=tryGrowFruitTreeBranchHorizontally(block,growthState.stemPos,String(treeSpecies??""),Number(branchStage)||0,Number(saplingCount)||0,completedGrowthCycles);
+   if(horizontal==="defer")return;
+   if(horizontal==="grown")return;
+   // TFC settles branches that can no longer extend or split.
    const settled=block.permutation.withState("tfc:branch_role","body");
    block.setPermutation(settled);
    writeWorldState(growthKey,null);

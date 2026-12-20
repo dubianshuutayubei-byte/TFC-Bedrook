@@ -63,3 +63,14 @@ test("blocked fruit tree growing tips settle into static body blocks instead of 
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
   assert.match(runtime, /if\(result==="grown"\)return;[\s\S]*withState\("tfc:branch_role","body"\)[\s\S]*writeWorldState\(growthKey,null\)/);
 });
+
+
+test("fruit tree growing tips attempt horizontal branching when upward growth is blocked", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /function tryGrowFruitTreeBranchHorizontally\(block,stemPos,species,stage,saplingCount,cycles\)/);
+  assert.match(runtime, /const attempts=Math\.max\(0,saplingCount-stage\)/);
+  assert.match(runtime, /allNeighborsEmpty|for\(const side of directions\)/);
+  assert.match(runtime, /const horizontal=tryGrowFruitTreeBranchHorizontally/);
+  assert.match(runtime, /withState\("tfc:branch_stage",stage\+1\)/);
+  assert.match(runtime, /failed to save horizontal branch growth state/);
+});
