@@ -39,13 +39,11 @@ test("all 20 wild fruit rules reference an existing feature chain and assigned b
     assert.ok(biomeFilter.some(filter => filter.test === "has_biome_tag" && filter.value === tag), `${name}: biome tag`);
     assert.ok(assignedTags.has(tag), `${name}: tag assigned to a custom biome`);
     assert.equal(rule.conditions?.placement_pass, "surface_pass", `${name}: placement pass`);
-    assert.equal(rule.distribution?.iterations?.[0]?.scatter_chance?.denominator, denominator, `${name}: configured chance`);
-    const scatterId = rule.distribution?.iterations?.[0]?.scatter_chance ? rule.description?.identifier : null;
-    assert.ok(scatterId !== null || rule.distribution?.iterations?.[0], `${name}: feature rule distribution exists`);
-    const ruleText = JSON.stringify(rule);
-    const scatterMatch = ruleText.match(/tfc:wild_[a-z_]+_scatter_feature/);
-    assert.ok(scatterMatch, `${name}: scatter feature reference`);
-    const scatter = read(`../packs/behavior_pack/features/${scatterMatch[0].split(":")[1]}.json`)["minecraft:scatter_feature"];
+    assert.equal(rule.distribution?.scatter_chance?.denominator, denominator, `${name}: configured chance`);
+    assert.equal(rule.distribution?.iterations, 1, `${name}: one scatter iteration`);
+    const scatterId = rule.description?.places_feature;
+    assert.ok(typeof scatterId === "string" && scatterId.startsWith("tfc:"), `${name}: scatter feature reference`);
+    const scatter = read(`../packs/behavior_pack/features/${scatterId.split(":")[1]}.json`)["minecraft:scatter_feature"];
     assert.ok(typeof scatter.places_feature === "string", `${name}: places feature reference`);
     assert.ok(fs.existsSync(new URL(`../packs/behavior_pack/features/${scatter.places_feature.split(":")[1]}.json`, import.meta.url)), `${name}: target feature exists`);
   }
