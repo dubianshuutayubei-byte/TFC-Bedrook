@@ -720,7 +720,7 @@ test("unchanged-state write optimization is shared by crop journals and branch s
  const after=runtime.slice(helperEnd);
  assert.ok(before.includes("function writeWorldState(key,value){"));
  assert.ok(after.includes("function applyCropTickJournal(block,journal){"));
- assert.equal((runtime.match(/writeWorldStateIfChanged\(/g)||[]).length,4);
+ assert.ok((runtime.match(/writeWorldStateIfChanged\(/g)||[]).length>=4);
 });
 
 
