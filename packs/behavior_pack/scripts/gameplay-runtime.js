@@ -917,6 +917,10 @@ function dropLargeVesselContents(block){
  if(!block)return;
  const key=largeVesselKey(block),raw=readWorldState(key,{}),state=createLargeVesselState(raw);
  try{
+  if(raw?.slots!==undefined&&(!Array.isArray(raw.slots)||raw.slots.some((item,index)=>item&&!state.slots[index]))){
+   console.warn("[TFC-Bedrook] large vessel contains unrecognized saved slot data; refusing to clear:",key);
+   return;
+  }
   const descriptors=[];
   for(let index=0;index<state.slots.length;index++){
    const item=state.slots[index];if(!item)continue;
@@ -1431,6 +1435,13 @@ function dropBarrelContents(block){
  if(!block)return;
  const key=barrelKey(block),raw=readWorldState(key,{}),state=createBarrelState(raw);
  try{
+  if((raw?.item&&!state.item)||(raw?.output&&!state.output)
+   ||(raw?.fluidAmount>0&&state.fluidAmount<=0)
+   ||(state.fluidAmount>0&&!barrelFluidVesselFor(state.fluidId))
+   ||state.job){
+   console.warn("[TFC-Bedrook] barrel contains unrecognized or active saved state; refusing to clear:",key);
+   return;
+  }
   const descriptors=[];
   for(const [suffix,item] of [["item",state.item],["output",state.output]]){
    if(!item)continue;
