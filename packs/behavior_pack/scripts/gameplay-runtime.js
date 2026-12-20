@@ -2734,11 +2734,9 @@ function tryGrowFruitTreeBranchUpward(block,stemPos,species,stage,saplingCount,c
  if(!above||!aboveTwo)return "defer";
  if(!fruitTreeBranchCanGrowInto(above)||!fruitTreeBranchCanGrowInto(aboveTwo))return "blocked";
  const sideOffsets=[[1,1,0],[-1,1,0],[0,1,1],[0,1,-1]];
- const sideBlocks=[];
  for(const [x,y,z] of sideOffsets){
   const side=get(x,y,z);if(!side)return "defer";
   if(!fruitTreeBranchCanGrowInto(side))return "blocked";
-  sideBlocks.push(side);
  }
  const below=get(0,-1,0);if(!below)return "defer";
  let canGrowUpward=false;
@@ -2774,7 +2772,7 @@ function tryGrowFruitTreeBranchUpward(block,stemPos,species,stage,saplingCount,c
    if(!writeWorldState(aboveLeafKey,null))return "defer";
    leafStateCleared=true;
   }
-  above.setType("tfc:fruit_tree_branch");childChanged=true;
+  childChanged=true;above.setType("tfc:fruit_tree_branch");
   let childPermutation=above.permutation;
   childPermutation=childPermutation.withState("tfc:tree_species",species);
   childPermutation=childPermutation.withState("tfc:branch_stage",stage);
@@ -2784,7 +2782,7 @@ function tryGrowFruitTreeBranchUpward(block,stemPos,species,stage,saplingCount,c
   above.setPermutation(childPermutation);
   let bodyPermutation=oldBranchPermutation.withState("tfc:branch_role","body");
   bodyPermutation=bodyPermutation.withState("tfc:branch_up",true);
-  block.setPermutation(bodyPermutation);branchChanged=true;
+  branchChanged=true;block.setPermutation(bodyPermutation);
   for(const target of leafPlacements){
    changedLeaves.push(target);
    target.setType(leafType);
