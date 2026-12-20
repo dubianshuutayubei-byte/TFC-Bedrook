@@ -35,3 +35,16 @@ test("fruit tree branch runtime persists terminal roles and clocks only growing 
   assert.match(runtime, /const isGrowingTip=branchRole==="growing_tip"/);
   assert.match(runtime, /isGrowingTip\?advanceFruitTreeBranchGrowthState\(savedGrowth,1200\):savedGrowth/);
 });
+
+
+test("fruit tree branch runtime grows only on the official default interval and preflights upward space", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  const service = fs.readFileSync(new URL("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs", import.meta.url), "utf8");
+  assert.match(service, /FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS\s*=\s*5\s*\*\s*24\s*\*\s*60\s*\*\s*20/);
+  assert.match(runtime, /consumeFruitTreeBranchGrowthCycles\(growthState,FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS\)/);
+  assert.match(runtime, /function tryGrowFruitTreeBranchUpward\(block,stemPos,species,stage,saplingCount,cycles\)/);
+  assert.match(runtime, /fruitTreeBranchCanGrowInto\(above\)&&fruitTreeBranchCanGrowInto\(aboveTwo\)/);
+  assert.match(runtime, /withState\("tfc:branch_role","growing_tip"\)/);
+  assert.match(runtime, /withState\("tfc:branch_role","body"\)/);
+  assert.match(runtime, /FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY\*5\*Math\.max\(0,cycles-1\)/);
+});

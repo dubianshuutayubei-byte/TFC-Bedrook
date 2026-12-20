@@ -341,3 +341,10 @@ test("branch growth cycle readiness waits for valid climate before consuming tic
     growthState, hydration: 50, temperature: 12, range, growthIntervalTicks: 1000, natural: true
   }), { status: "ready", cycles: 2, state: { ticksSinceUpdate: 500, stemPos: growthState.stemPos } });
 });
+
+
+test("fruit tree branch growth interval matches TFC 1.21.x default player-tick configuration", async () => {
+  const { FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  assert.equal(FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, 144000);
+  assert.equal(FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY, 24000);
+});
