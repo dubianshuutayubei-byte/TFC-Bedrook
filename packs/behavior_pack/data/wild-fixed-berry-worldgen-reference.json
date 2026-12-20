@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "TerraFirmaCraft/TerraFirmaCraft",
+    "branch": "1.21.x",
+    "path": "src/main/resources/data/tfc/worldgen/{configured_feature,placed_feature}/plant"
+  },
+  "purpose": "Reference-only source data for auditing fixed berry patch world generation. Not connected to Bedrock runtime because TFC groundwater and forest density are not yet calibrated to Bedrock climate/biome data.",
+  "entries": {
+    "strawberry": {
+      "minTemperatureC": -1.6,
+      "maxTemperatureC": 17.6,
+      "minGroundwater": 140,
+      "maxGroundwater": 400,
+      "minForest": 2,
+      "maxForest": 4,
+      "rarityChance": 30,
+      "patchTries": 4,
+      "xzSpread": 4,
+      "ySpread": 1
+    },
+    "snowberry": {
+      "minTemperatureC": -10.6,
+      "maxTemperatureC": 5,
+      "minGroundwater": 200,
+      "maxGroundwater": 500,
+      "minForest": 2,
+      "maxForest": 4,
+      "rarityChance": 30,
+      "patchTries": 4,
+      "xzSpread": 4,
+      "ySpread": 1
+    },
+    "bunchberry": {
+      "minTemperatureC": -14.2,
+      "maxTemperatureC": 1.4,
+      "minGroundwater": 280,
+      "maxGroundwater": 500,
+      "minForest": 2,
+      "maxForest": 4,
+      "rarityChance": 30,
+      "patchTries": 4,
+      "xzSpread": 4,
+      "ySpread": 1
+    },
+    "gooseberry": {
+      "minTemperatureC": -7,
+      "maxTemperatureC": 12.2,
+      "minGroundwater": 200,
+      "maxGroundwater": 500,
+      "minForest": 2,
+      "maxForest": 4,
+      "rarityChance": 30,
+      "patchTries": 4,
+      "xzSpread": 4,
+      "ySpread": 1
+    },
+    "cloudberry": {
+      "minTemperatureC": -14.2,
+      "maxTemperatureC": 6.8,
+      "minGroundwater": 80,
+      "maxGroundwater": 320,
+      "minForest": 2,
+      "maxForest": 4,
+      "rarityChance": 30,
+      "patchTries": 4,
+      "xzSpread": 4,
+      "ySpread": 1
+    },
+    "wintergreen_berry": {
+      "minTemperatureC": -8.8,
+      "maxTemperatureC": 6.8,
+      "minGroundwater": 100,
+      "maxGroundwater": 370,
+      "minForest": 2,
+      "maxForest": 4,
+      "rarityChance": 30,
+      "patchTries": 4,
+      "xzSpread": 4,
+      "ySpread": 1
+    }
+  }
+}
