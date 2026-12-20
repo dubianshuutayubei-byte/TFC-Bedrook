@@ -2663,21 +2663,26 @@ function growFruitTreeStructure(block,treeId){
  try{
   const saplingBlock=dimension.getBlock({x:base.x,y:base.y,z:base.z});
   if(!saplingBlock||saplingBlock.typeId!==block.typeId)return false;
+  // The sapling position is the trunk base: replace it with the first log,
+  // while every other target must be clear before any mutation begins.
+  const baseLog=logPositions.find(p=>p.y===0);
+  if(!baseLog)return false;
+  placements.push({block:saplingBlock,type:logId,rollbackType:block.typeId});
   // Resolve and validate every target before changing any block. Keep the block
   // handles so the commit and rollback never re-query across chunk boundaries.
   for(const p of positions){
    const target=dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z});
    if(!target||!target.isAir)return false;
-   placements.push({block:target,type:p.type});
+   placements.push({block:target,type:p.type,rollbackType:"minecraft:air"});
   }
   for(const placement of placements){
    placement.block.setType(placement.type);
-   placed.push(placement.block);
+   placed.push(placement);
   }
   return true;
  }catch(error){
   for(let i=placed.length-1;i>=0;i--){
-   try{placed[i].setType("minecraft:air");}
+   try{placed[i].block.setType(placed[i].rollbackType);}
    catch(rollbackError){console.warn("[TFC-Bedrook] fruit tree rollback failed:",treeId,rollbackError);}
   }
   console.warn("[TFC-Bedrook] fruit tree structure growth deferred:",treeId,error);return false;
