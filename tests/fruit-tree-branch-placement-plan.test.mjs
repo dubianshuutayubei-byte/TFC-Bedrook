@@ -15,6 +15,10 @@ test("branch migration plans preserve every species layout and connect all canop
     assert.equal(plan.branches.length, legacy.trunk.length + legacy.branches.reduce((sum, endpoint) => sum + Math.max(Math.abs(endpoint.x), Math.abs(endpoint.z)), 0));
     assert.equal(plan.leaves.length, legacy.leaves.filter(({x,y,z}) => !branchKeys.has(`${x},${y},${z}`)).length);
     assert.ok(plan.branches.every(branch => branch.type === "tfc:fruit_tree_branch" && branch.treeId === treeId && branch.treeSpecies === treeId));
+    assert.ok(plan.branches.every(branch => branch.branchStage === Math.min(3, Math.abs(branch.x) + Math.abs(branch.z))), treeId + " branch stage follows Manhattan distance from trunk");
+    assert.ok(plan.branches.filter(branch => branch.x === 0 && branch.z === 0).every(branch => branch.branchStage === 0), treeId + " trunk remains stage zero");
+    assert.ok(plan.branches.filter(branch => Math.abs(branch.x) + Math.abs(branch.z) === 1).every(branch => branch.branchStage === 1), treeId + " first lateral branch layer is stage one");
+    assert.ok(plan.branches.filter(branch => Math.abs(branch.x) + Math.abs(branch.z) === 2).every(branch => branch.branchStage === 2), treeId + " second lateral branch layer is stage two");
     assert.ok(plan.leaves.every(leaf => leaf.type === `tfc:plant/${treeId}_leaves`));
     assert.equal(branchKeys.size, plan.branches.length);
     assert.ok([...branchKeys].every(key => !leafKeys.has(key)), treeId + " leaves do not overlap branches");

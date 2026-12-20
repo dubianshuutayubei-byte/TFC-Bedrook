@@ -65,7 +65,8 @@ export function getFruitTreeBranchPlacementPlan(treeId = "green_apple") {
       ...position,
       type: "tfc:fruit_tree_branch",
       treeId,
-      branchStage: 0,
+      // TFC GrowingFruitTreeBranchBlock tracks horizontal Manhattan distance from the trunk.
+      branchStage: Math.min(3, Math.abs(position.x) + Math.abs(position.z)),
       saplingCount: 0,
       treeSpecies: treeId
     });
