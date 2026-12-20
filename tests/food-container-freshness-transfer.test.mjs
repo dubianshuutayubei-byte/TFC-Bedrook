@@ -22,8 +22,8 @@ test("small vessel stores complete food lore and restores freshness on extractio
 test("barrel item and finished output retain preservation traits and freshness",()=>{
  assert.match(runtime,/traits:readBarrelTraits\(lore\),freshness:readStackFreshness\(lore\)\.freshness,freshnessTick:now/);
  assert.match(runtime,/writeBarrelTraits\(lore,collected\.output\.traits\)/);
- assert.match(runtime,/writeStackFreshness\(\[\],collected\.output\.freshness,now\)/);
- assert.match(runtime,/writeBarrelTraits\(lore,removed\.item\.traits\)/);
+ assert.match(runtime,/writeStackFreshness\(\[\],collected\.output\.freshness,system\.currentTick\)/);
+ assert.match(runtime,/writeBarrelTraits\(lore,removed\.item\.traits\)/);\n assert.match(runtime,/writeStackFreshness\(\[\],removed\.item\.freshness,system\.currentTick\)/);
 });
 
 test("food freshness is advanced before storage and saved back to container stacks",()=>{
