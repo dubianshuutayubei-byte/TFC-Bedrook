@@ -11,7 +11,7 @@ test("branch migration plans preserve every species layout without mutating the 
     assert.equal(plan.treeId, treeId);
     assert.equal(plan.branches.length, legacy.trunk.length + legacy.branches.length);
     assert.equal(plan.leaves.length, legacy.leaves.length);
-    assert.ok(plan.branches.every(branch => branch.type === "tfc:fruit_tree_branch" && branch.treeId === treeId));
+    assert.ok(plan.branches.every(branch => branch.type === "tfc:fruit_tree_branch" && branch.treeId === treeId && branch.treeSpecies === treeId));
     assert.ok(plan.leaves.every(leaf => leaf.type === `tfc:plant/${treeId}_leaves`));
     assert.equal(new Set(plan.branches.map(({x,y,z}) => `${x},${y},${z}`)).size, plan.branches.length);
     assert.ok(Object.isFrozen(plan) && Object.isFrozen(plan.branches) && Object.isFrozen(plan.leaves));

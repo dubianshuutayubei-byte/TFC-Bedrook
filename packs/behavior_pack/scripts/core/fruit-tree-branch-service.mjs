@@ -2,6 +2,7 @@
 // Callers classify neighboring Bedrock blocks; this module never queries the world.
 export const FRUIT_TREE_BRANCH_DIRECTIONS = Object.freeze(["north", "east", "south", "west"]);
 export const FRUIT_TREE_BRANCH_VERTICAL_DIRECTIONS = Object.freeze(["up", "down"]);
+export const FRUIT_TREE_SPECIES = Object.freeze(["cherry", "green_apple", "lemon", "olive", "orange", "peach", "plum", "red_apple"]);
 
 const KINDS = new Set(["branch", "sapling", "plantable", "other", "unknown"]);
 const recordOf = value => value && typeof value === "object" ? value : {};
@@ -93,6 +94,7 @@ export function createFruitTreeBranchBlockStates(input = {}) {
   const saplingCount = Number.isInteger(data.saplingCount) && data.saplingCount >= 0 && data.saplingCount <= 3
     ? data.saplingCount
     : 0;
+  const treeSpecies = FRUIT_TREE_SPECIES.includes(data.treeSpecies) ? data.treeSpecies : "green_apple";
   return Object.freeze({
     "tfc:branch_north": connections.north,
     "tfc:branch_east": connections.east,
@@ -101,6 +103,7 @@ export function createFruitTreeBranchBlockStates(input = {}) {
     "tfc:branch_up": connections.up,
     "tfc:branch_down": connections.down,
     "tfc:branch_stage": stage,
-    "tfc:sapling_count": saplingCount
+    "tfc:sapling_count": saplingCount,
+    "tfc:tree_species": treeSpecies
   });
 }

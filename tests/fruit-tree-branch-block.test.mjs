@@ -13,7 +13,7 @@ test("fruit tree branch block declares six boolean connections and bounded metad
     assert.deepEqual(states[`tfc:branch_${direction}`], [false, true]);
   }
   assert.deepEqual(states["tfc:branch_stage"], { values: { min: 0, max: 3 } });
-  assert.deepEqual(states["tfc:sapling_count"], { values: { min: 0, max: 3 } });
+  assert.deepEqual(states["tfc:sapling_count"], { values: { min: 0, max: 3 } });\n  assert.deepEqual(states["tfc:tree_species"], ["cherry", "green_apple", "lemon", "olive", "orange", "peach", "plum", "red_apple"]);
 });
 
 test("fruit tree branch geometry has a core and all six direction bones", async () => {

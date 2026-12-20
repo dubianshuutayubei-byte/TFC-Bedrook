@@ -42,7 +42,17 @@
             "min": 0,
             "max": 3
           }
-        }
+        },
+        "tfc:tree_species": [
+          "cherry",
+          "green_apple",
+          "lemon",
+          "olive",
+          "orange",
+          "peach",
+          "plum",
+          "red_apple"
+        ]
       }
     },
     "components": {

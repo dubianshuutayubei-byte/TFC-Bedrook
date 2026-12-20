@@ -111,7 +111,8 @@ test("fruit-tree branch state projection emits all six connections and bounded m
     "tfc:branch_up": true,
     "tfc:branch_down": true,
     "tfc:branch_stage": 2,
-    "tfc:sapling_count": 3
+    "tfc:sapling_count": 3,
+    "tfc:tree_species": "green_apple"
   });
 });
 
@@ -128,7 +129,14 @@ test("fruit-tree branch state projection defaults malformed metadata safely", ()
     "tfc:branch_up": false,
     "tfc:branch_down": false,
     "tfc:branch_stage": 0,
-    "tfc:sapling_count": 0
+    "tfc:sapling_count": 0,
+    "tfc:tree_species": "green_apple"
   });
   assert.equal(Object.isFrozen(createFruitTreeBranchBlockStates()), true);
+});
+
+
+test("fruit-tree branch state projection carries the species discriminator", () => {
+  assert.equal(createFruitTreeBranchBlockStates({ treeSpecies: "olive" })["tfc:tree_species"], "olive");
+  assert.equal(createFruitTreeBranchBlockStates({ treeSpecies: "unknown" })["tfc:tree_species"], "green_apple");
 });

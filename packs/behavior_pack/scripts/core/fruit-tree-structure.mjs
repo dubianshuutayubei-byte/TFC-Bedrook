@@ -59,7 +59,8 @@ export function getFruitTreeBranchPlacementPlan(treeId = "green_apple") {
       type: "tfc:fruit_tree_branch",
       treeId,
       branchStage: 0,
-      saplingCount: 0
+      saplingCount: 0,
+      treeSpecies: treeId
     });
   });
   const leaves = layout.leaves.map(position => Object.freeze({ ...position, type: "tfc:plant/" + treeId + "_leaves" }));
