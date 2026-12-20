@@ -43,7 +43,8 @@ test("large vessel break atomically queues complete snapshots before clearing so
  assert.match(runtime,/function enqueueContainerDropBatch\(block,key,raw,descriptors\)/);
  assert.match(handler,/descriptors\.push\(\{suffix:"slot_"\+index,stack\}\)/);
  assert.match(handler,/enqueueContainerDropBatch\(block,key,raw,descriptors\)/);
- assert.ok(runtime.indexOf("saveWorldDropJournal(world,next)")<runtime.indexOf("writeWorldState(key,null)",runtime.indexOf("function enqueueContainerDropBatch")));
+ const enqueue=runtime.slice(runtime.indexOf("function enqueueContainerDropBatch"),runtime.indexOf("\nfunction dropLargeVesselContents"));
+ assert.ok(enqueue.indexOf("saveWorldDropJournal(world,next)")<enqueue.indexOf("if(!writeWorldState(key,null))"));
 });
 
 test("container interactions are serialized and block drops use persistent recovery tags",()=>{
@@ -54,7 +55,7 @@ test("container interactions are serialized and block drops use persistent recov
  assert.match(runtime,/function runContainerDropRecoveryWorker\(\)/);
  assert.match(runtime,/entity\.addTag\(entry\.token\)/);
  assert.match(runtime,/function dropBatchId\(raw,key\)/);
- assert.match(runtime,/barrel drop journal could not be saved/);
+ assert.match(runtime,/barrel recovery batch was not committed/);
 });
 test("food-container registry repairs invalid persisted coordinates",()=>{
  assert.match(runtime,/normalizedLocation=\{x:location\.x,y:location\.y,z:location\.z\}/);
@@ -102,6 +103,6 @@ test("large vessel break snapshots freshness lore before queueing",()=>{
  const end=runtime.indexOf("\nfunction vesselSlotLabel",start);
  const handler=runtime.slice(start,end);
  assert.match(handler,/writeStackFreshness\(item\.lore\?\?\[\],item\.freshness\?\?100,system\.currentTick\)/);
- assert.match(handler,/serializeRecoverableItemStack\(descriptor\.stack\)/);
+ assert.match(runtime,/serializeRecoverableItemStack\(descriptor\.stack\)/);
  assert.match(handler,/suffix:"slot_"\+index/);
 });

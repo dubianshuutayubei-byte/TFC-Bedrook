@@ -97,6 +97,7 @@ test("barrel recovery no longer depends on a nearby-only synchronous spawn handl
 test("barrel recovery defers query failures and does not automatically duplicate uncertain drops",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  assert.match(runtime,/recovery entity lookup deferred/);
- assert.match(runtime,/status:"uncertain_spawn_result"/);
- assert.match(runtime,/status:"uncertain_no_retry"/);
+ const worker=readFileSync(join(root,"packs/behavior_pack/scripts/core/drop-recovery-worker.mjs"),"utf8");
+ assert.match(worker,/uncertain_spawn_result/);
+ assert.match(worker,/uncertain_no_retry/);
 });

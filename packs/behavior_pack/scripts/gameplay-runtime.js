@@ -871,19 +871,6 @@ function refreshFoodStackForVessel(stack,container,slot,dimension,location){
  return {ok:true,lore:result.lore,freshness:result.food.freshness,spoiled:false};
 }
 function largeVesselKey(block){return posKey(block,"large_vessel");}
-function hasRecoverableDrop(dimension,location,token){
- try{return dimension.getEntities({type:"minecraft:item",location,maxDistance:6}).some(entity=>entity.getTags().includes(token));}
- catch(error){console.warn("[TFC-Bedrook] drop reconciliation query failed; refusing an unverified spawn:",error);return null;}
-}
-function spawnRecoverableDrop(block,stack,token){
- const existing=hasRecoverableDrop(block.dimension,block.location,token);
- if(existing===true)return true;
- if(existing===null)return false;
- const entity=block.dimension.spawnItem(stack,block.location);
- if(!entity)return false;
- try{entity.addTag(token);return true;}
- catch(error){try{entity.remove();}catch{}console.warn("[TFC-Bedrook] spawned drop could not be tagged:",token,error);return false;}
-}
 function dropBatchId(raw,key){
  if(typeof raw?._dropBatchId==="string"&&raw._dropBatchId.length>0)return raw._dropBatchId;
  const id="tfc_drop_"+Date.now().toString(36)+"_"+Math.floor(Math.random()*0xFFFFFF).toString(36);
