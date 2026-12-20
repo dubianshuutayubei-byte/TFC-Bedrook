@@ -1341,7 +1341,7 @@ async function barrelInteractUnlocked(player,block){
   if(!writeWorldState(key,collected.state)){player.sendMessage("§c樽の状態を保存できませんでした。");return;}
   try{
    const stack=createOutputStack(collected.output.id,collected.output.amount);
-   let lore=collected.output.id in FOOD_DECAY_PROFILES?writeStackFreshness([],collected.output.freshness,now):[];
+   let lore=collected.output.id in FOOD_DECAY_PROFILES?writeStackFreshness([],collected.output.freshness,system.currentTick):[];
    lore=writeBarrelTraits(lore,collected.output.traits);
    if(lore.length)stack.setLore(lore);
    if(!deliverBarrelStack(player,stack)){writeWorldState(key,state);player.sendMessage("§c所持品に空きがないか、搬出に失敗しました。完成品は樽に戻しました。");return;}
@@ -1355,7 +1355,7 @@ async function barrelInteractUnlocked(player,block){
   if(!writeWorldState(key,removed.state)){player.sendMessage("§c樽の状態を保存できませんでした。");return;}
   try{
    const stack=createOutputStack(removed.item.id,removed.item.amount);
-   let lore=removed.item.id in FOOD_DECAY_PROFILES?writeStackFreshness([],removed.item.freshness,now):[];
+   let lore=removed.item.id in FOOD_DECAY_PROFILES?writeStackFreshness([],removed.item.freshness,system.currentTick):[];
    lore=writeBarrelTraits(lore,removed.item.traits);
    if(lore.length)stack.setLore(lore);
    if(!deliverBarrelStack(player,stack)){writeWorldState(key,state);player.sendMessage("§c搬出に失敗しました。材料は樽に戻しました。");return;}
