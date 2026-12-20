@@ -1562,19 +1562,29 @@ function trySpreadFruit(block,profile){
  const soilIds=["tfc:farmland","minecraft:farmland","minecraft:dirt","minecraft:grass_block","minecraft:coarse_dirt"];
  for(const [dx,dz] of dirs){
   const location={x:block.location.x+dx,y:block.location.y,z:block.location.z+dz};
-  const target=block.dimension.getBlock(location);
-  if(target?.typeId===fruitBlock){existing++;continue;}
-  if(target?.isAir!==true)continue;
-  const below=target.below();
-  if(!below||!soilIds.includes(below.typeId))continue;
-  // Spreading crops may only colonize a tile whose own soil and current climate
-  // satisfy the same crop profile as the parent plant.
-  const candidateSoil=readSoil(below);
-  const candidateClimate={temperatureC:temperatureAt(block.dimension,location)};
-  if(evaluateCropGrowth(profile,candidateClimate,candidateSoil).suitable)candidates.push(target);
+  // A crop may sit at a chunk edge. An unloaded/invalid neighbor must be
+  // ignored, not allowed to abort the crop tick or partially spread a cluster.
+  try{
+   const target=block.dimension.getBlock(location);
+   if(target?.typeId===fruitBlock){existing++;continue;}
+   if(target?.isAir!==true)continue;
+   const below=target.below();
+   if(!below||!soilIds.includes(below.typeId))continue;
+   // Spreading crops may only colonize a tile whose own soil and current climate
+   // satisfy the same crop profile as the parent plant.
+   const candidateSoil=readSoil(below);
+   const candidateClimate={temperatureC:temperatureAt(block.dimension,location)};
+   if(evaluateCropGrowth(profile,candidateClimate,candidateSoil).suitable)candidates.push({target,location});
+  }catch(error){
+   // Chunk-boundary reads can fail while a neighboring chunk is unavailable.
+   // The next scheduled crop tick safely retries; no world state was changed.
+   continue;
+  }
  }
  if(existing>=2||candidates.length===0||Math.random()>=0.2)return;
- candidates[Math.floor(Math.random()*candidates.length)].setType(fruitBlock);
+ const selected=candidates[Math.floor(Math.random()*candidates.length)];
+ try{selected.target.setType(fruitBlock);}
+ catch(error){console.warn("[TFC-Bedrook] crop fruit spread deferred at chunk boundary:",selected.location,error);}
 }
 function removeTwoBlockCropUpperForHarvest(block,cropType){
  let upper,upperAge;
