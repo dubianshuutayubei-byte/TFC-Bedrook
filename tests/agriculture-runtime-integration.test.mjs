@@ -96,7 +96,7 @@ test("soil runtime resets malformed persisted clocks without simulating from wor
  assert.match(runtime,/const validSoilClock=rawSoilClock==null\|\|\(typeof rawSoilClock==="number"&&Number\.isFinite\(rawSoilClock\)&&rawSoilClock>=0\)/);
  assert.match(runtime,/if\(!validSoilClock\)soil\.lastUpdateGameTick=null/);
  const start=runtime.indexOf("function soilTick(block)");
- assert.ok(runtime.indexOf("if(soil.lastUpdateGameTick===null)",start)<runtime.indexOf("for(const offset of SOIL_WATER_SCAN_OFFSETS)",start));
+ assert.ok(runtime.indexOf("for(const offset of SOIL_WATER_SCAN_OFFSETS)",start)<runtime.indexOf("if(soil.lastUpdateGameTick===null)",start));
 });
 
 test("crop growth, soil water use and nutrient effects are scaled by elapsed in-game hours",()=>{
