@@ -32,3 +32,26 @@ test("all twenty TFC fruit plants have a complete Bedrock feature chain", () => 
     assert.equal(single.enforce_placement_rules, true, plant.id + " placement");
   }
 });
+
+
+test("all wild fruit single-block features use the shared natural ground and vegetation replacement contract", () => {
+  const expectedTop = [
+    "minecraft:grass_block",
+    "minecraft:dirt",
+    "minecraft:podzol",
+    "minecraft:coarse_dirt",
+  ];
+  const expectedReplace = [
+    "minecraft:air",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+  ];
+
+  for (const plant of plants) {
+    const single = read(`features/${plant.stem}_single_feature.json`)[ "minecraft:single_block_feature" ];
+    assert.deepEqual(single.may_attach_to.top, expectedTop, plant.id + " supported natural ground");
+    assert.equal(single.may_attach_to.min_sides_must_attach, 1, plant.id + " attachment requirement");
+    assert.deepEqual(single.may_replace, expectedReplace, plant.id + " replaceable vegetation");
+    assert.equal(single.may_attach_to.auto_rotate, false, plant.id + " stable feature orientation");
+  }
+});
