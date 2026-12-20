@@ -713,14 +713,14 @@ test("crop journal skips unchanged dynamic properties without changing deletion 
  assert.ok(!journal.includes("writeWorldState(stateKey,value)"));
 });
 
-test("unchanged-state write optimization is isolated to crop journal replay",()=>{
+test("unchanged-state write optimization is shared by crop journals and branch state",()=>{
  const helperStart=runtime.indexOf("function writeWorldStateIfChanged(key,value){");
  const helperEnd=runtime.indexOf("\\n",helperStart);
  const before=runtime.slice(0,helperStart);
  const after=runtime.slice(helperEnd);
  assert.ok(before.includes("function writeWorldState(key,value){"));
  assert.ok(after.includes("function applyCropTickJournal(block,journal){"));
- assert.equal((runtime.match(/writeWorldStateIfChanged\(/g)||[]).length,3);
+ assert.equal((runtime.match(/writeWorldStateIfChanged\(/g)||[]).length,4);
 });
 
 

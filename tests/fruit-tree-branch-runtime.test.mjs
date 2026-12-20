@@ -6,7 +6,7 @@ const read = path => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), 
 
 test("fruit tree branch periodically synchronizes state from loaded neighbors", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
-  assert.ok(runtime.includes('registerCustomComponent("tfc:fruit_tree_branch",{onTick:a=>fruitTreeBranchTick(a.block)})'));
+  assert.ok(runtime.includes('registerCustomComponent("tfc:fruit_tree_branch",{onTick:a=>fruitTreeBranchTick(a.block),onBreak:a=>fruitTreeBranchBreak(a.block)})'));
   assert.match(runtime, /function fruitTreeBranchTick\(block\)[\s\S]*createFruitTreeBranchBlockStates\(\{neighbors:sampled,branchStage,saplingCount,treeSpecies\}\)/);
   assert.match(runtime, /if\(!neighbor\)return/);
   assert.match(runtime, /if\(!below\|\|!beyond\)return/);
@@ -21,7 +21,7 @@ test("fruit tree branch block schedules bounded neighbor-state refresh", () => {
 
 test("unsupported fruit-tree branches are removed after a complete neighbor sample", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
-  assert.ok(runtime.includes('import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport }'));
+  assert.ok(runtime.includes('import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport, createFruitTreeBranchGrowthState, advanceFruitTreeBranchGrowthState }'));
   assert.match(runtime, /if\(!canFruitTreeBranchSurvive\(sampled\)\)\{\s*block\.setType\("minecraft:air"\);\s*return;/);
   assert.match(runtime, /if\(!neighbor\)return/);
   assert.match(runtime, /if\(!below\|\|!beyond\)return/);
