@@ -967,8 +967,8 @@ test("soil clock initializes without retroactive weather simulation and ignores 
  const start=runtime.indexOf("function soilTick(block){");
  const end=runtime.indexOf("function evaluateCropNearbyRequirements",start);
  const section=runtime.slice(start,end);
- assert.match(section,/if\(soil\.lastUpdateGameTick===null\)\{[\s\S]*?writeWorldState\(soilKey\(block\),soil\)[\s\S]*?return;/);
- assert.match(section,/if\(elapsedHours<=0\)return;/);
+ assert.match(section,/if\(soil\.lastUpdateGameTick===null\)\{[\s\S]*?soil\.nearbyWater=nextObservedWater[\s\S]*?writeWorldState\(soilKey\(block\),soil\)[\s\S]*?return;/);
+ assert.match(section,/if\(soil\.lastUpdateGameTick!==null&&elapsedHours<=0\)return;/);
 });
 
 
