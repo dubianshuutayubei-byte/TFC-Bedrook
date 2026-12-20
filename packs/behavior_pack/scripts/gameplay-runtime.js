@@ -2833,11 +2833,13 @@ function tryGrowFruitTreeBranchHorizontally(block,stemPos,species,stage,saplingC
  const leafType=FRUIT_TREE_WOOD[species]?.[1];
  const leafTargets=[];
  if(leafType){
+  const branchTargetKeys=new Set(selected.map(({direction})=>(base.x+direction.x)+","+(base.y)+","+(base.z+direction.z)));
   for(const {direction} of selected){
-   for(const [x,y,z] of [[direction.x,0,direction.z],[direction.x,1,direction.z],[direction.x,-1,direction.z],[direction.x+1,0,direction.z],[direction.x-1,0,direction.z],[direction.x,0,direction.z+1],[direction.x,0,direction.z-1]]){
-    if(x===0&&z===0)continue;
+   // Match TFC addLeaves: four horizontal neighbors and one above the new branch.
+   for(const [x,y,z] of [[direction.x-1,0,direction.z],[direction.x+1,0,direction.z],[direction.x,0,direction.z-1],[direction.x,0,direction.z+1],[direction.x,1,direction.z]]){
     const target=get(x,y,z);if(!target)return "defer";
-    if(target.isAir===true&&!leafTargets.includes(target))leafTargets.push(target);
+    const key=(base.x+x)+","+(base.y+y)+","+(base.z+z);
+    if(target.isAir===true&&!branchTargetKeys.has(key)&&!leafTargets.includes(target))leafTargets.push(target);
    }
   }
  }

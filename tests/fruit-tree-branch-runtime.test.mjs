@@ -74,3 +74,11 @@ test("fruit tree growing tips attempt horizontal branching when upward growth is
   assert.match(runtime, /withState\("tfc:branch_stage",stage\+1\)/);
   assert.match(runtime, /failed to save horizontal branch growth state/);
 });
+
+
+test("horizontal branch leaf placement never overwrites a new branch", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /const branchTargetKeys=new Set\(selected\.map/);
+  assert.match(runtime, /!branchTargetKeys\.has\(key\)/);
+  assert.match(runtime, /four horizontal neighbors and one above the new branch/);
+});
