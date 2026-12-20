@@ -28,7 +28,10 @@
           "tfc_veins",
           "tfc_kaolin_veins",
           "tfc_wild_fruit",
-          "tfc_warm_fruit_habitat"
+          "tfc_warm_fruit_habitat",
+          "tfc_wild_lemon",
+          "tfc_wild_olive",
+          "tfc_wild_orange"
         ]
       }
     }
