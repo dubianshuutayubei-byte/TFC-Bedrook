@@ -67,7 +67,8 @@ export function getFruitTreeBranchPlacementPlan(treeId = "green_apple") {
     const hasHorizontalBranch = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) =>
       seen.has((position.x + dx) + "," + position.y + "," + (position.z + dz))
     );
-    const branchRole = branchStage > 0 && branchStage < 3 && !hasHorizontalBranch
+    const hasBranchAbove = seen.has(position.x + "," + (position.y + 1) + "," + position.z);
+    const branchRole = branchStage > 0 && branchStage < 3 && !hasHorizontalBranch && !hasBranchAbove
       ? "growing_tip" : "body";
     return Object.freeze({
       ...position,

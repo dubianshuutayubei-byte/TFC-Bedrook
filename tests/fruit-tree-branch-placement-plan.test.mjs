@@ -57,7 +57,8 @@ test("only lateral terminal branches below stage three are growing tips", () => 
       const hasHorizontal = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) =>
         keys.has(`${branch.x+dx},${branch.y},${branch.z+dz}`)
       );
-      const expected = stage > 0 && stage < 3 && !hasHorizontal ? "growing_tip" : "body";
+      const hasAbove = keys.has(`${branch.x},${branch.y+1},${branch.z}`);
+      const expected = stage > 0 && stage < 3 && !hasHorizontal && !hasAbove ? "growing_tip" : "body";
       assert.equal(branch.branchRole, expected, treeId + " " + branch.x + "," + branch.y + "," + branch.z);
     }
     assert.ok(plan.branches.filter(branch => branch.branchStage === 0).every(branch => branch.branchRole === "body"));

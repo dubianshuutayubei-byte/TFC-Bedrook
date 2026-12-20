@@ -2741,7 +2741,7 @@ function tryGrowFruitTreeBranchUpward(block,stemPos,species,stage,saplingCount,c
  const below=get(0,-1,0);if(!below)return "defer";
  let canGrowUpward=false;
  if(fruitTreeBranchNeighborKind(below)==="plantable")canGrowUpward=true;
- else if(below.typeId==="tfc:fruit_tree_branch"){
+ else if(below.typeId==="tfc:fruit_tree_branch"&&below.permutation.getState("tfc:branch_role")==="body"){
   const belowTwo=get(0,-2,0);if(!belowTwo)return "defer";
   canGrowUpward=belowTwo.typeId!=="tfc:fruit_tree_branch";
  }else if(fruitTreeBranchCanGrowInto(below))canGrowUpward=true;
@@ -2874,6 +2874,7 @@ function fruitTreeBranchTick(block){
   if(isGrowingTip&&completedGrowthCycles>0){
    const result=tryGrowFruitTreeBranchUpward(block,growthState.stemPos,String(treeSpecies??""),Number(branchStage)||0,Number(saplingCount)||0,completedGrowthCycles);
    if(result==="defer")return;
+   if(result==="grown")return;
    writeWorldStateIfChanged(growthKey,resetFruitTreeBranchGrowthState(growthState));
   }
  }catch(error){console.warn("[TFC-Bedrook] fruit tree branch state sync deferred:",error);}
