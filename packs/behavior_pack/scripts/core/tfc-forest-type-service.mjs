@@ -2,7 +2,7 @@ const FOREST_TYPES = Object.freeze({
   grassland: { density: 0, subtype: "none", fullForest: false },
   clearing: { density: 0, subtype: "none", fullForest: false },
   shrubland: { density: 0, subtype: "none", fullForest: false },
-  sparse: { density: 2, subtype: "none", fullForest: false },
+  sparse: { density: 0, subtype: "none", fullForest: false },
   savanna_monoculture: { density: 1, subtype: "savanna", fullForest: false },
   savanna_diverse: { density: 1, subtype: "savanna", fullForest: false },
   savanna_alternate: { density: 1, subtype: "savanna", fullForest: false },

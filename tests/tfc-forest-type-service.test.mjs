@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import {
   normalizeTfcForestType, getTfcForestTypeProfile, getTfcForestDensity,
   isTfcFullForestType, matchesTfcForestTypeFilter
@@ -7,7 +8,7 @@ import {
 
 test("all 29 official forest type identifiers resolve to their source density", () => {
   const expected = {
-    grassland: 0, clearing: 0, shrubland: 0, sparse: 2,
+    grassland: 0, clearing: 0, shrubland: 0, sparse: 0,
     savanna_monoculture: 1, savanna_diverse: 1, savanna_alternate: 1,
     savanna_shrub_monoculture: 1, savanna_shrub_diverse: 1, savanna_shrub_alternate: 1,
     primary_monoculture: 3, primary_diverse: 4, primary_alternate: 4,
@@ -18,6 +19,9 @@ test("all 29 official forest type identifiers resolve to their source density", 
     dead_monoculture: 2, dead_diverse: 2, dead_alternate: 3, dead_bamboo: 3
   };
   assert.equal(Object.keys(expected).length, 29);
+  const source = JSON.parse(fs.readFileSync(new URL("../packs/behavior_pack/data/official-forest-type-density-1.21x.json", import.meta.url), "utf8"));
+  assert.equal(source.count, 29);
+  assert.deepEqual(Object.fromEntries(source.types.map(({ id, density }) => [id, density])), expected);
   for (const [id, density] of Object.entries(expected)) {
     assert.equal(getTfcForestDensity(id), density, id);
     assert.equal(getTfcForestTypeProfile(id).id, id);

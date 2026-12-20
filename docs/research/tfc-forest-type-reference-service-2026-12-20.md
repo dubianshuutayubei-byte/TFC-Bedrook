@@ -11,9 +11,9 @@ A small, deterministic reference service now models all 29 enum identifiers from
 
 ## Source-derived rules
 
-Official source: https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/world/chunkdata/ForestType.java
+Official source: https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/v4.2.16/src/main/java/net/dries007/tfc/world/chunkdata/ForestType.java
 
-The enum contains 29 distinct forest types. Density is not a unique identifier: multiple types share the same density. The official `ForestEdgeLayer` considers only primary and secondary subtypes to be full forest. Edge, dead, savanna, sparse, shrubland, clearing, and grassland are not full forest for that check.
+The enum contains 29 distinct forest types. `SPARSE` has density **0** in the pinned source (not 2); this value is checked against the JSON source snapshot in the test suite. Density is not a unique identifier: multiple types share the same density. The official `ForestEdgeLayer` considers only primary and secondary subtypes to be full forest. Edge, dead, savanna, sparse, shrubland, clearing, and grassland are not full forest for that check.
 
 ## Safety against false inference
 
