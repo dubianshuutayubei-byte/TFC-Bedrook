@@ -101,3 +101,31 @@ test("fixed berry evaluator does not infer density from biome names or unknown f
   assert.equal(result.status, "unknown");
   assert.deepEqual(result.unknown, ["forestDensity"]);
 });
+
+
+test("malformed fixed-berry profile ranges never pass as suitable", () => {
+  const base = { ...reference.entries.strawberry };
+  const environment = { temperatureC: 5, averageGroundwater: 250, forestDensity: 3 };
+  const profiles = [
+    { ...base, minTemperatureC: 20, maxTemperatureC: 0 },
+    { ...base, minGroundwater: Number.NaN },
+    { ...base, maxForest: Infinity },
+    { ...base, minForest: undefined }
+  ];
+  for (const profile of profiles) {
+    assert.notEqual(evaluateFixedBerryWorldgenHabitat(profile, environment).status, "suitable");
+  }
+});
+
+test("invalid profile bounds are reported separately from missing samples", () => {
+  const result = evaluateFixedBerryWorldgenHabitat({
+    ...reference.entries.strawberry,
+    minTemperatureC: 12,
+    maxTemperatureC: 2
+  }, {});
+  assert.deepEqual(result, {
+    status: "unknown",
+    reasons: [],
+    unknown: ["temperatureC:invalid_profile", "averageGroundwater", "forestDensity"]
+  });
+});
