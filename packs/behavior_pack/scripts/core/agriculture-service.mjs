@@ -26,7 +26,10 @@ export function createSoilState(input = {}) {
     annualRainfallMm: input.annualRainfallMm == null ? null : clamp(finiteOr(input.annualRainfallMm, 0), 0, 500),
     // Until terrain/climate generation supplies regional values, neutral variance avoids inventing a universal monsoon pattern.
     rainfallVariance: clamp(finiteOr(input.rainfallVariance, 0), -1, 1),
-    lastUpdateGameTick: input.lastUpdateGameTick == null ? null : Math.max(0, finiteOr(input.lastUpdateGameTick, 0))
+    lastUpdateGameTick: input.lastUpdateGameTick == null ? null : Math.max(0, finiteOr(input.lastUpdateGameTick, 0)),
+    // Last successfully observed adjacent-water state; null means unknown.
+    nearbyWater: input.nearbyWater === true ? true : input.nearbyWater === false ? false : null,
+    nearbyWaterObservedGameTick: input.nearbyWaterObservedGameTick == null ? null : Math.max(0, finiteOr(input.nearbyWaterObservedGameTick, 0))
   };
 
 }
