@@ -179,3 +179,47 @@ test("fruit-tree branch growth rejects malformed stage metadata safely", async (
     mode: "none", branchAttempts: 0, directions: []
   });
 });
+
+
+test("branch growth planner emits an upward branch only when every vertical check is clear", async () => {
+  const { createFruitTreeBranchGrowthPlan } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  const plan = createFruitTreeBranchGrowthPlan({
+    origin: { x: 4, y: 10, z: -2 }, branchStage: 1, saplingCount: 2,
+    aboveClear: true, aboveTwoClear: true, allNeighborsOfAboveClear: true, belowKind: "branch"
+  });
+  assert.equal(plan.mode, "upward");
+  assert.deepEqual(plan.placements, [
+    { x: 4, y: 10, z: -2, type: "tfc:fruit_tree_branch", branchStage: 1 },
+    { x: 4, y: 11, z: -2, type: "tfc:fruit_tree_branch", branchStage: 1 }
+  ]);
+  assert.equal(Object.isFrozen(plan.placements), true);
+  assert.equal(createFruitTreeBranchGrowthPlan({
+    origin: { x: 0, y: 0, z: 0 }, branchStage: 1, saplingCount: 2,
+    aboveClear: true, aboveTwoClear: false, allNeighborsOfAboveClear: true, belowKind: "branch"
+  }).mode, "body");
+});
+
+test("branch growth planner caps lateral placements by sapling count minus stage", async () => {
+  const { createFruitTreeBranchGrowthPlan } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  const plan = createFruitTreeBranchGrowthPlan({
+    origin: { x: 0, y: 5, z: 0 }, branchStage: 1, saplingCount: 3,
+    aboveClear: false,
+    branchCandidates: [
+      { direction: "north", targetClear: true, belowClear: true, sideNeighborsClear: true },
+      { direction: "east", targetClear: true, belowClear: true, sideNeighborsClear: true },
+      { direction: "south", targetClear: true, belowClear: true, sideNeighborsClear: true },
+      { direction: "west", targetClear: true, belowClear: true, sideNeighborsClear: true }
+    ]
+  });
+  assert.equal(plan.mode, "branch");
+  assert.equal(plan.placements.length, 2);
+  assert.deepEqual(plan.placements.map(p => p.branchStage), [2, 2]);
+});
+
+test("branch growth planner rejects incomplete positions and malformed candidates", async () => {
+  const { createFruitTreeBranchGrowthPlan } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  assert.deepEqual(createFruitTreeBranchGrowthPlan({ branchStage: 0, saplingCount: 1 }).placements, []);
+  assert.equal(createFruitTreeBranchGrowthPlan({
+    origin: { x: 0, y: 0, z: 0 }, branchStage: 4, saplingCount: 1
+  }).mode, "none");
+});

@@ -154,3 +154,61 @@ export function getFruitTreeBranchGrowthOptions(input = {}) {
     directions: Object.freeze(directions)
   });
 }
+
+
+/**
+ * Creates an immutable, world-independent placement plan for one growth cycle.
+ * The caller must sample all target cells and pass only verified clear spaces.
+ * TFC grows upward when the vertical path is clear; otherwise stages 0-1 may
+ * branch horizontally, with the number of attempts bounded by sapling count.
+ */
+export function createFruitTreeBranchGrowthPlan(input = {}) {
+  const data = recordOf(input);
+  const stage = Number.isInteger(data.branchStage) ? data.branchStage : -1;
+  const saplings = Number.isInteger(data.saplingCount) ? data.saplingCount : -1;
+  const origin = recordOf(data.origin);
+  if (![origin.x, origin.y, origin.z].every(Number.isFinite) ||
+      stage < 0 || stage > 3 || saplings < 0 || saplings > 3) {
+    return Object.freeze({ mode: "none", placements: Object.freeze([]) });
+  }
+  const originPos = Object.freeze({ x: origin.x, y: origin.y, z: origin.z });
+  if (stage >= 3) return Object.freeze({ mode: "complete", placements: Object.freeze([]) });
+
+  const clear = value => value === true;
+  if (clear(data.aboveClear) && clear(data.aboveTwoClear) &&
+      data.allNeighborsOfAboveClear === true &&
+      (data.belowKind === "plantable" || data.belowKind === "other" || data.belowKind === "branch")) {
+    return Object.freeze({
+      mode: "upward",
+      placements: Object.freeze([
+        Object.freeze({ ...originPos, type: "tfc:fruit_tree_branch", branchStage: stage }),
+        Object.freeze({ x: origin.x, y: origin.y + 1, z: origin.z, type: "tfc:fruit_tree_branch", branchStage: stage })
+      ])
+    });
+  }
+
+  if (stage >= 2 || !Array.isArray(data.branchCandidates)) {
+    return Object.freeze({ mode: "body", placements: Object.freeze([]) });
+  }
+  const candidates = data.branchCandidates.filter(candidate =>
+    candidate && FRUIT_TREE_BRANCH_DIRECTIONS.includes(candidate.direction) &&
+    clear(candidate.targetClear) && clear(candidate.belowClear) &&
+    clear(candidate.sideNeighborsClear)
+  );
+  const attempts = Math.min(candidates.length, Math.max(0, saplings - stage));
+  const placements = [];
+  for (const candidate of candidates.slice(0, attempts)) {
+    const offset = {
+      north: [0, 0, -1], east: [1, 0, 0],
+      south: [0, 0, 1], west: [-1, 0, 0]
+    }[candidate.direction];
+    placements.push(Object.freeze({
+      x: origin.x + offset[0], y: origin.y, z: origin.z + offset[2],
+      type: "tfc:fruit_tree_branch", branchStage: stage + 1
+    }));
+  }
+  return Object.freeze({
+    mode: placements.length ? "branch" : "body",
+    placements: Object.freeze(placements)
+  });
+}
