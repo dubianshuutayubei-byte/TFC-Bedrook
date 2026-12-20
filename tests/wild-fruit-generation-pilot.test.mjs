@@ -25,7 +25,7 @@ test("wild strawberry pilot is attached to the surface pass with a bounded scatt
   const rule = read("../packs/behavior_pack/feature_rules/wild_strawberry_rule.json")["minecraft:feature_rules"];
   assert.equal(rule.conditions.placement_pass, "surface_pass");
   assert.deepEqual(rule.conditions["minecraft:biome_filter"], [
-    { test: "has_biome_tag", operator: "==", value: "plains" },
+    { test: "has_biome_tag", operator: "==", value: "tfc_wild_fruit" },
   ]);
   assert.equal(rule.distribution.scatter_chance.numerator, 1);
   assert.equal(rule.distribution.scatter_chance.denominator, 8);
