@@ -50,9 +50,10 @@ test("fruit tree branch runtime grows only on the official default interval and 
 });
 
 
-test("fruit tree branch upward growth requires a static body below and does not restore a body clock", () => {
+test("fruit tree branch upward growth requires a static body below and only terminal tips are marked", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  const structure = fs.readFileSync(new URL("../packs/behavior_pack/scripts/core/fruit-tree-structure.mjs", import.meta.url), "utf8");
   assert.match(runtime, /below\.permutation\.getState\("tfc:branch_role"\)==="body"/);
   assert.match(runtime, /if\(result==="grown"\)return/);
-  assert.match(runtime, /const hasBranchAbove = seen\.has/);
+  assert.match(structure, /const hasBranchAbove = seen\.has/);
 });
