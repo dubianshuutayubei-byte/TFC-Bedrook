@@ -36,18 +36,14 @@ test("large vessel extraction uses rollback-safe item delivery",()=>{
  assert.doesNotMatch(runtime,/const rest=container\.addItem\(stack\);\s*if\(rest\)player\.dimension\.spawnItem\(rest,player\.location\);/);
 });
 
-test("large vessel break uses a persisted batch journal and idempotent tagged drops",()=>{
+test("large vessel break atomically queues complete snapshots before clearing source state",()=>{
  const start=runtime.indexOf("function dropLargeVesselContents(block){");
  const end=runtime.indexOf("\nfunction vesselSlotLabel",start);
  const handler=runtime.slice(start,end);
- assert.match(runtime,/function spawnRecoverableDrop\(block,stack,token\)/);
- assert.match(runtime,/if\(containerInteractionLocks\.has\(key\)\)return/);
- assert.match(runtime,/function dropBatchId\(raw,key\)/);
- assert.match(handler,/dropBatchId\(raw,key\)/);
- assert.match(handler,/spawnRecoverableDrop\(block,stack,batch\+"_slot_"/);
- assert.match(handler,/remaining\.slots\[index\]=null/);
- assert.match(handler,/writeWorldState\(key,\{\.\.\.remaining,_dropBatchId:batch\}\)/);
- assert.ok(handler.indexOf("spawnRecoverableDrop")<handler.indexOf("writeWorldState(key,{...remaining"));
+ assert.match(runtime,/function enqueueContainerDropBatch\(block,key,raw,descriptors\)/);
+ assert.match(handler,/descriptors\.push\(\{suffix:"slot_"\+index,stack\}\)/);
+ assert.match(handler,/enqueueContainerDropBatch\(block,key,raw,descriptors\)/);
+ assert.ok(runtime.indexOf("saveWorldDropJournal(world,next)")<runtime.indexOf("writeWorldState(key,null)",runtime.indexOf("function enqueueContainerDropBatch")));
 });
 
 test("container interactions are serialized and block drops use persistent recovery tags",()=>{
@@ -55,7 +51,7 @@ test("container interactions are serialized and block drops use persistent recov
  assert.match(runtime,/runContainerInteraction\(largeVesselKey\(block\),player/);
  assert.match(runtime,/runContainerInteraction\(barrelKey\(block\),player/);
  assert.match(runtime,/runContainerInteraction\(key,player,\(\)=>smallVesselUseUnlocked/);
- assert.match(runtime,/function spawnRecoverableDrop\(block,stack,token\)/);
+ assert.match(runtime,/function runContainerDropRecoveryWorker\(\)/);
  assert.match(runtime,/entity\.addTag\(token\)/);
  assert.match(runtime,/function dropBatchId\(raw,key\)/);
  assert.match(runtime,/barrel drop journal could not be saved/);
@@ -92,15 +88,24 @@ test("large vessel refreshes source food freshness at current tick before storag
  assert.ok(insertion.indexOf("refreshFoodStackForVessel")<insertion.indexOf("insertLargeVesselItem"));
 });
 
-test("recoverable drop reconciliation fails closed when entity lookup is unavailable",()=>{
- const start=runtime.indexOf("function hasRecoverableDrop");
- const end=runtime.indexOf("\nfunction dropBatchId",start);
- const helper=runtime.slice(start,end);
- assert.match(helper,/catch\(error\).*return null/s);
- assert.match(helper,/if\(existing===null\)return false/);
- assert.ok(helper.indexOf("if(existing===null)")==-1 || helper.indexOf("if(existing===null)")<helper.indexOf("spawnItem"));
- assert.match(helper,/entity\.addTag\(token\)/);
+test("recovery worker persists the journal and restores tagged ItemStacks",()=>{
+ assert.match(runtime,/processDropRecoveryBatch\(\{/);
+ assert.match(runtime,/findTaggedDrop:entry=>/);
+ assert.match(runtime,/spawnTaggedDrop:entry=>/);
+ assert.match(runtime,/restoreRecoverableItemStack\(entry\.stack,ItemStack\)/);
+ assert.match(runtime,/entity\.addTag\(entry\.token\)/);
+ assert.match(runtime,/maxDistance:64/);
 });
+
+test("large vessel break snapshots freshness lore before queueing",()=>{
+ const start=runtime.indexOf("function dropLargeVesselContents(block){");
+ const end=runtime.indexOf("\nfunction vesselSlotLabel",start);
+ const handler=runtime.slice(start,end);
+ assert.match(handler,/writeStackFreshness\(item\.lore\?\?\[\],item\.freshness\?\?100,system\.currentTick\)/);
+ assert.match(handler,/serializeRecoverableItemStack\(descriptor\.stack\)/);
+ assert.match(handler,/suffix:"slot_"\+index/);
+});
+
 test("large vessel break preserves freshness and food preservation lore on recoverable drops",()=>{
  const start=runtime.indexOf("function dropLargeVesselContents(block)");
  const end=runtime.indexOf("\nfunction vesselSlotLabel",start);

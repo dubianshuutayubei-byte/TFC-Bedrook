@@ -42,3 +42,18 @@ Do not describe this mechanism as fully crash-proof or exactly-once.
 ## Validation boundary
 
 Static source and CI tests can verify call ordering and failure branches. They cannot simulate Bedrock server crashes, actual world persistence, entity movement, or player pickup races. Those remain in-game tests.
+
+
+## Durable queue runtime integration
+
+The runtime now connects the world-level drop journal and bounded worker to both large-vessel and barrel custom-component break callbacks.
+
+- Both handlers first prepare complete ItemStack snapshots (including freshness/preservation lore and supported dynamic properties).
+- The entire container batch is validated and enqueued before the original container state is cleared.
+- If journal loading, snapshot serialization, batch validation, or world-property saving fails, the original saved container state is left in place.
+- The worker runs every 20 ticks, scans at most four records and attempts at most two new spawns per pass.
+- It persists `attempting` before spawning, restores the snapshot, tags the entity, then persists `delivered`.
+- Entity reconciliation checks within 64 blocks of the original location. Query failures defer; missing entities after an attempted spawn become `uncertain` and are not automatically respawned.
+- Delivered entries are retained as idempotency tombstones; this currently means the bounded journal can eventually fill. A full journal fails closed and refuses new break batches rather than risking item loss or duplication.
+
+This is runtime code integration, but not proof of Bedrock in-game behavior. The journal and spawn are still separate durable operations, so no exactly-once or crash-proof guarantee is made. In-game tests remain necessary for custom-component break timing, ItemStack metadata restoration, tag persistence, reloads, moved/picked-up entities, and world-property capacity.

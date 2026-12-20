@@ -76,18 +76,24 @@ test("barrel item merge reconciles freshness by amount and retains the newest cl
  assert.equal(result.state.item.freshnessTick,240);
 });
 
-test("barrel break uses journaled recoverable drops for items, outputs and fluid",()=>{
+test("barrel break queues item, output and fluid snapshots as one durable batch",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
- const start=runtime.indexOf("function dropBarrelContents(block)");
- const end=runtime.indexOf("\nasync function station(",start+10);
+ const start=runtime.indexOf("function dropBarrelContents(block){");
+ const end=runtime.indexOf("\nasync function station",start);
  const handler=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(handler,/dropBatchId\(raw,key\)/);
- assert.match(handler,/spawnRecoverableDrop\(block,stack,batch\+"_"\+slot\)/);
- assert.match(handler,/spawnRecoverableDrop\(block,vessel,batch\+"_fluid"\)/);
- assert.match(handler,/writeWorldState\(key,\{\.\.\.state,\[slot\]:null,_dropBatchId:batch\}\)/);
- assert.match(handler,/writeWorldState\(key,\{\.\.\.state,fluidId:null,fluidAmount:0,_dropBatchId:batch\}\)/);
+ assert.match(handler,/descriptors\.push\(\{suffix,stack\}\)/);
+ assert.match(handler,/descriptors\.push\(\{suffix:"fluid",stack:vessel\}\)/);
+ assert.match(handler,/enqueueContainerDropBatch\(block,key,raw,descriptors\)/);
 });
+test("barrel recovery no longer depends on a nearby-only synchronous spawn handler",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ assert.match(runtime,/loadWorldDropJournal\(world\)/);
+ assert.match(runtime,/saveWorldDropJournal\(world,next\)/);
+ assert.match(runtime,/maxDistance:64/);
+ assert.doesNotMatch(runtime,/function spawnRecoverableDrop\(block,stack,token\)/);
+});
+
 test("barrel drop recovery fails closed if nearby item lookup throws",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  const start=runtime.indexOf("function hasRecoverableDrop");
