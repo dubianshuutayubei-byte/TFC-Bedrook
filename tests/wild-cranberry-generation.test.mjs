@@ -12,12 +12,13 @@ test("wild cranberry feature targets the registered cranberry bush", () => {
   assert.equal(feature.enforce_placement_rules, true);
 });
 
-test("wild cranberry generation is restricted to overworld wetland and river biome tags", () => {
+test("wild cranberry generation uses an explicit custom river habitat tag", () => {
   const rule = read("../packs/behavior_pack/feature_rules/wild_cranberry_rule.json")["minecraft:feature_rules"];
   assert.equal(rule.conditions.placement_pass, "surface_pass");
-  const filters = rule.conditions["minecraft:biome_filter"];
-  assert.ok(filters.some(filter => filter.value === "overworld"));
-  const wetBiomes = filters.find(filter => filter.any_of)?.any_of ?? [];
-  assert.deepEqual(wetBiomes.map(filter => filter.value).sort(), ["river", "shore", "swamp"]);
+  assert.deepEqual(rule.conditions["minecraft:biome_filter"], [
+    { test: "has_biome_tag", operator: "==", value: "tfc_river_fruit_habitat" },
+  ]);
+  const river = read("../packs/behavior_pack/biomes/river.json")["minecraft:biome"];
+  assert.ok(river.components["minecraft:tags"].tags.includes("tfc_river_fruit_habitat"));
   assert.equal(rule.distribution.scatter_chance.denominator, 16);
 });
