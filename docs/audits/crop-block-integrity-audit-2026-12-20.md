@@ -1,0 +1,3 @@
+# Crop block integrity audit — 2026-12-20
+
+Compared the current crop block component set against the pre-visual-update baseline at `cbdc93a8e0667bc2f73ddbbf8b22794a4b135228`. All nine original gameplay components remain present: geometry, material instances, mining, collision, selection, crop growth, tick, display name, and liquid detection. Existing age, crop type, part, and condition states remain. The journal commit path synchronizes age and healthy/dead condition onto both matching lower and upper segments. The new static test also checks PNG signature, 128×128 dimensions, RGBA8 encoding, 29 crop profiles, and 232 geometry models. This is structural validation, not in-game rendering validation.
