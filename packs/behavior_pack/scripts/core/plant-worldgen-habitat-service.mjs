@@ -1,3 +1,5 @@
+import { getTfcForestDensity } from "./tfc-forest-type-service.mjs";
+
 const finiteOrNull = value => typeof value === "number" && Number.isFinite(value) ? value : null;
 
 function validRange(profile, minKey, maxKey) {
@@ -67,4 +69,19 @@ export function evaluatePlantWorldgenHabitat(profileInput, environmentInput = {}
   if (reasons.length) return { status: "unsuitable", reasons, unknown };
   if (unknown.length) return { status: "unknown", reasons: [], unknown };
   return { status: "suitable", reasons: [], unknown: [] };
+}
+
+
+/**
+ * Evaluate placement from an explicit official TFC ForestType ID.
+ * The official density is derived from the ID; caller-supplied forestDensity
+ * is intentionally ignored to prevent contradictory type/density pairs.
+ */
+export function evaluatePlantWorldgenHabitatFromForestType(profileInput, environmentInput = {}) {
+  const environment = environmentInput && typeof environmentInput === "object" ? environmentInput : {};
+  const forestDensity = getTfcForestDensity(environment.forestType);
+  return evaluatePlantWorldgenHabitat(profileInput, {
+    ...environment,
+    forestDensity: forestDensity === null ? undefined : forestDensity
+  });
 }

@@ -28,3 +28,8 @@ Cranberry is excluded because its official placed feature is based on ocean-floo
 ## Validation
 
 Tests cover all 13 profiles, inclusive boundaries, just-outside rejection, absent minimum forest bounds, missing samples, and malformed/reversed profile ranges. These are pure-service tests, not in-game generation tests.
+
+
+## Explicit ForestType bridge
+
+`evaluatePlantWorldgenHabitatFromForestType` accepts an explicit official TFC `ForestType` ID and derives its numeric density from the pinned reference service. It ignores a separately supplied `forestDensity` so a contradictory pair cannot silently pass. Unknown or vanilla biome IDs do not receive an inferred density and remain unknown. This is a deterministic source-data bridge only; it does not create Bedrock chunk ForestType data or integrate with natural world generation.

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { evaluatePlantWorldgenHabitat } from "../packs/behavior_pack/scripts/core/plant-worldgen-habitat-service.mjs";
+import { evaluatePlantWorldgenHabitat, evaluatePlantWorldgenHabitatFromForestType } from "../packs/behavior_pack/scripts/core/plant-worldgen-habitat-service.mjs";
 
 const reference = JSON.parse(fs.readFileSync(new URL("../packs/behavior_pack/data/wild-plant-worldgen-reference.json", import.meta.url), "utf8"));
 
@@ -105,4 +105,28 @@ test("invalid or reversed profile ranges remain unknown", () => {
     minGroundwater: 1, maxGroundwater: 5,
     minForest: 0, maxForest: 3
   }, { temperatureC: 5, averageGroundwater: 2, forestDensity: 1 }).status, "unknown");
+});
+
+
+test("explicit official forest type supplies its source density to the habitat evaluator", () => {
+  const profile = {
+    minTemperatureC: 0, maxTemperatureC: 20,
+    minGroundwater: 100, maxGroundwater: 500,
+    minForest: 0, maxForest: 0
+  };
+  const base = { temperatureC: 10, averageGroundwater: 250 };
+  assert.equal(evaluatePlantWorldgenHabitatFromForestType(profile, {
+    ...base, forestType: "sparse", forestDensity: 4
+  }).status, "suitable");
+  assert.equal(evaluatePlantWorldgenHabitatFromForestType({
+    ...profile, minForest: 4, maxForest: 4
+  }, { ...base, forestType: "secondary_dense" }).status, "suitable");
+});
+
+test("unknown forest type never borrows a caller-supplied density", () => {
+  const result = evaluatePlantWorldgenHabitatFromForestType({
+    minForest: 0, maxForest: 4
+  }, { forestType: "minecraft:forest", forestDensity: 3 });
+  assert.equal(result.status, "unknown");
+  assert.deepEqual(result.unknown, ["forestDensity"]);
 });
