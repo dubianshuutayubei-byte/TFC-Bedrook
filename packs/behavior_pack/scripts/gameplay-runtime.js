@@ -1266,20 +1266,20 @@ function barrelFluidVesselFor(fluidId){
 }
 function deliverBarrelStack(player,stack){
  const container=inv(player);if(!container||!stack)return false;
- const before=count(player,stack.typeId);
- try{
-  const rest=container.addItem(stack);
-  if(rest&&!player.dimension.spawnItem(rest,player.location)){
-   const added=Math.max(0,count(player,stack.typeId)-before);
-   if(added>0)take(player,stack.typeId,added);
+ // Do not merge metadata-bearing food into an existing stack: lore carries freshness and preservation traits.
+ for(let slot=0;slot<container.size;slot++){
+  let current;try{current=container.getItem(slot);}catch(error){console.warn("[TFC-Bedrook] barrel inventory read failed:",error);return false;}
+  if(current)continue;
+  try{
+   container.setItem(slot,stack);
+   const saved=container.getItem(slot);
+   if(saved?.typeId===stack.typeId&&saved.amount===stack.amount)return true;
+   console.warn("[TFC-Bedrook] barrel item delivery could not be verified:",stack.typeId,slot);
    return false;
-  }
-  return true;
- }catch(error){
-  try{const added=Math.max(0,count(player,stack.typeId)-before);if(added>0)take(player,stack.typeId,added);}catch{}
-  console.warn("[TFC-Bedrook] barrel item delivery failed:",stack.typeId,error);
-  return false;
+  }catch(error){console.warn("[TFC-Bedrook] barrel inventory write failed:",stack.typeId,error);return false;}
  }
+ try{return Boolean(player.dimension.spawnItem(stack,player.location));}
+ catch(error){console.warn("[TFC-Bedrook] barrel item drop failed:",stack.typeId,error);return false;}
 }
 async function barrelInteractUnlocked(player,block){
  if(!player||!block)return;
