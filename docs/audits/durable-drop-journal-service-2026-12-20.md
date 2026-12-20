@@ -63,3 +63,8 @@ Before runtime integration:
 The Node tests cover worker ordering and per-tick bounds, metadata preservation, strict validation, idempotent enqueue, state transitions, failed-query deferral, ambiguous outcomes, pruning, capacity limits, malformed storage, JSON round-tripping, and injected world API errors.
 
 These tests do not prove Bedrock world-property persistence, entity-tag survival across reload, pickup behavior, or in-game recovery.
+
+
+## Atomic batch enqueue preparation
+
+The pure journal service now exposes `enqueueRecoverableDrops(journal, records)` for container-break batches. It validates every record before returning a new journal, deduplicates existing tokens, and rejects capacity overflow as a whole rather than returning a partial batch. This is an in-memory atomic preparation step only: callers must still persist the complete new journal successfully before clearing any source container state. It does not make the world-property write and block-break event atomic, and it is not yet connected to either vessel break handler.

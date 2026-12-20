@@ -94,3 +94,34 @@ test("invalid entries, unsupported versions, duplicate tokens, and overflow fail
   assert.throws(() => enqueueRecoverableDrop(full, { ...record, token: "overflow" }), /full/);
   assert.throws(() => createDropJournal({ entries: [...full.entries, record] }), /oversized/);
 });
+
+
+test("batch enqueue is atomic, validates all entries and is idempotent", async () => {
+  const { enqueueRecoverableDrops } = await import("../packs/behavior_pack/scripts/core/drop-recovery-service.mjs");
+  const first = enqueueRecoverableDrops(createDropJournal(), [
+    { token: "batch_a", dimensionId: "minecraft:overworld", location: { x: 1, y: 2, z: 3 }, stack: { typeId: "minecraft:apple", amount: 2, lore: [], dynamicProperties: [] }, createdAt: 1 },
+    { token: "batch_b", dimensionId: "minecraft:overworld", location: { x: 2, y: 2, z: 3 }, stack: { typeId: "minecraft:bread", amount: 1, lore: [], dynamicProperties: [] }, createdAt: 1 }
+  ]);
+  assert.equal(first.entries.length, 2);
+  const repeated = enqueueRecoverableDrops(first, [
+    { token: "batch_a", dimensionId: "minecraft:overworld", location: { x: 1, y: 2, z: 3 }, stack: { typeId: "minecraft:apple", amount: 2, lore: [], dynamicProperties: [] }, createdAt: 1 }
+  ]);
+  assert.equal(repeated.entries.length, 2);
+  assert.throws(() => enqueueRecoverableDrops(first, [
+    { token: "batch_c", dimensionId: "minecraft:overworld", location: { x: 3, y: 2, z: 3 }, stack: { typeId: "minecraft:apple", amount: 1, lore: [], dynamicProperties: [] }, createdAt: 1 },
+    { token: "bad", dimensionId: "", location: { x: 0, y: 0, z: 0 }, stack: { typeId: "minecraft:apple", amount: 1, lore: [], dynamicProperties: [] }, createdAt: 1 }
+  ]), /invalid container drop journal entry/);
+  assert.equal(first.entries.length, 2);
+});
+
+test("batch enqueue rejects capacity overflow without returning a partial batch", async () => {
+  const { enqueueRecoverableDrops, DROP_JOURNAL_MAX_ENTRIES } = await import("../packs/behavior_pack/scripts/core/drop-recovery-service.mjs");
+  const base = createDropJournal({ entries: Array.from({ length: DROP_JOURNAL_MAX_ENTRIES - 1 }, (_, index) => ({
+    token: "existing_" + index, dimensionId: "minecraft:overworld", location: { x: 0, y: 0, z: 0 },
+    stack: { typeId: "minecraft:apple", amount: 1, lore: [], dynamicProperties: [] }, status: "queued", createdAt: 1
+  })) });
+  assert.throws(() => enqueueRecoverableDrops(base, [
+    { token: "new_a", dimensionId: "minecraft:overworld", location: { x: 0, y: 0, z: 0 }, stack: { typeId: "minecraft:apple", amount: 1, lore: [], dynamicProperties: [] }, createdAt: 1 },
+    { token: "new_b", dimensionId: "minecraft:overworld", location: { x: 0, y: 0, z: 0 }, stack: { typeId: "minecraft:apple", amount: 1, lore: [], dynamicProperties: [] }, createdAt: 1 }
+  ]), /exceeds capacity/);
+});

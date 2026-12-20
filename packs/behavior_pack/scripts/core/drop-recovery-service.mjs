@@ -109,3 +109,33 @@ export function pruneDeliveredRecoverableDrops(journalInput) {
   const journal = createDropJournal(journalInput);
   return { ...journal, entries: journal.entries.filter(entry => entry.status !== "delivered") };
 }
+
+/**
+ * Enqueue a complete container-break batch atomically in memory.
+ * Either every new record is validated and included, or the input journal is
+ * left untouched by throwing. Existing tokens are idempotent.
+ */
+export function enqueueRecoverableDrops(journalInput, records) {
+  const journal = createDropJournal(journalInput);
+  if (!Array.isArray(records)) throw new TypeError("drop batch must be an array");
+  const known = new Set(journal.entries.map(entry => entry.token));
+  const additions = [];
+  for (const record of records) {
+    const entry = {
+      token: record?.token,
+      dimensionId: record?.dimensionId,
+      location: record?.location,
+      stack: record?.stack,
+      status: "queued",
+      createdAt: Number.isFinite(record?.createdAt) ? record.createdAt : 0
+    };
+    validateRecord(entry);
+    if (known.has(entry.token)) continue;
+    known.add(entry.token);
+    additions.push(cloneJsonValue(entry, "drop journal entry"));
+  }
+  if (journal.entries.length + additions.length > DROP_JOURNAL_MAX_ENTRIES) {
+    throw new RangeError("drop journal batch exceeds capacity");
+  }
+  return { ...journal, entries: [...journal.entries, ...additions] };
+}
