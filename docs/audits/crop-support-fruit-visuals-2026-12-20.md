@@ -1,0 +1,3 @@
+# Crop support and fruit visuals — 2026-12-20
+
+Updated the crop atlas with dedicated silhouettes for maize, trellised tomato/green bean crops, and low spreading pumpkin/melon vines. Added standalone 16×16 pixel textures for the trellis, pumpkin fruit block, and melon fruit block, then mapped all three texture keys in terrain_texture.json. Existing crop block IDs and growth/runtime logic are unchanged. Art is procedural placeholder artwork; no official TFC texture assets copied. Static checks verify atlas keys, block texture references, and asset presence. Bedrock 26.60 in-game rendering remains unverified.

@@ -29,13 +29,13 @@
       "textures": "textures/blocks/tfc_pottery"
     },
     "tfc_trellis": {
-      "textures": "textures/blocks/tfc_pottery"
+      "textures": "textures/blocks/tfc_trellis"
     },
     "tfc_pumpkin_fruit": {
-      "textures": "textures/blocks/tfc_crop"
+      "textures": "textures/blocks/tfc_pumpkin_fruit"
     },
     "tfc_melon_fruit": {
-      "textures": "textures/blocks/tfc_crop"
+      "textures": "textures/blocks/tfc_melon_fruit"
     },
     "tfc_smokehouse": {
       "textures": "textures/blocks/tfc_pottery"
