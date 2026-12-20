@@ -34,6 +34,31 @@ function validateRecord(entry) {
     || new Set(propertyIds).size !== propertyIds.length) {
     throw new TypeError("invalid or duplicate item dynamic property");
   }
+  if (entry.stack.metadataVersion !== undefined) {
+    const stack = entry.stack;
+    if (stack.metadataVersion !== 1
+      || (stack.nameTag !== null && typeof stack.nameTag !== "string")
+      || typeof stack.keepOnDeath !== "boolean"
+      || !["none", "inventory", "slot"].includes(stack.lockMode)
+      || !Array.isArray(stack.canDestroy) || !stack.canDestroy.every(value => typeof value === "string")
+      || !Array.isArray(stack.canPlaceOn) || !stack.canPlaceOn.every(value => typeof value === "string")) {
+      throw new TypeError("invalid versioned item metadata snapshot");
+    }
+    for (const property of stack.dynamicProperties) {
+      if (!property?.value || !["string", "number", "boolean", "vector3"].includes(property.value.type)) {
+        throw new TypeError("invalid encoded item dynamic property");
+      }
+      const value = property.value.value;
+      if (property.value.type === "vector3") {
+        if (!value || !["x", "y", "z"].every(key => Number.isFinite(value[key]))) {
+          throw new TypeError("invalid encoded vector3 item property");
+        }
+      } else if (typeof value !== property.value.type
+        || (property.value.type === "number" && !Number.isFinite(value))) {
+        throw new TypeError("invalid encoded item property value");
+      }
+    }
+  }
   cloneJsonValue(entry.stack.dynamicProperties, "item dynamic properties");
 }
 

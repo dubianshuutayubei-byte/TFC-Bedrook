@@ -125,3 +125,30 @@ test("batch enqueue rejects capacity overflow without returning a partial batch"
     { token: "new_b", dimensionId: "minecraft:overworld", location: { x: 0, y: 0, z: 0 }, stack: { typeId: "minecraft:apple", amount: 1, lore: [], dynamicProperties: [] }, createdAt: 1 }
   ]), /exceeds capacity/);
 });
+
+
+test("journal accepts and preserves versioned complete ItemStack snapshots", async () => {
+  const snapshot = {
+    metadataVersion: 1, typeId: "minecraft:bucket", amount: 1, lore: ["label"],
+    nameTag: "Stored item", keepOnDeath: true, lockMode: "inventory",
+    canDestroy: ["minecraft:stone"], canPlaceOn: ["minecraft:barrel"],
+    dynamicProperties: [{ id: "tfc:fluid_amount", value: { type: "number", value: 250 } }]
+  };
+  const journal = enqueueRecoverableDrop(createDropJournal(), {
+    token: "complete_metadata", dimensionId: "minecraft:overworld",
+    location: { x: 1, y: 2, z: 3 }, stack: snapshot, createdAt: 5
+  });
+  assert.deepEqual(journal.entries[0].stack, snapshot);
+});
+
+test("journal rejects malformed versioned ItemStack metadata", () => {
+  const snapshot = {
+    metadataVersion: 1, typeId: "minecraft:bucket", amount: 1, lore: [],
+    nameTag: null, keepOnDeath: false, lockMode: "invalid",
+    canDestroy: [], canPlaceOn: [], dynamicProperties: []
+  };
+  assert.throws(() => enqueueRecoverableDrop(createDropJournal(), {
+    token: "bad_metadata", dimensionId: "minecraft:overworld",
+    location: { x: 1, y: 2, z: 3 }, stack: snapshot, createdAt: 5
+  }), /versioned item metadata/);
+});

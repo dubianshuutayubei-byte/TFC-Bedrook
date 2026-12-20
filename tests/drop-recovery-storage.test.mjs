@@ -66,3 +66,21 @@ test("journal size guard measures UTF-8 bytes rather than JavaScript characters"
   assert.equal(DROP_JOURNAL_MAX_SERIALIZED_BYTES, 24000);
   assert.equal(readDropJournalValue('"🍎'.repeat(6001) + '"').status, "invalid");
 });
+
+
+test("world storage round-trips full versioned ItemStack metadata snapshots", async () => {
+  const snapshot = {
+    metadataVersion: 1, typeId: "minecraft:bucket", amount: 1, lore: ["fluid"],
+    nameTag: null, keepOnDeath: false, lockMode: "none",
+    canDestroy: [], canPlaceOn: [],
+    dynamicProperties: [{ id: "tfc:fluid_amount", value: { type: "number", value: 1000 } }]
+  };
+  const journal = enqueueRecoverableDrop({}, {
+    token: "storage_metadata", dimensionId: "minecraft:overworld",
+    location: { x: 0, y: 64, z: 0 }, stack: snapshot, createdAt: 10
+  });
+  const raw = serializeDropJournalValue(journal);
+  const loaded = readDropJournalValue(raw);
+  assert.equal(loaded.status, "valid");
+  assert.deepEqual(loaded.journal.entries[0].stack, snapshot);
+});
