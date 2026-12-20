@@ -13,7 +13,7 @@ import { evaluateCropSeason, getCropSeasonFromMonthIndex, isWildCropMatureInMont
 import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
-import { getFruitTreeStructureLayout, getFruitTreeBranchPlacementPlan } from "./core/fruit-tree-structure.mjs";
+import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
 import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport, createFruitTreeBranchGrowthState, advanceFruitTreeBranchGrowthState, resetFruitTreeBranchGrowthState, evaluateFruitTreeBranchClimate, getFruitTreeBranchStageFromStem, consumeFruitTreeBranchGrowthCycles, FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY } from "./core/fruit-tree-branch-service.mjs";
 import { FRUIT_PLANT_CLIMATE_PROFILES } from "./core/fruit-plant-climate-profiles.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
@@ -2976,52 +2976,36 @@ function fruitTreeBranchBreak(block){
   catch(error){console.warn("[TFC-Bedrook] fruit tree branch state cleanup failed:",error);}
 }
 function growFruitTreeBranchStructure(block,treeId){
- const base=block.location,dimension=block.dimension;
- const plan=getFruitTreeBranchPlacementPlan(treeId);
- const placements=[],placed=[];
+ const dimension=block.dimension,base=block.location;
+ const species=FRUIT_TREE_WOOD[treeId]?treeId:"";
+ if(!species)return false;
+ const current=dimension.getBlock({x:base.x,y:base.y,z:base.z});
+ if(!current||current.typeId!==block.typeId)return false;
+ const oldType=current.typeId,oldPermutation=current.permutation;
+ const growthKey=posKey(current,"fruit_tree_branch_growth");
+ const growthState=createFruitTreeBranchGrowthState({
+  ticksSinceUpdate:0,stemPos:{x:base.x,y:base.y,z:base.z}
+ });
  try{
-  const saplingBlock=dimension.getBlock({x:base.x,y:base.y,z:base.z});
-  if(!saplingBlock||saplingBlock.typeId!==block.typeId)return false;
-  if(!plan.branches.some(p=>p.x===0&&p.y===0&&p.z===0))return false;
-  // Preflight every branch and leaf target before mutating any block.
-  for(const position of plan.branches){
-   const target=dimension.getBlock({x:base.x+position.x,y:base.y+position.y,z:base.z+position.z});
-   if(!target)return false;
-   if(position.x===0&&position.y===0&&position.z===0){
-    if(target.typeId!==block.typeId)return false;
-    placements.push({block:target,type:"tfc:fruit_tree_branch",rollbackType:block.typeId,treeSpecies:treeId,branchRole:position.branchRole});
-   }else{
-    if(!target.isAir)return false;
-    placements.push({block:target,type:"tfc:fruit_tree_branch",rollbackType:"minecraft:air",treeSpecies:treeId,branchRole:position.branchRole});
-   }
-  }
-  for(const position of plan.leaves){
-   const target=dimension.getBlock({x:base.x+position.x,y:base.y+position.y,z:base.z+position.z});
-   if(!target||!target.isAir)return false;
-   placements.push({block:target,type:position.type,rollbackType:"minecraft:air"});
-  }
-  for(const placement of placements){
-   placed.push(placement);
-   placement.block.setType(placement.type);
-   if(placement.treeSpecies){
-    let permutation=placement.block.permutation;
-    permutation=permutation.withState("tfc:tree_species",placement.treeSpecies);
-    permutation=permutation.withState("tfc:branch_stage",getFruitTreeBranchStageFromStem(placement.block.location,base)??0);
-    permutation=permutation.withState("tfc:branch_role",placement.branchRole??"body");
-    permutation=permutation.withState("tfc:sapling_count",0);
-    placement.block.setPermutation(permutation);
-    writeWorldState(posKey(placement.block,"fruit_tree_branch_growth"),createFruitTreeBranchGrowthState({
-     ticksSinceUpdate:0,stemPos:{x:base.x,y:base.y,z:base.z}
-    }));
-   }
-  }
+  // Official TFC starts with one growing branch at the sapling position;
+  // the trunk and lateral branches emerge over successive growth cycles.
+  current.setType("tfc:fruit_tree_branch");
+  let branch=current.permutation;
+  branch=branch.withState("tfc:tree_species",species);
+  branch=branch.withState("tfc:branch_stage",0);
+  branch=branch.withState("tfc:branch_role","growing_tip");
+  branch=branch.withState("tfc:sapling_count",2);
+  branch=branch.withState("tfc:branch_down",true);
+  current.setPermutation(branch);
+  if(!writeWorldState(growthKey,growthState))throw new Error("failed to initialize fruit tree branch growth state");
   return true;
  }catch(error){
-  for(let i=placed.length-1;i>=0;i--){
-   try{placed[i].block.setType(placed[i].rollbackType);}
-   catch(rollbackError){console.warn("[TFC-Bedrook] fruit tree branch rollback failed:",treeId,rollbackError);}
+  try{writeWorldState(growthKey,null);}catch{}
+  try{current.setType(oldType);current.setPermutation(oldPermutation);}catch(rollbackError){
+   console.warn("[TFC-Bedrook] fruit tree sapling rollback failed:",treeId,rollbackError);
   }
-  console.warn("[TFC-Bedrook] fruit tree branch growth deferred:",treeId,error);return false;
+  console.warn("[TFC-Bedrook] fruit tree initial branch placement deferred:",treeId,error);
+  return false;
  }
 }
 function growFruitTreeStructure(block,treeId){
