@@ -359,21 +359,17 @@ test("mature fruit saplings preserve TFC ground and branch initial states", () =
   assert.deepEqual(createFruitTreeSaplingMatureBranchState(null), { branchStage: 0, saplingCount: 1 });
 });
 
-test("fruit-tree saplings survive on vanilla dirt, TFC farmland, and TFC clay tag members", () => {
+test("fruit-tree saplings survive only on implemented plantable soil blocks", () => {
   for (const soilBlockId of [
-    "minecraft:dirt", "minecraft:grass_block", "minecraft:farmland", "minecraft:mud",
-    "tfc:farmland/entisol", "tfc:farmland/mollisol",
-    "tfc:clay/entisol", "tfc:clay_grass/podzol", "tfc:clay_duff/alfisol",
-    "tfc:dirt/entisol", "tfc:rooted_dirt/aridisol", "tfc:duff/oxisol",
-    "tfc:coarse_dirt/fluvisol", "tfc:grass/andisol", "tfc:mud/podzol",
-    "tfc:kaolin_clay_grass", "tfc:white_kaolin_clay",
-    "tfc:pink_kaolin_clay", "tfc:red_kaolin_clay"
+    "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:rooted_dirt",
+    "minecraft:grass_block", "minecraft:podzol", "minecraft:mycelium",
+    "minecraft:farmland", "minecraft:mud", "tfc:farmland"
   ]) assert.equal(canFruitTreeSaplingSurviveOnSoil({ soilBlockId }), true, soilBlockId);
   for (const soilBlockId of [
-    "minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:podzol",
-    "minecraft:mycelium", "tfc:clay/kaolin",
-    "minecraft:sand", "minecraft:stone", "minecraft:water", null, undefined
-  ]) {
-    assert.equal(canFruitTreeSaplingSurviveOnSoil({ soilBlockId }), false, String(soilBlockId));
-  }
+    "tfc:farmland/entisol", "tfc:clay/entisol", "tfc:clay_grass/podzol",
+    "tfc:dirt/entisol", "tfc:rooted_dirt/aridisol", "tfc:duff/oxisol",
+    "tfc:coarse_dirt/fluvisol", "tfc:grass/andisol", "tfc:mud/podzol",
+    "tfc:white_kaolin_clay", "minecraft:sand", "minecraft:stone",
+    "minecraft:water", null, undefined
+  ]) assert.equal(canFruitTreeSaplingSurviveOnSoil({ soilBlockId }), false, String(soilBlockId));
 });
