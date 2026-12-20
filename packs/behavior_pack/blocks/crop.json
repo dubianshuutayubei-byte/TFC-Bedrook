@@ -55,7 +55,7 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:geometry": "geometry.tfc.crop_age_0",
       "minecraft:material_instances": {
         "*": {
           "texture": "tfc_crop",
@@ -87,6 +87,32 @@
           }
         ]
       }
-    }
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_age_3"
+        }
+      }
+    ]
   }
 }

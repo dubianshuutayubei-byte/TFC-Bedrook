@@ -1,0 +1,349 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_age_0",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_age_1",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_age_2",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                8,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_age_3",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                8,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
