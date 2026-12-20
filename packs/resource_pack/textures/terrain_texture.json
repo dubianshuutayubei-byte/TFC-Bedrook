@@ -114,6 +114,30 @@
     },
     "tfc_fruit_tree_branch": {
       "textures": "textures/blocks/tfc_crop"
+    },
+    "tfc_fruit_tree_branch_cherry": {
+      "textures": "textures/blocks/fruit_tree_bark_cherry"
+    },
+    "tfc_fruit_tree_branch_green_apple": {
+      "textures": "textures/blocks/fruit_tree_bark_green_apple"
+    },
+    "tfc_fruit_tree_branch_lemon": {
+      "textures": "textures/blocks/fruit_tree_bark_lemon"
+    },
+    "tfc_fruit_tree_branch_olive": {
+      "textures": "textures/blocks/fruit_tree_bark_olive"
+    },
+    "tfc_fruit_tree_branch_orange": {
+      "textures": "textures/blocks/fruit_tree_bark_orange"
+    },
+    "tfc_fruit_tree_branch_peach": {
+      "textures": "textures/blocks/fruit_tree_bark_peach"
+    },
+    "tfc_fruit_tree_branch_plum": {
+      "textures": "textures/blocks/fruit_tree_bark_plum"
+    },
+    "tfc_fruit_tree_branch_red_apple": {
+      "textures": "textures/blocks/fruit_tree_bark_red_apple"
     }
   }
 }

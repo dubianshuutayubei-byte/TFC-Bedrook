@@ -89,6 +89,112 @@
         "looping": true
       },
       "tfc:fruit_tree_branch": {}
-    }
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('tfc:tree_species') == 'cherry'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "tfc_fruit_tree_branch_cherry",
+              "render_method": "opaque",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:tree_species') == 'green_apple'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "tfc_fruit_tree_branch_green_apple",
+              "render_method": "opaque",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:tree_species') == 'lemon'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "tfc_fruit_tree_branch_lemon",
+              "render_method": "opaque",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:tree_species') == 'olive'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "tfc_fruit_tree_branch_olive",
+              "render_method": "opaque",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:tree_species') == 'orange'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "tfc_fruit_tree_branch_orange",
+              "render_method": "opaque",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:tree_species') == 'peach'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "tfc_fruit_tree_branch_peach",
+              "render_method": "opaque",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:tree_species') == 'plum'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "tfc_fruit_tree_branch_plum",
+              "render_method": "opaque",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:tree_species') == 'red_apple'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "tfc_fruit_tree_branch_red_apple",
+              "render_method": "opaque",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      }
+    ]
   }
 }

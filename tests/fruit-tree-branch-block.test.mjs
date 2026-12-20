@@ -38,4 +38,10 @@ test("fruit tree branch material references a registered terrain texture alias",
   const atlas = JSON.parse(await readFile(atlasPath, "utf8"));
   const texture = block.components["minecraft:material_instances"]["*"].texture;
   assert.ok(atlas.texture_data[texture], `missing terrain texture alias: ${texture}`);
+  const species = ["cherry", "green_apple", "lemon", "olive", "orange", "peach", "plum", "red_apple"];
+  assert.equal(block.permutations.length, species.length);
+  for (const id of species) {
+    assert.ok(atlas.texture_data["tfc_fruit_tree_branch_" + id], "missing bark texture alias: " + id);
+    assert.ok(block.permutations.some(p => p.condition.includes("'" + id + "'") && p.components["minecraft:material_instances"]["*"].texture === "tfc_fruit_tree_branch_" + id));
+  }
 });
