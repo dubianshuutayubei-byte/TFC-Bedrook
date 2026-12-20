@@ -56,3 +56,24 @@ test("crop harvest planner rejects invalid stack limits and output identifiers",
   assert.equal(planCropOutputDelivery([null], [["tfc:grain", 1]], {}).reason, "invalid_max_stack_size");
   assert.equal(planCropOutputDelivery([null], [["", 1]], {}).reason, "invalid_output");
 });
+
+test("crop harvest planner rejects fractional, non-positive and unsafe output amounts", () => {
+  for (const amount of [0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1, "3"]) {
+    const result = planCropOutputDelivery([null], [["tfc:grain", amount]], { "tfc:grain": 64 });
+    assert.equal(result.ok, false, String(amount));
+    assert.equal(result.reason, "invalid_output_amount", String(amount));
+    assert.deepEqual(result.operations, []);
+  }
+});
+
+test("crop harvest planner rejects corrupt existing stack amounts before planning delivery", () => {
+  for (const amount of [0, -1, 1.5, 65, NaN, Infinity]) {
+    const result = planCropOutputDelivery([
+      { typeId: "tfc:grain", amount, maxAmount: 64, hasLore: false },
+      null
+    ], [["tfc:grain", 1]], { "tfc:grain": 64 });
+    assert.equal(result.ok, false, String(amount));
+    assert.equal(result.reason, "invalid_existing_stack", String(amount));
+    assert.deepEqual(result.operations, []);
+  }
+});
