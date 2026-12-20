@@ -7,14 +7,14 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
 
 test("large vessel stores complete food lore and restores freshness on extraction",()=>{
- assert.match(runtime,/lore:held\.getLore\?\.\(\)\?\?\[\]/);
- assert.match(runtime,/freshness:readStackFreshness\(held\.getLore\?\.\(\)\?\?\[\]\)\.freshness/);
+ assert.match(runtime,/lore:prepared\.lore/);
+ assert.match(runtime,/freshness:prepared\.freshness/);
  assert.match(runtime,/writeStackFreshness\(removed\.item\.lore\?\?\[\],removed\.item\.freshness\?\?100,system\.currentTick\)/);
 });
 
 test("small vessel stores complete food lore and restores freshness on extraction",()=>{
- assert.match(runtime,/lore:held\.getLore\?\.\(\)\?\?\[\]/);
- assert.match(runtime,/freshness:readStackFreshness\(held\.getLore\?\.\(\)\?\?\[\]\)\.freshness/);
+ assert.match(runtime,/lore:prepared\.lore/);
+ assert.match(runtime,/freshness:prepared\.freshness/);
  assert.match(runtime,/writeStackFreshness\(removed\.item\.lore\?\?\[\],removed\.item\.freshness\?\?100,system\.currentTick\)/);
  assert.match(runtime,/stack\.setDynamicProperty\(SMALL_VESSEL_CONTENTS_KEY,JSON\.stringify\(state\)\)/);
 });
