@@ -39,7 +39,7 @@ test("all 20 individual fruit items have a dedicated drying recipe",()=>{
  for(const fruit of fruits){
   const recipe=recipes.find(entry=>entry.id==="tfc:dried_fruit_"+fruit);
   assert.ok(recipe,fruit+" drying recipe missing");
-  assert.deepEqual(recipe.inputs,{"tfc:food/"+fruit:1});
+  assert.deepEqual(recipe.inputs,{["tfc:food/"+fruit]:1});
   assert.deepEqual(recipe.outputs,{"tfc:dried_fruit":1});
  }
 });
