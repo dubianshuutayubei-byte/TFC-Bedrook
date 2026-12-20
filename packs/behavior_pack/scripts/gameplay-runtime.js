@@ -869,10 +869,12 @@ function refreshFoodStackForVessel(stack,container,slot,dimension,location){
 function largeVesselKey(block){return posKey(block,"large_vessel");}
 function hasRecoverableDrop(dimension,location,token){
  try{return dimension.getEntities({type:"minecraft:item",location,maxDistance:6}).some(entity=>entity.getTags().includes(token));}
- catch(error){console.warn("[TFC-Bedrook] drop reconciliation query failed:",error);return false;}
+ catch(error){console.warn("[TFC-Bedrook] drop reconciliation query failed; refusing an unverified spawn:",error);return null;}
 }
 function spawnRecoverableDrop(block,stack,token){
- if(hasRecoverableDrop(block.dimension,block.location,token))return true;
+ const existing=hasRecoverableDrop(block.dimension,block.location,token);
+ if(existing===true)return true;
+ if(existing===null)return false;
  const entity=block.dimension.spawnItem(stack,block.location);
  if(!entity)return false;
  try{entity.addTag(token);return true;}
