@@ -38,7 +38,7 @@
       },
       "minecraft:material_instances": {
         "*": {
-          "texture": "tfc_crop",
+          "texture": "tfc_banana_plant",
           "render_method": "alpha_test_single_sided",
           "ambient_occlusion": false,
           "face_dimming": false

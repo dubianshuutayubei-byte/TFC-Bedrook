@@ -24,3 +24,17 @@ test("banana lifecycle maps to bunch and fruit visual stages", () => {
   assert.match(visibility.banana_flower, /flowering/);
   assert.match(visibility.banana_fruits, /ripe/);
 });
+
+test("banana plant uses its own texture atlas entry and separated UV regions", () => {
+  const block = read("../packs/behavior_pack/blocks/plant_banana_plant.json")["minecraft:block"];
+  const atlas = read("../packs/resource_pack/textures/terrain_texture.json").texture_data;
+  const geometry = read("../packs/resource_pack/models/blocks/banana_plant.geo.json")["minecraft:geometry"][0];
+  assert.equal(block.components["minecraft:material_instances"]["*"].texture, "tfc_banana_plant");
+  assert.equal(atlas.tfc_banana_plant.textures, "textures/blocks/banana_plant");
+  assert.equal(geometry.description.texture_width, 64);
+  const uvByBone = Object.fromEntries(geometry.bones.map(bone => [bone.name, bone.cubes[0].uv[0]]));
+  assert.equal(uvByBone.banana_stem, 0);
+  assert.equal(uvByBone.banana_leaf_left, 16);
+  assert.equal(uvByBone.banana_bunch, 32);
+  assert.equal(uvByBone.banana_flower, 48);
+});

@@ -138,6 +138,9 @@
     },
     "tfc_fruit_tree_branch_red_apple": {
       "textures": "textures/blocks/fruit_tree_bark_red_apple"
+    },
+    "tfc_banana_plant": {
+      "textures": "textures/blocks/banana_plant"
     }
   }
 }
