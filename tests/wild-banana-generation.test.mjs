@@ -40,7 +40,7 @@ test("wild banana generation remains restricted to the custom warm-fruit habitat
 
 test("only the top banana segment runs fruit lifecycle and interactions use root soil climate", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
-  assert.match(runtime, /function bananaStalkRootBlock(block)/);
+  assert.ok(runtime.includes("function bananaStalkRootBlock(block){"));
   assert.match(runtime, /if(plantId==="banana"){s*try{if(block.permutation.getState("tfc:banana_stage")!==2)return;}catch{return;}/);
   assert.match(runtime, /const climateBlock=plantId==="banana"?bananaStalkRootBlock(block):block/);
   assert.match(runtime, /const ground=climateBlock.below()/);

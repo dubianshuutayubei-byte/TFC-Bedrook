@@ -22,6 +22,18 @@ test("all twenty TFC fruit plants have a complete Bedrock feature chain", () => 
   assert.equal(plants.length, 20);
   for (const plant of plants) {
     const block = read(plant.block)["minecraft:block"].description.identifier;
+    if (plant.id === "banana") {
+      const column = read("features/wild_banana_column_feature.json")["minecraft:multipart_block_column_feature"];
+      const scatter = read("features/wild_banana_scatter_feature.json")["minecraft:scatter_feature"];
+      const rule = read("feature_rules/wild_banana_rule.json")["minecraft:feature_rules"];
+      assert.equal(column.base_block.name, block);
+      assert.equal(column.middle_block.name, block);
+      assert.equal(column.frustum_block.name, block);
+      assert.equal(column.tip_block.name, block);
+      assert.equal(scatter.places_feature, "tfc:wild_banana_column_feature");
+      assert.equal(rule.description.places_feature, scatter.description.identifier);
+      continue;
+    }
     const single = read(`features/${plant.stem}_single_feature.json`)["minecraft:single_block_feature"];
     const scatter = read(`features/${plant.stem}_scatter_feature.json`)["minecraft:scatter_feature"];
     const rule = read(`feature_rules/${plant.stem}_rule.json`)["minecraft:feature_rules"];
