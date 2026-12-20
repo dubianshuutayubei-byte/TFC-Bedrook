@@ -2538,10 +2538,13 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    const breakPlan=resolveTwoBlockCropBreak({part,cropType,age});
    if(profile?.twoBlock){
     const otherLocation={x:event.block.location.x,y:event.block.location.y+breakPlan.counterpartYOffset,z:event.block.location.z};
-    const other=player.dimension.getBlock(otherLocation);
+    let other=null;
+    try{other=player.dimension.getBlock(otherLocation);}
+    catch(error){console.warn("[TFC-Bedrook] two-block crop counterpart unavailable at chunk boundary; cleaning broken crop anchor only:",otherLocation,error);}
     const counterpart=resolveTwoBlockCropBreak({part,cropType,age,otherCropType:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:crop_type"):null,otherPart:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:part"):null,otherAge:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:age"):age});
     harvestAge=counterpart.harvestAge;
-    if(counterpart.counterpartMatches)other.setType("minecraft:air");
+    if(counterpart.counterpartMatches&&other)try{other.setType("minecraft:air");}
+    catch(error){console.warn("[TFC-Bedrook] two-block crop counterpart cleanup deferred:",otherLocation,error);}
    }
    const cropAnchorY=event.block.location.y+breakPlan.anchorYOffset;
    const cropAnchor={x:event.block.location.x,y:cropAnchorY,z:event.block.location.z};
