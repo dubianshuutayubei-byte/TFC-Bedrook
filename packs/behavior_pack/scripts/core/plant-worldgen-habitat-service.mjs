@@ -9,10 +9,26 @@ function validRange(profile, minKey, maxKey) {
   return min === undefined || max === undefined || min <= max;
 }
 
+function evaluateForestTypes(profile, environment) {
+  const allowed = profile.forestTypes ?? profile.forest_types;
+  if (allowed === undefined || (Array.isArray(allowed) && allowed.length === 0)) {
+    return { reason: false, unknown: false };
+  }
+  if (!Array.isArray(allowed) || allowed.some(type => typeof type !== "string" || !type.length)) {
+    return { reason: false, unknown: true };
+  }
+  const actual = environment.forestType;
+  if (typeof actual !== "string" || !actual.length) {
+    return { reason: false, unknown: true };
+  }
+  return { reason: !allowed.includes(actual.toLowerCase()), unknown: false };
+}
+
 /**
  * Evaluate regional TFC plant placement constraints.
  * Unknown environmental inputs never silently pass. Optional min/max forest
- * bounds are honored only when present in the source profile.
+ * bounds are honored only when present in the source profile. TFC's separate
+ * forest_types predicate is evaluated only when the profile declares it.
  */
 export function evaluatePlantWorldgenHabitat(profileInput, environmentInput = {}) {
   const profile = profileInput && typeof profileInput === "object" ? profileInput : {};
@@ -27,9 +43,9 @@ export function evaluatePlantWorldgenHabitat(profileInput, environmentInput = {}
 
   for (const constraint of constraints) {
     if (constraint.min === undefined && constraint.max === undefined) continue;
-    if (!validRange(profile,
-      constraint.reason === "temperature" ? "minTemperatureC" : constraint.reason === "groundwater" ? "minGroundwater" : "minForest",
-      constraint.reason === "temperature" ? "maxTemperatureC" : constraint.reason === "groundwater" ? "maxGroundwater" : "maxForest")) {
+    const minKey = constraint.reason === "temperature" ? "minTemperatureC" : constraint.reason === "groundwater" ? "minGroundwater" : "minForest";
+    const maxKey = constraint.reason === "temperature" ? "maxTemperatureC" : constraint.reason === "groundwater" ? "maxGroundwater" : "maxForest";
+    if (!validRange(profile, minKey, maxKey)) {
       unknown.push(constraint.key + ":invalid_profile");
       continue;
     }
@@ -43,6 +59,10 @@ export function evaluatePlantWorldgenHabitat(profileInput, environmentInput = {}
       reasons.push(constraint.reason);
     }
   }
+
+  const forestTypes = evaluateForestTypes(profile, environment);
+  if (forestTypes.reason) reasons.push("forestType");
+  if (forestTypes.unknown) unknown.push("forestType");
 
   if (reasons.length) return { status: "unsuitable", reasons, unknown };
   if (unknown.length) return { status: "unknown", reasons: [], unknown };

@@ -66,6 +66,39 @@ test("profiles without a minimum forest bound accept lower forest scores", () =>
   }).status, "suitable");
 });
 
+test("declared forest type filters match the official exact-name predicate", () => {
+  const profile = {
+    minTemperatureC: -5, maxTemperatureC: 20,
+    minGroundwater: 100, maxGroundwater: 500,
+    minForest: 0, maxForest: 4,
+    forestTypes: ["primary_diverse", "secondary_dense"]
+  };
+  const base = { temperatureC: 5, averageGroundwater: 250, forestDensity: 2 };
+  assert.equal(evaluatePlantWorldgenHabitat(profile, {
+    ...base, forestType: "primary_diverse"
+  }).status, "suitable");
+  assert.equal(evaluatePlantWorldgenHabitat(profile, {
+    ...base, forestType: "secondary_dense"
+  }).status, "suitable");
+  assert.deepEqual(evaluatePlantWorldgenHabitat(profile, {
+    ...base, forestType: "grassland"
+  }).reasons, ["forestType"]);
+});
+
+test("a required forest type without a sample stays unknown", () => {
+  const result = evaluatePlantWorldgenHabitat({
+    minForest: 0, maxForest: 4, forestTypes: ["primary_diverse"]
+  }, { forestDensity: 2 });
+  assert.equal(result.status, "unknown");
+  assert.deepEqual(result.unknown, ["forestType"]);
+});
+
+test("empty forest type filters mean all forest types are accepted", () => {
+  assert.equal(evaluatePlantWorldgenHabitat({
+    minForest: 0, maxForest: 4, forestTypes: []
+  }, { forestDensity: 2 }).status, "suitable");
+});
+
 test("invalid or reversed profile ranges remain unknown", () => {
   assert.equal(evaluatePlantWorldgenHabitat({
     minTemperatureC: 10, maxTemperatureC: 0,
