@@ -39,3 +39,17 @@ fruit-plant-climate-profiles.mjs には20種すべてのTFC 1.21.x温度・水�
 ## 完了判定
 
 現段階は「20種の生成ルール登録と静的参照テスト」。植物別の気候適合・実機生成・密度バランスが確認されるまでは、野生果実の自然生成を完成とは扱わない。
+
+
+## 固定型ベリー6種の配置安全性監査（追記）
+
+2026-12-20に、strawberry / snowberry / bunchberry / gooseberry / cloudberry / wintergreen_berry の6種を対象とする静的テストを追加した。
+
+- 各種のブロックIDと single_block_feature の配置先IDが一致すること。
+- scatter_feature が対応する single_block_feature を参照し、feature_rule が対応する scatter_feature を参照すること。
+- 支持面を grass_block / dirt / podzol / coarse_dirt に限定すること。
+- 置換対象を air / short_grass / tall_grass に限定すること。
+- survivability / placement rule enforcement が有効であること。
+- surface_pass、共通候補地タグ tfc_wild_fruit、種ごとの設定抽選率を検査すること。
+
+このテストは設定・参照の整合性を確認するもので、FeatureのBedrock 26.60実機動作や、自然生成の分布・密度を証明するものではない。固定型ベリーを残りの種類へ展開する前に、新規チャンクでの配置を実機確認する必要がある。
