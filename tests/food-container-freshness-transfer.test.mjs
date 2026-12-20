@@ -39,3 +39,15 @@ test("small vessel item is non-stackable and persists its serialized contents on
  assert.match(runtime,/stack\?\.getDynamicProperty\(SMALL_VESSEL_CONTENTS_KEY\)/);
  assert.match(runtime,/container\.setItem\(slot,stack\)/);
 });
+
+test("barrel delivery avoids merging food stacks with different freshness or preservation metadata",()=>{
+ const start=runtime.indexOf("function deliverBarrelStack");
+ const end=runtime.indexOf("\nasync function barrelInteractUnlocked",start);
+ const delivery=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(delivery,/for\(let slot=0;slot<container\.size;slot\+\+\)/);
+ assert.match(delivery,/if\(current\)continue/);
+ assert.match(delivery,/container\.setItem\(slot,stack\)/);
+ assert.doesNotMatch(delivery,/container\.addItem\(stack\)/);
+ assert.match(delivery,/player\.dimension\.spawnItem\(stack,player\.location\)/);
+});
