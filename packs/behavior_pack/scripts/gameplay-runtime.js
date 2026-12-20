@@ -2813,7 +2813,7 @@ function tryGrowFruitTreeBranchUpward(block,stemPos,species,stage,saplingCount,c
  const oldAboveLeafState=TFC_FRUIT_TREE_LEAF_BLOCKS.includes(oldAboveType)?readWorldState(aboveLeafKey,null):null;
  const childGrowthKey=posKey(above,"fruit_tree_branch_growth");
  const childGrowth=createFruitTreeBranchGrowthState({
-  ticksSinceUpdate:FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY*5*Math.max(0,cycles-1),
+  ticksSinceUpdate:FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS*Math.max(0,cycles-1),
   stemPos
  });
  const changedLeaves=[];
@@ -2913,7 +2913,7 @@ function tryGrowFruitTreeBranchHorizontally(block,stemPos,species,stage,saplingC
    child=child.withState(direction.state,true);
    target.setPermutation(child);
    const carried=createFruitTreeBranchGrowthState({
-    ticksSinceUpdate:FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY*5*Math.max(0,cycles-1),
+    ticksSinceUpdate:FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS*Math.max(0,cycles-1),
     stemPos
    });
    if(!writeWorldState(key,carried))throw new Error("failed to save horizontal branch growth state");
