@@ -59,7 +59,7 @@ test("all eight official fruit trees have placeable saplings and runtime lifecyc
     assert.equal(item.components["minecraft:block_placer"].block, blockId);
   }
   assert.ok(runtime.includes('registerCustomComponent("tfc:fruit_tree_sapling"'));
-  assert.ok(runtime.includes("function fruitTreeSaplingBranchSupport(block,params={})"));
+  assert.ok(runtime.includes("function fruitTreeSaplingBranchSupport(block)"));
   assert.ok(runtime.includes("function fruitTreeSaplingInteract(player,block,params={})"));
   assert.ok(runtime.includes("advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable})"));
   assert.ok(runtime.includes('createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs"'));
