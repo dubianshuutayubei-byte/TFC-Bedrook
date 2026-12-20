@@ -2695,21 +2695,26 @@ function fruitTreeAverageTemperatureAt(dimension,location){
 }
 function fruitTreeSaplingStemPosition(block){
  const base=block.location;
- const below=block.dimension.getBlock({x:base.x,y:base.y-1,z:base.z});
- if(!below||below.typeId!=="tfc:fruit_tree_branch")return{x:Math.floor(base.x),y:Math.floor(base.y),z:Math.floor(base.z)};
+ let below;
+ try{below=block.dimension.getBlock({x:base.x,y:base.y-1,z:base.z});}catch{return null;}
+ if(!below)return null;
+ if(below.typeId!=="tfc:fruit_tree_branch")return{x:Math.floor(base.x),y:Math.floor(base.y),z:Math.floor(base.z)};
  for(const direction of ["north","east","south","west"]){
-  if(below.permutation.getState("tfc:branch_"+direction)!==true)continue;
+  let connected=false;
+  try{connected=below.permutation.getState("tfc:branch_"+direction)===true;}catch{return null;}
+  if(!connected)continue;
   const offset=FRUIT_TREE_BRANCH_OFFSETS[direction];
   let cursor={x:Math.floor(base.x)+offset.x,y:Math.floor(base.y)-1,z:Math.floor(base.z)+offset.z};
   for(let step=0;step<64;step++){
-   const branch=block.dimension.getBlock(cursor);
+   let branch;
+   try{branch=block.dimension.getBlock(cursor);}catch{return null;}
    if(!branch)return null;
    if(branch.typeId!=="tfc:fruit_tree_branch")break;
    cursor={x:cursor.x,y:cursor.y-1,z:cursor.z};
   }
   return{x:cursor.x,y:cursor.y+1,z:cursor.z};
  }
- return{x:Math.floor(base.x),y:Math.floor(base.y)-1,z:Math.floor(base.z)};
+ return null;
 }
 function fruitTreeSaplingClimate(block,treeId){
  const stemPos=fruitTreeSaplingStemPosition(block);
