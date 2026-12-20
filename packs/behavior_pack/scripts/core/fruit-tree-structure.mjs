@@ -40,15 +40,22 @@ export function getFruitTreeStructureLayout(treeId = "green_apple") {
   return { trunk, branches, leaves };
 }
 
-
 /**
- * Produces a non-mutating migration plan for the dynamic branch-block renderer.
- * The existing fixed-log structure remains the runtime default until branch
- * textures and in-game geometry are validated.
+ * Produces a connected branch-block layout for all fruit tree species.
+ * Every horizontal arm is filled from the central trunk to its endpoint so
+ * support checks never depend on leaves bridging a gap between branch blocks.
  */
 export function getFruitTreeBranchPlacementPlan(treeId = "green_apple") {
   const layout = getFruitTreeStructureLayout(treeId);
-  const branchPositions = [...layout.trunk, ...layout.branches];
+  const branchPositions = [...layout.trunk];
+  for (const endpoint of layout.branches) {
+    const distance = Math.max(Math.abs(endpoint.x), Math.abs(endpoint.z));
+    const stepX = Math.sign(endpoint.x);
+    const stepZ = Math.sign(endpoint.z);
+    for (let step = 1; step <= distance; step++) {
+      branchPositions.push({ x: stepX * step, y: endpoint.y, z: stepZ * step });
+    }
+  }
   const seen = new Set();
   const branches = branchPositions.map(position => {
     const key = position.x + "," + position.y + "," + position.z;
@@ -63,7 +70,9 @@ export function getFruitTreeBranchPlacementPlan(treeId = "green_apple") {
       treeSpecies: treeId
     });
   });
-  const leaves = layout.leaves.map(position => Object.freeze({ ...position, type: "tfc:plant/" + treeId + "_leaves" }));
+  const leaves = layout.leaves
+    .filter(position => !seen.has(position.x + "," + position.y + "," + position.z))
+    .map(position => Object.freeze({ ...position, type: "tfc:plant/" + treeId + "_leaves" }));
   return Object.freeze({
     treeId,
     branches: Object.freeze(branches),
