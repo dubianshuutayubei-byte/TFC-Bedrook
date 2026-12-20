@@ -44,8 +44,14 @@ test("barrel preservation vessels and cheese are registered and localized",()=>{
 test("barrel output, input and fluid collection restore state when delivery fails",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  assert.match(runtime,/function deliverBarrelStack\(player,stack\)/);
- assert.match(runtime,/const before=count\(player,stack\.typeId\)/);
- assert.match(runtime,/if\(added>0\)take\(player,stack\.typeId,added\)/);
+ const start=runtime.indexOf("function deliverBarrelStack");
+ const end=runtime.indexOf("\\nasync function barrelInteractUnlocked",start);
+ const delivery=runtime.slice(start,end);
+ assert.match(delivery,/for\(let slot=0;slot<container\.size;slot\+\+\)/);
+ assert.match(delivery,/if\(current\)continue/);
+ assert.match(delivery,/container\.setItem\(slot,stack\)/);
+ assert.doesNotMatch(delivery,/container\.addItem\(stack\)/);
+ assert.match(delivery,/player\.dimension\.spawnItem\(stack,player\.location\)/);
  assert.match(runtime,/if\(!deliverBarrelStack\(player,stack\)\)\{writeWorldState\(key,state\)/);
  assert.match(runtime,/if\(!deliverBarrelStack\(player,vessel\)\)\{writeWorldState\(key,state\)/);
 });
