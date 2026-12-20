@@ -696,7 +696,7 @@ function getStationInputFoodFreshness(player,inputs){
   if(!stack||!advanced)continue;
   stack.setLore(advanced.lore);container.setItem(slot,stack);
  }
- return result.freshness;
+ return {freshness:result.freshness,spoiledInput:result.spoiledInput};
 }
 function completeStationJob(key,dimension,location){
  let job=readWorldState(key,null);if(!isStationJobDue(job))return false;
@@ -1444,7 +1444,7 @@ async function station(player,id,block){
  if(recipe.alloyId){const matches=findMatchingAlloys(recipe.metalInputs,{recipes:[{id:recipe.alloyId,components:recipe.alloyComponents}]});if(!matches.includes(recipe.alloyId)){player.sendMessage("§c合金の配合比が範囲外です。");return;}}
  if(!["anvil","drying_rack","composter","quern","smokehouse"].includes(id)&&!canProcessAtTemperature(state,recipe.minimumTemperatureC)){player.sendMessage("§c温度不足です。");return;}
  for(const [itemId,amount] of Object.entries(recipe.inputs)){if(count(player,itemId)<amount){player.sendMessage("§c材料不足: "+itemId+" ×"+amount);return;}}
- const foodFreshness=getStationInputFoodFreshness(player,recipe.inputs);
+ const foodFreshnessState=getStationInputFoodFreshness(player,recipe.inputs);if(foodFreshnessState?.spoiledInput){player.sendMessage("§c傷んだ食材は加工に使用できません。");return;}const foodFreshness=foodFreshnessState?.freshness;
  const consumedInputs={};
  for(const [itemId,amount] of Object.entries(recipe.inputs)){if(!take(player,itemId,amount)){for(const [rollbackId,rollbackAmount] of Object.entries(consumedInputs))give(player,rollbackId,rollbackAmount);player.sendMessage("§c材料の取り出しに失敗したため、投入済み材料を返却しました。");return;}consumedInputs[itemId]=amount;}
  const now=Date.now(),job={status:"running",recipeId:recipe.id,outputs:recipe.outputs,...(Number.isFinite(foodFreshness)?{foodFreshness}:{}),playerId:player.id,startedAt:now,endsAt:now+recipe.durationTicks*50,dimensionId:block.dimension.id,location:{x:block.location.x,y:block.location.y,z:block.location.z}};
