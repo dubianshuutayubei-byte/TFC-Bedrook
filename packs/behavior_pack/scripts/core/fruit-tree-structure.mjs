@@ -64,11 +64,12 @@ export function getFruitTreeBranchPlacementPlan(treeId = "green_apple") {
   }
   const branches = branchPositions.map(position => {
     const branchStage = Math.min(3, Math.abs(position.x) + Math.abs(position.z));
-    const hasHorizontalBranch = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) =>
-      seen.has((position.x + dx) + "," + position.y + "," + (position.z + dz))
-    );
+    const outwardX = Math.sign(position.x);
+    const outwardZ = Math.sign(position.z);
+    const hasOutwardBranch = (outwardX !== 0 || outwardZ !== 0) &&
+      seen.has((position.x + outwardX) + "," + position.y + "," + (position.z + outwardZ));
     const hasBranchAbove = seen.has(position.x + "," + (position.y + 1) + "," + position.z);
-    const branchRole = branchStage > 0 && branchStage < 3 && !hasHorizontalBranch && !hasBranchAbove
+    const branchRole = branchStage > 0 && branchStage < 3 && !hasOutwardBranch && !hasBranchAbove
       ? "growing_tip" : "body";
     return Object.freeze({
       ...position,

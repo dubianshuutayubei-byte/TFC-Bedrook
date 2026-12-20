@@ -54,13 +54,14 @@ test("only lateral terminal branches below stage three are growing tips", () => 
     const keys = new Set(plan.branches.map(({x,y,z}) => `${x},${y},${z}`));
     for (const branch of plan.branches) {
       const stage = branch.branchStage;
-      const hasHorizontal = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) =>
-        keys.has(`${branch.x+dx},${branch.y},${branch.z+dz}`)
-      );
+      const outwardX = Math.sign(branch.x), outwardZ = Math.sign(branch.z);
+      const hasOutward = (outwardX !== 0 || outwardZ !== 0) &&
+        keys.has(`${branch.x+outwardX},${branch.y},${branch.z+outwardZ}`);
       const hasAbove = keys.has(`${branch.x},${branch.y+1},${branch.z}`);
-      const expected = stage > 0 && stage < 3 && !hasHorizontal && !hasAbove ? "growing_tip" : "body";
+      const expected = stage > 0 && stage < 3 && !hasOutward && !hasAbove ? "growing_tip" : "body";
       assert.equal(branch.branchRole, expected, treeId + " " + branch.x + "," + branch.y + "," + branch.z);
     }
+    assert.ok(plan.branches.filter(branch => branch.branchRole === "growing_tip").length >= 4, treeId + " exposes terminal branch tips");
     assert.ok(plan.branches.filter(branch => branch.branchStage === 0).every(branch => branch.branchRole === "body"));
     assert.ok(plan.branches.filter(branch => branch.branchStage === 3).every(branch => branch.branchRole === "body"));
   }
