@@ -342,10 +342,11 @@ test("seasonal dormancy blocks crop growth but still consumes nutrients and adva
  const end=runtime.indexOf("function fireTick(block)",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(section,/const growing=evaluation\\.suitable&&seasonEvaluation\\.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3/);
- assert.match(section,/const nutrientCycle=advanceCropNutrientCycle\\(soil,profile,elapsedHours,growthDelta,absorbed\\)/);
- assert.match(section,/const totalGrowthDelta=calculateCropTotalGrowthDelta\\(elapsedHours\\/576,nutrientCycle\\.totalConsumed,nutrientsForGrowth\\)/);
- assert.match(section,/const activeGrowthHours=cropCanGrow\\?Math\\.min\\(elapsedHours,hoursToMaturity\\):0/);
+ assert.ok(section.includes("const growing=evaluation.suitable&&seasonEvaluation.canGrow&&hasWater&&hasSupport&&hasSpace&&age<3"));
+ assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed)"));
+ assert.ok(section.includes("const totalGrowthDelta=calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
+ assert.ok(section.includes("const activeGrowthHours=cropCanGrow?Math.min(elapsedHours,hoursToMaturity):0"));
+ assert.ok(section.includes("advanceCropLifecycle(Number(readWorldState(posKey(block,\\"crop_expiry\\"),0)),elapsedHours"));
 });
 
 test("harvest rechecks the live TFC season after the asynchronous status form closes",()=>{
