@@ -18,7 +18,8 @@
             "min": 0,
             "max": 64
           }
-        }
+        },
+        "tfc:persistent": false
       }
     },
     "components": {

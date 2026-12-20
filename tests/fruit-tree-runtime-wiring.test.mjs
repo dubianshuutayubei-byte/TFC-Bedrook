@@ -68,3 +68,15 @@ test("branch state synchronization preserves the species discriminator", () => {
   assert.match(runtime, /const treeSpecies=current\.getState\("tfc:tree_species"\)/);
   assert.match(runtime, /createFruitTreeBranchBlockStates\(\{neighbors:sampled,branchStage,saplingCount,treeSpecies\}\)/);
 });
+
+
+test("fruit tree leaves persist when player placed and decay when no branch is adjacent", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /function fruitTreeLeafSupportTick\(block\)[\s\S]*evaluateFruitTreeLeafSupport\(\{persistent,adjacentBranches\}\)/);
+  assert.match(runtime, /TFC_FRUIT_TREE_LEAF_BLOCKS\.includes\(placedId\)[\s\S]*withState\("tfc:persistent",true\)/);
+  assert.match(runtime, /TFC_FRUIT_TREE_LEAF_BLOCKS\.includes\(block\.typeId\)&&fruitTreeLeafSupportTick\(block\)!==true/);
+  for (const tree of trees) {
+    const leaf = read(`../packs/behavior_pack/blocks/plant_${tree}_leaves.json`)[ "minecraft:block" ];
+    assert.equal(leaf.description.states["tfc:persistent"], false, tree + " persistent state default");
+  }
+});

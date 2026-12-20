@@ -107,3 +107,18 @@ export function createFruitTreeBranchBlockStates(input = {}) {
     "tfc:tree_species": treeSpecies
   });
 }
+
+
+/**
+ * TFC fruit leaves remain only when directly adjacent to a fruit-tree branch.
+ * Player-placed leaves are persistent. A null neighbor read means "unknown",
+ * so callers can defer rather than deleting a leaf on an incomplete sample.
+ */
+export function evaluateFruitTreeLeafSupport(input = {}) {
+  const data = recordOf(input);
+  if (data.persistent === true) return true;
+  if (!Array.isArray(data.adjacentBranches) || data.adjacentBranches.length !== 6) return null;
+  if (data.adjacentBranches.some(value => value === true)) return true;
+  if (data.adjacentBranches.some(value => value !== false)) return null;
+  return false;
+}

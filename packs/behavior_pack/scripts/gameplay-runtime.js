@@ -14,7 +14,7 @@ import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout, getFruitTreeBranchPlacementPlan } from "./core/fruit-tree-structure.mjs";
-import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates } from "./core/fruit-tree-branch-service.mjs";
+import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport } from "./core/fruit-tree-branch-service.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
 const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze(["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:plant/"+id+"_leaves"));
 
@@ -2565,6 +2565,10 @@ world.afterEvents.entityDie.subscribe(event=>{
 world.afterEvents.playerPlaceBlock.subscribe(event=>{
  const player=event.player,placedId=event.block?.typeId;
  if(!player||player.typeId!=="minecraft:player")return;
+ if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(placedId)){
+  try{event.block.setPermutation(event.block.permutation.withState("tfc:persistent",true));}
+  catch(error){console.warn("[TFC-Bedrook] player-placed fruit leaves persistence deferred:",placedId,error);}
+ }
  if(placedId==="tfc:firepit")recordAchievement(player,"story.firepit");
  else if(placedId==="tfc:pot")recordAchievement(player,"story.pot");
  else if(placedId==="tfc:grill")recordAchievement(player,"story.grill");
