@@ -7,7 +7,8 @@ import {
   beginRecoverableDropAttempt,
   completeRecoverableDrop,
   resolveRecoverableDrop,
-  pruneDeliveredRecoverableDrops
+  pruneDeliveredRecoverableDrops,
+  summarizeDropRecoveryJournal
 } from "../packs/behavior_pack/scripts/core/drop-recovery-service.mjs";
 
 const record = {
@@ -177,4 +178,27 @@ test("single and batch enqueue preserve source acknowledgement metadata", () => 
  assert.equal(one.entries[0].batchId,record.batchId);
  assert.equal(one.entries[0].sourceCleared,false);
  assert.deepEqual(many.entries[0],one.entries[0]);
+});
+
+
+test("journal summary reports pending, uncertain, and source-acknowledgement states without mutation", () => {
+ const journal=createDropJournal({
+  entries:[
+   {...record,token:"summary_queued",status:"queued"},
+   {...record,token:"summary_attempting",status:"attempting"},
+   {...record,token:"summary_delivered",status:"delivered",sourceKey:"tfc:barrel:a",batchId:"batch-a",sourceCleared:false},
+   {...record,token:"summary_uncertain",status:"uncertain"}
+  ]
+ });
+ const before=JSON.stringify(journal);
+ const summary=summarizeDropRecoveryJournal(journal);
+ assert.deepEqual(summary,{
+  total:4,capacity:128,queued:1,attempting:1,delivered:1,uncertain:1,
+  sourceCleanupPending:1,deliveredAwaitingSourceAck:1,needsManualReview:1
+ });
+ assert.equal(JSON.stringify(journal),before);
+});
+
+test("journal summary rejects malformed records instead of hiding them", () => {
+ assert.throws(()=>summarizeDropRecoveryJournal({entries:[{token:"broken"}]}));
 });

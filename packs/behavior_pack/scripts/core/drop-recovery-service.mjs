@@ -189,3 +189,32 @@ export function moveRecoverableDropToEnd(journalInput, token) {
   entries.push(entry);
   return createDropJournal({ ...journal, entries });
 }
+
+
+/**
+ * Read-only operational summary for diagnostics and manual review.
+ * Does not mutate, prune, or resolve journal entries.
+ */
+export function summarizeDropRecoveryJournal(journalInput) {
+  const journal = createDropJournal(journalInput);
+  const summary = {
+    total: journal.entries.length,
+    capacity: DROP_JOURNAL_MAX_ENTRIES,
+    queued: 0,
+    attempting: 0,
+    delivered: 0,
+    uncertain: 0,
+    sourceCleanupPending: 0,
+    deliveredAwaitingSourceAck: 0,
+    needsManualReview: 0
+  };
+  for (const entry of journal.entries) {
+    summary[entry.status]++;
+    if (entry.sourceCleared === false) {
+      summary.sourceCleanupPending++;
+      if (entry.status === "delivered") summary.deliveredAwaitingSourceAck++;
+    }
+    if (entry.status === "uncertain") summary.needsManualReview++;
+  }
+  return summary;
+}

@@ -99,3 +99,8 @@ The first source-acknowledgement integration exposed two edge cases during CI re
 - Source-group keys use a structured pair rather than delimiter concatenation.
 
 The regression tests cover metadata propagation, no-spawn-before-source-ack, and legacy delivered-record retention.
+
+
+## Read-only recovery diagnostics
+
+The service now exposes `summarizeDropRecoveryJournal(journal)`. It reports total/capacity, queued, attempting, delivered, uncertain, source-cleanup-pending, delivered-awaiting-source-ack, and manual-review counts. It validates the complete journal first and does not mutate or resolve any entry. In particular, `uncertain` entries remain manual-review cases and are never converted into automatic respawn instructions.
