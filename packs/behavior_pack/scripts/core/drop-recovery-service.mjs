@@ -1,88 +1,111 @@
 /**
- * Durable drop journal helpers.
+ * Bounded, JSON-safe journal for container item drops.
  *
- * A spawn and a world dynamic-property write are not atomic. Once an attempt is
- * marked "attempting", an absent entity is ambiguous (it may have been picked
- * up or moved), so callers must not automatically spawn it again.
+ * World-property writes and spawnItem are not atomic. An attempted spawn whose
+ * tagged entity cannot be found is therefore uncertain and must not be retried
+ * automatically: the item may have moved or been picked up.
  */
 export const DROP_JOURNAL_VERSION = 1;
 export const DROP_JOURNAL_MAX_ENTRIES = 128;
+const DROP_STATUSES = new Set(["queued", "attempting", "delivered", "uncertain"]);
+
+function cloneJsonValue(value, label) {
+  let serialized;
+  try { serialized = JSON.stringify(value); }
+  catch { throw new TypeError(label + " must be JSON serializable"); }
+  if (serialized === undefined) throw new TypeError(label + " must be JSON serializable");
+  return JSON.parse(serialized);
+}
+
+function validateRecord(entry) {
+  if (!entry || typeof entry.token !== "string" || !entry.token.trim()
+    || typeof entry.dimensionId !== "string" || !entry.dimensionId
+    || !entry.location || !["x", "y", "z"].every(key => Number.isFinite(entry.location[key]))
+    || !entry.stack || typeof entry.stack.typeId !== "string" || !entry.stack.typeId
+    || !Number.isSafeInteger(entry.stack.amount) || entry.stack.amount < 1
+    || !Array.isArray(entry.stack.lore) || !entry.stack.lore.every(line => typeof line === "string")
+    || !Array.isArray(entry.stack.dynamicProperties)
+    || !DROP_STATUSES.has(entry.status)
+    || !Number.isFinite(entry.createdAt)) {
+    throw new TypeError("invalid container drop journal entry");
+  }
+  const propertyIds = entry.stack.dynamicProperties.map(property => property?.id);
+  if (propertyIds.some(id => typeof id !== "string" || !id)
+    || new Set(propertyIds).size !== propertyIds.length) {
+    throw new TypeError("invalid or duplicate item dynamic property");
+  }
+  cloneJsonValue(entry.stack.dynamicProperties, "item dynamic properties");
+}
 
 export function createDropJournal(input = {}) {
-  const entries = Array.isArray(input.entries) ? input.entries : [];
-  return {
-    version: DROP_JOURNAL_VERSION,
-    entries: entries
-      .filter(entry => entry && typeof entry.token === "string" && entry.token.length > 0)
-      .slice(-DROP_JOURNAL_MAX_ENTRIES)
-      .map(entry => ({ ...entry }))
-  };
+  if (input.version !== undefined && input.version !== DROP_JOURNAL_VERSION) {
+    throw new Error("unsupported drop journal version");
+  }
+  const entries = input.entries ?? [];
+  if (!Array.isArray(entries) || entries.length > DROP_JOURNAL_MAX_ENTRIES) {
+    throw new RangeError("invalid or oversized drop journal");
+  }
+  const cloned = entries.map(entry => cloneJsonValue(entry, "drop journal entry"));
+  cloned.forEach(validateRecord);
+  const tokens = cloned.map(entry => entry.token);
+  if (new Set(tokens).size !== tokens.length) throw new Error("duplicate drop journal token");
+  return { version: DROP_JOURNAL_VERSION, entries: cloned };
 }
 
 export function enqueueRecoverableDrop(journalInput, record) {
-  if (!record || typeof record.token !== "string" || !record.token.trim()) {
-    throw new TypeError("drop token is required");
-  }
   const journal = createDropJournal(journalInput);
-  if (journal.entries.some(entry => entry.token === record.token)) return journal;
+  const entry = {
+    token: record?.token,
+    dimensionId: record?.dimensionId,
+    location: record?.location,
+    stack: record?.stack,
+    status: "queued",
+    createdAt: Number.isFinite(record?.createdAt) ? record.createdAt : 0
+  };
+  validateRecord(entry);
+  if (journal.entries.some(item => item.token === entry.token)) return journal;
   if (journal.entries.length >= DROP_JOURNAL_MAX_ENTRIES) {
     throw new RangeError("drop journal is full");
   }
-  journal.entries.push({
-    token: record.token,
-    dimensionId: String(record.dimensionId ?? ""),
-    location: record.location && Number.isFinite(record.location.x)
-      && Number.isFinite(record.location.y) && Number.isFinite(record.location.z)
-      ? { x: record.location.x, y: record.location.y, z: record.location.z }
-      : null,
-    itemId: String(record.itemId ?? ""),
-    amount: Number.isSafeInteger(record.amount) && record.amount > 0 ? record.amount : 1,
-    status: "queued",
-    createdAt: Number.isFinite(record.createdAt) ? record.createdAt : 0
-  });
-  return journal;
+  return { ...journal, entries: [...journal.entries, cloneJsonValue(entry, "drop journal entry")] };
+}
+
+function updateEntry(journalInput, token, updater) {
+  const journal = createDropJournal(journalInput);
+  const index = journal.entries.findIndex(entry => entry.token === token);
+  if (index < 0) return { journal, entry: null, changed: false };
+  const entries = journal.entries.map((entry, i) => i === index ? updater(entry) : entry);
+  return { journal: createDropJournal({ ...journal, entries }), entry: entries[index], changed: true };
 }
 
 export function beginRecoverableDropAttempt(journalInput, token) {
-  const journal = createDropJournal(journalInput);
-  const index = journal.entries.findIndex(entry => entry.token === token);
-  if (index < 0) return { journal, entry: null, started: false };
-  const entry = journal.entries[index];
-  if (entry.status !== "queued") return { journal, entry: { ...entry }, started: false };
-  journal.entries[index] = { ...entry, status: "attempting" };
-  return { journal, entry: { ...journal.entries[index] }, started: true };
+  const result = updateEntry(journalInput, token, entry =>
+    entry.status === "queued" ? { ...entry, status: "attempting" } : entry);
+  return { ...result, started: result.entry?.status === "attempting"
+    && journalInput.entries.find(entry => entry.token === token)?.status === "queued" };
 }
 
 export function completeRecoverableDrop(journalInput, token) {
-  const journal = createDropJournal(journalInput);
-  const index = journal.entries.findIndex(entry => entry.token === token);
-  if (index < 0) return journal;
-  journal.entries[index] = { ...journal.entries[index], status: "delivered" };
-  return journal;
+  return updateEntry(journalInput, token, entry => ({ ...entry, status: "delivered" })).journal;
 }
 
 export function resolveRecoverableDrop(journalInput, token, observation) {
   const journal = createDropJournal(journalInput);
-  const index = journal.entries.findIndex(entry => entry.token === token);
-  if (index < 0) return { journal, resolution: "missing" };
-  const entry = journal.entries[index];
-  if (observation?.querySucceeded !== true) {
-    return { journal, resolution: "defer" };
-  }
+  const entry = journal.entries.find(item => item.token === token);
+  if (!entry) return { journal, resolution: "missing" };
+  if (observation?.querySucceeded !== true) return { journal, resolution: "defer" };
   if (observation.taggedEntityFound === true) {
-    journal.entries[index] = { ...entry, status: "delivered" };
-    return { journal, resolution: "delivered" };
+    return { journal: completeRecoverableDrop(journal, token), resolution: "delivered" };
   }
   if (entry.status === "queued") return { journal, resolution: "safe_to_attempt" };
-  // Once an attempt started, an absent entity cannot distinguish a failed spawn
-  // from a moved or already-collected item. Never auto-spawn in this state.
-  return { journal, resolution: "ambiguous" };
+  if (entry.status === "attempting") {
+    const uncertain = updateEntry(journal, token, item => ({ ...item, status: "uncertain" }));
+    return { journal: uncertain.journal, resolution: "ambiguous" };
+  }
+  return { journal, resolution: entry.status === "uncertain" ? "ambiguous" : "delivered" };
 }
 
 export function pruneDeliveredRecoverableDrops(journalInput) {
   const journal = createDropJournal(journalInput);
-  return {
-    ...journal,
-    entries: journal.entries.filter(entry => entry.status !== "delivered")
-  };
+  return { ...journal, entries: journal.entries.filter(entry => entry.status !== "delivered") };
 }
