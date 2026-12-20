@@ -43,7 +43,7 @@ test("fruit tree branch runtime grows only on the official default interval and 
   assert.match(service, /FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS\s*=\s*5\s*\*\s*24\s*\*\s*60\s*\*\s*20/);
   assert.match(runtime, /consumeFruitTreeBranchGrowthCycles\(growthState,FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS\)/);
   assert.match(runtime, /function tryGrowFruitTreeBranchUpward\(block,stemPos,species,stage,saplingCount,cycles\)/);
-  assert.match(runtime, /fruitTreeBranchCanGrowInto\(above\)&&fruitTreeBranchCanGrowInto\(aboveTwo\)/);
+  assert.match(runtime, /fruitTreeBranchCanGrowInto\(above\)\)return "blocked";[\s\S]*fruitTreeBranchCanGrowInto\(aboveTwo\)/);
   assert.match(runtime, /withState\("tfc:branch_role","growing_tip"\)/);
   assert.match(runtime, /withState\("tfc:branch_role","body"\)/);
   assert.match(runtime, /FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY\*5\*Math\.max\(0,cycles-1\)/);
