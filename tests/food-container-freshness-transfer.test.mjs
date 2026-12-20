@@ -31,3 +31,11 @@ test("food freshness is advanced before storage and saved back to container stac
  assert.match(runtime,/tickFoodContainerFreshness\(container,block\.dimension,block\.location,system\.currentTick,\{sealed\}\)/);
  assert.match(runtime,/stack\.setLore\(result\.lore\);container\.setItem\(slot,stack\)/);
 });
+
+test("small vessel item is non-stackable and persists its serialized contents on the ItemStack",()=>{
+ const item=JSON.parse(readFileSync(join(root,"packs/behavior_pack/items/small_vessel.json"),"utf8"));
+ assert.equal(item["minecraft:item"].components["minecraft:max_stack_size"],1);
+ assert.match(runtime,/stack\.setDynamicProperty\(SMALL_VESSEL_CONTENTS_KEY,JSON\.stringify\(state\)\)/);
+ assert.match(runtime,/stack\?\.getDynamicProperty\(SMALL_VESSEL_CONTENTS_KEY\)/);
+ assert.match(runtime,/container\.setItem\(slot,stack\)/);
+});
