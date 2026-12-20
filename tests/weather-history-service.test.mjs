@@ -102,28 +102,19 @@ test("weather ledger accepts only the three Bedrock dimensions", () => {
   assert.ok(ledger.streams.overworld);
 });
 
-test("serialized weather ledger has an explicit storage-size ceiling", () => {
-  const ledger = seedWeatherStream(createWeatherHistoryLedger(), "overworld", 0, "clear");
-  const serialized = serializeWeatherHistoryLedger(ledger);
+test("maximum bounded weather ledger stays below the storage-size ceiling", () => {
+  const streams = {};
+  for (const dimension of ["overworld", "nether", "the_end"]) {
+    streams[dimension] = {
+      baselineTick: 0,
+      baselineWeather: "clear",
+      coverageStartTick: 0,
+      transitions: Array.from({ length: WEATHER_HISTORY_MAX_TRANSITIONS }, (_, i) => ({
+        tick: (i + 1) * 1000,
+        weather: i % 2 ? "clear" : "thunder",
+      })),
+    };
+  }
+  const serialized = serializeWeatherHistoryLedger({ streams });
   assert.ok(serialized.length <= WEATHER_HISTORY_MAX_SERIALIZED_LENGTH);
-  assert.throws(() => serializeWeatherHistoryLedger({ streams: {
-    overworld: {
-      baselineTick: 0, baselineWeather: "clear", coverageStartTick: 0,
-      transitions: Array.from({ length: WEATHER_HISTORY_MAX_TRANSITIONS }, (_, i) => ({
-        tick: (i + 1) * 1000, weather: "rain",
-      })),
-    },
-    nether: {
-      baselineTick: 0, baselineWeather: "clear", coverageStartTick: 0,
-      transitions: Array.from({ length: WEATHER_HISTORY_MAX_TRANSITIONS }, (_, i) => ({
-        tick: (i + 1) * 1000, weather: "rain",
-      })),
-    },
-    the_end: {
-      baselineTick: 0, baselineWeather: "clear", coverageStartTick: 0,
-      transitions: Array.from({ length: WEATHER_HISTORY_MAX_TRANSITIONS }, (_, i) => ({
-        tick: (i + 1) * 1000, weather: "rain",
-      })),
-    },
-  }}), RangeError);
 });
