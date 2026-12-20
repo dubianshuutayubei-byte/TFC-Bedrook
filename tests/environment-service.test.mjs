@@ -29,3 +29,14 @@ test("rainfall is scaled by biome-family precipitation",()=>{
  assert.equal(getRainfallMm("clear",0.8,1.5),0);
  assert.equal(inferBiomeRainfallMultiplierFromBiomeId("minecraft:plains"),1);
 });
+
+
+import { getBiomeAverageRainfallMm } from "../packs/behavior_pack/scripts/core/environment-service.mjs";
+test("custom TFC biome rainfall fallbacks follow their representative vanilla families",()=>{
+ assert.deepEqual([
+  "tfc:collisional_mountains","tfc:old_mountains","tfc:rolling_hills","tfc:highlands",
+  "tfc:plateau","tfc:mountains","tfc:glaciated_mountains","tfc:river"
+ ].map(getBiomeAverageRainfallMm),[250,300,300,250,175,250,225,275]);
+ assert.equal(getBiomeAverageRainfallMm("minecraft:desert"),75);
+ assert.equal(getBiomeAverageRainfallMm("minecraft:forest"),300);
+});
