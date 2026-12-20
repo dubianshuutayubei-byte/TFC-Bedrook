@@ -6,9 +6,9 @@ const block=JSON.parse(readFileSync(new URL("../packs/behavior_pack/blocks/crop.
 const models=JSON.parse(readFileSync(new URL("../packs/resource_pack/models/blocks/crop.geo.json",import.meta.url),"utf8"))["minecraft:geometry"];
 const atlas=JSON.parse(readFileSync(new URL("../packs/resource_pack/textures/terrain_texture.json",import.meta.url),"utf8")).texture_data;
 test("each crop species has four unique growth-stage models and a texture atlas region",()=>{
- const ids=Object.keys(CROP_PROFILES).sort();
+ const ids=[...block.description.states["tfc:crop_type"]];
  assert.equal(ids.length,29);
- assert.deepEqual([...block.description.states["tfc:crop_type"]].sort(),ids);
+ assert.deepEqual([...ids].sort(),Object.keys(CROP_PROFILES).sort());
  assert.equal(models.length,ids.length*4);
  assert.equal(block.permutations.length,ids.length*4);
  assert.equal(atlas.tfc_crop.textures,"textures/blocks/crop_species_atlas");
