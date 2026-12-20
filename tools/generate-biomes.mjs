@@ -17,6 +17,10 @@ export function compileBiomeDefinition(profile) {
     throw new TypeError(`Biome ${profile.id} requires unnamespaced replacement targets`);
   }
   if (new Set(profile.targets).size !== profile.targets.length) throw new TypeError(`Biome ${profile.id} has duplicate replacement targets`);
+  const forestLikeTargets = new Set(["forest", "birch_forest", "taiga", "windswept_forest", "grove"]);
+  if (profile.tags.includes("tfc_small_bush_forest_habitat") && !profile.targets.some(target => forestLikeTargets.has(target))) {
+    throw new TypeError(`Biome ${profile.id} uses the small-bush forest tag without a forest-like replacement target`);
+  }
   if (!(profile.amount > 0 && profile.amount <= 1)) throw new RangeError(`Biome ${profile.id} amount must be in (0, 1]`);
   if (!(profile.noiseFrequencyScale > 0 && profile.noiseFrequencyScale <= 100)) throw new RangeError(`Biome ${profile.id} noiseFrequencyScale must be in (0, 100]`);
   if (!Number.isFinite(profile.temperature) || !Number.isFinite(profile.downfall)) throw new TypeError(`Biome ${profile.id} requires finite climate values`);
