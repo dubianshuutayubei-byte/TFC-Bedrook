@@ -1,7 +1,3 @@
-# 作物別表示アトラス — 2026-12-20
+# Crop condition visuals — 2026-12-20
 
-29種類の作物を1枚の128×64 PNG（16×16の8列×4行）に収録。各作物に4つの成長段階ジオメトリを用意し、block stateのcrop_typeとageの組合せで選択する構成にした。モデルごとにUV原点を対応するアトラス領域へずらすため、作物種ごとに異なるピクセルシルエットと配色を表示できる想定。
-
-素材は初期の手続き生成シルエットで、TFC公式アートではない。作物の正確な植物形状・果実形状・dead表示・上段作物のUV/状態同期は未完成。Bedrock 26.60でのジオメトリUVとpermutation評価の実機確認が必要。
-
-静的テストは29種×4段階の116モデル・permutation接続とアトラスUV領域を検査する。
+29 crop species now have four growth stages in both healthy and dead conditions (232 models and 232 permutations). The 128×128 atlas stores healthy art in its upper half and dry/brown dead art in its lower half. The permutation selector uses crop_type, age, and condition, so both lower and upper crop blocks resolve the same visual state. Art is procedural placeholder pixel art, not official TFC artwork. Bedrock 26.60 in-game UV/render validation and botanical refinement remain outstanding.
