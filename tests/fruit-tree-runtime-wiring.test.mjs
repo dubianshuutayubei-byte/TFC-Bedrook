@@ -60,7 +60,7 @@ test("mature saplings become a single growing branch with rollback on initializa
   const end = runtime.indexOf("function growFruitTreeStructure", start);
   const implementation = runtime.slice(start, end);
   assert.match(implementation, /current\.setType\("tfc:fruit_tree_branch"\)/);
-  assert.match(implementation, /withState\("tfc:branch_stage",0\)/);
+  assert.match(implementation, /withState\("tfc:branch_stage",initialBranchState\.branchStage\)/);
   assert.match(implementation, /withState\("tfc:branch_role","growing_tip"\)/);
   assert.match(implementation, /writeWorldState\(growthKey,growthState\)/);
   assert.match(implementation, /current\.setType\(oldType\);current\.setPermutation\(oldPermutation\)/);
