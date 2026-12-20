@@ -2731,6 +2731,8 @@ function fruitTreeSaplingInteract(player,block,params={}){
 }
 function trySpreadBerryBush(block,plantId,profile,state){
  if(profile?.kind!=="spreading_berry_bush"||!Number.isInteger(profile.maxHeight)||state?.lifecycle==="dormant")return false;
+ // Most ticks should exit before neighbor and climate queries; keep spread probability unchanged.
+ if(Math.random()>=0.001)return false;
  const bushId=block.typeId;
  const soilIds=["tfc:farmland","minecraft:farmland","minecraft:dirt","minecraft:grass_block","minecraft:coarse_dirt","minecraft:podzol","minecraft:moss_block"];
  let height=1;
@@ -2764,7 +2766,7 @@ function trySpreadBerryBush(block,plantId,profile,state){
    if(above?.isAir&&fruitPlantClimate(above,plantId).suitable)candidates.push(above);
   }catch{}
  }
- if(candidates.length===0||Math.random()>=0.001)return false;
+ if(candidates.length===0)return false;
  try{candidates[Math.floor(Math.random()*candidates.length)].setType(bushId);return true;}
  catch(error){console.warn("[TFC-Bedrook] berry bush spread deferred:",plantId,error);return false;}
 }
