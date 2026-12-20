@@ -4,8 +4,9 @@ function validRange(profile, minKey, maxKey) {
   const min = profile[minKey];
   const max = profile[maxKey];
   if (min === undefined && max === undefined) return true;
-  return typeof min === "number" && Number.isFinite(min)
-    && typeof max === "number" && Number.isFinite(max) && min <= max;
+  if (min !== undefined && (typeof min !== "number" || !Number.isFinite(min))) return false;
+  if (max !== undefined && (typeof max !== "number" || !Number.isFinite(max))) return false;
+  return min === undefined || max === undefined || min <= max;
 }
 
 /**
