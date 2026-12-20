@@ -130,3 +130,26 @@ test("unknown forest type never borrows a caller-supplied density", () => {
   assert.equal(result.status, "unknown");
   assert.deepEqual(result.unknown, ["forestDensity"]);
 });
+
+
+test("forest type filters normalize official IDs consistently", () => {
+  const profile = { forestTypes: ["primary_diverse", "secondary_dense"] };
+  const env = { forestDensity: 4 };
+  assert.equal(evaluatePlantWorldgenHabitat(profile, {
+    ...env, forestType: "  PRIMARY_DIVERSE "
+  }).status, "suitable");
+  assert.equal(evaluatePlantWorldgenHabitat(profile, {
+    ...env, forestType: "minecraft:primary_diverse"
+  }).status, "unknown");
+  assert.equal(evaluatePlantWorldgenHabitat(profile, {
+    ...env, forestType: "not_an_official_forest"
+  }).status, "unknown");
+});
+
+test("invalid forest type filter entries remain unknown", () => {
+  const result = evaluatePlantWorldgenHabitat({
+    minForest: 0, maxForest: 4, forestTypes: ["primary_diverse", "not_real"]
+  }, { forestDensity: 3, forestType: "primary_diverse" });
+  assert.equal(result.status, "unknown");
+  assert.deepEqual(result.unknown, ["forestType"]);
+});

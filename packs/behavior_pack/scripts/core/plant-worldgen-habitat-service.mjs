@@ -1,4 +1,4 @@
-import { getTfcForestDensity } from "./tfc-forest-type-service.mjs";
+import { getTfcForestDensity, matchesTfcForestTypeFilter } from "./tfc-forest-type-service.mjs";
 
 const finiteOrNull = value => typeof value === "number" && Number.isFinite(value) ? value : null;
 
@@ -16,14 +16,10 @@ function evaluateForestTypes(profile, environment) {
   if (allowed === undefined || (Array.isArray(allowed) && allowed.length === 0)) {
     return { reason: false, unknown: false };
   }
-  if (!Array.isArray(allowed) || allowed.some(type => typeof type !== "string" || !type.length)) {
-    return { reason: false, unknown: true };
-  }
-  const actual = environment.forestType;
-  if (typeof actual !== "string" || !actual.length) {
-    return { reason: false, unknown: true };
-  }
-  return { reason: !allowed.includes(actual.toLowerCase()), unknown: false };
+  if (!Array.isArray(allowed)) return { reason: false, unknown: true };
+  const result = matchesTfcForestTypeFilter(environment.forestType, allowed);
+  if (result === null) return { reason: false, unknown: true };
+  return { reason: !result, unknown: false };
 }
 
 /**
