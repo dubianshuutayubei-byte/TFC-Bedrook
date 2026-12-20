@@ -1,3 +1,5 @@
+import { getTfcForestDensity } from "./tfc-forest-type-service.mjs";
+
 const finiteOrNull = value => typeof value === "number" && Number.isFinite(value) ? value : null;
 
 /**
@@ -26,4 +28,18 @@ export function evaluateFixedBerryWorldgenHabitat(profileInput, environmentInput
   if (reasons.length) return { status: "unsuitable", reasons, unknown };
   if (unknown.length) return { status: "unknown", reasons: [], unknown };
   return { status: "suitable", reasons: [], unknown: [] };
+}
+
+
+/**
+ * Evaluate fixed-berry habitat using an explicit official TFC ForestType ID.
+ * Caller-supplied forestDensity is ignored to prevent mismatched type/score data.
+ */
+export function evaluateFixedBerryWorldgenHabitatFromForestType(profileInput, environmentInput = {}) {
+  const environment = environmentInput && typeof environmentInput === "object" ? environmentInput : {};
+  const forestDensity = getTfcForestDensity(environment.forestType);
+  return evaluateFixedBerryWorldgenHabitat(profileInput, {
+    ...environment,
+    forestDensity: forestDensity === null ? undefined : forestDensity
+  });
 }

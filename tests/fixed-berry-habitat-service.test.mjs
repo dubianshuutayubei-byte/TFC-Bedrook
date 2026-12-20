@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { evaluateFixedBerryWorldgenHabitat } from "../packs/behavior_pack/scripts/core/fixed-berry-habitat-service.mjs";
+import { evaluateFixedBerryWorldgenHabitat, evaluateFixedBerryWorldgenHabitatFromForestType } from "../packs/behavior_pack/scripts/core/fixed-berry-habitat-service.mjs";
 
 const reference = JSON.parse(fs.readFileSync(new URL("../packs/behavior_pack/data/wild-fixed-berry-worldgen-reference.json", import.meta.url), "utf8"));
 
@@ -79,4 +79,25 @@ test("a known failing condition remains unsuitable even when other inputs are un
     reasons: ["temperature"],
     unknown: ["averageGroundwater", "forestDensity"]
   });
+});
+
+
+test("fixed berries use density from an explicit official forest type, not a conflicting score", () => {
+  const profile = { minTemperatureC: 0, maxTemperatureC: 20, minGroundwater: 100, maxGroundwater: 500, minForest: 0, maxForest: 0 };
+  assert.equal(evaluateFixedBerryWorldgenHabitatFromForestType(profile, {
+    temperatureC: 10, averageGroundwater: 250, forestType: "sparse", forestDensity: 4
+  }).status, "suitable");
+  assert.equal(evaluateFixedBerryWorldgenHabitatFromForestType({
+    ...profile, minForest: 4, maxForest: 4
+  }, {
+    temperatureC: 10, averageGroundwater: 250, forestType: "secondary_dense", forestDensity: 0
+  }).status, "suitable");
+});
+
+test("fixed berry evaluator does not infer density from biome names or unknown forest IDs", () => {
+  const result = evaluateFixedBerryWorldgenHabitatFromForestType({
+    minTemperatureC: 0, maxTemperatureC: 20, minGroundwater: 100, maxGroundwater: 500, minForest: 0, maxForest: 4
+  }, { temperatureC: 10, averageGroundwater: 250, forestType: "minecraft:forest", forestDensity: 2 });
+  assert.equal(result.status, "unknown");
+  assert.deepEqual(result.unknown, ["forestDensity"]);
 });

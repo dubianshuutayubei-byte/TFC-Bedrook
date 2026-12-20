@@ -25,3 +25,8 @@ The next dependency is a world-region/climate source that can supply a stable re
 ## Validation
 
 Tests cover every species' inclusive temperature/groundwater/forest boundaries, just-outside rejection, missing/non-finite inputs, and known failure precedence. Passing these tests validates the pure evaluator, not in-game world generation.
+
+
+## ForestType bridge
+
+`evaluateFixedBerryWorldgenHabitatFromForestType` now accepts an explicit official TFC `ForestType` ID and derives density from the pinned 29-type reference service. It ignores caller-provided `forestDensity` when an ID is supplied. Unknown IDs and vanilla biome names do not yield a guessed density. This remains a pure evaluator and is not connected to Feature Rules or Bedrock chunk generation.
