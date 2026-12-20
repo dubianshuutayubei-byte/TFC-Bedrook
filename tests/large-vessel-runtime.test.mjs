@@ -79,3 +79,15 @@ test("large vessel extraction restores freshness and barrel-treatment lore to th
  assert.match(extraction,/stack\.setLore\(lore\)/);
  assert.ok(extraction.indexOf("writeStackFreshness")<extraction.indexOf("stack.setLore"));
 });
+
+test("large vessel refreshes source food freshness at current tick before storage",()=>{
+ const helper=runtime.slice(runtime.indexOf("function refreshFoodStackForVessel"),runtime.indexOf("\nfunction largeVesselKey"));
+ const insertion=runtime.slice(runtime.indexOf("if(response.selection===0)",runtime.indexOf("async function largeVesselInteractUnlocked")),runtime.indexOf("if(response.selection===1)",runtime.indexOf("async function largeVesselInteractUnlocked")));
+ assert.match(helper,/advanceStackFreshness\(lore,system\.currentTick/);
+ assert.match(helper,/temperatureC:temperatureAt\(dimension,location\)/);
+ assert.match(helper,/stack\.setLore\(result\.lore\);container\.setItem\(slot,stack\)/);
+ assert.match(insertion,/refreshFoodStackForVessel\(held,playerInventory,player\.selectedSlotIndex,block\.dimension,block\.location\)/);
+ assert.match(insertion,/if\(prepared\.spoiled\)/);
+ assert.match(insertion,/lore:prepared\.lore,freshness:prepared\.freshness/);
+ assert.ok(insertion.indexOf("refreshFoodStackForVessel")<insertion.indexOf("insertLargeVesselItem"));
+});

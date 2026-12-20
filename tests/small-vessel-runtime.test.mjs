@@ -43,3 +43,13 @@ test("small vessel extraction restores freshness and barrel-treatment lore to th
  assert.match(extraction,/stack\.setLore\(lore\)/);
  assert.ok(extraction.indexOf("writeStackFreshness")<extraction.indexOf("stack.setLore"));
 });
+
+test("small vessel refreshes source food freshness at current tick before storage",()=>{
+ const helper=runtime.slice(runtime.indexOf("function refreshFoodStackForVessel"),runtime.indexOf("\nfunction largeVesselKey"));
+ const insertion=runtime.slice(runtime.indexOf("const chosen=candidates[choice.selection]"),runtime.indexOf("player.sendMessage(\"§a小型壺に収納しました。\"",runtime.indexOf("const chosen=candidates[choice.selection]")));
+ assert.match(helper,/advanceStackFreshness\(lore,system\.currentTick/);
+ assert.match(insertion,/refreshFoodStackForVessel\(held,container,chosen\.index,player\.dimension,player\.location\)/);
+ assert.match(insertion,/if\(prepared\.spoiled\)/);
+ assert.match(insertion,/lore:prepared\.lore,freshness:prepared\.freshness/);
+ assert.ok(insertion.indexOf("refreshFoodStackForVessel")<insertion.indexOf("insertSmallVesselItem"));
+});
