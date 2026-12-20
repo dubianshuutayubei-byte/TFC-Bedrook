@@ -288,3 +288,9 @@ test("fruit tree growth cycle consumption safely handles invalid intervals", asy
   assert.equal(consumeFruitTreeBranchGrowthCycles(input, -10).state.ticksSinceUpdate, 500);
   assert.equal(consumeFruitTreeBranchGrowthCycles(input, NaN).cycles, 0);
 });
+
+
+test("fruit tree branch default growth interval matches TFC 1.21.x server config", async () => {
+  const { FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  assert.equal(FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, 120_000);
+});

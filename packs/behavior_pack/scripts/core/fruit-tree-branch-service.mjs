@@ -3,6 +3,9 @@
 export const FRUIT_TREE_BRANCH_DIRECTIONS = Object.freeze(["north", "east", "south", "west"]);
 export const FRUIT_TREE_BRANCH_VERTICAL_DIRECTIONS = Object.freeze(["up", "down"]);
 export const FRUIT_TREE_SPECIES = Object.freeze(["cherry", "green_apple", "lemon", "olive", "orange", "peach", "plum", "red_apple"]);
+// TFC 1.21.x ServerConfig default: 5 * PLAYER_TICKS_IN_DEFAULT_DAY (24,000).
+// This is the source default only; a future Bedrock setting should be configurable.
+export const FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS = 5 * 24_000;
 
 const KINDS = new Set(["branch", "sapling", "plantable", "other", "unknown"]);
 const recordOf = value => value && typeof value === "object" ? value : {};

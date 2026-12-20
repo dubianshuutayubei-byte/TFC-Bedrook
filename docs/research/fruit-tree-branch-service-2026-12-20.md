@@ -27,3 +27,16 @@
 - この段階ではBedrockブロックJSON、ランタイム、既存の固定樹形処理を変更しない。
 - Bedrock 26.60でカスタム状態の接続同期・更新イベントを実機確認してからランタイム統合する。
 - これはルールサービスのテストであり、ゲーム内ブロック挙動の検証ではない。
+
+
+## 枝の成長間隔（本家デフォルト値の照合）
+
+- TFC 1.21.x の `ServerConfig.java` は `fruitBranchGrowthTicks` の初期値を `5 * ICalendar.PLAYER_TICKS_IN_DEFAULT_DAY` と定義する。
+- `ICalendar.java` の `PLAYER_TICKS_IN_DEFAULT_DAY` は `60 * 20 * 24 = 24,000`。
+- よって初期値は **120,000プレイヤーティック（標準日換算5日）**。
+- Bedrock側サービスに `FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS` として定数化し、回帰テストを追加した。
+- これは本家の設定初期値との一致確認であり、Bedrockランタイムの枝成長を有効化したものではない。設定変更可能性、気候判定、枝先単位の成長状態、配置・ロールバック統合は別途必要。
+
+公式参照:
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/config/ServerConfig.java
+- https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/util/calendar/ICalendar.java
