@@ -42,8 +42,6 @@ export async function processDropRecoveryBatch({
     .filter(entry => entry.status === "queued" || entry.status === "attempting")
     .slice(0, maxRecords);
   for (const entry of candidates) {
-    if (attempts >= maxAttempts && entry.status === "queued") continue;
-
     let found;
     try { found = await findTaggedDrop(entry); }
     catch { found = null; }
@@ -79,6 +77,11 @@ export async function processDropRecoveryBatch({
         journal = resolved.journal;
       }
       outcomes.push({ token: entry.token, status: "uncertain_no_retry" });
+      continue;
+    }
+
+    if (attempts >= maxAttempts) {
+      outcomes.push({ token: entry.token, status: "deferred_attempt_limit" });
       continue;
     }
 
