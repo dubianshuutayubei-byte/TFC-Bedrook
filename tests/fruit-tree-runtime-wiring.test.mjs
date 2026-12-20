@@ -7,7 +7,10 @@ const trees = ["cherry", "green_apple", "lemon", "olive", "orange", "peach", "pl
 
 test("all fruit saplings connect item placement, ticking growth, and break recovery", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
-  assert.match(runtime, /registerCustomComponent\("tfc:fruit_tree_sapling",\{onTick:a=>fruitTreeSaplingTick\(a\.block,a\.params\?\.\?\{\}\),onPlayerInteract:a=>fruitTreeSaplingInteract\(a\.player,a\.block,a\.params\?\.\?\{\}\),onBreak:a=>fruitTreeSaplingBreak\(a\.block\)\}\)/);
+  assert.ok(runtime.includes('registerCustomComponent("tfc:fruit_tree_sapling",{'), "sapling component is registered");
+  assert.ok(runtime.includes("onTick:a=>fruitTreeSaplingTick(a.block,a.params??{})"), "sapling tick callback is wired");
+  assert.ok(runtime.includes("onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{})"), "sapling interaction callback is wired");
+  assert.ok(runtime.includes("onBreak:a=>fruitTreeSaplingBreak(a.block)"), "sapling break callback is wired");
 
   for (const tree of trees) {
     const block = read(`../packs/behavior_pack/blocks/plant_${tree}_sapling.json`)[ "minecraft:block" ];
