@@ -17,7 +17,7 @@
       "textures": "textures/blocks/tfc_farmland"
     },
     "tfc_crop": {
-      "textures": "textures/blocks/tfc_crop"
+      "textures": "textures/blocks/crop_species_atlas"
     },
     "tfc_drying_rack": {
       "textures": "textures/blocks/tfc_pottery"

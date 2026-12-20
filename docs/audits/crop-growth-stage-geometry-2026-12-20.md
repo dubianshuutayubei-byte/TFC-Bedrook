@@ -1,20 +1,7 @@
-# Crop growth-stage geometry — 2026-12-20
+# 作物別表示アトラス — 2026-12-20
 
-## Change
+29種類の作物を1枚の128×64 PNG（16×16の8列×4行）に収録。各作物に4つの成長段階ジオメトリを用意し、block stateのcrop_typeとageの組合せで選択する構成にした。モデルごとにUV原点を対応するアトラス領域へずらすため、作物種ごとに異なるピクセルシルエットと配色を表示できる想定。
 
-The generic crop block now selects one of four registered Bedrock geometries from its existing `tfc:age` state.
+素材は初期の手続き生成シルエットで、TFC公式アートではない。作物の正確な植物形状・果実形状・dead表示・上段作物のUV/状態同期は未完成。Bedrock 26.60でのジオメトリUVとpermutation評価の実機確認が必要。
 
-- Age 0: 4/16 block-height sprout.
-- Age 1: 7/16 block-height young plant.
-- Age 2: 11/16 block-height developing plant.
-- Age 3: 15/16 block-height mature plant.
-
-Each stage uses crossed thin planes and keeps the existing `tfc_crop` atlas material, collision/selection behavior, crop type state, two-block part state, condition state, and runtime growth component.
-
-## Scope and limitations
-
-This is a growth-silhouette improvement, not species-specific artwork. All 29 crop types still share the current atlas texture. Dead/healthy tinting, crop-specific leaf silhouettes, fruit/flower details, and Bedrock 26.60 in-game rendering validation remain outstanding.
-
-## Validation
-
-Static tests verify all four age states map to existing geometry identifiers and that geometry heights increase monotonically. These tests do not replace in-game rendering checks.
+静的テストは29種×4段階の116モデル・permutation接続とアトラスUV領域を検査する。

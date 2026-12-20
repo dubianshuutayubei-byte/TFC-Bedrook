@@ -55,7 +55,7 @@
       }
     },
     "components": {
-      "minecraft:geometry": "geometry.tfc.crop_age_0",
+      "minecraft:geometry": "geometry.tfc.crop_wheat_age_0",
       "minecraft:material_instances": {
         "*": {
           "texture": "tfc_crop",
@@ -90,27 +90,699 @@
     },
     "permutations": [
       {
-        "condition": "query.block_state('tfc:age') == 0",
+        "condition": "query.block_state('tfc:crop_type') == 'wheat' && query.block_state('tfc:age') == 0",
         "components": {
-          "minecraft:geometry": "geometry.tfc.crop_age_0"
+          "minecraft:geometry": "geometry.tfc.crop_wheat_age_0"
         }
       },
       {
-        "condition": "query.block_state('tfc:age') == 1",
+        "condition": "query.block_state('tfc:crop_type') == 'wheat' && query.block_state('tfc:age') == 1",
         "components": {
-          "minecraft:geometry": "geometry.tfc.crop_age_1"
+          "minecraft:geometry": "geometry.tfc.crop_wheat_age_1"
         }
       },
       {
-        "condition": "query.block_state('tfc:age') == 2",
+        "condition": "query.block_state('tfc:crop_type') == 'wheat' && query.block_state('tfc:age') == 2",
         "components": {
-          "minecraft:geometry": "geometry.tfc.crop_age_2"
+          "minecraft:geometry": "geometry.tfc.crop_wheat_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:age') == 3",
+        "condition": "query.block_state('tfc:crop_type') == 'wheat' && query.block_state('tfc:age') == 3",
         "components": {
-          "minecraft:geometry": "geometry.tfc.crop_age_3"
+          "minecraft:geometry": "geometry.tfc.crop_wheat_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_maize_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_maize_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_maize_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_maize_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'potato' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_potato_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'potato' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_potato_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'potato' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_potato_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'potato' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_potato_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'barley' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_barley_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'barley' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_barley_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'barley' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_barley_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'barley' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_barley_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'oat' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_oat_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'oat' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_oat_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'oat' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_oat_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'oat' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_oat_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'rye' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_rye_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'rye' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_rye_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'rye' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_rye_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'rye' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_rye_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'beet' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_beet_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'beet' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_beet_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'beet' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_beet_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'beet' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_beet_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'cabbage' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_cabbage_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'cabbage' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_cabbage_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'cabbage' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_cabbage_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'cabbage' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_cabbage_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'carrot' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_carrot_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'carrot' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_carrot_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'carrot' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_carrot_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'carrot' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_carrot_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'garlic' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_garlic_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'garlic' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_garlic_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'garlic' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_garlic_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'garlic' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_garlic_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'onion' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_onion_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'onion' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_onion_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'onion' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_onion_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'onion' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_onion_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'squash' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_squash_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'squash' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_squash_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'squash' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_squash_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'squash' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_squash_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'lentils' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_lentils_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'lentils' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_lentils_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'lentils' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_lentils_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'lentils' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_lentils_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'soybean' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_soybean_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'soybean' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_soybean_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'soybean' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_soybean_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'soybean' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_soybean_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'peanuts' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_peanuts_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'peanuts' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_peanuts_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'peanuts' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_peanuts_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'peanuts' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_peanuts_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'rice' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_rice_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'rice' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_rice_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'rice' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_rice_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'rice' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_rice_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'cassava' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_cassava_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'cassava' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_cassava_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'cassava' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_cassava_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'cassava' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_cassava_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_green_beans_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_green_beans_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_green_beans_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_green_beans_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'pumpkin' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_pumpkin_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'pumpkin' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_pumpkin_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'pumpkin' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_pumpkin_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'pumpkin' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_pumpkin_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'melon' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_melon_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'melon' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_melon_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'melon' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_melon_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'melon' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_melon_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_tomato_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_tomato_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_tomato_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_tomato_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'red_bell_pepper' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_red_bell_pepper_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'red_bell_pepper' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_red_bell_pepper_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'red_bell_pepper' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_red_bell_pepper_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'red_bell_pepper' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_red_bell_pepper_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'yellow_bell_pepper' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_yellow_bell_pepper_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'yellow_bell_pepper' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_yellow_bell_pepper_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'yellow_bell_pepper' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_yellow_bell_pepper_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'yellow_bell_pepper' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_yellow_bell_pepper_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'alfalfa' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_alfalfa_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'alfalfa' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_alfalfa_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'alfalfa' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_alfalfa_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'alfalfa' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_alfalfa_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'canola' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_canola_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'canola' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_canola_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'canola' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_canola_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'canola' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_canola_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'radish' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_radish_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'radish' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_radish_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'radish' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_radish_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'radish' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_radish_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_sugarcane_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_sugarcane_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_sugarcane_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_sugarcane_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_jute_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_jute_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_jute_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_jute_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_papyrus_age_0"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_papyrus_age_1"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_papyrus_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_papyrus_age_3"
         }
       }
     ]

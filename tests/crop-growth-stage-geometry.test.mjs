@@ -1,36 +1,32 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-
+import { CROP_PROFILES } from "../packs/behavior_pack/scripts/core/crop-profiles.mjs";
 const block=JSON.parse(readFileSync(new URL("../packs/behavior_pack/blocks/crop.json",import.meta.url),"utf8"))["minecraft:block"];
-const geometry=JSON.parse(readFileSync(new URL("../packs/resource_pack/models/blocks/crop.geo.json",import.meta.url),"utf8"))["minecraft:geometry"];
-
-test("crop age states select four registered growth-stage geometries",()=>{
- const states=block.description.states["tfc:age"];
- assert.deepEqual(states,[0,1,2,3]);
- const ids=geometry.map(model=>model.description.identifier);
- assert.deepEqual(ids,["geometry.tfc.crop_age_0","geometry.tfc.crop_age_1","geometry.tfc.crop_age_2","geometry.tfc.crop_age_3"]);
- for(let age=0;age<=3;age++){
-  const permutation=block.permutations.find(entry=>entry.condition===`query.block_state('tfc:age') == ${age}`);
-  assert.ok(permutation,"missing crop age "+age+" geometry permutation");
-  assert.equal(permutation.components["minecraft:geometry"],ids[age]);
- }
-});
-
-test("crop growth-stage geometry becomes progressively taller without leaving the block footprint",()=>{
- const heights=geometry.map(model=>Math.max(...model.bones.flatMap(bone=>bone.cubes.map(cube=>cube.size[1]))));
- assert.deepEqual(heights,[4,7,11,15]);
- for(const model of geometry){
-  for(const bone of model.bones)for(const cube of bone.cubes){
-   assert.equal(cube.size.length,3);
-   assert.ok(cube.size.every(value=>Number.isFinite(value)&&value>0));
+const models=JSON.parse(readFileSync(new URL("../packs/resource_pack/models/blocks/crop.geo.json",import.meta.url),"utf8"))["minecraft:geometry"];
+const atlas=JSON.parse(readFileSync(new URL("../packs/resource_pack/textures/terrain_texture.json",import.meta.url),"utf8")).texture_data;
+test("each crop species has four unique growth-stage models and a texture atlas region",()=>{
+ const ids=Object.keys(CROP_PROFILES).sort();
+ assert.equal(ids.length,29);
+ assert.deepEqual([...block.description.states["tfc:crop_type"]].sort(),ids);
+ assert.equal(models.length,ids.length*4);
+ assert.equal(block.permutations.length,ids.length*4);
+ assert.equal(atlas.tfc_crop.textures,"textures/blocks/crop_species_atlas");
+ for(let i=0;i<ids.length;i++){
+  const species=ids[i],x=(i%8)*16,y=Math.floor(i/8)*16;
+  for(let age=0;age<4;age++){
+   const id=`geometry.tfc.crop_${species}_age_${age}`;
+   const model=models.find(m=>m.description.identifier===id);
+   assert.ok(model,"missing model "+id);
+   assert.equal(model.description.texture_width,128);
+   assert.equal(model.description.texture_height,64);
+   assert.deepEqual(model.bones[0].cubes[0].uv,[x,y]);
+   assert.ok(block.permutations.some(p=>p.condition===`query.block_state('tfc:crop_type') == '${species}' && query.block_state('tfc:age') == ${age}`&&p.components["minecraft:geometry"]===id));
   }
  }
 });
-
-test("crop geometry retains the existing shared atlas material and non-colliding plant behavior",()=>{
- assert.equal(block.components["minecraft:material_instances"]["*"].texture,"tfc_crop");
+test("crop models preserve non-colliding plant behavior and runtime growth component",()=>{
  assert.equal(block.components["minecraft:collision_box"],false);
  assert.equal(block.components["minecraft:selection_box"],false);
- assert.equal(block.components["tfc:crop_growth"]!==undefined,true);
+ assert.ok(block.components["tfc:crop_growth"]);
 });

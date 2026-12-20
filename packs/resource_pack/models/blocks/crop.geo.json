@@ -3,9 +3,9 @@
   "minecraft:geometry": [
     {
       "description": {
-        "identifier": "geometry.tfc.crop_age_0",
-        "texture_width": 16,
-        "texture_height": 16,
+        "identifier": "geometry.tfc.crop_wheat_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
         "visible_bounds_width": 1.5,
         "visible_bounds_height": 1.5,
         "visible_bounds_offset": [
@@ -81,9 +81,9 @@
     },
     {
       "description": {
-        "identifier": "geometry.tfc.crop_age_1",
-        "texture_width": 16,
-        "texture_height": 16,
+        "identifier": "geometry.tfc.crop_wheat_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
         "visible_bounds_width": 1.5,
         "visible_bounds_height": 1.5,
         "visible_bounds_offset": [
@@ -159,9 +159,9 @@
     },
     {
       "description": {
-        "identifier": "geometry.tfc.crop_age_2",
-        "texture_width": 16,
-        "texture_height": 16,
+        "identifier": "geometry.tfc.crop_wheat_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
         "visible_bounds_width": 1.5,
         "visible_bounds_height": 1.5,
         "visible_bounds_offset": [
@@ -253,9 +253,9 @@
     },
     {
       "description": {
-        "identifier": "geometry.tfc.crop_age_3",
-        "texture_width": 16,
-        "texture_height": 16,
+        "identifier": "geometry.tfc.crop_wheat_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
         "visible_bounds_width": 1.5,
         "visible_bounds_height": 1.5,
         "visible_bounds_offset": [
@@ -339,6 +339,9638 @@
               "uv": [
                 8,
                 0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_maize_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_maize_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_maize_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                24,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_maize_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                24,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_potato_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_potato_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_potato_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                40,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_potato_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                40,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_barley_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_barley_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_barley_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                56,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_barley_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                56,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_oat_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_oat_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_oat_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                72,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_oat_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                72,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_rye_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_rye_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_rye_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                88,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_rye_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                88,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_beet_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_beet_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_beet_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                104,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_beet_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                104,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_cabbage_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_cabbage_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_cabbage_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                120,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_cabbage_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                120,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_carrot_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_carrot_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_carrot_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                8,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_carrot_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                8,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_garlic_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_garlic_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_garlic_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                24,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_garlic_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                24,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_onion_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_onion_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_onion_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                40,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_onion_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                40,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_squash_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_squash_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_squash_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                56,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_squash_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                56,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_lentils_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_lentils_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_lentils_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                72,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_lentils_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                72,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_soybean_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_soybean_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_soybean_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                88,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_soybean_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                88,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_peanuts_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_peanuts_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_peanuts_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                104,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_peanuts_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                104,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_rice_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_rice_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_rice_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                120,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_rice_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                120,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_cassava_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_cassava_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_cassava_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                8,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_cassava_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                8,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_green_beans_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_green_beans_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_green_beans_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                24,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_green_beans_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                24,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_pumpkin_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_pumpkin_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_pumpkin_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                40,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_pumpkin_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                40,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_melon_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_melon_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_melon_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                56,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_melon_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                56,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_tomato_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_tomato_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_tomato_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                72,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_tomato_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                72,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_red_bell_pepper_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_red_bell_pepper_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_red_bell_pepper_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                88,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_red_bell_pepper_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                80,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                80,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                88,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_yellow_bell_pepper_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_yellow_bell_pepper_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_yellow_bell_pepper_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                104,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_yellow_bell_pepper_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                96,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                96,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                104,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_alfalfa_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_alfalfa_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_alfalfa_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                120,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_alfalfa_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                112,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                112,
+                32
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                120,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_canola_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_canola_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_canola_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                8,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_canola_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                0,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                0,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                8,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_radish_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_radish_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_radish_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                24,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_radish_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                16,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                16,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                24,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_sugarcane_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_sugarcane_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_sugarcane_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                40,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_sugarcane_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                32,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                32,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                40,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_jute_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_jute_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_jute_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                56,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_jute_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                48,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                48,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                56,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_papyrus_age_0",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.5,
+                0,
+                7.5
+              ],
+              "size": [
+                3,
+                4,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                6.5
+              ],
+              "size": [
+                1,
+                4,
+                3
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_papyrus_age_1",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                0,
+                7.5
+              ],
+              "size": [
+                5,
+                7,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                5.5
+              ],
+              "size": [
+                1,
+                7,
+                5
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_papyrus_age_2",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0,
+                7.5
+              ],
+              "size": [
+                7,
+                11,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4.5
+              ],
+              "size": [
+                1,
+                11,
+                7
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": [
+                72,
+                48
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.tfc.crop_papyrus_age_3",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "crop",
+          "pivot": [
+            8,
+            0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                0,
+                7.5
+              ],
+              "size": [
+                8,
+                15,
+                1
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": [
+                64,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                0,
+                4
+              ],
+              "size": [
+                1,
+                15,
+                8
+              ],
+              "pivot": [
+                8,
+                0,
+                8
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": [
+                64,
+                48
+              ]
+            },
+            {
+              "origin": [
+                7,
+                0,
+                7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                72,
+                48
               ]
             }
           ]
