@@ -27,7 +27,18 @@ export function getRainfallMm(weather, rainfallPerTick = 0.8, regionalMultiplier
 
 /** Approximate rainfall factor inferred from vanilla biome families. */
 export function inferBiomeRainfallMultiplierFromBiomeId(biomeId) {
-  const id = String(biomeId ?? "").toLowerCase().replace(/^minecraft:/, "");
+  const raw = String(biomeId ?? "").toLowerCase();
+  const customTargets = {
+    "tfc:collisional_mountains": "stony_peaks",
+    "tfc:old_mountains": "windswept_forest",
+    "tfc:rolling_hills": "forest",
+    "tfc:highlands": "meadow",
+    "tfc:plateau": "savanna_plateau",
+    "tfc:mountains": "stony_peaks",
+    "tfc:glaciated_mountains": "frozen_peaks",
+    "tfc:river": "river"
+  };
+  const id = customTargets[raw] ?? raw.replace(/^minecraft:/, "");
   if (/(desert|badlands)/.test(id)) return 0.15;
   if (/savanna/.test(id)) return 0.55;
   if (/(jungle|mangrove|swamp)/.test(id)) return 1.45;
