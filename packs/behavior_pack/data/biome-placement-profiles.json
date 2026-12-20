@@ -7,7 +7,7 @@
   },
   "targetBedrock": "1.26.60",
   "status": "partial_replacement_profiles_not_full_terrain_generation",
-  "note": "Java biome feature-tag membership is preserved. Bedrock vanilla target mappings are controlled approximations; replacement changes biome identity and tags, not continental terrain height or mountain carving.",
+  "note": "Java biome feature-tag membership is preserved. Bedrock vanilla target mappings are controlled approximations; replacement changes biome identity and tags, not continental terrain height or mountain carving. Custom fruit habitat tags are explicit Bedrock candidate filters, not a numerical conversion of TFC Celsius or groundwater ranges.",
   "profiles": [
     {
       "id": "collisional_mountains",
@@ -90,7 +90,8 @@
       "tags": [
         "tfc_veins",
         "tfc_kaolin_veins",
-        "tfc_wild_fruit"
+        "tfc_wild_fruit",
+        "tfc_warm_fruit_habitat"
       ],
       "targets": [
         "savanna_plateau",
@@ -145,7 +146,8 @@
       "tags": [
         "tfc_veins",
         "tfc_river_veins",
-        "tfc_wild_fruit"
+        "tfc_wild_fruit",
+        "tfc_river_fruit_habitat"
       ],
       "targets": [
         "river",
