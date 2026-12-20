@@ -15,7 +15,8 @@
       "tags": [
         "tfc_veins",
         "tfc_montane_veins",
-        "tfc_collisional_mountains_veins"
+        "tfc_collisional_mountains_veins",
+        "tfc_wild_fruit"
       ],
       "targets": [
         "jagged_peaks",
@@ -33,7 +34,8 @@
       "tags": [
         "tfc_veins",
         "tfc_montane_veins",
-        "tfc_kaolin_veins"
+        "tfc_kaolin_veins",
+        "tfc_wild_fruit"
       ],
       "targets": [
         "windswept_hills",
@@ -50,7 +52,8 @@
       "sourceBiome": "rolling_hills",
       "tags": [
         "tfc_veins",
-        "tfc_kaolin_veins"
+        "tfc_kaolin_veins",
+        "tfc_wild_fruit"
       ],
       "targets": [
         "forest",
@@ -68,7 +71,8 @@
       "sourceBiome": "highlands",
       "tags": [
         "tfc_veins",
-        "tfc_kaolin_veins"
+        "tfc_kaolin_veins",
+        "tfc_wild_fruit"
       ],
       "targets": [
         "meadow",
@@ -85,7 +89,8 @@
       "sourceBiome": "plateau",
       "tags": [
         "tfc_veins",
-        "tfc_kaolin_veins"
+        "tfc_kaolin_veins",
+        "tfc_wild_fruit"
       ],
       "targets": [
         "savanna_plateau",
@@ -102,7 +107,8 @@
       "sourceBiome": "mountains",
       "tags": [
         "tfc_veins",
-        "tfc_montane_veins"
+        "tfc_montane_veins",
+        "tfc_wild_fruit"
       ],
       "targets": [
         "jagged_peaks",
@@ -120,7 +126,8 @@
       "sourceBiome": "glaciated_mountains",
       "tags": [
         "tfc_veins",
-        "tfc_montane_veins"
+        "tfc_montane_veins",
+        "tfc_wild_fruit"
       ],
       "targets": [
         "frozen_peaks",
@@ -137,7 +144,8 @@
       "sourceBiome": "river",
       "tags": [
         "tfc_veins",
-        "tfc_river_veins"
+        "tfc_river_veins",
+        "tfc_wild_fruit"
       ],
       "targets": [
         "river",
