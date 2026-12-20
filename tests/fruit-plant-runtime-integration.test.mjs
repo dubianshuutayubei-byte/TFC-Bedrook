@@ -276,7 +276,7 @@ test("all eight fruit tree species have distinct valid canopy layouts", async ()
 
 test("berry bush spreading safely skips unloaded neighboring chunks and preserves the source bush", () => {
   const start = runtime.indexOf("function trySpreadBerryBush(block,plantId,profile,state){");
-  const end = runtime.indexOf("\\nfunction fruitPlantTick", start);
+  const end = runtime.indexOf("\nfunction fruitPlantTick", start);
   const helper = runtime.slice(start, end);
   assert.ok(start >= 0 && end > start, "berry spread helper must exist");
 
