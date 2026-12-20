@@ -1,0 +1,76 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "tfc:fruit_tree_branch",
+      "menu_category": {
+        "category": "nature"
+      },
+      "states": {
+        "tfc:branch_north": [
+          false,
+          true
+        ],
+        "tfc:branch_east": [
+          false,
+          true
+        ],
+        "tfc:branch_south": [
+          false,
+          true
+        ],
+        "tfc:branch_west": [
+          false,
+          true
+        ],
+        "tfc:branch_up": [
+          false,
+          true
+        ],
+        "tfc:branch_down": [
+          false,
+          true
+        ],
+        "tfc:branch_stage": {
+          "values": {
+            "min": 0,
+            "max": 3
+          }
+        },
+        "tfc:sapling_count": {
+          "values": {
+            "min": 0,
+            "max": 3
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.tfc.fruit_tree_branch",
+        "bone_visibility": {
+          "branch_north": "query.block_state('tfc:branch_north') == true",
+          "branch_east": "query.block_state('tfc:branch_east') == true",
+          "branch_south": "query.block_state('tfc:branch_south') == true",
+          "branch_west": "query.block_state('tfc:branch_west') == true",
+          "branch_up": "query.block_state('tfc:branch_up') == true",
+          "branch_down": "query.block_state('tfc:branch_down') == true"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "tfc_fruit_tree_branch",
+          "render_method": "opaque",
+          "ambient_occlusion": true,
+          "face_dimming": true
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.2
+      },
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": true,
+      "minecraft:display_name": "tile.tfc:fruit_tree_branch.name"
+    }
+  }
+}

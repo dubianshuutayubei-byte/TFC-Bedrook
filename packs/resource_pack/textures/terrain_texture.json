@@ -111,6 +111,9 @@
     },
     "tfc_rock_raw_marble": {
       "textures": "textures/blocks/tfc_pottery"
+    },
+    "tfc_fruit_tree_branch": {
+      "textures": "textures/blocks/tfc_crop"
     }
   }
 }
