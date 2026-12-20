@@ -14,6 +14,19 @@
 
 `packs/behavior_pack/scripts/core/drop-recovery-storage.mjs` adds an injected-world adapter for the `tfc:container_drop_journal` property. It distinguishes empty, valid, invalid, and unavailable storage; invalid data is never silently replaced with an empty journal. Serialization is bounded to 24,000 characters as a conservative application limit pending verification against the target runtime's documented property constraints.
 
+## Bounded recovery worker
+
+`packs/behavior_pack/scripts/core/drop-recovery-worker.mjs` now provides a dependency-injected batch worker:
+- scans at most four eligible records per tick by default;
+- starts at most two new spawn attempts per tick;
+- queries for an existing tagged entity before any new spawn;
+- persists `attempting` before calling the spawn adapter;
+- persists `delivered` only after the adapter confirms that the entity has been spawned and tagged;
+- converts an absent `attempting` record to `uncertain`, never automatically retrying it;
+- defers when entity queries or journal persistence are unavailable.
+
+The worker is currently a tested core service only. It is **not yet scheduled or wired into gameplay-runtime.js**, and no real ItemStack reconstruction or tag adapter has been connected.
+
 ## Critical delivery semantics
 
 A spawn and a world dynamic-property write are not atomic. An absent entity after an attempt may mean the spawn failed, but it may also mean the item moved or was picked up. The service therefore never automatically respawns an `attempting` or `uncertain` record. This reduces duplication risk at the cost of potentially requiring manual recovery.
@@ -32,6 +45,6 @@ Before runtime integration:
 
 ## Validation boundary
 
-The Node tests cover metadata preservation, strict validation, idempotent enqueue, state transitions, failed-query deferral, ambiguous outcomes, pruning, capacity limits, malformed storage, JSON round-tripping, and injected world API errors.
+The Node tests cover worker ordering and per-tick bounds, metadata preservation, strict validation, idempotent enqueue, state transitions, failed-query deferral, ambiguous outcomes, pruning, capacity limits, malformed storage, JSON round-tripping, and injected world API errors.
 
 These tests do not prove Bedrock world-property persistence, entity-tag survival across reload, pickup behavior, or in-game recovery.
