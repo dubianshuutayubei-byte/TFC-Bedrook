@@ -301,6 +301,7 @@ export function evaluateFruitTreeBranchClimate(input = {}) {
 /** TFC branch stage is horizontal Manhattan distance from its stem, capped at 3. */
 export function getFruitTreeBranchStageFromStem(position = {}, stemPosition = {}) {
   const p = recordOf(position), stem = recordOf(stemPosition);
-  if (![p.x,p.y,p.z,stem.x,stem.y,stem.z].every(Number.isFinite) || p.y !== stem.y) return null;
+  if (![p.x,p.z,stem.x,stem.z].every(Number.isFinite)) return null;
+  // Branch stage measures horizontal distance only; canopy height is irrelevant.
   return Math.min(3, Math.abs(p.x-stem.x)+Math.abs(p.z-stem.z));
 }

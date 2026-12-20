@@ -317,5 +317,8 @@ test("fruit tree branch stage is horizontal Manhattan distance from the stem", a
   assert.equal(getFruitTreeBranchStageFromStem({x:11,y:64,z:10},{x:10,y:64,z:10}),1);
   assert.equal(getFruitTreeBranchStageFromStem({x:12,y:64,z:11},{x:10,y:64,z:10}),3);
   assert.equal(getFruitTreeBranchStageFromStem({x:20,y:64,z:10},{x:10,y:64,z:10}),3);
-  assert.equal(getFruitTreeBranchStageFromStem({x:10,y:65,z:10},{x:10,y:64,z:10}),null);
+  assert.equal(getFruitTreeBranchStageFromStem({x:10,y:65,z:10},{x:10,y:64,z:10}),0);
+  assert.equal(getFruitTreeBranchStageFromStem({x:12,y:67,z:11},{x:10,y:64,z:10}),3);
+  assert.equal(getFruitTreeBranchStageFromStem({x:11,z:10},{x:10,z:10}),1);
+  assert.equal(getFruitTreeBranchStageFromStem({x:"bad",y:64,z:10},{x:10,y:64,z:10}),null);
 });
