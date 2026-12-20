@@ -27,7 +27,16 @@
           "tfc_veins",
           "tfc_river_veins",
           "tfc_wild_fruit",
-          "tfc_river_fruit_habitat"
+          "tfc_river_fruit_habitat",
+          "tfc_wild_blackberry",
+          "tfc_wild_raspberry",
+          "tfc_wild_elderberry",
+          "tfc_wild_cherry",
+          "tfc_wild_lemon",
+          "tfc_wild_olive",
+          "tfc_wild_orange",
+          "tfc_wild_peach",
+          "tfc_wild_plum"
         ]
       }
     }
