@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DROP_JOURNAL_WORLD_PROPERTY,
+  DROP_JOURNAL_WORLD_PROPERTY,\n  DROP_JOURNAL_MAX_SERIALIZED_BYTES,\n  utf8ByteLength,
   readDropJournalValue,
   serializeDropJournalValue,
   loadWorldDropJournal,
@@ -55,4 +55,12 @@ test("save adapter does not overwrite storage when serialization is invalid", ()
   const result = saveWorldDropJournal(world, { version: 99, entries: [] });
   assert.equal(result.saved, false);
   assert.equal(writes, 0);
+});
+
+test("journal size guard measures UTF-8 bytes rather than JavaScript characters", () => {
+  assert.equal(utf8ByteLength("abc"), 3);
+  assert.equal(utf8ByteLength("果実"), 6);
+  assert.equal(utf8ByteLength("🍎"), 4);
+  assert.equal(DROP_JOURNAL_MAX_SERIALIZED_BYTES, 24000);
+  assert.equal(readDropJournalValue('"🍎'.repeat(6001) + '"').status, "invalid");
 });
