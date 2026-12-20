@@ -31,8 +31,8 @@ test("all eight mature fruit-tree layouts are bounded, collision-free, and speci
 
   for (const tree of trees) {
     const layout = getFruitTreeStructureLayout(tree);
-    assert.equal(layout.trunk.length, 4, tree + " trunk height");
-    assert.equal(layout.branches.length, 4, tree + " branch count");
+    assert.equal(layout.trunk.length, 6, tree + " trunk height reaches the upper canopy");
+    assert.equal(layout.branches.length, 12, tree + " branch arms support three canopy layers");
 
     const logKeys = new Set([...layout.trunk, ...layout.branches].map(p => [p.x, p.y, p.z].join(",")));
     const leafKeys = layout.leaves.map(p => [p.x, p.y, p.z].join(","));
