@@ -46,7 +46,9 @@ import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armad
 import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
 import { isWaterBlock, sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
-import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId, getBiomeAverageRainfallMm } from "./core/environment-service.mjs";
+import { normalizeDimensionId, normalizeWeather, inferBiomeRainfallMultiplierFromBiomeId, getBiomeAverageRainfallMm } from "./core/environment-service.mjs";
+import { createWeatherHistoryLedger, deserializeWeatherHistoryLedger, serializeWeatherHistoryLedger, seedWeatherStream, recordWeatherTransition } from "./core/weather-history-service.mjs";
+import { integrateTfcWeatherRainfall } from "./core/tfc-weather-integration.mjs";
 import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms, adjustTfcAverageTemperatureForElevation, calculateTfcAverageSeasonalRainfallFactor, isTfcNorthernHemisphere } from "./core/climate-service.mjs";
 import { findMatchingAlloys } from "./core/metal-service.mjs";
 import { classifyTemperature, coolItemTemperature } from "./core/heat-service.mjs";
@@ -259,7 +261,50 @@ for(const profile of Object.values(FERTILIZER_PROFILES)){
  Object.freeze(profile.nutrients);
  Object.freeze(profile);
 }
-const WEATHER_BY_DIMENSION=new Map([["overworld","clear"]]);
+const WEATHER_HISTORY_KEY="tfc:soil_weather_history";
+let WEATHER_HISTORY_LEDGER=createWeatherHistoryLedger();
+let WEATHER_HISTORY_STORAGE_BLOCKED=false;
+const WEATHER_DIMENSIONS=Object.freeze(["overworld","nether","the_end"]);
+function currentWorldGameTick(){return world.getDay()*24000+world.getTimeOfDay();}
+function persistWeatherHistoryLedger(ledger){
+ try{
+  const serialized=serializeWeatherHistoryLedger(ledger);
+  world.setDynamicProperty(WEATHER_HISTORY_KEY,serialized);
+  WEATHER_HISTORY_LEDGER=ledger;
+  return true;
+ }catch(error){console.warn("[TFC-Bedrook] weather history persistence deferred:",error);return false;}
+}
+function loadWeatherHistoryLedger(){
+ let raw;
+ try{raw=world.getDynamicProperty(WEATHER_HISTORY_KEY);}
+ catch(error){WEATHER_HISTORY_STORAGE_BLOCKED=true;console.warn("[TFC-Bedrook] weather history load deferred:",error);return;}
+ if(raw===undefined)WEATHER_HISTORY_LEDGER=createWeatherHistoryLedger();
+ else if(typeof raw==="string"){
+  try{WEATHER_HISTORY_LEDGER=deserializeWeatherHistoryLedger(raw);}
+  catch(error){WEATHER_HISTORY_STORAGE_BLOCKED=true;console.warn("[TFC-Bedrook] invalid weather history preserved:",error);return;}
+ }else{WEATHER_HISTORY_STORAGE_BLOCKED=true;console.warn("[TFC-Bedrook] weather history has an unexpected stored type; preserving it");return;}
+ let seeded=false;
+ const tick=currentWorldGameTick();
+ for(const dimensionId of WEATHER_DIMENSIONS){
+  if(WEATHER_HISTORY_LEDGER.streams[dimensionId])continue;
+  try{
+   const dimension=world.getDimension(dimensionId);
+   if(typeof dimension.getWeather!=="function")continue;
+   WEATHER_HISTORY_LEDGER=seedWeatherStream(WEATHER_HISTORY_LEDGER,dimensionId,tick,normalizeWeather(dimension.getWeather()));
+   seeded=true;
+  }catch(error){console.warn("[TFC-Bedrook] initial weather unavailable; history remains unknown:",dimensionId,error);}
+ }
+ if(seeded)persistWeatherHistoryLedger(WEATHER_HISTORY_LEDGER);
+}
+function recordWeatherHistoryChange(dimensionId,weatherValue){
+ const key=normalizeDimensionId(dimensionId);
+ if(!WEATHER_DIMENSIONS.includes(key))return;
+ try{
+  const next=recordWeatherTransition(WEATHER_HISTORY_LEDGER,key,currentWorldGameTick(),normalizeWeather(weatherValue));
+  WEATHER_HISTORY_LEDGER=next;
+  if(!WEATHER_HISTORY_STORAGE_BLOCKED)persistWeatherHistoryLedger(next);
+ }catch(error){console.warn("[TFC-Bedrook] weather transition recording deferred:",key,error);}
+}
 const ANIMAL_PROFILES={
  "tfc:deer":{speciesId:"deer",displayName:"シカ",adultAgeDays:30,requiredFamiliarity:30,breedingCooldownDays:1,gestationDays:210,customBreeding:true,feedItems:["minecraft:wheat","minecraft:wheat_seeds"],grazeBlocks:["minecraft:grass_block","minecraft:short_grass","minecraft:tall_grass"],kind:"terrestrial",domestic:false},
  "minecraft:cow":{adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.adultAgeDays,speciesId:"cow",displayName:"ウシ",gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.maxUses,productCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.productCooldownDays,productFamiliarityMin:15,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,dairy:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize"],grazeBlocks:["minecraft:grass_block"],kind:"terrestrial",domestic:true},
@@ -1464,11 +1509,8 @@ function soilTick(block){
   if(nearbyWater)break;
   try{const b=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});if(b&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water"))nearbyWater=true;}catch{}
  }
- const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";
- const currentDay=world.getDay()+world.getTimeOfDay()/24000;
- const elapsedDays=elapsedHours/24;
- const seasonalRainfallFactor=calculateTfcAverageSeasonalRainfallFactor(soil.rainfallVariance,currentDay-elapsedDays,elapsedDays,isTfcNorthernHemisphere(block.location.z));
- const rainfallMm=getRainfallMm(weather,0.8*elapsedHours*seasonalRainfallFactor,soil.rainfallMultiplier);
+  const rainfallResult=integrateTfcWeatherRainfall(WEATHER_HISTORY_LEDGER,normalizeDimensionId(block.dimension.id),soil.lastUpdateGameTick,nowGameTick,{rainVariance:soil.rainfallVariance,isNorthernHemisphere:isTfcNorthernHemisphere(block.location.z),regionalMultiplier:soil.rainfallMultiplier});
+  const rainfallMm=rainfallResult.rainfallMm;
  const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:nearbyWater?0.02:0.15,shadeFactor:0.7});
  if(nearbyWater)next.hydration=Math.min(100,next.hydration+0.5*elapsedHours);
  next.lastUpdateGameTick=nowGameTick;
@@ -2487,7 +2529,7 @@ function tickNearbyFaunaEcology(){
 }
 
 export function initializeGameplay(){
- loadTrackedFoodContainers();world.afterEvents.weatherChange.subscribe(event=>{const key=normalizeDimensionId(event.dimension?.id);if(key)WEATHER_BY_DIMENSION.set(key,normalizeWeather(event.newWeather));});
+ loadTrackedFoodContainers();loadWeatherHistoryLedger();world.afterEvents.weatherChange.subscribe(event=>recordWeatherHistoryChange(event.dimension?.id,event.newWeather));
  world.afterEvents.entityPickupItem.subscribe(event=>{const player=event.entity;if(player?.typeId==="minecraft:player")recordCropSeedCriteria(player,event.itemStack?.typeId??null);});
 world.afterEvents.entityDie.subscribe(event=>{
  const entity=event.deadEntity;
