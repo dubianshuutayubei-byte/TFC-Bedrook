@@ -32,7 +32,7 @@ export function createFruitFreshnessProfile(input = {}) {
     nutrition: { fruit: nutritionAmount },
     hydration,
     baseDecayPerHour,
-    cooked: false
+    cooked: preservation === "cooked"
   };
   if (preservation !== "none") profile.preservation = preservation;
   return profile;

@@ -27,6 +27,7 @@ test("fruit freshness template supports species-specific hydration, nutrition an
   assert.equal(profile.nutrition.fruit, 16);
   assert.equal(profile.hydration, 2);
   assert.equal(profile.preservation, "dried");
+  assert.equal(profile.cooked, false);
   assert.deepEqual(validateFoodDatabase({ foods: [profile] }), { foodCount: 1 });
 });
 
@@ -49,4 +50,5 @@ test("fruit freshness template rejects missing decay rate and invalid values", (
   assert.throws(() => createFruitFreshnessProfile({ name: "bad", displayName: "不正", baseDecayPerHour: -1 }), /baseDecayPerHour/);
   assert.throws(() => createFruitFreshnessProfile({ name: "bad", displayName: "不正", baseDecayPerHour: 0.1, hydration: 101 }), /hydration/);
   assert.throws(() => createFruitFreshnessProfile({ name: "bad", displayName: "不正", baseDecayPerHour: 0.1, preservation: "magic" }), /preservation/);
+  assert.equal(createFruitFreshnessProfile({ name: "cooked_sample", displayName: "加熱果実", baseDecayPerHour: 0.03, preservation: "cooked" }).cooked, true);
 });
