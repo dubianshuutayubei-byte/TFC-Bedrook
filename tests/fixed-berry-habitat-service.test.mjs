@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { evaluateFixedBerryWorldgenHabitat } from "../packs/behavior_pack/scripts/core/fixed-berry-habitat-service.mjs";
+
+const reference = JSON.parse(fs.readFileSync(new URL("../packs/behavior_pack/data/wild-fixed-berry-worldgen-reference.json", import.meta.url), "utf8"));
+
+test("fixed berry habitat accepts inclusive official temperature, groundwater, and forest boundaries", () => {
+  for (const [species, profile] of Object.entries(reference.entries)) {
+    for (const temperatureC of [profile.minTemperatureC, profile.maxTemperatureC]) {
+      for (const averageGroundwater of [profile.minGroundwater, profile.maxGroundwater]) {
+        for (const forestDensity of [profile.minForest, profile.maxForest]) {
+          assert.equal(
+            evaluateFixedBerryWorldgenHabitat(profile, { temperatureC, averageGroundwater, forestDensity }).status,
+            "suitable",
+            species
+          );
+        }
+      }
+    }
+  }
+});
+
+test("fixed berry habitat rejects each known out-of-range environmental value", () => {
+  for (const [species, profile] of Object.entries(reference.entries)) {
+    assert.equal(evaluateFixedBerryWorldgenHabitat(profile, {
+      temperatureC: profile.minTemperatureC - 0.01,
+      averageGroundwater: profile.minGroundwater,
+      forestDensity: profile.minForest
+    }).status, "unsuitable", species + " cold boundary");
+    assert.equal(evaluateFixedBerryWorldgenHabitat(profile, {
+      temperatureC: profile.maxTemperatureC + 0.01,
+      averageGroundwater: profile.minGroundwater,
+      forestDensity: profile.minForest
+    }).status, "unsuitable", species + " hot boundary");
+    assert.equal(evaluateFixedBerryWorldgenHabitat(profile, {
+      temperatureC: profile.minTemperatureC,
+      averageGroundwater: profile.minGroundwater - 0.01,
+      forestDensity: profile.minForest
+    }).status, "unsuitable", species + " low groundwater");
+    assert.equal(evaluateFixedBerryWorldgenHabitat(profile, {
+      temperatureC: profile.minTemperatureC,
+      averageGroundwater: profile.maxGroundwater + 0.01,
+      forestDensity: profile.minForest
+    }).status, "unsuitable", species + " high groundwater");
+    assert.equal(evaluateFixedBerryWorldgenHabitat(profile, {
+      temperatureC: profile.minTemperatureC,
+      averageGroundwater: profile.minGroundwater,
+      forestDensity: profile.minForest - 0.01
+    }).status, "unsuitable", species + " low forest");
+    assert.equal(evaluateFixedBerryWorldgenHabitat(profile, {
+      temperatureC: profile.minTemperatureC,
+      averageGroundwater: profile.minGroundwater,
+      forestDensity: profile.maxForest + 0.01
+    }).status, "unsuitable", species + " high forest");
+  }
+});
+
+test("missing or non-finite environmental data stays unknown instead of passing", () => {
+  const profile = reference.entries.strawberry;
+  assert.deepEqual(evaluateFixedBerryWorldgenHabitat(profile, {}), {
+    status: "unknown",
+    reasons: [],
+    unknown: ["temperatureC", "averageGroundwater", "forestDensity"]
+  });
+  assert.equal(evaluateFixedBerryWorldgenHabitat(profile, {
+    temperatureC: 10,
+    averageGroundwater: NaN,
+    forestDensity: 3
+  }).status, "unknown");
+});
+
+test("a known failing condition remains unsuitable even when other inputs are unknown", () => {
+  const profile = reference.entries.strawberry;
+  assert.deepEqual(evaluateFixedBerryWorldgenHabitat(profile, {
+    temperatureC: profile.maxTemperatureC + 1
+  }), {
+    status: "unsuitable",
+    reasons: ["temperature"],
+    unknown: ["averageGroundwater", "forestDensity"]
+  });
+});
