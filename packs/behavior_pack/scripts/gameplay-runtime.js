@@ -2645,7 +2645,9 @@ function syncFruitTreeSaplingBlock(block,state){
 function fruitTreeSaplingBreak(block){
  const key=posKey(block,"fruit_tree_sapling_state");
  writeWorldState(key,null);
- spawnBreakDrop({dimension:block.dimension,location:{x:block.location.x+0.5,y:block.location.y+0.5,z:block.location.z+0.5}},block.typeId,1,{x:block.location.x+0.5,y:block.location.y+0.5,z:block.location.z+0.5});
+ try{
+  block.dimension.spawnItem(new ItemStack(block.typeId,1),{x:block.location.x+0.5,y:block.location.y+0.5,z:block.location.z+0.5});
+ }catch(error){console.warn("[TFC-Bedrook] fruit tree sapling drop failed:",block.typeId,error);}
 }
 const FRUIT_TREE_WOOD=Object.freeze({
  cherry:["minecraft:cherry_log","tfc:plant/cherry_leaves"],
