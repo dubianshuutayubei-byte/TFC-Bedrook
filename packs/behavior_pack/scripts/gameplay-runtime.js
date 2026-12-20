@@ -14,6 +14,7 @@ import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
+import { createFruitTreeBranchBlockStates } from "./core/fruit-tree-branch-service.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
 const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze(["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:plant/"+id+"_leaves"));
 
@@ -2743,6 +2744,45 @@ function growFruitTreeStructure(block,treeId){
   console.warn("[TFC-Bedrook] fruit tree structure growth deferred:",treeId,error);return false;
  }
 }
+const FRUIT_TREE_BRANCH_OFFSETS=Object.freeze({
+ north:{x:0,y:0,z:-1},east:{x:1,y:0,z:0},south:{x:0,y:0,z:1},west:{x:-1,y:0,z:0},up:{x:0,y:1,z:0},down:{x:0,y:-1,z:0}
+});
+function fruitTreeBranchNeighborKind(neighbor){
+ if(!neighbor)return "unknown";
+ if(neighbor.typeId==="tfc:fruit_tree_branch")return "branch";
+ if(neighbor.typeId?.startsWith("tfc:plant/")&&neighbor.typeId.endsWith("_sapling"))return "sapling";
+ const id=String(neighbor.typeId??"");
+ if(neighbor.isAir===true)return "other";
+ if(/(?:^|:)(?:dirt|grass_block|podzol|mycelium|rooted_dirt|moss_block|farmland|mud|clay|coarse_dirt)(?:_|$)/.test(id)||id.startsWith("tfc:soil/")||id.startsWith("tfc:dirt/"))return "plantable";
+ return "other";
+}
+function fruitTreeBranchTick(block){
+ try{
+  const base=block.location,dimension=block.dimension;
+  const get=(offset)=>dimension.getBlock({x:base.x+offset.x,y:base.y+offset.y,z:base.z+offset.z});
+  const sampled={};
+  for(const [direction,offset] of Object.entries(FRUIT_TREE_BRANCH_OFFSETS)){
+   const neighbor=get(offset);if(!neighbor)return;
+   sampled[direction]={kind:fruitTreeBranchNeighborKind(neighbor),belowKind:"unknown",beyondKind:"unknown"};
+   if(["north","east","south","west"].includes(direction)&&neighbor.typeId==="tfc:fruit_tree_branch"){
+    const below=get({x:offset.x,y:-1,z:offset.z});
+    const beyond=get({x:offset.x*2,y:0,z:offset.z*2});
+    if(!below||!beyond)return;
+    sampled[direction].belowKind=fruitTreeBranchNeighborKind(below);
+    sampled[direction].beyondKind=fruitTreeBranchNeighborKind(beyond);
+   }
+  }
+  const current=block.permutation;
+  const branchStage=current.getState("tfc:branch_stage");
+  const saplingCount=current.getState("tfc:sapling_count");
+  const next=createFruitTreeBranchBlockStates({neighbors:sampled,branchStage,saplingCount});
+  let permutation=current;
+  for(const [state,value] of Object.entries(next)){
+   if(permutation.getState(state)!==value)permutation=permutation.withState(state,value);
+  }
+  if(permutation!==current)block.setPermutation(permutation);
+ }catch(error){console.warn("[TFC-Bedrook] fruit tree branch state sync deferred:",error);}
+}
 function fruitTreeSaplingTick(block,params={}){
  const treeId=String(params.treeId??"");
  const profile=FRUIT_PLANT_PROFILES[treeId];
@@ -2880,6 +2920,7 @@ function fruitPlantInteract(player,block,params={}){
 
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_plant",{onTick:a=>fruitPlantTick(a.block,a.params??{}),onPlayerInteract:a=>fruitPlantInteract(a.player,a.block,a.params??{})});
 event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_sapling",{onTick:a=>fruitTreeSaplingTick(a.block,a.params??{}),onPlayerInteract:a=>fruitTreeSaplingInteract(a.player,a.block,a.params??{}),onBreak:a=>fruitTreeSaplingBreak(a.block)});
+event.blockComponentRegistry.registerCustomComponent("tfc:fruit_tree_branch",{onTick:a=>fruitTreeBranchTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:station_ui",{onPlayerInteract:a=>{if(a.player){void station(a.player,a.block.typeId.split(":")[1],a.block);}}});
 event.blockComponentRegistry.registerCustomComponent("tfc:composter_tick",{onTick:a=>composterTick(a.block)});
 event.blockComponentRegistry.registerCustomComponent("tfc:barrel_interaction",{onPlayerInteract:a=>{if(a.player)void barrelInteract(a.player,a.block);},onBreak:a=>dropBarrelContents(a.block)});

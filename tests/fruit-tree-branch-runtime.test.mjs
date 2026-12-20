@@ -1,0 +1,19 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const read = path => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), "utf8"));
+
+test("fruit tree branch periodically synchronizes state from loaded neighbors", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.ok(runtime.includes('registerCustomComponent("tfc:fruit_tree_branch",{onTick:a=>fruitTreeBranchTick(a.block)})'));
+  assert.match(runtime, /function fruitTreeBranchTick\(block\)[\s\S]*createFruitTreeBranchBlockStates\(\{neighbors:sampled,branchStage,saplingCount\}\)/);
+  assert.match(runtime, /if\(!neighbor\)return/);
+  assert.match(runtime, /if\(!below\|\|!beyond\)return/);
+});
+
+test("fruit tree branch block schedules bounded neighbor-state refresh", () => {
+  const block = read("../packs/behavior_pack/blocks/fruit_tree_branch.json")["minecraft:block"];
+  assert.deepEqual(block.components["minecraft:tick"], { interval_range: [1200, 1200], looping: true });
+  assert.deepEqual(block.components["tfc:fruit_tree_branch"], {});
+});
