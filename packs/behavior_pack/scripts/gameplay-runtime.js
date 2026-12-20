@@ -2703,7 +2703,7 @@ function fruitTreeSaplingStemPosition(block){
   let cursor={x:Math.floor(base.x)+offset.x,y:Math.floor(base.y)-1,z:Math.floor(base.z)+offset.z};
   for(let step=0;step<64;step++){
    const branch=block.dimension.getBlock(cursor);
-   if(!branch||branch.typeId!=="tfc:fruit_tree_branch")break;
+   if(!branch)return null;\n   if(branch.typeId!=="tfc:fruit_tree_branch")break;
    cursor={x:cursor.x,y:cursor.y-1,z:cursor.z};
   }
   return{x:cursor.x,y:cursor.y+1,z:cursor.z};
