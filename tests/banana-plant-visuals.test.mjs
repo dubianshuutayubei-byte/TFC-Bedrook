@@ -8,7 +8,7 @@ test("banana plant uses a dedicated model with lifecycle-driven visible parts", 
   const block = read("../packs/behavior_pack/blocks/plant_banana_plant.json")["minecraft:block"];
   const geometry = read("../packs/resource_pack/models/blocks/banana_plant.geo.json")["minecraft:geometry"][0];
   assert.equal(block.components["minecraft:geometry"].identifier, geometry.description.identifier);
-  assert.deepEqual(Object.keys(block.components["minecraft:geometry"].bone_visibility).sort(), ["banana_bunch", "banana_flower", "banana_fruits"]);
+  assert.deepEqual(Object.keys(block.components["minecraft:geometry"].bone_visibility).sort(), ["banana_bunch", "banana_flower", "banana_fruits", "banana_leaf_back", "banana_leaf_left", "banana_leaf_right", "banana_stem", "banana_trunk_stage_0", "banana_trunk_stage_1", "banana_trunk_stage_2"]);
   assert.ok(geometry.bones.some(bone => bone.name === "banana_stem"));
   assert.ok(geometry.bones.some(bone => bone.name === "banana_leaf_left"));
   assert.ok(geometry.bones.some(bone => bone.name === "banana_leaf_right"));

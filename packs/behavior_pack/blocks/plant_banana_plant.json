@@ -24,7 +24,13 @@
           "developing",
           "flowering",
           "ripe"
-        ]
+        ],
+        "tfc:banana_stage": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        }
       }
     },
     "components": {
