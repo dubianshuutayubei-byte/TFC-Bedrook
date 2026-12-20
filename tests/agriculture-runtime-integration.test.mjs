@@ -27,7 +27,7 @@ test("weather history persists transitions and integrates known offline rainfall
 
 test("crop growth consumes hydration and applies each crop's NPK effects", () => {
   assert.match(runtime, /soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
-  assert.match(runtime, /advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+  assert.match(runtime, /advanceCropNutrientCycle\(soil,profile,seasonalElapsedHours,growthDelta,absorbed\)/);
   assert.match(profiles, /"lentils":\s*\{[\s\S]*?"nitrogen": 0\.8/);
   assert.match(profiles, /"soybean":\s*\{[\s\S]*?"nitrogen": 0\.8/);
 });
@@ -107,9 +107,9 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
   assert.match(runtime,/calculateElapsedSoilHours\(lastUpdate,nowGameTick\)/);
   assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
   assert.match(runtime,/soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours/);
-  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
-  assert.match(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
-  assert.match(runtime,/unused potential is allocated to expiry/);
+  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalElapsedHours,growthDelta,absorbed\)/);
+  assert.match(runtime,/calculateCropTotalGrowthDelta\(seasonalElapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+  assert.match(runtime,/Seasonal dormancy is a true pause/);
   assert.match(runtime,/\["crop_last_update",world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)\]/);
   assert.match(runtime,/posKey\(block,"crop_last_update"\)/);
 });
@@ -182,7 +182,7 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
 });
 
 
-test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=>{
+test("crop growth maps Bedrock stages using only active growth hours",()=>{
  assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours*evaluation.growthMultiplier"));
  assert.ok(runtime.includes("calculateCropGrowthAllocation(age,progress,growthPoints,3,100)"));
  assert.ok(runtime.includes("calculateCropTotalGrowthDelta(seasonalElapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
@@ -192,7 +192,7 @@ test("crop growth maps three Bedrock stages onto one TFC 24-day growth unit",()=
 
 
 test("crop yield quality excludes post-maturity elapsed time while expiry retains it",()=>{
- assert.match(runtime,/const totalGrowthDelta=calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/const totalGrowthDelta=calculateCropTotalGrowthDelta\(seasonalElapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(runtime,/const growthNutrientCycle=advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
  assert.match(runtime,/const activeGrowthTotalDelta=calculateCropTotalGrowthDelta\(activeGrowthHours\/576,growthNutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(runtime,/calculateCropNutrientSatisfaction\(growthNutrientCycle\.totalAvailable,growthNutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
@@ -200,7 +200,7 @@ test("crop yield quality excludes post-maturity elapsed time while expiry retain
 });
 
 test("crop yield runtime includes TFC nutrient uptake bonus in total growth delta",()=>{
- assert.match(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(seasonalElapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.match(runtime,/calculateCropNutrientSatisfaction\(growthNutrientCycle\.totalAvailable,growthNutrientCycle\.totalRequired,growthDelta,activeGrowthTotalDelta\)/);
 });
 
@@ -850,13 +850,13 @@ test("crop tick accounts for time spent mature during a long elapsed update",()=
 
 test("crop yield nutrient quality uses capped actual growth rather than uncapped potential growth",()=>{
  assert.match(runtime,/const growthDelta=growthAllocation\.growthDelta/);
- assert.match(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+ assert.match(runtime,/calculateCropTotalGrowthDelta\(seasonalElapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
  assert.doesNotMatch(runtime,/calculateCropTotalGrowthDelta\(growthPoints\/100,/);
 });
 
 test("crop nutrient uptake time stops at maturity within a long elapsed update",()=>{
  assert.match(runtime,/const activeGrowthHours=cropCanGrow\?Math\.min\(elapsedHours,hoursToMaturity\):0/);
- assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+ assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalElapsedHours,growthDelta,absorbed\)/);
  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
  assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
  assert.match(runtime,/soil\.hydration=Math\.max\(0,soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours\)/);
@@ -924,7 +924,7 @@ test("crop tick persists soil nutrient depletion and crop uptake in one recovera
  const end=runtime.indexOf("function fireTick(block)",start);
  const tick=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(tick,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+ assert.match(tick,/advanceCropNutrientCycle\(soil,profile,seasonalElapsedHours,growthDelta,absorbed\)/);
  assert.match(tick,/advanceCropNutrientCycle\(soil,profile,activeGrowthHours,growthDelta,absorbed\)/);
  assert.match(tick,/soil=nutrientCycle\.soil/);
  assert.match(tick,/absorbed:nutrientCycle\.absorbed/);
