@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  createBananaStalkPlacementPlan,
+  evaluateBananaStalkPlacement,
+  createBananaStalkStateSyncPlan
+} from "../packs/behavior_pack/scripts/core/banana-stalk-service.mjs";
+
+const origin = { x: 12, y: 64, z: -4 };
+
+test("banana stalk plan creates three ordered stages with 2-3 blocks each", () => {
+  const plan = createBananaStalkPlacementPlan({ origin, segmentHeights: [2, 3, 2] });
+  assert.equal(plan.valid, true);
+  assert.equal(plan.totalHeight, 7);
+  assert.deepEqual(plan.positions.filter((p, i) => i === 0 || p.stage !== plan.positions[i - 1].stage).map(p => p.stage), [0, 1, 2]);
+  assert.equal(plan.positions[0].role, "root");
+  assert.equal(plan.positions[2].role, "middle");
+  assert.equal(plan.positions[5].role, "top");
+  assert.equal(plan.positions.filter(p => p.isVisualTop).length, 1);
+  assert.deepEqual(plan.positions.filter(p => p.isVisualTop)[0], { x: 12, y: 70, z: -4, stage: 2, segmentOffset: 1, role: "top", isVisualTop: true });
+});
+
+test("banana stalk plan rejects invalid coordinates and segment heights", () => {
+  assert.equal(createBananaStalkPlacementPlan({ origin: { x: 0, y: 1.5, z: 0 }, segmentHeights: [2, 2, 2] }).valid, false);
+  assert.equal(createBananaStalkPlacementPlan({ origin, segmentHeights: [1, 2, 2] }).valid, false);
+  assert.equal(createBananaStalkPlacementPlan({ origin, segmentHeights: [2, 2] }).valid, false);
+});
+
+test("banana stalk placement preflights every block before any placement is attempted", () => {
+  const plan = createBananaStalkPlacementPlan({ origin, segmentHeights: [2, 2, 2] });
+  const all = plan.positions.map(({ x, y, z }) => ({ x, y, z }));
+  assert.equal(evaluateBananaStalkPlacement({ plan, soilSupported: true, replaceablePositions: all }).canPlace, true);
+  const blocked = all.slice(0, -1);
+  const result = evaluateBananaStalkPlacement({ plan, soilSupported: true, replaceablePositions: blocked });
+  assert.equal(result.canPlace, false);
+  assert.equal(result.reason, "blocked_space");
+  assert.equal(result.blockedAt.y, 69);
+  assert.equal(evaluateBananaStalkPlacement({ plan, soilSupported: null, replaceablePositions: all }).reason, "unknown_soil");
+  assert.equal(evaluateBananaStalkPlacement({ plan, soilSupported: true, replaceablePositions: all.slice(1) }).reason, "blocked_space");
+});
+
+test("banana stalk state sync shares lifecycle while showing fruit only on visual top", () => {
+  const plan = createBananaStalkPlacementPlan({ origin, segmentHeights: [2, 2, 3] });
+  const sync = createBananaStalkStateSyncPlan({ plan, lifecycle: "fruiting", bunchStage: "ripe", fruitCount: 4 });
+  assert.equal(sync.length, 7);
+  assert.ok(sync.every(entry => entry.states["tfc:lifecycle"] === "fruiting"));
+  assert.ok(sync.filter(entry => entry.states["tfc:banana_bunch_stage"] === "ripe").length === 1);
+  assert.ok(sync.find(entry => entry.states["tfc:banana_bunch_stage"] === "ripe").states["tfc:fruit_count"] === 4);
+  assert.ok(sync.filter(entry => entry.states["tfc:banana_bunch_stage"] === "none").every(entry => entry.states["tfc:fruit_count"] === 0));
+  assert.equal(createBananaStalkStateSyncPlan({ plan, lifecycle: "unknown" }), null);
+});
