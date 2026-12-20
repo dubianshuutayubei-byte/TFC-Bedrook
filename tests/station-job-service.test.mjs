@@ -43,6 +43,15 @@ test("station food output freshness is the weighted freshness of consumed edible
  assert.equal(calculateStationFoodFreshness(stacks,{"tfc:salt":1},["tfc:food/blackberry"]),undefined);
 });
 
+test("spoiled edible ingredients are detected only when consumed by the recipe",()=>{
+ const spoiled=[{typeId:"tfc:food/apple",amount:1,lore:writeStackFreshness([],0,0),baseDecayPerHour:0}];
+ const result=advanceStationFoodFreshness(spoiled,{"tfc:food/apple":1},["tfc:food/apple"],0);
+ assert.equal(result.spoiledInput,true);
+ const unrelated=advanceStationFoodFreshness([...spoiled,{typeId:"tfc:food/apple",amount:1,lore:writeStackFreshness([],100,0)}],{"tfc:food/apple":1},["tfc:food/apple"],0);
+ assert.equal(unrelated.spoiledInput,true);
+ const freshFirst=[{typeId:"tfc:food/apple",amount:1,lore:writeStackFreshness([],100,0)},{typeId:"tfc:food/apple",amount:1,lore:writeStackFreshness([],0,0)}];
+ assert.equal(advanceStationFoodFreshness(freshFirst,{"tfc:food/apple":1},["tfc:food/apple"],0).spoiledInput,false);
+});
 test("station freshness is advanced to processing start before weighted output freshness is captured",async()=>{
  const stacks=[{typeId:"tfc:food/apple",amount:2,lore:writeStackFreshness([],100,0),baseDecayPerHour:10}];
  const result=advanceStationFoodFreshness(stacks,{"tfc:food/apple":1},["tfc:food/apple"],36000,{temperatureC:20});
