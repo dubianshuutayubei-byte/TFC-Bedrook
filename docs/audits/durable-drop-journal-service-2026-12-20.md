@@ -73,3 +73,17 @@ The pure journal service now exposes `enqueueRecoverableDrops(journal, records)`
 ## Versioned ItemStack snapshot validation
 
 The journal validator now recognizes metadata version 1 emitted by the ItemStack codec. It validates and preserves `nameTag`, `keepOnDeath`, `lockMode`, adventure restrictions, and typed dynamic properties (including Vector3). Legacy unversioned test/record shapes remain accepted for compatibility, while malformed versioned snapshots fail closed. Service-level and world-storage round-trip tests cover the complete snapshot shape.
+
+
+## Delivered-record compaction with source acknowledgement
+
+Delivered entries are now eligible for removal only after the original container state has been acknowledged as cleared.
+
+- Each new break batch records its source world-state key and batch ID.
+- The break handler persists all ItemStack snapshots first, then clears the source state, then persists a `sourceCleared` acknowledgement.
+- If the source clear succeeds but acknowledgement persistence fails, the worker retries idempotently: it clears only when the saved source still carries the same batch ID. A missing source or a different newer batch is treated as already superseded and is not cleared.
+- The worker marks all entries in that source batch acknowledged together. Only then can delivered entries be pruned.
+- Legacy entries without source metadata remain compatible and are treated as already acknowledged for pruning.
+- Uncertain entries are deliberately retained; they are not auto-spawned again. If they accumulate enough to fill the bounded journal, new batches fail closed.
+
+This reduces ordinary delivered tombstone growth without weakening duplicate protection. It does not remove the separate need for in-game validation of dynamic-property persistence and block-break ordering.

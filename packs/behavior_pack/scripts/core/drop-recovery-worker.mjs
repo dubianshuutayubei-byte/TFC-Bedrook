@@ -24,24 +24,53 @@ export async function processDropRecoveryBatch({
   maxRecords = DROP_RECOVERY_MAX_RECORDS_PER_TICK,
   findTaggedDrop,
   spawnTaggedDrop,
-  persist
+  persist,
+  clearSourceState = async () => false
 } = {}) {
   if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 0
     || !Number.isSafeInteger(maxRecords) || maxRecords < 0) {
     throw new RangeError("worker limits must be non-negative safe integers");
   }
   if (typeof findTaggedDrop !== "function" || typeof spawnTaggedDrop !== "function"
-    || typeof persist !== "function") {
+    || typeof persist !== "function" || typeof clearSourceState !== "function") {
     throw new TypeError("drop recovery worker requires find, spawn, and persist callbacks");
   }
 
   let journal = journalInput;
   let attempts = 0;
   const outcomes = [];
+  let recordsScanned = 0;
+
+  const sourceGroups = new Map();
+  for (const entry of journal?.entries ?? []) {
+    if (entry.sourceCleared !== false) continue;
+    const key = entry.sourceKey + "|" + entry.batchId;
+    if (!sourceGroups.has(key)) sourceGroups.set(key, entry);
+  }
+  for (const [groupKey, entry] of [...sourceGroups.entries()].slice(0, maxRecords)) {
+    recordsScanned++;
+    let cleared = false;
+    try { cleared = await clearSourceState(entry); } catch { cleared = false; }
+    if (!cleared) {
+      outcomes.push({ token: entry.token, status: "deferred_source_cleanup" });
+      continue;
+    }
+    const entries = journal.entries.map(item =>
+      item.sourceKey === entry.sourceKey && item.batchId === entry.batchId
+        ? { ...item, sourceCleared: true } : item
+    );
+    const next = { ...journal, entries };
+    if (!await persist(next)) {
+      outcomes.push({ token: entry.token, status: "deferred_source_ack_persist" });
+      continue;
+    }
+    journal = next;
+    outcomes.push({ token: entry.token, status: "source_cleared" });
+  }
 
   const candidates = (journal?.entries ?? [])
     .filter(entry => entry.status === "queued" || entry.status === "attempting")
-    .slice(0, maxRecords);
+    .slice(0, Math.max(0, maxRecords - recordsScanned));
   for (const entry of candidates) {
     let found;
     try { found = await findTaggedDrop(entry); }
@@ -113,6 +142,16 @@ export async function processDropRecoveryBatch({
     outcomes.push({ token: entry.token, status: "delivered" });
   }
 
+  const pruned = {
+    ...journal,
+    entries: journal.entries.filter(entry =>
+      entry.status !== "delivered" || entry.sourceCleared === false
+    )
+  };
+  if (pruned.entries.length !== journal.entries.length) {
+    if (await persist(pruned)) journal = pruned;
+    else outcomes.push({ status: "deferred_delivered_prune" });
+  }
   return { journal, attempts, outcomes };
 }
 

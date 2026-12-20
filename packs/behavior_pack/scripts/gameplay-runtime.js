@@ -2630,6 +2630,20 @@ function runContainerDropRecoveryWorker(){
    if(!["empty","valid"].includes(loaded.status)||!loaded.journal?.entries?.length)return;
    await processDropRecoveryBatch({
     journal:loaded.journal,
+    clearSourceState:entry=>{
+     try{
+      const raw=world.getDynamicProperty(entry.sourceKey);
+      if(raw===undefined)return true;
+      if(typeof raw!=="string")return false;
+      const state=JSON.parse(raw);
+      if(!state||typeof state!=="object"||Array.isArray(state))return false;
+      if(state._dropBatchId!==entry.batchId)return true;
+      return writeWorldState(entry.sourceKey,null);
+     }catch(error){
+      console.warn("[TFC-Bedrook] recovery source cleanup deferred:",entry.sourceKey,error);
+      return false;
+     }
+    },
     findTaggedDrop:entry=>{
      try{
       const dimension=world.getDimension(entry.dimensionId);

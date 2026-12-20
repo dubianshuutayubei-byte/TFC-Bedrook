@@ -134,3 +134,35 @@ test("worker rotates records with unavailable entity queries to prevent queue st
   });
   assert.deepEqual(secondSeen, ["e"]);
 });
+
+
+test("worker acknowledges source cleanup before pruning delivered idempotency records", async () => {
+  const base = journalWith("a");
+  base.entries[0] = { ...base.entries[0], status:"delivered", sourceKey:"tfc:barrel:key", batchId:"batch-a", sourceCleared:false };
+  const events = [];
+  const result = await processDropRecoveryBatch({
+    journal:base, maxRecords:4,
+    clearSourceState:async entry=>{events.push("clear:"+entry.batchId);return true;},
+    findTaggedDrop:async()=>false,
+    spawnTaggedDrop:async()=>false,
+    persist:async journal=>{events.push("persist:"+journal.entries.map(e=>e.sourceCleared?"cleared":e.status).join(","));return true;}
+  });
+  assert.deepEqual(events,["clear:batch-a","persist:cleared","persist:"]);
+  assert.equal(result.journal.entries.length,0);
+  assert.deepEqual(result.outcomes.map(x=>x.status),["source_cleared"]);
+});
+
+test("worker keeps delivered records when source cleanup cannot be confirmed", async () => {
+  const base = journalWith("a");
+  base.entries[0] = { ...base.entries[0], status:"delivered", sourceKey:"tfc:barrel:key", batchId:"batch-a", sourceCleared:false };
+  const result = await processDropRecoveryBatch({
+    journal:base, maxRecords:4,
+    clearSourceState:async()=>false,
+    findTaggedDrop:async()=>false,
+    spawnTaggedDrop:async()=>false,
+    persist:async()=>true
+  });
+  assert.equal(result.journal.entries.length,1);
+  assert.equal(result.journal.entries[0].sourceCleared,false);
+  assert.equal(result.outcomes[0].status,"deferred_source_cleanup");
+});

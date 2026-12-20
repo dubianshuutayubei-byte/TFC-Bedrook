@@ -59,6 +59,12 @@ function validateRecord(entry) {
       }
     }
   }
+  const hasSource = entry.sourceKey !== undefined || entry.batchId !== undefined || entry.sourceCleared !== undefined;
+  if (hasSource && (typeof entry.sourceKey !== "string" || !entry.sourceKey
+    || typeof entry.batchId !== "string" || !entry.batchId
+    || typeof entry.sourceCleared !== "boolean")) {
+    throw new TypeError("invalid container source acknowledgement");
+  }
   cloneJsonValue(entry.stack.dynamicProperties, "item dynamic properties");
 }
 
@@ -132,7 +138,9 @@ export function resolveRecoverableDrop(journalInput, token, observation) {
 
 export function pruneDeliveredRecoverableDrops(journalInput) {
   const journal = createDropJournal(journalInput);
-  return { ...journal, entries: journal.entries.filter(entry => entry.status !== "delivered") };
+  return { ...journal, entries: journal.entries.filter(entry =>
+    entry.status !== "delivered" || entry.sourceCleared === false
+  ) };
 }
 
 /**

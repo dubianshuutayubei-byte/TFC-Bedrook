@@ -152,3 +152,13 @@ test("journal rejects malformed versioned ItemStack metadata", () => {
     location: { x: 1, y: 2, z: 3 }, stack: snapshot, createdAt: 5
   }), /versioned item metadata/);
 });
+
+
+test("delivered journal entries are retained until their source is acknowledged", async () => {
+  const { pruneDeliveredRecoverableDrops } = await import("../packs/behavior_pack/scripts/core/drop-recovery-service.mjs");
+  const journal = createDropJournal({ entries: [
+    { token:"safe",dimensionId:"minecraft:overworld",location:{x:0,y:0,z:0},stack:{typeId:"minecraft:apple",amount:1,lore:[],dynamicProperties:[]},status:"delivered",createdAt:1,sourceKey:"tfc:barrel:key",batchId:"batch_safe",sourceCleared:true },
+    { token:"pending",dimensionId:"minecraft:overworld",location:{x:0,y:0,z:0},stack:{typeId:"minecraft:apple",amount:1,lore:[],dynamicProperties:[]},status:"delivered",createdAt:1,sourceKey:"tfc:barrel:key2",batchId:"batch_pending",sourceCleared:false }
+  ]});
+  assert.deepEqual(pruneDeliveredRecoverableDrops(journal).entries.map(entry=>entry.token),["pending"]);
+});
