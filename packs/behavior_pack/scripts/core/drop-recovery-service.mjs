@@ -164,3 +164,14 @@ export function enqueueRecoverableDrops(journalInput, records) {
   }
   return { ...journal, entries: [...journal.entries, ...additions] };
 }
+
+/** Move a deferred pending record behind other records to avoid queue starvation. */
+export function moveRecoverableDropToEnd(journalInput, token) {
+  const journal = createDropJournal(journalInput);
+  const index = journal.entries.findIndex(entry => entry.token === token);
+  if (index < 0 || index === journal.entries.length - 1) return journal;
+  const entries = [...journal.entries];
+  const [entry] = entries.splice(index, 1);
+  entries.push(entry);
+  return createDropJournal({ ...journal, entries });
+}

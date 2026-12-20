@@ -112,3 +112,25 @@ test("worker enforces per-tick spawn and scan bounds", async () => {
 test("worker rejects invalid limits and missing adapters", async () => {
   await assert.rejects(() => processDropRecoveryBatch({ maxRecords: -1 }));
 });
+
+
+test("worker rotates records with unavailable entity queries to prevent queue starvation", async () => {
+  const initial = journalWith("a", "b", "c", "d", "e");
+  const seen = [];
+  const first = await processDropRecoveryBatch({
+    journal: initial, maxRecords: 4, maxAttempts: 0,
+    findTaggedDrop: async entry => { seen.push(entry.token); return null; },
+    persist: async () => true,
+    spawnTaggedDrop: async () => false
+  });
+  assert.deepEqual(seen, ["a", "b", "c", "d"]);
+  assert.deepEqual(first.journal.entries.map(entry => entry.token), ["e", "a", "b", "c", "d"]);
+  const secondSeen = [];
+  await processDropRecoveryBatch({
+    journal: first.journal, maxRecords: 1, maxAttempts: 0,
+    findTaggedDrop: async entry => { secondSeen.push(entry.token); return null; },
+    persist: async () => true,
+    spawnTaggedDrop: async () => false
+  });
+  assert.deepEqual(secondSeen, ["e"]);
+});

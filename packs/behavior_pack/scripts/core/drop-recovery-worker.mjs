@@ -1,7 +1,8 @@
 import {
   beginRecoverableDropAttempt,
   completeRecoverableDrop,
-  resolveRecoverableDrop
+  resolveRecoverableDrop,
+  moveRecoverableDropToEnd
 } from "./drop-recovery-service.mjs";
 import { saveWorldDropJournal } from "./drop-recovery-storage.mjs";
 
@@ -46,6 +47,8 @@ export async function processDropRecoveryBatch({
     try { found = await findTaggedDrop(entry); }
     catch { found = null; }
     if (found === null) {
+      const rotated = moveRecoverableDropToEnd(journal, entry.token);
+      if (rotated !== journal && await persist(rotated)) journal = rotated;
       outcomes.push({ token: entry.token, status: "deferred_query" });
       continue;
     }
