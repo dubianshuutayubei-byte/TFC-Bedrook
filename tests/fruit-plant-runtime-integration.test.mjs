@@ -59,7 +59,7 @@ test("all eight official fruit trees have placeable saplings and runtime lifecyc
     assert.equal(item.components["minecraft:block_placer"].block, blockId);
   }
   assert.ok(runtime.includes('registerCustomComponent("tfc:fruit_tree_sapling"'));
-  assert.ok(runtime.includes("function fruitTreeSaplingTick(block,params={})"));
+  assert.ok(runtime.includes("function fruitTreeSaplingBranchSupport(block,params={})"));
   assert.ok(runtime.includes("function fruitTreeSaplingInteract(player,block,params={})"));
   assert.ok(runtime.includes("advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable})"));
   assert.ok(runtime.includes('createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs"'));
@@ -190,7 +190,7 @@ test("breaking a fruit tree leaf clears its saved seasonal fruit state without d
 
 test("fruit tree growth requires dry air clearance and includes rollback snapshots", () => {
   const start = runtime.indexOf("function growFruitTreeStructure(block,treeId){");
-  const end = runtime.indexOf("\nfunction fruitTreeSaplingTick", start);
+  const end = runtime.indexOf("\nfunction fruitTreeSaplingBranchSupport", start);
   const helper = runtime.slice(start, end);
   assert.ok(helper.includes("if(!target||!target.isAir)return false"));
   assert.ok(!helper.includes("target.isLiquid"));
@@ -313,7 +313,7 @@ test("berry bush spreading safely skips unloaded neighboring chunks and preserve
 
 test("fruit tree growth preflights every chunk-boundary target before mutating any block", () => {
   const start = runtime.indexOf("function growFruitTreeStructure(block,treeId){");
-  const end = runtime.indexOf("\nfunction fruitTreeSaplingTick", start);
+  const end = runtime.indexOf("\nfunction fruitTreeSaplingBranchSupport", start);
   const helper = runtime.slice(start, end);
   assert.ok(start >= 0 && end > start);
 
