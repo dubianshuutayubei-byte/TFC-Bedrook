@@ -57,3 +57,9 @@ test("fruit tree branch upward growth requires a static body below and only term
   assert.match(runtime, /if\(result==="grown"\)return/);
   assert.match(structure, /const hasBranchAbove = seen\.has/);
 });
+
+
+test("blocked fruit tree growing tips settle into static body blocks instead of retrying forever", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /if\(result==="grown"\)return;[\s\S]*withState\("tfc:branch_role","body"\)[\s\S]*writeWorldState\(growthKey,null\)/);
+});

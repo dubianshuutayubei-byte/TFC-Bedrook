@@ -2875,7 +2875,11 @@ function fruitTreeBranchTick(block){
    const result=tryGrowFruitTreeBranchUpward(block,growthState.stemPos,String(treeSpecies??""),Number(branchStage)||0,Number(saplingCount)||0,completedGrowthCycles);
    if(result==="defer")return;
    if(result==="grown")return;
-   writeWorldStateIfChanged(growthKey,resetFruitTreeBranchGrowthState(growthState));
+   // TFC converts a terminal branch to its static body when it cannot grow
+   // upward and has no remaining branch attempts.
+   const settled=block.permutation.withState("tfc:branch_role","body");
+   block.setPermutation(settled);
+   writeWorldState(growthKey,null);
   }
  }catch(error){console.warn("[TFC-Bedrook] fruit tree branch state sync deferred:",error);}
 }
