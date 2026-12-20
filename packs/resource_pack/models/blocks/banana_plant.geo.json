@@ -276,6 +276,84 @@
               ]
             }
           ]
+        },
+        {
+          "name": "banana_trunk_stage_0",
+          "pivot": [
+            8,
+            8,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5,
+                0,
+                5
+              ],
+              "size": [
+                6,
+                16,
+                6
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "banana_trunk_stage_1",
+          "pivot": [
+            8,
+            8,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5,
+                0,
+                5
+              ],
+              "size": [
+                6,
+                16,
+                6
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "banana_trunk_stage_2",
+          "pivot": [
+            8,
+            8,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5,
+                0,
+                5
+              ],
+              "size": [
+                6,
+                16,
+                6
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
         }
       ]
     }

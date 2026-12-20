@@ -31,9 +31,16 @@
       "minecraft:geometry": {
         "identifier": "geometry.tfc.banana_plant",
         "bone_visibility": {
-          "banana_bunch": "query.block_state('tfc:banana_bunch_stage') == 'developing' || query.block_state('tfc:banana_bunch_stage') == 'ripe'",
-          "banana_flower": "query.block_state('tfc:banana_bunch_stage') == 'flowering'",
-          "banana_fruits": "query.block_state('tfc:banana_bunch_stage') == 'ripe'"
+          "banana_bunch": "query.block_state('tfc:banana_stage') == 2 && (query.block_state('tfc:banana_bunch_stage') == 'developing' || query.block_state('tfc:banana_bunch_stage') == 'ripe')",
+          "banana_flower": "query.block_state('tfc:banana_stage') == 2 && query.block_state('tfc:banana_bunch_stage') == 'flowering'",
+          "banana_fruits": "query.block_state('tfc:banana_stage') == 2 && query.block_state('tfc:banana_bunch_stage') == 'ripe'",
+          "banana_stem": "false",
+          "banana_trunk_stage_0": "query.block_state('tfc:banana_stage') == 0",
+          "banana_trunk_stage_1": "query.block_state('tfc:banana_stage') == 1",
+          "banana_trunk_stage_2": "query.block_state('tfc:banana_stage') == 2",
+          "banana_leaf_left": "query.block_state('tfc:banana_stage') >= 1",
+          "banana_leaf_right": "query.block_state('tfc:banana_stage') >= 1",
+          "banana_leaf_back": "query.block_state('tfc:banana_stage') >= 1"
         }
       },
       "minecraft:material_instances": {

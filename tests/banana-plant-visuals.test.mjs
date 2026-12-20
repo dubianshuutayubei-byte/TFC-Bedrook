@@ -45,3 +45,19 @@ test("banana plant texture is a valid 64x16 PNG", () => {
   assert.equal(png.readUInt32BE(16), 64);
   assert.equal(png.readUInt32BE(20), 16);
 });
+
+test("banana model supports TFC three-stage stalk segments", () => {
+  const block = read("../packs/behavior_pack/blocks/plant_banana_plant.json")["minecraft:block"];
+  const geometry = read("../packs/resource_pack/models/blocks/banana_plant.geo.json")["minecraft:geometry"][0];
+  assert.deepEqual(block.description.states["tfc:banana_stage"], { values: { min: 0, max: 2 } });
+  const names = new Set(geometry.bones.map(bone => bone.name));
+  for (let stage = 0; stage <= 2; stage++) {
+    assert.ok(names.has("banana_trunk_stage_" + stage));
+    assert.match(block.components["minecraft:geometry"].bone_visibility["banana_trunk_stage_" + stage], new RegExp("== " + stage));
+  }
+  const visibility = block.components["minecraft:geometry"].bone_visibility;
+  assert.equal(visibility.banana_stem, "false");
+  assert.match(visibility.banana_leaf_left, />= 1/);
+  assert.match(visibility.banana_bunch, /banana_stage.*== 2/);
+  assert.match(visibility.banana_fruits, /banana_stage.*== 2/);
+});
