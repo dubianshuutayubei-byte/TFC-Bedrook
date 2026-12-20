@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  canFruitTreeBranchSurvive,\n  createFruitTreeBranchBlockStates,
+  canFruitTreeBranchSurvive,
+  createFruitTreeBranchBlockStates,
   canFruitTreeSaplingSurviveOnBranch,
   canSpliceFruitTreeSapling,
   getFruitTreeBranchConnections,
