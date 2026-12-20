@@ -305,3 +305,27 @@ export function getFruitTreeBranchStageFromStem(position = {}, stemPosition = {}
   // Branch stage measures horizontal distance only; canopy height is irrelevant.
   return Math.min(3, Math.abs(p.x-stem.x)+Math.abs(p.z-stem.z));
 }
+
+
+/**
+ * Applies climate gating before consuming elapsed growth cycles.
+ * A deferred climate sample never consumes time; unsuitable climate resets it.
+ */
+export function evaluateFruitTreeBranchGrowthCycle(input = {}) {
+  const data = recordOf(input);
+  const state = createFruitTreeBranchGrowthState(data.growthState);
+  const climate = evaluateFruitTreeBranchClimate({
+    hydration: data.hydration,
+    temperature: data.temperature,
+    range: data.range,
+    natural: data.natural === true
+  });
+  if (climate.status === "defer") {
+    return Object.freeze({ status: "defer", cycles: 0, state });
+  }
+  if (climate.resetGrowthCounter) {
+    return Object.freeze({ status: "reset", cycles: 0, state: resetFruitTreeBranchGrowthState(state) });
+  }
+  const consumed = consumeFruitTreeBranchGrowthCycles(state, data.growthIntervalTicks);
+  return Object.freeze({ status: "ready", cycles: consumed.cycles, state: consumed.state });
+}

@@ -322,3 +322,22 @@ test("fruit tree branch stage is horizontal Manhattan distance from the stem", a
   assert.equal(getFruitTreeBranchStageFromStem({x:11,z:10},{x:10,z:10}),1);
   assert.equal(getFruitTreeBranchStageFromStem({x:"bad",y:64,z:10},{x:10,y:64,z:10}),null);
 });
+
+
+test("branch growth cycle readiness waits for valid climate before consuming ticks", async () => {
+  const { evaluateFruitTreeBranchGrowthCycle } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  const growthState = { ticksSinceUpdate: 2500, stemPos: { x: 4, y: 70, z: 8 } };
+  const range = { minHydration: 20, maxHydration: 80, minTemperature: -5, maxTemperature: 30 };
+  assert.deepEqual(evaluateFruitTreeBranchGrowthCycle({
+    growthState, hydration: null, temperature: 12, range, growthIntervalTicks: 1000
+  }), { status: "defer", cycles: 0, state: growthState });
+  assert.deepEqual(evaluateFruitTreeBranchGrowthCycle({
+    growthState, hydration: 10, temperature: 12, range, growthIntervalTicks: 1000
+  }), { status: "reset", cycles: 0, state: { ticksSinceUpdate: 0, stemPos: growthState.stemPos } });
+  assert.deepEqual(evaluateFruitTreeBranchGrowthCycle({
+    growthState, hydration: 50, temperature: 12, range, growthIntervalTicks: 1000
+  }), { status: "ready", cycles: 2, state: { ticksSinceUpdate: 500, stemPos: growthState.stemPos } });
+  assert.deepEqual(evaluateFruitTreeBranchGrowthCycle({
+    growthState, hydration: 50, temperature: 12, range, growthIntervalTicks: 1000, natural: true
+  }), { status: "ready", cycles: 2, state: { ticksSinceUpdate: 500, stemPos: growthState.stemPos } });
+});
