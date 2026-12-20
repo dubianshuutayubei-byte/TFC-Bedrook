@@ -151,3 +151,31 @@ test("fruit-tree leaf support persists player leaves and requires a known adjace
   assert.equal(evaluateFruitTreeLeafSupport({ persistent: false, adjacentBranches: [false, false, false] }), null);
   assert.equal(evaluateFruitTreeLeafSupport(null), null);
 });
+
+
+test("fruit-tree branch growth prioritizes upward growth when the space is valid", async () => {
+  const { getFruitTreeBranchGrowthOptions } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  assert.deepEqual(getFruitTreeBranchGrowthOptions({
+    branchStage: 1, saplingCount: 3, canGrowUpward: true, branchDirections: ["north", "east"]
+  }), { mode: "upward", branchAttempts: 0, directions: [] });
+});
+
+test("fruit-tree branch growth branches only below stage two and within sapling count", async () => {
+  const { getFruitTreeBranchGrowthOptions } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  assert.deepEqual(getFruitTreeBranchGrowthOptions({
+    branchStage: 1, saplingCount: 3, canGrowUpward: false, branchDirections: ["north", "east", "invalid"]
+  }), { mode: "branch", branchAttempts: 2, directions: ["north", "east"] });
+  assert.deepEqual(getFruitTreeBranchGrowthOptions({
+    branchStage: 2, saplingCount: 3, canGrowUpward: false, branchDirections: ["north"]
+  }), { mode: "body", branchAttempts: 0, directions: [] });
+  assert.deepEqual(getFruitTreeBranchGrowthOptions({
+    branchStage: 3, saplingCount: 3, canGrowUpward: true, branchDirections: ["north"]
+  }), { mode: "complete", branchAttempts: 0, directions: [] });
+});
+
+test("fruit-tree branch growth rejects malformed stage metadata safely", async () => {
+  const { getFruitTreeBranchGrowthOptions } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  assert.deepEqual(getFruitTreeBranchGrowthOptions({ branchStage: 4, saplingCount: 1 }), {
+    mode: "none", branchAttempts: 0, directions: []
+  });
+});

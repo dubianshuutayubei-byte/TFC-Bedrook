@@ -122,3 +122,35 @@ export function evaluateFruitTreeLeafSupport(input = {}) {
   if (data.adjacentBranches.some(value => value !== false)) return null;
   return false;
 }
+
+
+/**
+ * Classifies the next growth mode for a TFC growing branch.
+ * The caller supplies world-space feasibility checks; this helper keeps the
+ * stage/sapling-count rules deterministic and independent of the Bedrock API.
+ */
+export function getFruitTreeBranchGrowthOptions(input = {}) {
+  const data = recordOf(input);
+  const stage = Number.isInteger(data.branchStage) ? data.branchStage : -1;
+  const saplings = Number.isInteger(data.saplingCount) ? data.saplingCount : 0;
+  if (stage < 0 || stage > 3 || saplings < 0) {
+    return Object.freeze({ mode: "none", branchAttempts: 0, directions: Object.freeze([]) });
+  }
+  if (stage >= 3) {
+    return Object.freeze({ mode: "complete", branchAttempts: 0, directions: Object.freeze([]) });
+  }
+  if (data.canGrowUpward === true) {
+    return Object.freeze({ mode: "upward", branchAttempts: 0, directions: Object.freeze([]) });
+  }
+  if (stage >= 2) {
+    return Object.freeze({ mode: "body", branchAttempts: 0, directions: Object.freeze([]) });
+  }
+  const directions = Array.isArray(data.branchDirections)
+    ? FRUIT_TREE_BRANCH_DIRECTIONS.filter(direction => data.branchDirections.includes(direction))
+    : [];
+  return Object.freeze({
+    mode: directions.length > 0 ? "branch" : "body",
+    branchAttempts: Math.min(directions.length, Math.max(0, saplings - stage)),
+    directions: Object.freeze(directions)
+  });
+}
