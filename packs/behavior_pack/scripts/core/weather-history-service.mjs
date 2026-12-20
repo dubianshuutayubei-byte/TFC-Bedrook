@@ -1,5 +1,5 @@
 const MAX_TRANSITIONS = 128;
-const MAX_SERIALIZED_LENGTH = 65536;
+const MAX_SERIALIZED_LENGTH = 30000;
 const VALID_DIMENSIONS = new Set(["overworld", "nether", "the_end"]);
 const VALID_WEATHER = new Set(["clear", "rain", "thunder"]);
 
