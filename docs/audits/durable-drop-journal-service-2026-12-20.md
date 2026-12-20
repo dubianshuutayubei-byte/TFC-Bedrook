@@ -27,7 +27,7 @@
 
 The worker is currently a tested core service only. It is **not yet scheduled or wired into gameplay-runtime.js**, and no real entity-query or tag adapter has been connected.
 
-`packs/behavior_pack/scripts/core/drop-item-stack-codec.mjs` adds a loss-aware ItemStack snapshot/restore codec. It preserves lore and supported string, number, boolean, and Vector3 dynamic properties. It refuses unsupported property types and stackable items carrying custom dynamic properties rather than silently losing metadata. This codec is also not yet connected to the break handlers.
+`packs/behavior_pack/scripts/core/drop-item-stack-codec.mjs` adds a loss-aware ItemStack snapshot/restore codec. It preserves lore, nameTag, keepOnDeath, lockMode, Adventure-mode canDestroy/canPlaceOn lists, and supported string, number, boolean, and Vector3 dynamic properties. It refuses unreadable metadata, unsupported property types, unknown lock modes, and stackable items carrying custom dynamic properties rather than silently losing data. The snapshot has an explicit metadata version. This remains a documented-field codec, not a generic serializer for arbitrary custom item-component state, and it is not yet connected to the break handlers.
 
 ## Script API constraints checked
 
@@ -37,7 +37,7 @@ The stable Microsoft Learn Script API references confirm:
 - `ItemStack.getDynamicPropertyIds()` and `getDynamicProperty()` can enumerate metadata; `setDynamicProperty()` is documented as working only with non-stackable items.
 - `ItemStack.clone()` creates an exact copy including custom data and properties. This is useful while an ItemStack is still available in memory, but it does not serialize the stack for a durable JSON journal.
 
-**Important codec boundary:** the current JSON codec preserves lore and supported dynamic properties only. It does not yet serialize all other mutable ItemStack metadata such as `nameTag`, `keepOnDeath`, `lockMode`, `canDestroy`, or `canPlaceOn`, nor arbitrary mutable item-component state. It must not be described as a full-fidelity ItemStack serializer. Before connecting it to break recovery, either extend and test the snapshot format for every supported field or fail closed when a stack contains metadata the codec cannot represent. Intrinsic item tags/components supplied by the item definition should be distinguished from per-stack mutable state.
+**Important codec boundary:** the codec now covers the documented mutable fields `nameTag`, `keepOnDeath`, `lockMode`, `canDestroy`, and `canPlaceOn`, in addition to lore and supported dynamic properties. It still does not generically serialize arbitrary mutable custom item-component state or intrinsic item-definition components. Do not describe it as a universal full-fidelity serializer. Runtime integration must fail closed when it encounters unsupported per-stack state.
 
 Sources: [World API](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/world?view=minecraft-bedrock-stable), [ItemStack API](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/ItemStack?view=minecraft-bedrock-stable).
 
