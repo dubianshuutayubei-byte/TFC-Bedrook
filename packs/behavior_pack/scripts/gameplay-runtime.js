@@ -1462,7 +1462,7 @@ function soilTick(block){
  let nearbyWater=false;
  for(const offset of SOIL_WATER_SCAN_OFFSETS){
   if(nearbyWater)break;
-  try{const b=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});if(b&&b.typeId==="minecraft:water")nearbyWater=true;}catch{}
+  try{const b=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});if(b&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water"))nearbyWater=true;}catch{}
  }
  const weather=WEATHER_BY_DIMENSION.get(normalizeDimensionId(block.dimension.id))??"clear";
  const currentDay=world.getDay()+world.getTimeOfDay()/24000;
