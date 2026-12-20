@@ -987,6 +987,9 @@ test("berry bush spreading only selects destinations with suitable local climate
  assert.match(section,/if\(!soilIds\.includes\(soil\?\.typeId\)\)continue/);
  assert.match(section,/const candidateClimate=fruitPlantClimate\(target,plantId\)/);
  assert.match(section,/if\(candidateClimate\.suitable\)candidates\.push\(target\)/);
+ assert.match(section,/if\(height<profile\.maxHeight\)\{/,"vertical growth must stop at the species-specific maximum height");
+ assert.match(section,/for\(let y=1;y<profile\.maxHeight;y\+\+\)/,"upper stack scan must be bounded by maxHeight");
+ assert.match(section,/for\(let y=1;y<profile\.maxHeight&&height<profile\.maxHeight;y\+\+\)/,"lower stack scan must not exceed maxHeight");
  const chance=section.indexOf("if(Math.random()>=0.001)return false");
  const neighborScan=section.indexOf("block.dimension.getBlock");
  assert.ok(chance>=0&&neighborScan>chance,"rare spread roll must happen before expensive neighbor and climate scans");
