@@ -53,6 +53,19 @@ test("official TFC 1.21.x biome tag mapping covers all five ore placement groups
   }
 });
 
+test("small-bush forest tag requires at least one forest-like replacement target", () => {
+  const profile = { ...source.profiles[0], tags: ["tfc_small_bush_forest_habitat"] };
+  assert.throws(
+    () => compileBiomeDefinition(profile),
+    /small-bush forest tag without a forest-like replacement target/,
+  );
+  const mixed = compileBiomeDefinition({ ...profile, targets: ["meadow", "windswept_forest"] });
+  assert.deepEqual(
+    mixed["minecraft:biome"].components["minecraft:replace_biomes"].replacements[0].targets,
+    ["meadow", "windswept_forest"],
+  );
+});
+
 test("biome generator rejects duplicate biome tags", () => {
   assert.throws(() => compileBiomeDefinition({ ...source.profiles[0], tags: ["tfc_veins", "tfc_veins"] }), /duplicate tags/);
 });
