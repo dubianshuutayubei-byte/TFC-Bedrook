@@ -57,16 +57,24 @@ export function getFruitTreeBranchPlacementPlan(treeId = "green_apple") {
     }
   }
   const seen = new Set();
-  const branches = branchPositions.map(position => {
+  for (const position of branchPositions) {
     const key = position.x + "," + position.y + "," + position.z;
     if (seen.has(key)) throw new Error("Duplicate fruit tree branch position: " + key);
     seen.add(key);
+  }
+  const branches = branchPositions.map(position => {
+    const branchStage = Math.min(3, Math.abs(position.x) + Math.abs(position.z));
+    const hasHorizontalBranch = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) =>
+      seen.has((position.x + dx) + "," + position.y + "," + (position.z + dz))
+    );
+    const branchRole = branchStage > 0 && branchStage < 3 && !hasHorizontalBranch
+      ? "growing_tip" : "body";
     return Object.freeze({
       ...position,
       type: "tfc:fruit_tree_branch",
       treeId,
-      // TFC GrowingFruitTreeBranchBlock tracks horizontal Manhattan distance from the trunk.
-      branchStage: Math.min(3, Math.abs(position.x) + Math.abs(position.z)),
+      branchStage,
+      branchRole,
       saplingCount: 0,
       treeSpecies: treeId
     });

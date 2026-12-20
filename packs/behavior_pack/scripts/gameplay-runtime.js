@@ -2727,38 +2727,39 @@ function fruitTreeBranchTick(block){
  try{
   const base=block.location,dimension=block.dimension;
   const growthKey=posKey(block,"fruit_tree_branch_growth");
+  const branchRole=String(block.permutation.getState("tfc:branch_role")??"body");
+  const isGrowingTip=branchRole==="growing_tip";
   const savedGrowth=readWorldState(growthKey,{ticksSinceUpdate:0,stemPos:null});
-  const growthState=advanceFruitTreeBranchGrowthState(savedGrowth,1200);
-  if(!writeWorldStateIfChanged(growthKey,growthState))return;
-  // TFC evaluates branch climate at the original sapling stem position and
-  // hydration at the block immediately below that stem.
-  const stemPos=growthState.stemPos;
-  const species=String(block.permutation.getState("tfc:tree_species")??"");
-  const climateProfile=FRUIT_PLANT_CLIMATE_PROFILES[species];
-
-  if(!stemPos||!climateProfile)return;
-  try{
-   const rootSoil=dimension.getBlock({x:stemPos.x,y:stemPos.y-1,z:stemPos.z});
-   if(!rootSoil)return;
-   const soil=readSoil(rootSoil);
-   const temperatureC=temperatureAt(dimension,stemPos);
-   const climate=evaluateFruitTreeBranchClimate({
-    hydration:soil.hydration,temperature:temperatureC,
-    range:{
-     minHydration:climateProfile.minHydration??0,
-     maxHydration:climateProfile.maxHydration??100,
-     minTemperature:climateProfile.minTemperatureC,
-     maxTemperature:climateProfile.maxTemperatureC
+  const growthState=isGrowingTip?advanceFruitTreeBranchGrowthState(savedGrowth,1200):savedGrowth;
+  if(isGrowingTip&&!writeWorldStateIfChanged(growthKey,growthState))return;
+  if(isGrowingTip){
+   const stemPos=growthState.stemPos;
+   const species=String(block.permutation.getState("tfc:tree_species")??"");
+   const climateProfile=FRUIT_PLANT_CLIMATE_PROFILES[species];
+   if(!stemPos||!climateProfile)return;
+   try{
+    const rootSoil=dimension.getBlock({x:stemPos.x,y:stemPos.y-1,z:stemPos.z});
+    if(!rootSoil)return;
+    const soil=readSoil(rootSoil);
+    const temperatureC=temperatureAt(dimension,stemPos);
+    const climate=evaluateFruitTreeBranchClimate({
+     hydration:soil.hydration,temperature:temperatureC,
+     range:{
+      minHydration:climateProfile.minHydration??0,
+      maxHydration:climateProfile.maxHydration??100,
+      minTemperature:climateProfile.minTemperatureC,
+      maxTemperature:climateProfile.maxTemperatureC
+     }
+    });
+    if(climate.status==="defer")return;
+    if(climate.resetGrowthCounter){
+     writeWorldStateIfChanged(growthKey,resetFruitTreeBranchGrowthState(growthState));
+     return;
     }
-   });
-   if(climate.status==="defer")return;
-   if(climate.resetGrowthCounter){
-    writeWorldStateIfChanged(growthKey,resetFruitTreeBranchGrowthState(growthState));
+   }catch(error){
+    console.warn("[TFC-Bedrook] fruit tree climate sample deferred:",error);
     return;
    }
-  }catch(error){
-   console.warn("[TFC-Bedrook] fruit tree climate sample deferred:",error);
-   return;
   }
   const get=(offset)=>dimension.getBlock({x:base.x+offset.x,y:base.y+offset.y,z:base.z+offset.z});
   const sampled={};
@@ -2808,10 +2809,10 @@ function growFruitTreeBranchStructure(block,treeId){
    if(!target)return false;
    if(position.x===0&&position.y===0&&position.z===0){
     if(target.typeId!==block.typeId)return false;
-    placements.push({block:target,type:"tfc:fruit_tree_branch",rollbackType:block.typeId,treeSpecies:treeId});
+    placements.push({block:target,type:"tfc:fruit_tree_branch",rollbackType:block.typeId,treeSpecies:treeId,branchRole:position.branchRole});
    }else{
     if(!target.isAir)return false;
-    placements.push({block:target,type:"tfc:fruit_tree_branch",rollbackType:"minecraft:air",treeSpecies:treeId});
+    placements.push({block:target,type:"tfc:fruit_tree_branch",rollbackType:"minecraft:air",treeSpecies:treeId,branchRole:position.branchRole});
    }
   }
   for(const position of plan.leaves){
@@ -2826,6 +2827,7 @@ function growFruitTreeBranchStructure(block,treeId){
     let permutation=placement.block.permutation;
     permutation=permutation.withState("tfc:tree_species",placement.treeSpecies);
     permutation=permutation.withState("tfc:branch_stage",getFruitTreeBranchStageFromStem(placement.block.location,base)??0);
+    permutation=permutation.withState("tfc:branch_role",placement.branchRole??"body");
     permutation=permutation.withState("tfc:sapling_count",0);
     placement.block.setPermutation(permutation);
     writeWorldState(posKey(placement.block,"fruit_tree_branch_growth"),createFruitTreeBranchGrowthState({

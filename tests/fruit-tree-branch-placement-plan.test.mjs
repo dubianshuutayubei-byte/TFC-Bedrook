@@ -46,3 +46,21 @@ test("branch migration plan includes the trunk base at the sapling origin", () =
 test("unknown fruit tree species is rejected by branch migration planning", () => {
   assert.throws(() => getFruitTreeBranchPlacementPlan("not_a_tree"), /Unknown fruit tree species/);
 });
+
+
+test("only lateral terminal branches below stage three are growing tips", () => {
+  for (const treeId of trees) {
+    const plan = getFruitTreeBranchPlacementPlan(treeId);
+    const keys = new Set(plan.branches.map(({x,y,z}) => `${x},${y},${z}`));
+    for (const branch of plan.branches) {
+      const stage = branch.branchStage;
+      const hasHorizontal = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) =>
+        keys.has(`${branch.x+dx},${branch.y},${branch.z+dz}`)
+      );
+      const expected = stage > 0 && stage < 3 && !hasHorizontal ? "growing_tip" : "body";
+      assert.equal(branch.branchRole, expected, treeId + " " + branch.x + "," + branch.y + "," + branch.z);
+    }
+    assert.ok(plan.branches.filter(branch => branch.branchStage === 0).every(branch => branch.branchRole === "body"));
+    assert.ok(plan.branches.filter(branch => branch.branchStage === 3).every(branch => branch.branchRole === "body"));
+  }
+});

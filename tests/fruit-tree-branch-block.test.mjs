@@ -45,3 +45,9 @@ test("fruit tree branch material references a registered terrain texture alias",
     assert.ok(block.permutations.some(p => p.condition.includes("'" + id + "'") && p.components["minecraft:material_instances"]["*"].texture === "tfc_fruit_tree_branch_" + id));
   }
 });
+
+
+test("fruit tree branch block declares a bounded body or growing-tip role", async () => {
+  const block = JSON.parse(await readFile(blockPath, "utf8"))["minecraft:block"];
+  assert.deepEqual(block.description.states["tfc:branch_role"], ["body", "growing_tip"]);
+});
