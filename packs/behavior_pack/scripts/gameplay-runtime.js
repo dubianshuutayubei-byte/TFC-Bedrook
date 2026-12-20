@@ -46,7 +46,7 @@ import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armad
 import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
 import { isWaterBlock, sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
-import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId } from "./core/environment-service.mjs";
+import { normalizeDimensionId, normalizeWeather, getRainfallMm, inferBiomeRainfallMultiplierFromBiomeId, getBiomeAverageRainfallMm } from "./core/environment-service.mjs";
 import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms, adjustTfcAverageTemperatureForElevation, calculateTfcAverageSeasonalRainfallFactor, isTfcNorthernHemisphere } from "./core/climate-service.mjs";
 import { findMatchingAlloys } from "./core/metal-service.mjs";
 import { classifyTemperature, coolItemTemperature } from "./core/heat-service.mjs";
@@ -1036,17 +1036,7 @@ function hasActiveSmokeSource(block){
  }
  return false;
 }
-function composterAverageRainfallMm(biomeId){
- const id=String(biomeId??"").toLowerCase();
- if(/desert|badlands/.test(id))return 75;
- if(/jungle|mangrove_swamp/.test(id))return 450;
- if(/swamp/.test(id))return 400;
- if(/savanna/.test(id))return 175;
- if(/forest|birch|cherry_grove/.test(id))return 300;
- if(/ocean|river|beach/.test(id))return 275;
- if(/taiga|snowy|frozen|grove/.test(id))return 225;
- return 250;
-}
+function composterAverageRainfallMm(biomeId){return getBiomeAverageRainfallMm(biomeId);}
 function composterEnvironment(block){
  let biomeId="minecraft:plains";
  try{biomeId=block.dimension.getBiome(block.location).id;}catch{}
