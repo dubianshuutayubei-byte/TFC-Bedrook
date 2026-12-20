@@ -23,6 +23,6 @@ test("spreading wild berry rules use shared TFC vegetation tag and conservative 
       { test: "has_biome_tag", operator: "==", value: `tfc_wild_${plant}` },
     ]);
     assert.equal(rule.distribution.scatter_chance.numerator, 1);
-    assert.equal(rule.distribution.scatter_chance.denominator, 20);
+    assert.equal(rule.distribution.scatter_chance.denominator, 22);
   }
 });
