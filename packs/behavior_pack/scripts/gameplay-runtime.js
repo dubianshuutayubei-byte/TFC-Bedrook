@@ -14,7 +14,7 @@ import { FRUIT_PLANT_PROFILES } from "./core/fruit-plant-profiles.mjs";
 import { createFruitPlantState, advanceFruitPlantState, harvestFruitPlant, createFruitTreeSaplingState, advanceFruitTreeSaplingState, validateFruitTreeSaplingState } from "./core/fruit-plant-service.mjs";
 import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.mjs";
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
-import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport, createFruitTreeBranchGrowthState, advanceFruitTreeBranchGrowthState, resetFruitTreeBranchGrowthState, evaluateFruitTreeBranchClimate, getFruitTreeBranchStageFromStem, consumeFruitTreeBranchGrowthCycles, FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY } from "./core/fruit-tree-branch-service.mjs";
+import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport, createFruitTreeBranchGrowthState, advanceFruitTreeBranchGrowthState, resetFruitTreeBranchGrowthState, evaluateFruitTreeBranchClimate, getFruitTreeBranchStageFromStem, consumeFruitTreeBranchGrowthCycles, createFruitTreeSaplingMatureBranchState, FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY } from "./core/fruit-tree-branch-service.mjs";
 import { FRUIT_PLANT_CLIMATE_PROFILES } from "./core/fruit-plant-climate-profiles.mjs";
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
 const TFC_FRUIT_TREE_LEAF_BLOCKS=Object.freeze(["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"].map(id=>"tfc:plant/"+id+"_leaves"));
@@ -2989,16 +2989,20 @@ function growFruitTreeBranchStructure(block,treeId){
  // TFC ground saplings normally carry one sapling; on tree creation they
  // gain a second with a 50% random roll. Bedrock sapling blocks have no stack
  // state, so reproduce that default distribution here.
- const initialSaplingCount=Math.random()<0.5?2:1;
+ const below=dimension.getBlock({x:base.x,y:base.y-1,z:base.z});
+ const initialBranchState=createFruitTreeSaplingMatureBranchState({
+  onBranch:below?.typeId==="tfc:fruit_tree_branch",
+  randomValue:Math.random()
+ });
  try{
   // Official TFC starts with one growing branch at the sapling position;
   // the trunk and lateral branches emerge over successive growth cycles.
   current.setType("tfc:fruit_tree_branch");
   let branch=current.permutation;
   branch=branch.withState("tfc:tree_species",species);
-  branch=branch.withState("tfc:branch_stage",0);
+  branch=branch.withState("tfc:branch_stage",initialBranchState.branchStage);
   branch=branch.withState("tfc:branch_role","growing_tip");
-  branch=branch.withState("tfc:sapling_count",initialSaplingCount);
+  branch=branch.withState("tfc:sapling_count",initialBranchState.saplingCount);
   branch=branch.withState("tfc:branch_down",true);
   current.setPermutation(branch);
   if(!writeWorldState(growthKey,growthState))throw new Error("failed to initialize fruit tree branch growth state");

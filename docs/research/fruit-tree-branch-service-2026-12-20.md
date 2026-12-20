@@ -33,7 +33,7 @@
 
 - TFC 1.21.x の `ServerConfig.java` は `fruitBranchGrowthTicks` の初期値を `5 * ICalendar.PLAYER_TICKS_IN_DEFAULT_DAY` と定義する。
 - `ICalendar.java` の `PLAYER_TICKS_IN_DEFAULT_DAY` は `60 * 20 * 24 = 24,000`。
-- よって初期値は **120,000プレイヤーティック（標準日換算5日）**。
+- HOURS_IN_DAY は24、PLAYER_TICKS_IN_DEFAULT_HOUR は1,200なので、1日分は28,800プレイヤーティック。よって初期値は **144,000プレイヤーティック（標準日換算5日）**。
 - Bedrock側サービスに `FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS` として定数化し、回帰テストを追加した。
 - これは本家の設定初期値との一致確認であり、Bedrockランタイムの枝成長を有効化したものではない。設定変更可能性、気候判定、枝先単位の成長状態、配置・ロールバック統合は別途必要。
 
@@ -60,3 +60,11 @@
 - Bedrock側の苗木ブロックには SAPLINGS スタック状態がまだないため、地面上の既定値1を前提に50%で1または2を設定する。
 - 枝上の苗木配置・接ぎ木経路は別監査対象。今回の初期生成処理は地面上の苗木のみを対象とする。
 - 公式参照: FruitTreeSaplingBlock.createTree()（TFC 1.21.x）。
+
+
+## 枝上に植えた苗木の成熟初期状態
+
+- 成熟時に苗木の1ブロック下が果樹枝なら、枝上配置として初期 branch_stage=1、sapling_count=3 を設定する。
+- 地面上では branch_stage=0 とし、既定苗木数1から50%の確率で2へ増やす。
+- createFruitTreeSaplingMatureBranchState() に分離し、乱数値を引数で渡してテスト可能にした。
+- 接ぎ木操作・ナイフ条件の処理には変更を加えていない。

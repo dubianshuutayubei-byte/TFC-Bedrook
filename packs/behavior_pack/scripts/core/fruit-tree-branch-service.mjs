@@ -63,6 +63,18 @@ export function canFruitTreeSaplingSurviveOnBranch(input = {}) {
   return FRUIT_TREE_BRANCH_DIRECTIONS.some(direction => branchConnections[direction] === true);
 }
 
+/**
+ * Initial branch state created when a mature fruit sapling becomes a branch.
+ * TFC uses three saplings and stage 1 for a sapling planted on an existing
+ * fruit branch; ground saplings start at stage 0 with a 50% chance of count 2.
+ */
+export function createFruitTreeSaplingMatureBranchState(input = {}) {
+  const data = recordOf(input);
+  if (data.onBranch === true) return Object.freeze({ branchStage: 1, saplingCount: 3 });
+  const randomValue = Number.isFinite(data.randomValue) ? data.randomValue : 0.5;
+  return Object.freeze({ branchStage: 0, saplingCount: randomValue < 0.5 ? 2 : 1 });
+}
+
 export function getFruitTreeSaplingSpliceCapacity(input = {}) {
   return recordOf(input).onBranch === true ? 3 : 4;
 }

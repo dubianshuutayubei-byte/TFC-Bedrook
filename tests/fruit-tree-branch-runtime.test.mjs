@@ -30,8 +30,8 @@ test("unsupported fruit-tree branches are removed after a complete neighbor samp
 
 test("fruit tree branch runtime persists initial growing tips and clocks only growing tips", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
-  assert.match(runtime, /withState\("tfc:branch_role","growing_tip"\)/);
-  assert.match(runtime, /const initialSaplingCount=Math\.random\(\)<0\.5\?2:1/);
+  assert.match(runtime, /withState\("tfc:branch_stage",initialBranchState\.branchStage\)/);\n  assert.match(runtime, /withState\("tfc:sapling_count",initialBranchState\.saplingCount\)/);\n  assert.match(runtime, /withState\("tfc:branch_role","growing_tip"\)/);
+  assert.match(runtime, /createFruitTreeSaplingMatureBranchState\(/);
   assert.match(runtime, /withState\("tfc:sapling_count",initialSaplingCount\)/);
   assert.match(runtime, /const isGrowingTip=branchRole==="growing_tip"/);
   assert.match(runtime, /isGrowingTip\?advanceFruitTreeBranchGrowthState\(savedGrowth,1200\):savedGrowth/);

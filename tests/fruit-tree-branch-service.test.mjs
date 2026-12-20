@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   canFruitTreeBranchSurvive,
+  createFruitTreeSaplingMatureBranchState,
   createFruitTreeBranchBlockStates,
   canFruitTreeSaplingSurviveOnBranch,
   canSpliceFruitTreeSapling,
@@ -347,4 +348,12 @@ test("fruit tree branch growth interval matches TFC 1.21.x default player-tick c
   const { FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
   assert.equal(FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, 144000);
   assert.equal(FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY, 24000);
+});
+
+
+test("mature fruit saplings preserve TFC ground and branch initial states", () => {
+  assert.deepEqual(createFruitTreeSaplingMatureBranchState({ onBranch: true, randomValue: 0.9 }), { branchStage: 1, saplingCount: 3 });
+  assert.deepEqual(createFruitTreeSaplingMatureBranchState({ onBranch: false, randomValue: 0.2 }), { branchStage: 0, saplingCount: 2 });
+  assert.deepEqual(createFruitTreeSaplingMatureBranchState({ onBranch: false, randomValue: 0.8 }), { branchStage: 0, saplingCount: 1 });
+  assert.deepEqual(createFruitTreeSaplingMatureBranchState(null), { branchStage: 0, saplingCount: 1 });
 });
