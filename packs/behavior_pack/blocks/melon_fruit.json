@@ -8,7 +8,9 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.tfc.melon_fruit"
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "tfc_melon_fruit",
@@ -18,8 +20,19 @@
       "minecraft:destructible_by_mining": {
         "seconds_to_destroy": 0.8
       },
-      "minecraft:collision_box": true,
-      "minecraft:selection_box": true,
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          1,
+          0,
+          1
+        ],
+        "size": [
+          14,
+          14,
+          14
+        ]
+      },
       "minecraft:display_name": "メロンの実"
     }
   }
