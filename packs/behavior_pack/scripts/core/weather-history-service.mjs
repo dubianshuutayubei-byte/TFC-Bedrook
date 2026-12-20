@@ -80,14 +80,15 @@ export function recordWeatherTransition(ledgerInput, dimension, tickInput, weath
   const weather = weatherValue(weatherInput);
   const current = ledger.streams[key];
   if (!current) return seedWeatherStream(ledger, key, tick, weather);
-  const lastTick = current.transitions.at(-1)?.tick ?? current.baselineTick;
+  const lastTransition = current.transitions[current.transitions.length - 1];
+  const lastTick = lastTransition?.tick ?? current.baselineTick;
   if (tick < lastTick) return ledger;
   if (tick === lastTick) {
     if (current.transitions.length) current.transitions[current.transitions.length - 1] = { tick, weather };
     else current.baselineWeather = weather;
     return ledger;
   }
-  const previousWeather = current.transitions.at(-1)?.weather ?? current.baselineWeather;
+  const previousWeather = lastTransition?.weather ?? current.baselineWeather;
   if (weather === previousWeather) return ledger;
   current.transitions.push({ tick, weather });
   while (current.transitions.length > MAX_TRANSITIONS) {
