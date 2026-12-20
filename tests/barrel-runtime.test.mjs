@@ -45,7 +45,7 @@ test("barrel output, input and fluid collection restore state when delivery fail
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  assert.match(runtime,/function deliverBarrelStack\(player,stack\)/);
  const start=runtime.indexOf("function deliverBarrelStack");
- const end=runtime.indexOf("\\nasync function barrelInteractUnlocked",start);
+ const end=runtime.indexOf("\nasync function barrelInteractUnlocked",start);
  const delivery=runtime.slice(start,end);
  assert.match(delivery,/for\(let slot=0;slot<container\.size;slot\+\+\)/);
  assert.match(delivery,/if\(current\)continue/);
@@ -79,7 +79,7 @@ test("barrel item merge reconciles freshness by amount and retains the newest cl
 test("barrel break uses journaled recoverable drops for items, outputs and fluid",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  const start=runtime.indexOf("function dropBarrelContents(block)");
- const end=runtime.indexOf("\\nasync function station(",start+10);
+ const end=runtime.indexOf("\nasync function station(",start+10);
  const handler=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(handler,/dropBatchId\(raw,key\)/);
@@ -91,7 +91,7 @@ test("barrel break uses journaled recoverable drops for items, outputs and fluid
 test("barrel drop recovery fails closed if nearby item lookup throws",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  const start=runtime.indexOf("function hasRecoverableDrop");
- const end=runtime.indexOf("\\nfunction dropBatchId",start);
+ const end=runtime.indexOf("\nfunction dropBatchId",start);
  const helper=runtime.slice(start,end);
  assert.match(helper,/catch\(error\).*return null/s);
  assert.match(helper,/if\(existing===null\)return false/);
