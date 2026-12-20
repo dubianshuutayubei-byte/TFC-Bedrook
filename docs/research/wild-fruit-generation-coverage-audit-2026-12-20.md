@@ -53,3 +53,12 @@ fruit-plant-climate-profiles.mjs には20種すべてのTFC 1.21.x温度・水�
 - surface_pass、共通候補地タグ tfc_wild_fruit、種ごとの設定抽選率を検査すること。
 
 このテストは設定・参照の整合性を確認するもので、FeatureのBedrock 26.60実機動作や、自然生成の分布・密度を証明するものではない。固定型ベリーを残りの種類へ展開する前に、新規チャンクでの配置を実機確認する必要がある。
+
+
+## 固定型ベリーの森林候補地フィルター（追記）
+
+公式TFC 1.21.x Field GuideはSmall Bushesを森林に生成する低木として説明し、各種について地域の年間平均気温・年間降雨量の範囲も別に記載している。植物の成長可能範囲と自然生成地域の範囲は同一ではない。
+
+Bedrock側では `tfc_small_bush_forest_habitat` を追加し、森林系の置換先を含む4つの候補Biome（old_mountains / rolling_hills / highlands / glaciated_mountains）に限定した。固定型ベリー6種のFeature Ruleは、このタグを参照する。
+
+地域気候の生成条件はまだ実装していない。現在のBiome別降雨量は互換用の推定値であり、TFCの年間降雨量や地域セル情報と同等ではないため、種別の降雨条件を推定値で固定することは避けた。詳細は `wild-small-bush-forest-habitat-audit-2026-12-20.md` を参照。
