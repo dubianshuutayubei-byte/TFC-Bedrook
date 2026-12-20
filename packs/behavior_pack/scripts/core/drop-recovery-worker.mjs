@@ -7,6 +7,7 @@ import { saveWorldDropJournal } from "./drop-recovery-storage.mjs";
 
 export const DROP_RECOVERY_MAX_ATTEMPTS_PER_TICK = 2;
 export const DROP_RECOVERY_MAX_RECORDS_PER_TICK = 4;
+export const DROP_RECOVERY_MAX_RECORDS_PER_TICK = 4;
 
 /**
  * Bounded, dependency-injected worker. Every external spawn is preceded by a
@@ -20,12 +21,14 @@ export const DROP_RECOVERY_MAX_RECORDS_PER_TICK = 4;
 export async function processDropRecoveryBatch({
   journal: journalInput,
   maxAttempts = DROP_RECOVERY_MAX_ATTEMPTS_PER_TICK,
+  maxRecords = DROP_RECOVERY_MAX_RECORDS_PER_TICK,
   findTaggedDrop,
   spawnTaggedDrop,
   persist
 } = {}) {
-  if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 0) {
-    throw new RangeError("maxAttempts must be a non-negative safe integer");
+  if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 0
+    || !Number.isSafeInteger(maxRecords) || maxRecords < 0) {
+    throw new RangeError("worker limits must be non-negative safe integers");
   }
   if (typeof findTaggedDrop !== "function" || typeof spawnTaggedDrop !== "function"
     || typeof persist !== "function") {
@@ -36,9 +39,11 @@ export async function processDropRecoveryBatch({
   let attempts = 0;
   const outcomes = [];
 
-  for (const entry of [...(journal?.entries ?? [])]) {
-    if (attempts >= maxAttempts) break;
-    if (entry.status !== "queued" && entry.status !== "attempting") continue;
+  const candidates = (journal?.entries ?? [])
+    .filter(entry => entry.status === "queued" || entry.status === "attempting")
+    .slice(0, maxRecords);
+  for (const entry of candidates) {
+    if (attempts >= maxAttempts && entry.status === "queued") continue;
 
     let found;
     try { found = await findTaggedDrop(entry); }
