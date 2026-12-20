@@ -2732,6 +2732,28 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
   if(brokenId==="tfc:crop"){
    const permutation=event.brokenBlockPermutation,cropType=permutation?.getState("tfc:crop_type"),profile=CROP_PROFILES[cropType],age=permutation?.getState("tfc:age"),part=permutation?.getState("tfc:part")??"lower";
    let harvestAge=age;
+   // Remove fruit tiles owned only by the crop being removed. Preserve any tile
+   // that is still adjacent to another mature crop of the same species.
+   if(profile?.spreading&&profile.fruitBlock){
+    const fruitDirections=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(const [dx,dz] of fruitDirections){
+     const fruitLocation={x:event.block.location.x+dx,y:event.block.location.y,z:event.block.location.z+dz};
+     try{
+      const fruit=player.dimension.getBlock(fruitLocation);
+      if(fruit?.typeId!==profile.fruitBlock)continue;
+      let hasOtherOwner=false,scanComplete=true;
+      for(const [ox,oz] of fruitDirections){
+       const ownerLocation={x:fruitLocation.x+ox,y:fruitLocation.y,z:fruitLocation.z+oz};
+       if(ownerLocation.x===event.block.location.x&&ownerLocation.y===event.block.location.y&&ownerLocation.z===event.block.location.z)continue;
+       try{
+        const owner=player.dimension.getBlock(ownerLocation);
+        if(owner?.typeId==="tfc:crop"&&owner.permutation.getState("tfc:crop_type")===cropType&&owner.permutation.getState("tfc:part")!=="upper"&&owner.permutation.getState("tfc:age")>=3){hasOtherOwner=true;break;}
+       }catch{scanComplete=false;break;}
+      }
+      if(scanComplete&&!hasOtherOwner)fruit.setType("minecraft:air");
+     }catch(error){console.warn("[TFC-Bedrook] orphaned crop fruit cleanup deferred:",fruitLocation,error);}
+    }
+   }
    const breakPlan=resolveTwoBlockCropBreak({part,cropType,age});
    let counterpartReady=true;
    if(profile?.twoBlock){
