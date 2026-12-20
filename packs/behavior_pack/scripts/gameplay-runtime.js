@@ -2586,7 +2586,7 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
   }
   const seeds=WILD_SEED_DROPS[brokenId];
   const wildCropMonth=getTfcCalendarDate(((world.getDay()%96)+96)%96).monthIndex;
-  if(seeds&&isWildCropMatureInMonthIndex(wildCropMonth)&&Math.random()<0.12){const seed=seeds[Math.floor(Math.random()*seeds.length)];const droppedSeed=player.dimension.spawnItem(new ItemStack(seed,1),event.block.location);if(droppedSeed)recordAchievement(player,"world.seeds");player.sendMessage("§a野生の種を見つけました: "+seed);}
+  if(seeds&&isWildCropMatureInMonthIndex(wildCropMonth)&&Math.random()<0.12){const seed=seeds[Math.floor(Math.random()*seeds.length)];const delivered=spawnBreakDrop(player,seed,1,event.block.location);if(delivered){recordAchievement(player,"world.seeds");player.sendMessage("§a野生の種を見つけました: "+seed);}}
  }catch(error){console.warn("[TFC-Bedrook] block-break drops failed:",error);}
 });system.beforeEvents.startup.subscribe(event=>{
 event.itemComponentRegistry.registerCustomComponent("tfc:open_knapping",{onUse:a=>{if(a.source?.typeId==="minecraft:player")void knap(a.source);}});
