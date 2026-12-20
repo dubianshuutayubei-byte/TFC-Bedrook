@@ -431,18 +431,16 @@ test("soil reads avoid repeated substrate and biome sampling after metadata is p
 });
 
 
-test("soil tick initializes its clock without scanning irrigation water",()=>{
+test("soil tick initializes its clock with a first adjacent-water observation",()=>{
  const start=runtime.indexOf("function soilTick(block){");
  const end=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport)",start);
  const section=runtime.slice(start,end);
+ const scan=section.indexOf("for(const offset of SOIL_WATER_SCAN_OFFSETS)");
  const init=section.indexOf("if(soil.lastUpdateGameTick===null)");
- const scan=section.indexOf("let nearbyWater=false");
  assert.ok(start>=0&&end>start,"soil tick function must exist");
- assert.ok(init>=0&&scan>init,"initial clock handling must precede water sampling");
- assert.ok(section.slice(init,scan).includes("writeWorldState(soilKey(block),soil)"));
-});
-
-test("crop inspection recovers a pending journal before reading crop lifecycle state",()=>{
+ assert.ok(scan>=0&&init>scan,"initial water observation must precede the clock save");
+ assert.ok(section.slice(init).includes("soil.nearbyWater=nextObservedWater"));
+});test("crop inspection recovers a pending journal before reading crop lifecycle state",()=>{
  const start=runtime.indexOf("async function cropInteractUnlocked");
  const end=runtime.indexOf("async function cropInteract(player,clicked)",start);
  const section=runtime.slice(start,end);
@@ -482,18 +480,15 @@ test("soil tick reuses its persisted state snapshot instead of reading the same 
  assert.ok(tick.includes("readSoil(block,rawSoilState)"));
 });
 
-test("soil tick skips duplicate callbacks with no elapsed game time",()=>{
+test("soil tick skips duplicate callbacks before scanning adjacent water",()=>{
  const start=runtime.indexOf("function soilTick(block){");
  const end=runtime.indexOf("function evaluateCropNearbyRequirements(block,requiresWater,requiresSupport)",start);
  const section=runtime.slice(start,end);
- const guard=section.indexOf("if(elapsedHours<=0)return");
- const scan=section.indexOf("let nearbyWater=false");
+ const guard=section.indexOf("if(soil.lastUpdateGameTick!==null&&elapsedHours<=0)return");
+ const scan=section.indexOf("for(const offset of SOIL_WATER_SCAN_OFFSETS");
  const write=section.indexOf("writeWorldState(soilKey(block),next)");
  assert.ok(guard>=0&&scan>guard&&write>scan);
-});
-
-
-test("soil updates recover pending crop journals before reading or writing soil",()=>{
+});test("soil updates recover pending crop journals before reading or writing soil",()=>{
  const helperStart=runtime.indexOf("function recoverPendingCropJournalAboveSoil(soilBlock)");
  const helperEnd=runtime.indexOf("function soilTick(block)",helperStart);
  const helper=runtime.slice(helperStart,helperEnd);
@@ -937,7 +932,7 @@ test("crop tick persists soil nutrient depletion and crop uptake in one recovera
 });
 
 
-test("soil runtime converts world time to elapsed hours and applies weather plus nearby-water moisture",()=>{
+test("soil runtime applies only the previously observed nearby-water state to elapsed time",()=>{
  const start=runtime.indexOf("function soilTick(block){");
  const end=runtime.indexOf("function evaluateCropNearbyRequirements",start);
  const section=runtime.slice(start,end);
@@ -945,14 +940,14 @@ test("soil runtime converts world time to elapsed hours and applies weather plus
  assert.match(section,/world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
  assert.match(section,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
  assert.match(section,/integrateTfcWeatherRainfall\(WEATHER_HISTORY_LEDGER,soilDimensionId,soil\.lastUpdateGameTick,nowGameTick/);
- assert.match(section,/advanceSoilHydration\(soil,elapsedHours/);
- assert.match(section,/evaporationPerHour:nearbyWater\?0\.02:0\.15/);
- assert.match(section,/if\(nearbyWater\)next\.hydration=Math\.min\(100,next\.hydration\+0\.5\*elapsedHours\)/);
+ assert.match(section,/const priorNearbyWater=priorWaterObservationIsCurrent&&soil\.nearbyWater===true/);
+ assert.match(section,/evaporationPerHour:priorNearbyWater\?0\.02:0\.15/);
+ assert.match(section,/if\(priorNearbyWater\)next\.hydration=Math\.min\(100,next\.hydration\+0\.5\*elapsedHours\)/);
+ assert.match(section,/next\.nearbyWater=nextObservedWater/);
+ assert.match(section,/next\.nearbyWaterObservedGameTick=nowGameTick/);
  assert.match(section,/next\.lastUpdateGameTick=nowGameTick/);
  assert.match(section,/if\(!writeWorldState\(soilKey\(block\),next\)\)/);
-});
-
-test("fruit plant climate prefers live soil hydration, then regional annual rainfall, then biome fallback",()=>{
+});test("fruit plant climate prefers live soil hydration, then regional annual rainfall, then biome fallback",()=>{
  const start=runtime.indexOf("function fruitPlantClimate(block,plantId)");
  const end=runtime.indexOf("function syncFruitTreeSaplingBlock",start);
  const section=runtime.slice(start,end);
@@ -972,23 +967,22 @@ test("soil clock initializes without retroactive weather simulation and ignores 
 });
 
 
-test("soil weather simulation tolerates unloaded chunk edges and retains the persisted clock when a write fails",()=>{
+test("soil weather simulation treats unavailable water neighbors as unknown and retains the clock on write failure",()=>{
  const start=runtime.indexOf("function soilTick(block){");
  const end=runtime.indexOf("function evaluateCropNearbyRequirements",start);
  const section=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  const waterScan=section.indexOf("for(const offset of SOIL_WATER_SCAN_OFFSETS)");
- const guardedRead=section.indexOf("try{const b=block.dimension.getBlock",waterScan);
- const catchRead=section.indexOf("}catch{}",guardedRead);
- assert.ok(waterScan>=0&&guardedRead>waterScan&&catchRead>guardedRead,"unloaded neighboring chunks must not abort soil simulation");
+ const guardedRead=section.indexOf("try{",waterScan);
+ const catchRead=section.indexOf("}catch{waterScanComplete=false;}",guardedRead);
+ assert.ok(waterScan>=0&&guardedRead>waterScan&&catchRead>guardedRead,"unloaded neighboring chunks must mark the observation unknown");
+ assert.match(section,/if\(!b\)\{waterScanComplete=false;continue;\}/);
  const clockAdvance=section.indexOf("next.lastUpdateGameTick=nowGameTick");
  const save=section.indexOf("writeWorldState(soilKey(block),next)",clockAdvance);
  assert.ok(clockAdvance>=0&&save>clockAdvance);
  assert.match(section,/if\(!writeWorldState\(soilKey\(block\),next\)\)console\.warn\([^\n]*clock retained/);
  assert.doesNotMatch(section,/catch\{[^}]*lastUpdateGameTick=nowGameTick/);
-});
-
-test("soil runtime delegates hemisphere-aware seasonal rainfall to the weather-history integration",()=>{
+});test("soil runtime delegates hemisphere-aware seasonal rainfall to the weather-history integration",()=>{
  assert.match(runtime,/integrateTfcWeatherRainfall\(WEATHER_HISTORY_LEDGER,soilDimensionId,soil\.lastUpdateGameTick,nowGameTick,\{rainVariance:soil\.rainfallVariance,isNorthernHemisphere:isTfcNorthernHemisphere\(block\.location\.z\),regionalMultiplier:soil\.rainfallMultiplier\}\)/);
  assert.match(runtime,/import \{ integrateTfcWeatherRainfall \} from "\.\/core\/tfc-weather-integration\.mjs"/);
 });
