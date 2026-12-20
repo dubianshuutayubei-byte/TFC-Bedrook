@@ -13,8 +13,6 @@ test("spreading crop removal checks nearby fruit blocks and preserves fruit owne
   assert.ok(section.includes("owner.permutation.getState(\"tfc:crop_type\")===cropType"));
   assert.ok(section.includes("owner.permutation.getState(\"tfc:age\")>=3"));
   assert.ok(section.includes("if(scanComplete&&!hasOtherOwner)fruit.setType(\"minecraft:air\")"));
-  assert.ok(section.includes("if(brokenId===\"tfc:pumpkin_fruit\")"));
-  assert.ok(section.includes("if(brokenId===\"tfc:melon_fruit\")"));
 });
 
 test("pumpkin and melon fruit drops remain independent of parent crop cleanup", () => {

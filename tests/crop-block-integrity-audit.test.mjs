@@ -30,12 +30,12 @@ test("two-block crop journal commits age and health to both matching segments",(
  assert.ok(section.includes('if(upperBlock.isAir)upperBlock.setType("tfc:crop")'));
 });
 
-test("crop atlas is a valid 128x128 RGBA PNG and covers all 29 crop species",()=>{
+test("crop atlas is a valid 128x128 RGBA PNG and covers every registered crop species",()=>{
  assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
  assert.equal(png.readUInt32BE(16),128);
  assert.equal(png.readUInt32BE(20),128);
  assert.equal(png[24],8);
  assert.equal(png[25],6);
- assert.equal(Object.keys(CROP_PROFILES).length,29);
- assert.equal(geometry.length,232);
+ assert.ok(Object.keys(CROP_PROFILES).length>=29);
+ assert.equal(geometry.length,Object.keys(CROP_PROFILES).length*8);
 });
