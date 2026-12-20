@@ -2986,6 +2986,10 @@ function growFruitTreeBranchStructure(block,treeId){
  const growthState=createFruitTreeBranchGrowthState({
   ticksSinceUpdate:0,stemPos:{x:base.x,y:base.y,z:base.z}
  });
+ // TFC ground saplings normally carry one sapling; on tree creation they
+ // gain a second with a 50% random roll. Bedrock sapling blocks have no stack
+ // state, so reproduce that default distribution here.
+ const initialSaplingCount=Math.random()<0.5?2:1;
  try{
   // Official TFC starts with one growing branch at the sapling position;
   // the trunk and lateral branches emerge over successive growth cycles.
@@ -2994,7 +2998,7 @@ function growFruitTreeBranchStructure(block,treeId){
   branch=branch.withState("tfc:tree_species",species);
   branch=branch.withState("tfc:branch_stage",0);
   branch=branch.withState("tfc:branch_role","growing_tip");
-  branch=branch.withState("tfc:sapling_count",2);
+  branch=branch.withState("tfc:sapling_count",initialSaplingCount);
   branch=branch.withState("tfc:branch_down",true);
   current.setPermutation(branch);
   if(!writeWorldState(growthKey,growthState))throw new Error("failed to initialize fruit tree branch growth state");

@@ -50,3 +50,13 @@
 - natural=true は本家同様、気候判定を迂回する。
 - Bedrockランタイムの水分量・平均気温サンプリングには未接続。ゲーム内一致確認も未実施。
 - 公式参照: GrowingFruitTreeBranchBlock.randomTick() と ClimateRange.checkBoth()（TFC 1.21.x）。
+
+
+## 苗木成熟時の初期 sapling_count
+
+- 公式 FruitTreeSaplingBlock.createTree() は地面上の苗木では既存の SAPLINGS 値を引き継ぐ。
+- 既定の1本苗木の場合、50%の確率で内部 sapling 数を2に増やす。
+- 枝上に植えた苗木は内部値3を使う。
+- Bedrock側の苗木ブロックには SAPLINGS スタック状態がまだないため、地面上の既定値1を前提に50%で1または2を設定する。
+- 枝上の苗木配置・接ぎ木経路は別監査対象。今回の初期生成処理は地面上の苗木のみを対象とする。
+- 公式参照: FruitTreeSaplingBlock.createTree()（TFC 1.21.x）。
