@@ -1509,7 +1509,8 @@ function soilTick(block){
   if(nearbyWater)break;
   try{const b=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y,z:block.location.z+offset.z});if(b&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water"))nearbyWater=true;}catch{}
  }
-  const rainfallResult=integrateTfcWeatherRainfall(WEATHER_HISTORY_LEDGER,normalizeDimensionId(block.dimension.id),soil.lastUpdateGameTick,nowGameTick,{rainVariance:soil.rainfallVariance,isNorthernHemisphere:isTfcNorthernHemisphere(block.location.z),regionalMultiplier:soil.rainfallMultiplier});
+  const soilDimensionId=normalizeDimensionId(block.dimension.id);
+  const rainfallResult=WEATHER_DIMENSIONS.includes(soilDimensionId)?integrateTfcWeatherRainfall(WEATHER_HISTORY_LEDGER,soilDimensionId,soil.lastUpdateGameTick,nowGameTick,{rainVariance:soil.rainfallVariance,isNorthernHemisphere:isTfcNorthernHemisphere(block.location.z),regionalMultiplier:soil.rainfallMultiplier}):{rainfallMm:0,coveredTicks:0,uncoveredTicks:nowGameTick-soil.lastUpdateGameTick};
   const rainfallMm=rainfallResult.rainfallMm;
  const next=advanceSoilHydration(soil,elapsedHours,{rainfallMm,evaporationPerHour:nearbyWater?0.02:0.15,shadeFactor:0.7});
  if(nearbyWater)next.hydration=Math.min(100,next.hydration+0.5*elapsedHours);
