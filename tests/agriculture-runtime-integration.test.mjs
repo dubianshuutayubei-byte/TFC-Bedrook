@@ -85,7 +85,7 @@ test("soil runtime scales rain, evaporation and irrigation by elapsed in-game ti
   assert.match(runtime,/const requestedTick=world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
   assert.match(runtime,/const nowGameTick=soil\.lastUpdateGameTick===null\?requestedTick:Math\.max\(soil\.lastUpdateGameTick,requestedTick\)/);
   assert.match(runtime,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
-  assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
+  assert.match(runtime,/integrateTfcWeatherRainfall\(WEATHER_HISTORY_LEDGER,soilDimensionId,soil\.lastUpdateGameTick,nowGameTick/);
   assert.match(runtime,/advanceSoilHydration\(soil,elapsedHours,/);
   assert.match(runtime,/next\.hydration\+0\.5\*elapsedHours/);
   assert.match(runtime,/next\.lastUpdateGameTick=nowGameTick/);
@@ -944,7 +944,7 @@ test("soil runtime converts world time to elapsed hours and applies weather plus
  assert.ok(start>=0&&end>start);
  assert.match(section,/world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)/);
  assert.match(section,/calculateElapsedSoilHours\(soil\.lastUpdateGameTick,nowGameTick\)/);
- assert.match(section,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
+ assert.match(section,/integrateTfcWeatherRainfall\(WEATHER_HISTORY_LEDGER,soilDimensionId,soil\.lastUpdateGameTick,nowGameTick/);
  assert.match(section,/advanceSoilHydration\(soil,elapsedHours/);
  assert.match(section,/evaporationPerHour:nearbyWater\?0\.02:0\.15/);
  assert.match(section,/if\(nearbyWater\)next\.hydration=Math\.min\(100,next\.hydration\+0\.5\*elapsedHours\)/);
@@ -988,12 +988,9 @@ test("soil weather simulation tolerates unloaded chunk edges and retains the per
  assert.doesNotMatch(section,/catch\{[^}]*lastUpdateGameTick=nowGameTick/);
 });
 
-test("soil runtime applies hemisphere-aware seasonal rainfall averaged across offline time",()=>{
- assert.match(runtime,/calculateTfcAverageSeasonalRainfallFactor\(soil\.rainfallVariance,currentDay-elapsedDays,elapsedDays,isTfcNorthernHemisphere\(block\.location\.z\)\)/);
- assert.match(runtime,/const currentDay=world\.getDay\(\)\+world\.getTimeOfDay\(\)\/24000/);
- assert.match(runtime,/const elapsedDays=elapsedHours\/24/);
- assert.match(runtime,/getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
- assert.match(runtime,/calculateTfcAverageSeasonalRainfallFactor, isTfcNorthernHemisphere/);
+test("soil runtime delegates hemisphere-aware seasonal rainfall to the weather-history integration",()=>{
+ assert.match(runtime,/integrateTfcWeatherRainfall\(WEATHER_HISTORY_LEDGER,soilDimensionId,soil\.lastUpdateGameTick,nowGameTick,\{rainVariance:soil\.rainfallVariance,isNorthernHemisphere:isTfcNorthernHemisphere\(block\.location\.z\),regionalMultiplier:soil\.rainfallMultiplier\}\)/);
+ assert.match(runtime,/import \{ integrateTfcWeatherRainfall \} from "\.\/core\/tfc-weather-integration\.mjs"/);
 });
 
 
