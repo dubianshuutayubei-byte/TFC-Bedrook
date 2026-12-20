@@ -1072,3 +1072,12 @@ test("fruit plant climate uses the seasonal position temperature rather than ann
  assert.match(section,/calculateTfcTemperatureAtPosition\(\{averageSeaLevelTemperatureC:biomeClimate\.meanAnnualTempC,y:block\.location\.y,z:block\.location\.z,dayOfYear:world\.getDay\(\),fractionOfDay:0\.5,randomA:0\.5,randomB:0\.5\}\)/);
  assert.doesNotMatch(section,/adjustTfcAverageTemperatureForElevation\(block\.location\.y,biomeClimate\.meanAnnualTempC\)/);
 });
+
+
+test("soil hydration recognizes both still and flowing water for nearby irrigation",()=>{
+ const start=runtime.indexOf("function soilTick(block){");
+ const end=runtime.indexOf("function isFreshWaterBlock(block)",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start,"soil tick must exist");
+ assert.match(section,/b\.typeId==="minecraft:water"\|\|b\.typeId==="minecraft:flowing_water"/);
+});
