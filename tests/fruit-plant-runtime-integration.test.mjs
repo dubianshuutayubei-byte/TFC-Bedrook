@@ -165,10 +165,14 @@ test("fruit tree structure placement snapshots and restores blocks on partial fa
   const end = runtime.indexOf("\nfunction fruitTreeSaplingTick", start);
   const helper = runtime.slice(start, end);
   assert.ok(helper.includes("const placements=[],placed=[]"));
-  assert.ok(helper.includes("placements.push({block:target,type:p.type})"));
+  assert.ok(helper.includes("const baseLog=logPositions.find(p=>p.y===0)"));
+  assert.ok(helper.includes("placements.push({block:saplingBlock,type:logId,rollbackType:block.typeId})"));
+  assert.ok(helper.includes('placements.push({block:target,type:p.type,rollbackType:"minecraft:air"})'));
   assert.ok(helper.includes("for(const placement of placements)"));
-  assert.ok(helper.includes("placed.push(placement.block)"));
-  assert.ok(helper.includes('placed[i].setType("minecraft:air")'));
+  assert.ok(helper.includes("placed.push(placement)"));
+  assert.ok(helper.includes("placed[i].block.setType(placed[i].rollbackType)"));
+  assert.ok(helper.indexOf("placements.push({block:target")<helper.indexOf("for(const placement of placements)"));
+  assert.ok(!helper.includes("dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z}).setType"));
   assert.ok(helper.includes("fruit tree rollback failed"));
   assert.ok(helper.indexOf("placements.push({block:target,type:p.type})")<helper.indexOf("for(const placement of placements)"));
   assert.ok(!helper.includes("dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z}).setType"));
@@ -189,7 +193,7 @@ test("fruit tree growth requires dry air clearance and includes rollback snapsho
   const helper = runtime.slice(start, end);
   assert.ok(helper.includes("if(!target||!target.isAir)return false"));
   assert.ok(!helper.includes("target.isLiquid"));
-  assert.ok(helper.includes('placed[i].setType("minecraft:air")'));
+  assert.ok(helper.includes("placed[i].block.setType(placed[i].rollbackType)"));
   assert.ok(helper.includes("const logPositions="));
   assert.ok(helper.includes("const leafPositions="));
 });
