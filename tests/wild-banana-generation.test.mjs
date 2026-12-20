@@ -12,11 +12,13 @@ test("wild banana feature targets the registered banana plant block", () => {
   assert.equal(feature.enforce_placement_rules, true);
 });
 
-test("wild banana generation is limited to warm overworld biomes", () => {
+test("wild banana generation uses an explicit custom warm-fruit habitat tag", () => {
   const rule = read("../packs/behavior_pack/feature_rules/wild_banana_rule.json")["minecraft:feature_rules"];
   assert.equal(rule.conditions.placement_pass, "surface_pass");
-  const filters = rule.conditions["minecraft:biome_filter"];
-  assert.ok(filters.some(filter => filter.value === "warm"));
-  assert.ok(filters.some(filter => filter.value === "overworld"));
+  assert.deepEqual(rule.conditions["minecraft:biome_filter"], [
+    { test: "has_biome_tag", operator: "==", value: "tfc_warm_fruit_habitat" },
+  ]);
+  const plateau = read("../packs/behavior_pack/biomes/plateau.json")["minecraft:biome"];
+  assert.ok(plateau.components["minecraft:tags"].tags.includes("tfc_warm_fruit_habitat"));
   assert.equal(rule.distribution.scatter_chance.denominator, 50);
 });
