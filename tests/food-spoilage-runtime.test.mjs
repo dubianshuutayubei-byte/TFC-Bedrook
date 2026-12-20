@@ -86,7 +86,7 @@ test("preserved station foods decay at rates matching their preservation multipl
  close(get("dried_fruit"),Math.min(...fruitRates)*0.2);
 });
 test("station runtime carries consumed food freshness into food outputs",()=>{
- assert.match(runtime,/calculateStationFoodFreshness\(stacks,inputs,Object\.keys\(FOOD_DECAY_PROFILES\)\)/);
+ assert.match(runtime,/advanceStationFoodFreshness\(stacks,inputs,Object\.keys\(FOOD_DECAY_PROFILES\),system\.currentTick/);
  assert.match(runtime,/foodFreshness=getStationInputFoodFreshness\(player,recipe\.inputs\)/);
  assert.match(runtime,/foodFreshness\}:\{\}\),playerId/);
  assert.match(runtime,/createOutputStack\(id,n,job\.foodFreshness\)/);
