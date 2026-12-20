@@ -79,7 +79,7 @@ test("barrel item merge reconciles freshness by amount and retains the newest cl
 test("barrel break uses journaled recoverable drops for items, outputs and fluid",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
  const start=runtime.indexOf("function dropBarrelContents(block)");
- const end=runtime.indexOf("\\nfunction ",start+10);
+ const end=runtime.indexOf("\\nasync function station(",start+10);
  const handler=runtime.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(handler,/dropBatchId\(raw,key\)/);
