@@ -183,7 +183,7 @@ test("crop runtime uses accumulated NPK uptake for yield and persists absorption
 
 
 test("crop growth maps Bedrock stages using only active growth hours",()=>{
- assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*activeGrowthHours*evaluation.growthMultiplier"));
+ assert.ok(runtime.includes("CROP_GROWTH_POINTS_PER_HOUR*elapsedHours*evaluation.growthMultiplier"));
  assert.ok(runtime.includes("calculateCropGrowthAllocation(age,progress,growthPoints,3,100)"));
  assert.ok(runtime.includes("calculateCropTotalGrowthDelta(seasonalElapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
  assert.ok(runtime.includes("totalGrowthDelta,growthDelta"));

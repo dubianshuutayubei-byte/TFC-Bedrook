@@ -37,5 +37,5 @@ test("crop atlas is a valid 128x128 RGBA PNG and covers every registered crop sp
  assert.equal(png[24],8);
  assert.equal(png[25],6);
  assert.ok(Object.keys(CROP_PROFILES).length>=29);
- assert.equal(geometry.length,Object.keys(CROP_PROFILES).length*8);
+ assert.equal(geometry.length,Object.keys(CROP_PROFILES).length*8+Object.values(CROP_PROFILES).filter(profile=>profile.twoBlock).length*4);
 });
