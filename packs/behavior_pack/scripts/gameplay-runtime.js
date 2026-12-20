@@ -2961,18 +2961,18 @@ const FRUIT_TREE_WOOD=Object.freeze({
 const FRUIT_TREE_BRANCH_OFFSETS=Object.freeze({
  north:{x:0,y:0,z:-1},east:{x:1,y:0,z:0},south:{x:0,y:0,z:1},west:{x:-1,y:0,z:0},up:{x:0,y:1,z:0},down:{x:0,y:-1,z:0}
 });
+const FRUIT_TREE_PLANTABLE_SOILS=new Set([
+ "minecraft:dirt","minecraft:coarse_dirt","minecraft:rooted_dirt",
+ "minecraft:grass_block","minecraft:podzol","minecraft:mycelium",
+ "minecraft:farmland","minecraft:mud","tfc:farmland"
+]);
 function fruitTreeBranchNeighborKind(neighbor){
  if(!neighbor)return "unknown";
  if(neighbor.typeId==="tfc:fruit_tree_branch")return "branch";
  if(neighbor.typeId?.startsWith("tfc:plant/")&&neighbor.typeId.endsWith("_sapling"))return "sapling";
  const id=String(neighbor.typeId??"");
  if(neighbor.isAir===true)return "other";
- const registeredPlantableSoils=new Set([
-  "minecraft:dirt","minecraft:coarse_dirt","minecraft:rooted_dirt",
-  "minecraft:grass_block","minecraft:podzol","minecraft:mycelium",
-  "minecraft:farmland","minecraft:mud","tfc:farmland"
- ]);
- if(registeredPlantableSoils.has(id))return "plantable";
+ if(FRUIT_TREE_PLANTABLE_SOILS.has(id))return "plantable";
  return "other";
 }
 function fruitTreeBranchCanGrowInto(block){
