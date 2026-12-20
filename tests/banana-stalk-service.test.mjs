@@ -20,7 +20,7 @@ test("banana stalk plan matches the 6-9 block column feature stage sequence", ()
   assert.equal(plan.positions[6].role, "top");
   assert.deepEqual(plan.positions.map(position => position.stage), [0, 1, 1, 1, 1, 1, 2]);
   assert.equal(plan.positions.filter(p => p.isVisualTop).length, 1);
-  assert.deepEqual(plan.positions.filter(p => p.isVisualTop)[0], { x: 12, y: 70, z: -4, stage: 2, segmentOffset: 1, role: "top", isVisualTop: true });
+  assert.deepEqual(plan.positions.filter(p => p.isVisualTop)[0], { x: 12, y: 70, z: -4, stage: 2, segmentOffset: 6, role: "top", isVisualTop: true });
 });
 
 test("banana stalk plan rejects invalid coordinates and out-of-range heights", () => {
