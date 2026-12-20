@@ -2743,6 +2743,7 @@ function fruitTreeBranchTick(block){
    }
   }
   if(!canFruitTreeBranchSurvive(sampled)){
+   writeWorldState(growthKey,null);
    block.setType("minecraft:air");
    return;
   }
@@ -2796,6 +2797,9 @@ function growFruitTreeBranchStructure(block,treeId){
     permutation=permutation.withState("tfc:branch_stage",0);
     permutation=permutation.withState("tfc:sapling_count",0);
     placement.block.setPermutation(permutation);
+    writeWorldState(posKey(placement.block,"fruit_tree_branch_growth"),createFruitTreeBranchGrowthState({
+     ticksSinceUpdate:0,stemPos:{x:base.x,y:base.y,z:base.z}
+    }));
    }
   }
   return true;
