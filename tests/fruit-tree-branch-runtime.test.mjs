@@ -90,7 +90,7 @@ test("horizontal branch leaf placement never overwrites a new branch", () => {
 
 test("fruit tree branch support accepts only registered plantable soil blocks", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
-  assert.match(runtime, /const registeredPlantableSoils=new Set\([\s\S]*"minecraft:dirt"[\s\S]*"minecraft:farmland"[\s\S]*"tfc:farmland"[\s\S]*\]\)/);
+  assert.match(runtime, /const FRUIT_TREE_PLANTABLE_SOILS=new Set\([\s\S]*"minecraft:dirt"[\s\S]*"minecraft:farmland"[\s\S]*"tfc:farmland"[\s\S]*\]\)/);
   const start = runtime.indexOf("function fruitTreeBranchNeighborKind");
   const end = runtime.indexOf("\nfunction fruitTreeBranchCanGrowInto", start);
   assert.ok(start >= 0 && end > start);
