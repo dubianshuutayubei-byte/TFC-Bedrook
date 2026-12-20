@@ -274,6 +274,18 @@ test("all eight fruit tree species have distinct valid canopy layouts", async ()
 
 
 
+test("fruit bush breaking uses the shared drop fallback and cleans metadata independently", () => {
+  const start = runtime.indexOf("world.afterEvents.playerBreakBlock.subscribe(event=>{");
+  const end = runtime.indexOf('if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(brokenId))', start);
+  const section = runtime.slice(start, end);
+  assert.ok(section.includes("spawnBreakDrop(player,brokenId,1,event.block.location)"),
+    "fruit bush drops must use the inventory fallback when world item spawning fails");
+  assert.ok(section.includes('world.setDynamicProperty(posKey(event.block,"fruit_plant_state"),undefined)'),
+    "fruit bush state metadata must still be cleaned independently");
+  assert.ok(section.indexOf("spawnBreakDrop(") < section.indexOf("try{world.setDynamicProperty"),
+    "metadata cleanup must not be inside the item-spawn try/catch");
+});
+
 test("berry bush spreading safely skips unloaded neighboring chunks and preserves the source bush", () => {
   const start = runtime.indexOf("function trySpreadBerryBush(block,plantId,profile,state){");
   const end = runtime.indexOf("\nfunction fruitPlantTick", start);
