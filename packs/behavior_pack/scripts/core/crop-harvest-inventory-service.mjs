@@ -13,19 +13,22 @@ export function planCropOutputDelivery(slots, outputs, maxStackSizes = {}) {
       return { ok: false, reason: "invalid_output", operations: [] };
     }
     const [id, requested] = output;
-    let remaining = Math.max(0, Math.floor(Number(requested) || 0));
-    if (remaining === 0) continue;
+    if (!Number.isSafeInteger(requested) || requested < 1) {
+      return { ok: false, reason: "invalid_output_amount", operations: [] };
+    }
+    let remaining = requested;
 
     for (let index = 0; index < slots.length && remaining > 0; index++) {
       const stack = slots[index];
       if (!stack || stack.typeId !== id || stack.hasLore === true) continue;
       const previous = plans.get(index);
       const current = previous?.amount ?? stack.amount;
-      const maxAmount = Number(stack.maxAmount);
-      if (!Number.isInteger(maxAmount) || maxAmount < 1 || !Number.isFinite(current) || current < 0) {
+      const maxAmount = stack.maxAmount;
+      if (!Number.isSafeInteger(maxAmount) || maxAmount < 1
+        || !Number.isSafeInteger(current) || current < 1 || current > maxAmount) {
         return { ok: false, reason: "invalid_existing_stack", operations: [] };
       }
-      const amount = Math.min(Math.max(0, maxAmount - current), remaining);
+      const amount = Math.min(maxAmount - current, remaining);
       if (amount > 0) {
         plans.set(index, {
           kind: "existing",
@@ -37,8 +40,8 @@ export function planCropOutputDelivery(slots, outputs, maxStackSizes = {}) {
       }
     }
 
-    const maxAmount = Number(maxStackSizes[id]);
-    if (!Number.isInteger(maxAmount) || maxAmount < 1) {
+    const maxAmount = maxStackSizes[id];
+    if (!Number.isSafeInteger(maxAmount) || maxAmount < 1) {
       return { ok: false, reason: "invalid_max_stack_size", operations: [] };
     }
     for (let index = 0; index < slots.length && remaining > 0; index++) {
