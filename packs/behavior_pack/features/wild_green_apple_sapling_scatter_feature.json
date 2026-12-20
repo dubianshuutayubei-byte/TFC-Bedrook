@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "tfc:wild_green_apple_sapling_scatter_feature"
+    },
+    "places_feature": "tfc:wild_green_apple_sapling_single_feature",
+    "project_input_to_floor": true,
+    "distribution": {
+      "iterations": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}
