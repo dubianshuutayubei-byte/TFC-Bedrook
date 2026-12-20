@@ -284,10 +284,14 @@ test("soil elapsed time uses the in-game clock and safely handles first update o
  assert.equal(calculateElapsedSoilHours(1000,3500),2.5);
  assert.equal(calculateElapsedSoilHours(4000,3000),0);
 });
-test("soil state preserves the last in-game update tick across serialization",()=>{
+test("soil state preserves the last in-game update tick and tri-state water observation",()=>{
  assert.equal(createSoilState({lastUpdateGameTick:12345}).lastUpdateGameTick,12345);
  assert.equal(createSoilState({lastUpdateGameTick:-1}).lastUpdateGameTick,0);
  assert.equal(createSoilState({}).lastUpdateGameTick,null);
+ assert.equal(createSoilState({nearbyWater:true,nearbyWaterObservedGameTick:12345}).nearbyWater,true);
+ assert.equal(createSoilState({nearbyWater:false,nearbyWaterObservedGameTick:12345}).nearbyWater,false);
+ assert.equal(createSoilState({}).nearbyWater,null);
+ assert.equal(createSoilState({}).nearbyWaterObservedGameTick,null);
 });
 
 test("crop progress carries every completed stage and keeps only the fractional remainder",()=>{
