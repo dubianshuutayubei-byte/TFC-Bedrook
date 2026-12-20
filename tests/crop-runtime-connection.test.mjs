@@ -442,3 +442,22 @@ test("two-block crop rollback restores the upper half before restoring lower cro
  assert.ok(upper>=0&&lower>upper,"upper block must be restored before lower crop state");
  assert.match(runtime,/const restore=\(\)=>\{[\s\S]*?world\.setDynamicProperty\(posKey\(block,kind\),raw\)/);
 });
+
+
+test("two-block crop break defers drops and metadata cleanup when counterpart cannot be removed",()=>{
+ const start=runtime.indexOf('if(brokenId==="tfc:crop"){');
+ const end=runtime.indexOf('const seeds=WILD_SEED_DROPS[brokenId]',start);
+ const section=runtime.slice(start,end);
+ const read=section.indexOf("counterpartReadSucceeded=false");
+ const readFailure=section.indexOf("counterpartReady=false",read);
+ const counterpartRemoval=section.indexOf('other.setType("minecraft:air")');
+ const removalFailure=section.indexOf("counterpartReady=false",counterpartRemoval);
+ const cleanup=section.indexOf("if(counterpartReady)for(const kind of cropStateKinds)");
+ const drops=section.indexOf("if(profile&&counterpartReady)");
+ assert.ok(read>=0&&readFailure>read,"unreadable counterpart must mark the harvest as deferred");
+ assert.ok(counterpartRemoval>readFailure&&removalFailure>counterpartRemoval,
+  "failed counterpart removal must defer the harvest");
+ assert.ok(cleanup>removalFailure&&drops>cleanup,
+  "crop metadata cleanup and item drops must occur only after counterpart resolution");
+ assert.match(section,/preserving crop metadata and drops/);
+});
