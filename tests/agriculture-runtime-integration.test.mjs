@@ -103,7 +103,9 @@ test("crop growth, soil water use and nutrient effects are scaled by elapsed in-
   assert.match(runtime,/calculateElapsedSoilHours\(lastUpdate,nowGameTick\)/);
   assert.match(runtime,/advanceCropGrowthProgress\(progress,evaluation\.growthMultiplier,CROP_GROWTH_POINTS_PER_HOUR\*activeGrowthHours\)/);
   assert.match(runtime,/soil\.hydration-2\*evaluation\.growthMultiplier\*activeGrowthHours/);
-  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,seasonalGrowthHours,growthDelta,absorbed\)/);
+  assert.match(runtime,/advanceCropNutrientCycle\(soil,profile,elapsedHours,growthDelta,absorbed\)/);
+  assert.match(runtime,/calculateCropTotalGrowthDelta\(elapsedHours\/576,nutrientCycle\.totalConsumed,nutrientsForGrowth\)/);
+  assert.match(runtime,/unused potential is allocated to expiry/);
   assert.match(runtime,/\["crop_last_update",world\.getDay\(\)\*24000\+world\.getTimeOfDay\(\)\]/);
   assert.match(runtime,/posKey\(block,"crop_last_update"\)/);
 });
