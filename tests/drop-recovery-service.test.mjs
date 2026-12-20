@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   createDropJournal,
   enqueueRecoverableDrop,
+  enqueueRecoverableDrops,
   beginRecoverableDropAttempt,
   completeRecoverableDrop,
   resolveRecoverableDrop,
