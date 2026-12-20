@@ -70,7 +70,7 @@ test("two-block crop halves are removed together when either half is broken", ()
   const section=runtime.slice(start,end);
   assert.match(section, /if\(profile\?\.twoBlock\)\{\s*const otherLocation=/);
   assert.ok(section.includes("harvestAge=counterpart.harvestAge"));
-  assert.ok(section.includes('if(counterpart.counterpartMatches)other.setType("minecraft:air")'));
+  assert.ok(section.includes('if(counterpart.counterpartMatches&&other)try{other.setType("minecraft:air");}'));
   assert.match(section,/resolveTwoBlockCropBreak\(\{part,cropType,age,otherCropType:/);
 });
 
