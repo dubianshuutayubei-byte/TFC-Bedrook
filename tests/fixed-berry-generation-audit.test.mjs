@@ -48,9 +48,24 @@ test("fixed berry rules use the shared candidate habitat and their declared boun
     const rule = read(`../packs/behavior_pack/feature_rules/wild_${plant}_rule.json`)[ "minecraft:feature_rules" ];
     assert.equal(rule.conditions.placement_pass, "surface_pass", plant);
     assert.deepEqual(rule.conditions["minecraft:biome_filter"], [
-      { test: "has_biome_tag", operator: "==", value: "tfc_wild_fruit" },
+      { test: "has_biome_tag", operator: "==", value: "tfc_small_bush_forest_habitat" },
     ], plant);
     assert.equal(rule.distribution.scatter_chance.numerator, 1, plant);
     assert.equal(rule.distribution.scatter_chance.denominator, denominator, plant);
   }
+});
+
+test("small-bush forest candidate tag is limited to custom biomes with forest-like replacement targets", () => {
+  const source = read("../packs/behavior_pack/data/biome-placement-profiles.json");
+  const forestLikeTargets = new Set(["forest", "birch_forest", "taiga", "windswept_forest", "grove"]);
+  const expected = source.profiles
+    .filter(profile => profile.targets.some(target => forestLikeTargets.has(target)))
+    .map(profile => profile.id)
+    .sort();
+  const actual = source.profiles
+    .filter(profile => profile.tags.includes("tfc_small_bush_forest_habitat"))
+    .map(profile => profile.id)
+    .sort();
+  assert.deepEqual(actual, expected);
+  assert.deepEqual(actual, ["glaciated_mountains", "highlands", "old_mountains", "rolling_hills"]);
 });
