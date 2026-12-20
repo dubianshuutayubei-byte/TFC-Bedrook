@@ -2915,9 +2915,29 @@ function trySpreadBerryBush(block,plantId,profile,state){
  try{candidates[Math.floor(Math.random()*candidates.length)].setType(bushId);return true;}
  catch(error){console.warn("[TFC-Bedrook] berry bush spread deferred:",plantId,error);return false;}
 }
+function fruitTreeLeafSupportTick(block){
+ try{
+  const persistent=block.permutation.getState("tfc:persistent");
+  if(persistent===true)return true;
+  const adjacentBranches=[];
+  for(const offset of Object.values(FRUIT_TREE_BRANCH_OFFSETS)){
+   const neighbor=block.dimension.getBlock({x:block.location.x+offset.x,y:block.location.y+offset.y,z:block.location.z+offset.z});
+   if(!neighbor)return null;
+   adjacentBranches.push(neighbor.typeId==="tfc:fruit_tree_branch");
+  }
+  const supported=evaluateFruitTreeLeafSupport({persistent,adjacentBranches});
+  if(supported===false){
+   block.setType("minecraft:air");
+   try{world.setDynamicProperty(posKey(block,"fruit_plant_state"),undefined);}
+   catch(error){console.warn("[TFC-Bedrook] unsupported fruit leaf state cleanup deferred:",block.typeId,error);}
+  }
+  return supported;
+ }catch(error){console.warn("[TFC-Bedrook] fruit leaf support check deferred:",block.typeId,error);return null;}
+}
 function fruitPlantTick(block,params={}){
  const plantId=String(params.plantId??"");
  if(!FRUIT_PLANT_PROFILES[plantId])return;
+ if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(block.typeId)&&fruitTreeLeafSupportTick(block)!==true)return;
  const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
