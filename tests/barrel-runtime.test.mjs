@@ -94,12 +94,9 @@ test("barrel recovery no longer depends on a nearby-only synchronous spawn handl
  assert.doesNotMatch(runtime,/function spawnRecoverableDrop\(block,stack,token\)/);
 });
 
-test("barrel drop recovery fails closed if nearby item lookup throws",()=>{
+test("barrel recovery defers query failures and does not automatically duplicate uncertain drops",()=>{
  const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
- const start=runtime.indexOf("function hasRecoverableDrop");
- const end=runtime.indexOf("\nfunction dropBatchId",start);
- const helper=runtime.slice(start,end);
- assert.match(helper,/catch\(error\).*return null/s);
- assert.match(helper,/if\(existing===null\)return false/);
- assert.ok(helper.indexOf("if(existing===null)")<helper.indexOf("spawnItem"));
+ assert.match(runtime,/recovery entity lookup deferred/);
+ assert.match(runtime,/status:"uncertain_spawn_result"/);
+ assert.match(runtime,/status:"uncertain_no_retry"/);
 });

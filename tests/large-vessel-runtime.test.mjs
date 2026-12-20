@@ -52,7 +52,7 @@ test("container interactions are serialized and block drops use persistent recov
  assert.match(runtime,/runContainerInteraction\(barrelKey\(block\),player/);
  assert.match(runtime,/runContainerInteraction\(key,player,\(\)=>smallVesselUseUnlocked/);
  assert.match(runtime,/function runContainerDropRecoveryWorker\(\)/);
- assert.match(runtime,/entity\.addTag\(token\)/);
+ assert.match(runtime,/entity\.addTag\(entry\.token\)/);
  assert.match(runtime,/function dropBatchId\(raw,key\)/);
  assert.match(runtime,/barrel drop journal could not be saved/);
 });
@@ -104,13 +104,4 @@ test("large vessel break snapshots freshness lore before queueing",()=>{
  assert.match(handler,/writeStackFreshness\(item\.lore\?\?\[\],item\.freshness\?\?100,system\.currentTick\)/);
  assert.match(handler,/serializeRecoverableItemStack\(descriptor\.stack\)/);
  assert.match(handler,/suffix:"slot_"\+index/);
-});
-
-test("large vessel break preserves freshness and food preservation lore on recoverable drops",()=>{
- const start=runtime.indexOf("function dropLargeVesselContents(block)");
- const end=runtime.indexOf("\nfunction vesselSlotLabel",start);
- const handler=runtime.slice(start,end);
- assert.match(handler,/writeStackFreshness\(item\.lore\?\?\[\],item\.freshness\?\?100,system\.currentTick\)/);
- assert.match(handler,/if\(lore\.length\)stack\.setLore\(lore\)/);
- assert.match(handler,/spawnRecoverableDrop\(block,stack,batch\+"_slot_"\+index\)/);
 });
