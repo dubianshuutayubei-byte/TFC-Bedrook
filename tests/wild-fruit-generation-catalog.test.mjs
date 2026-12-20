@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const root = new URL("../packs/behavior_pack/", import.meta.url);
+const read = relative => JSON.parse(fs.readFileSync(new URL(relative, root), "utf8"));
+const plants = [
+  ...["strawberry", "snowberry", "bunchberry", "gooseberry", "cloudberry", "wintergreen_berry"].map(id => ({
+    id, block: `blocks/plant_${id}_bush.json`, stem: `wild_${id}`,
+  })),
+  ...["blackberry", "raspberry", "blueberry", "elderberry"].map(id => ({
+    id, block: `blocks/plant_${id}_bush.json`, stem: `wild_${id}`,
+  })),
+  ...["cherry", "green_apple", "lemon", "olive", "orange", "peach", "plum", "red_apple"].map(id => ({
+    id, block: `blocks/plant_${id}_sapling.json`, stem: `wild_${id}_sapling`,
+  })),
+  { id: "banana", block: "blocks/plant_banana_plant.json", stem: "wild_banana" },
+  { id: "cranberry", block: "blocks/plant_cranberry_bush.json", stem: "wild_cranberry" },
+];
+
+test("all twenty TFC fruit plants have a complete Bedrock feature chain", () => {
+  assert.equal(plants.length, 20);
+  for (const plant of plants) {
+    const block = read(plant.block)["minecraft:block"].description.identifier;
+    const single = read(`features/${plant.stem}_single_feature.json`)["minecraft:single_block_feature"];
+    const scatter = read(`features/${plant.stem}_scatter_feature.json`)["minecraft:scatter_feature"];
+    const rule = read(`feature_rules/${plant.stem}_rule.json`)["minecraft:feature_rules"];
+    assert.equal(single.places_block, block, plant.id + " block reference");
+    assert.equal(scatter.places_feature, single.description.identifier, plant.id + " scatter reference");
+    assert.equal(rule.description.places_feature, scatter.description.identifier, plant.id + " rule reference");
+    assert.equal(single.enforce_survivability_rules, true, plant.id + " survivability");
+    assert.equal(single.enforce_placement_rules, true, plant.id + " placement");
+  }
+});
