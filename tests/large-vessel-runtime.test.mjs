@@ -70,3 +70,12 @@ test("container forms abort if the backing block is broken while a form is open"
  assert.match(runtime,/block\.typeId!=="tfc:large_vessel"\).*大型壺が破壊されたため操作を中止しました/);
  assert.match(runtime,/block\.typeId!=="tfc:barrel"\).*樽が破壊されたため操作を中止しました/);
 });
+
+test("large vessel extraction restores freshness and barrel-treatment lore to the returned ItemStack",()=>{
+ const start=runtime.indexOf("const stack=new ItemStack(removed.item.id,removed.item.amount);",runtime.indexOf("function largeVesselInteractUnlocked"));
+ const end=runtime.indexOf("player.sendMessage",start);
+ const extraction=runtime.slice(start,end);
+ assert.match(extraction,/writeStackFreshness\(removed\.item\.lore\?\?\[\],removed\.item\.freshness\?\?100,system\.currentTick\)/);
+ assert.match(extraction,/stack\.setLore\(lore\)/);
+ assert.ok(extraction.indexOf("writeStackFreshness")<extraction.indexOf("stack.setLore"));
+});

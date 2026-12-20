@@ -34,3 +34,12 @@ test("small vessel insertion restores stored state if source inventory removal f
  assert.match(runtime,/small vessel source removal failed/);
  assert.ok(runtime.indexOf("writeSmallVesselState(player,vesselSlot,inserted.state)")<runtime.indexOf("container.setItem(chosen.index,undefined)"));
 });
+
+test("small vessel extraction restores freshness and barrel-treatment lore to the returned ItemStack",()=>{
+ const start=runtime.indexOf("const stack=new ItemStack(removed.item.id,removed.item.amount);",runtime.indexOf("async function smallVesselUseUnlocked"));
+ const end=runtime.indexOf("if(!writeSmallVesselState(player,vesselSlot,removed.state))",start);
+ const extraction=runtime.slice(start,end);
+ assert.match(extraction,/writeStackFreshness\(removed\.item\.lore\?\?\[\],removed\.item\.freshness\?\?100,system\.currentTick\)/);
+ assert.match(extraction,/stack\.setLore\(lore\)/);
+ assert.ok(extraction.indexOf("writeStackFreshness")<extraction.indexOf("stack.setLore"));
+});
