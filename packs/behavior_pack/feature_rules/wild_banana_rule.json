@@ -11,12 +11,7 @@
         {
           "test": "has_biome_tag",
           "operator": "==",
-          "value": "warm"
-        },
-        {
-          "test": "has_biome_tag",
-          "operator": "==",
-          "value": "overworld"
+          "value": "tfc_warm_fruit_habitat"
         }
       ]
     },
