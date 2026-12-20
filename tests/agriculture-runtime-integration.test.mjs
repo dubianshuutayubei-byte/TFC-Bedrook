@@ -1062,3 +1062,13 @@ test("breaking a two-block crop at an unloaded chunk edge defers metadata cleanu
  assert.ok(metadataCleanup>readFailure,"metadata cleanup must be gated on successful counterpart resolution");
  assert.ok(section.indexOf("if(profile&&counterpartReady)")>metadataCleanup,"drops must be gated on successful counterpart resolution");
 });
+
+
+test("fruit plant climate uses the seasonal position temperature rather than annual mean only",()=>{
+ const start=runtime.indexOf("function fruitPlantClimate(block,plantId)");
+ const end=runtime.indexOf("function syncFruitTreeSaplingBlock",start);
+ const section=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(section,/calculateTfcTemperatureAtPosition\(\{averageSeaLevelTemperatureC:biomeClimate\.meanAnnualTempC,y:block\.location\.y,z:block\.location\.z,dayOfYear:world\.getDay\(\),fractionOfDay:0\.5,randomA:0\.5,randomB:0\.5\}\)/);
+ assert.doesNotMatch(section,/adjustTfcAverageTemperatureForElevation\(block\.location\.y,biomeClimate\.meanAnnualTempC\)/);
+});
