@@ -2680,7 +2680,7 @@ function syncBananaStalkDead(block,dead=true){
    if(above?.typeId==="tfc:plant/banana_plant")return{ok:false,reason:"stalk_too_tall",rollback:()=>false};
   }
  }
- if(segments.length<2||segments[0].stage!==0||segments[segments.length-1].stage!==2||segments.slice(1,-1).some(entry=>entry.stage!==1))return{ok:false,reason:"incomplete_stalk",rollback:()=>false};
+ if(segments.length<6||segments[0].stage!==0||segments[segments.length-1].stage!==2||segments.slice(1,-1).some(entry=>entry.stage!==1))return{ok:false,reason:"incomplete_stalk",rollback:()=>false};
  const rollback=()=>{
   let restored=true;
   for(const entry of segments.slice().reverse())try{entry.block.setPermutation(entry.permutation);}catch{restored=false;}
@@ -3301,6 +3301,7 @@ function fruitPlantTick(block,params={}){
  }
  if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(block.typeId)&&fruitTreeLeafSupportTick(block)!==true)return;
  const climate=fruitPlantClimate(block,plantId);
+ if(plantId==="banana"&&climate.deferred)return;
  if(plantId==="banana"&&!climate.suitable){const result=syncBananaStalkDead(block,true);if(!result.ok)console.warn("[TFC-Bedrook] banana climate death deferred:",result.reason);return;}
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
@@ -3323,6 +3324,7 @@ function fruitPlantInteract(player,block,params={}){
   try{if(block.permutation.getState("tfc:banana_stage")!==2||block.permutation.getState("tfc:banana_dead")===true)return;}catch{return;}
  }
  const climate=fruitPlantClimate(block,plantId);
+ if(plantId==="banana"&&climate.deferred){player.sendMessage("§7株の位置や気候情報を確認できないため、処理を保留しました。");return;}
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
  let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;

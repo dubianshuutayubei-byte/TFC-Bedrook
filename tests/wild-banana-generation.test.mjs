@@ -47,3 +47,10 @@ test("only the top banana segment runs fruit lifecycle and interactions use root
   assert.ok(runtime.includes("const ground=climateBlock.below();"));
   assert.ok(runtime.includes("fruitPlantClimate(block,plantId);"));
 });
+
+test("banana stalk climate deferrals never trigger death synchronization", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.ok(runtime.includes('if(plantId==="banana"&&climate.deferred)return;'));
+  assert.ok(runtime.includes('if(plantId==="banana"&&climate.deferred){player.sendMessage('));
+  assert.ok(runtime.includes('if(segments.length<6||segments[0].stage!==0'));
+});
