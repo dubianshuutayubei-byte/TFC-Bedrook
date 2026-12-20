@@ -4,7 +4,8 @@ import { enqueueRecoverableDrop } from "../packs/behavior_pack/scripts/core/drop
 import {
   DROP_RECOVERY_MAX_ATTEMPTS_PER_TICK,
   DROP_RECOVERY_MAX_RECORDS_PER_TICK,
-  processDropRecoveryBatch
+  processDropRecoveryBatch,
+  createWorldDropRecoveryWorker
 } from "../packs/behavior_pack/scripts/core/drop-recovery-worker.mjs";
 
 function record(token) {
@@ -192,4 +193,23 @@ test("worker retains legacy delivered entries without source acknowledgement met
   findTaggedDrop:async()=>true,spawnTaggedDrop:async()=>false,persist:async()=>true
  });
  assert.equal(result.journal.entries.length,1);
+});
+
+
+test("world worker adapter forwards source cleanup callback and persists journal", async () => {
+ let stored;
+ const world={
+  getDynamicProperty(){return stored;},
+  setDynamicProperty(_id,value){stored=value;}
+ };
+ const initial=journalWith("adapter");
+ initial.entries[0]={...initial.entries[0],sourceKey:"tfc:barrel:adapter",batchId:"batch-adapter",sourceCleared:false};
+ const adapter=createWorldDropRecoveryWorker(world,{
+  clearSourceState:async()=>true,
+  findTaggedDrop:async()=>false,
+  spawnTaggedDrop:async()=>true
+ });
+ const result=await adapter({journal:initial,maxRecords:4});
+ assert.equal(result.journal.entries.length,0);
+ assert.ok(typeof stored==="string");
 });

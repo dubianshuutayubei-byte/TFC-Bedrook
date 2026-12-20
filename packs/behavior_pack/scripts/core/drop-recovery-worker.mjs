@@ -162,6 +162,7 @@ export function createWorldDropRecoveryWorker(world, callbacks = {}) {
     ...options,
     findTaggedDrop: callbacks.findTaggedDrop,
     spawnTaggedDrop: callbacks.spawnTaggedDrop,
+    clearSourceState: callbacks.clearSourceState,
     persist: journal => saveWorldDropJournal(world, journal).saved
   });
 }
