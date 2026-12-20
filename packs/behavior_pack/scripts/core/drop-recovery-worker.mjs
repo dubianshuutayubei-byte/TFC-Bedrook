@@ -5,7 +5,7 @@ import {
 } from "./drop-recovery-service.mjs";
 import { saveWorldDropJournal } from "./drop-recovery-storage.mjs";
 
-export const DROP_RECOVERY_MAX_ATTEMPTS_PER_TICK = 2;
+export const DROP_RECOVERY_MAX_ATTEMPTS_PER_TICK = 2;\nexport const DROP_RECOVERY_MAX_RECORDS_PER_TICK = 4;
 
 /**
  * Bounded, dependency-injected worker. Every external spawn is preceded by a
