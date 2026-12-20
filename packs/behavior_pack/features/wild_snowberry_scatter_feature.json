@@ -7,10 +7,28 @@
     "places_feature": "tfc:wild_snowberry_single_feature",
     "project_input_to_floor": true,
     "distribution": {
-      "iterations": 1,
-      "x": 0,
-      "y": 0,
-      "z": 0
+      "iterations": 4,
+      "x": {
+        "distribution": "uniform",
+        "extent": [
+          -4,
+          4
+        ]
+      },
+      "y": {
+        "distribution": "uniform",
+        "extent": [
+          -1,
+          1
+        ]
+      },
+      "z": {
+        "distribution": "uniform",
+        "extent": [
+          -4,
+          4
+        ]
+      }
     }
   }
 }

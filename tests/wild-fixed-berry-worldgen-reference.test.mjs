@@ -35,3 +35,14 @@ test("Bedrock fixed berry rules remain explicitly compatibility approximations",
     ], name + " forest habitat candidate filter");
   }
 });
+
+test("Bedrock fixed berry scatter features approximate official four-try compact patches", () => {
+  for (const name of ["strawberry", "snowberry", "bunchberry", "gooseberry", "cloudberry", "wintergreen_berry"]) {
+    const feature = read(`features/wild_${name}_scatter_feature.json`)[ "minecraft:scatter_feature" ];
+    assert.equal(feature.distribution.iterations, 4, name + " patch attempts");
+    for (const axis of ["x", "z"]) {
+      assert.deepEqual(feature.distribution[axis], { distribution: "uniform", extent: [-4, 4] }, name + " " + axis + " patch spread");
+    }
+    assert.deepEqual(feature.distribution.y, { distribution: "uniform", extent: [-1, 1] }, name + " vertical patch spread");
+  }
+});
