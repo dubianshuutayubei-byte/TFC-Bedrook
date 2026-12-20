@@ -1,0 +1,88 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  canFruitTreeBranchSurvive,
+  canFruitTreeSaplingSurviveOnBranch,
+  canSpliceFruitTreeSapling,
+  getFruitTreeBranchConnections,
+  getFruitTreeSaplingSpliceCapacity
+} from "../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs";
+
+test("fruit-tree branch connections classify vertical and horizontal neighbors", () => {
+  assert.deepEqual(getFruitTreeBranchConnections({
+    north: "branch", east: "other", south: "branch", west: "unknown",
+    up: "sapling", down: "plantable"
+  }), {
+    north: true, east: false, south: true, west: false, up: true, down: true
+  });
+});
+
+test("fruit-tree branches survive on a plantable block or another branch", () => {
+  assert.equal(canFruitTreeBranchSurvive({ down: "plantable" }), true);
+  assert.equal(canFruitTreeBranchSurvive({ down: "branch" }), true);
+  assert.equal(canFruitTreeBranchSurvive({ down: "other" }), false);
+});
+
+test("fruit-tree branches can connect to a supported horizontal branch", () => {
+  assert.equal(canFruitTreeBranchSurvive({
+    east: { kind: "branch", belowKind: "plantable" }
+  }), true);
+  assert.equal(canFruitTreeBranchSurvive({
+    north: { kind: "branch", belowKind: "branch" }
+  }), true);
+});
+
+test("fruit-tree branches can continue a long sideways branch run", () => {
+  assert.equal(canFruitTreeBranchSurvive({
+    west: { kind: "branch", belowKind: "other", beyondKind: "branch" }
+  }), true);
+  assert.equal(canFruitTreeBranchSurvive({
+    west: { kind: "branch", belowKind: "other", beyondKind: "other" }
+  }), false);
+});
+
+test("unloaded or unknown neighbor classifications never count as support", () => {
+  assert.equal(canFruitTreeBranchSurvive({
+    north: { kind: "unknown", belowKind: "plantable", beyondKind: "branch" },
+    down: "unknown"
+  }), false);
+  assert.equal(canFruitTreeBranchSurvive(null), false);
+});
+
+test("branch-grown saplings require a low-stage branch with a horizontal connection", () => {
+  assert.equal(canFruitTreeSaplingSurviveOnBranch({
+    branchStage: 1, branchConnections: { east: true }
+  }), true);
+  assert.equal(canFruitTreeSaplingSurviveOnBranch({
+    branchStage: 2, branchConnections: { east: true }
+  }), false);
+  assert.equal(canFruitTreeSaplingSurviveOnBranch({
+    branchStage: 1, branchConnections: { up: true }
+  }), false);
+});
+
+test("TFC splice capacity is three on branches and four on soil", () => {
+  assert.equal(getFruitTreeSaplingSpliceCapacity({ onBranch: true }), 3);
+  assert.equal(getFruitTreeSaplingSpliceCapacity({ onBranch: false }), 4);
+  assert.equal(canSpliceFruitTreeSapling({
+    currentCount: 2, onBranch: true, hasSaplingAtTarget: true, knifeInOffhand: true
+  }), true);
+  assert.equal(canSpliceFruitTreeSapling({
+    currentCount: 3, onBranch: true, hasSaplingAtTarget: true, knifeInOffhand: true
+  }), false);
+  assert.equal(canSpliceFruitTreeSapling({
+    currentCount: 3, onBranch: false, hasSaplingAtTarget: true, knifeInOffhand: true
+  }), true);
+});
+
+test("a fresh sapling can be spliced only into air above a branch with an offhand knife", () => {
+  assert.equal(canSpliceFruitTreeSapling({
+    onBranch: true, targetIsAir: true, knifeInOffhand: true
+  }), true);
+  assert.equal(canSpliceFruitTreeSapling({
+    onBranch: false, targetIsAir: true, knifeInOffhand: true
+  }), false);
+  assert.equal(canSpliceFruitTreeSapling({
+    onBranch: true, targetIsAir: true, knifeInOffhand: false
+  }), false);
+});
