@@ -171,6 +171,7 @@ test("fruit tree structure placement snapshots and restores blocks on partial fa
   assert.ok(helper.includes("for(const placement of placements)"));
   assert.ok(helper.includes("placed.push(placement)"));
   assert.ok(helper.includes("placed[i].block.setType(placed[i].rollbackType)"));
+  assert.ok(helper.indexOf("placed.push(placement)")<helper.indexOf("placement.block.setType(placement.type)"),"register rollback before attempting mutation");
   assert.ok(helper.indexOf("placements.push({block:target")<helper.indexOf("for(const placement of placements)"));
   assert.ok(!helper.includes("dimension.getBlock({x:base.x+p.x,y:base.y+p.y,z:base.z+p.z}).setType"));
   assert.ok(helper.includes("fruit tree rollback failed"));
