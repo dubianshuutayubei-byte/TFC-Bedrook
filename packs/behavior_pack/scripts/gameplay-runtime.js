@@ -896,6 +896,9 @@ function enqueueContainerDropBatch(block,key,raw,descriptors){
     dimensionId:block.dimension.id,
     location:{x:block.location.x,y:block.location.y,z:block.location.z},
     stack:encoded.stack,
+    sourceKey:key,
+    batchId:batch,
+    sourceCleared:false,
     createdAt:Date.now()
    });
   }
@@ -905,6 +908,15 @@ function enqueueContainerDropBatch(block,key,raw,descriptors){
   if(!saved.saved){console.warn("[TFC-Bedrook] container recovery journal save failed:",saved.status,saved.error);return false;}
   if(!writeWorldState(key,null)){
    console.warn("[TFC-Bedrook] recovery batch saved but source cleanup is pending:",key);
+   return false;
+  }
+  const acknowledged={
+   ...next,
+   entries:next.entries.map(entry=>entry.sourceKey===key&&entry.batchId===batch
+    ?{...entry,sourceCleared:true}:entry)
+  };
+  if(!saveWorldDropJournal(world,acknowledged).saved){
+   console.warn("[TFC-Bedrook] source was cleared but acknowledgement persistence is pending:",key);
    return false;
   }
   return true;
