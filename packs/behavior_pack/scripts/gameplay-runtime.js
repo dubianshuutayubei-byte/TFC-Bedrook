@@ -2703,7 +2703,8 @@ function fruitTreeSaplingStemPosition(block){
   let cursor={x:Math.floor(base.x)+offset.x,y:Math.floor(base.y)-1,z:Math.floor(base.z)+offset.z};
   for(let step=0;step<64;step++){
    const branch=block.dimension.getBlock(cursor);
-   if(!branch)return null;\n   if(branch.typeId!=="tfc:fruit_tree_branch")break;
+   if(!branch)return null;
+   if(branch.typeId!=="tfc:fruit_tree_branch")break;
    cursor={x:cursor.x,y:cursor.y-1,z:cursor.z};
   }
   return{x:cursor.x,y:cursor.y+1,z:cursor.z};
@@ -2712,6 +2713,7 @@ function fruitTreeSaplingStemPosition(block){
 }
 function fruitTreeSaplingClimate(block,treeId){
  const stemPos=fruitTreeSaplingStemPosition(block);
+ if(!stemPos)return{...evaluateFruitPlantClimate(treeId,{temperatureC:NaN,hydration:NaN}),deferred:true};
  const rootPos={x:stemPos.x,y:stemPos.y-1,z:stemPos.z};
  let rootSoil;
  try{rootSoil=block.dimension.getBlock(rootPos);}catch{}
@@ -3128,6 +3130,7 @@ function fruitTreeSaplingTick(block,params={}){
  if(branchSupport===false){removeUnsupportedFruitTreeSapling(block);return;}
  if(branchSupport===null)return;
  const climate=fruitTreeSaplingClimate(block,treeId);
+ if(climate.deferred)return;
  const key=posKey(block,"fruit_tree_sapling_state");
  const raw=readWorldState(key,null);
  let state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()}):raw;
@@ -3147,6 +3150,7 @@ function fruitTreeSaplingInteract(player,block,params={}){
  const profile=FRUIT_PLANT_PROFILES[treeId];
  if(!profile||profile.kind!=="fruit_tree")return;
  const climate=fruitTreeSaplingClimate(block,treeId);
+ if(climate.deferred){player.sendMessage("§7幹の根元の気候データを読み取れません。次回の更新で再試行します。");return;}
  const key=posKey(block,"fruit_tree_sapling_state");
  const raw=readWorldState(key,null);
  const state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()}):raw;
