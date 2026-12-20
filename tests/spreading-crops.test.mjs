@@ -51,3 +51,15 @@ test("fruit and crop break drops fall back to inventory when world item spawning
  assert.match(runtime,/spawnBreakDrop\(player,harvestItem,amount,event\.block\.location\)/);
  assert.match(runtime,/spawnBreakDrop\(player,profile\.seed,1,event\.block\.location\)/);
 });
+
+test("fruit spreading safely skips unavailable neighbors at chunk boundaries",()=>{
+ const start=runtime.indexOf("function trySpreadFruit(block,profile)");
+ const end=runtime.indexOf("function removeTwoBlockCropUpperForHarvest",start);
+ const helper=runtime.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(helper,/try\{\s*const target=block\.dimension\.getBlock\(location\)/);
+ assert.match(helper,/catch\(error\)\{[\s\S]*?continue;/);
+ assert.match(helper,/selected\.target\.setType\(fruitBlock\)/);
+ assert.match(helper,/crop fruit spread deferred at chunk boundary/);
+ assert.match(helper,/const selected=candidates\[Math\.floor\(Math\.random\(\)\*candidates\.length\)\]/);
+});
