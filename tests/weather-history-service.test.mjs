@@ -95,6 +95,7 @@ test("replaying an identical transition does not duplicate history or rainfall",
 
 test("weather ledger accepts only the three Bedrock dimensions", () => {
   assert.throws(() => seedWeatherStream(createWeatherHistoryLedger(), "custom_dimension", 0, "clear"), TypeError);
+  assert.throws(() => recordWeatherTransition(createWeatherHistoryLedger(), "custom_dimension", 0, "clear"), TypeError);
   assert.throws(() => createWeatherHistoryLedger({ "minecraft:custom": {
     baselineTick: 0, baselineWeather: "clear", coverageStartTick: 0, transitions: [],
   }}), TypeError);
