@@ -166,3 +166,30 @@ test("worker keeps delivered records when source cleanup cannot be confirmed", a
   assert.equal(result.journal.entries[0].sourceCleared,false);
   assert.equal(result.outcomes[0].status,"deferred_source_cleanup");
 });
+
+
+test("worker never spawns a queued drop until its source state is acknowledged cleared", async () => {
+ const base=journalWith("blocked");
+ base.entries[0]={...base.entries[0],sourceKey:"tfc:barrel:blocked",batchId:"batch-blocked",sourceCleared:false};
+ let spawns=0;
+ const result=await processDropRecoveryBatch({
+  journal:base,maxRecords:4,
+  clearSourceState:async()=>false,
+  findTaggedDrop:async()=>false,
+  spawnTaggedDrop:async()=>{spawns++;return true;},
+  persist:async()=>true
+ });
+ assert.equal(spawns,0);
+ assert.equal(result.journal.entries[0].status,"queued");
+ assert.equal(result.journal.entries[0].sourceCleared,false);
+});
+
+test("worker retains legacy delivered entries without source acknowledgement metadata", async () => {
+ const base=journalWith("legacy");
+ base.entries[0]={...base.entries[0],status:"delivered"};
+ const result=await processDropRecoveryBatch({
+  journal:base,maxRecords:4,clearSourceState:async()=>true,
+  findTaggedDrop:async()=>true,spawnTaggedDrop:async()=>false,persist:async()=>true
+ });
+ assert.equal(result.journal.entries.length,1);
+});

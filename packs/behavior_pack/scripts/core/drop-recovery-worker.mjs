@@ -44,7 +44,7 @@ export async function processDropRecoveryBatch({
   const sourceGroups = new Map();
   for (const entry of journal?.entries ?? []) {
     if (entry.sourceCleared !== false) continue;
-    const key = entry.sourceKey + "|" + entry.batchId;
+    const key = JSON.stringify([entry.sourceKey, entry.batchId]);
     if (!sourceGroups.has(key)) sourceGroups.set(key, entry);
   }
   for (const [groupKey, entry] of [...sourceGroups.entries()].slice(0, maxRecords)) {
@@ -69,7 +69,8 @@ export async function processDropRecoveryBatch({
   }
 
   const candidates = (journal?.entries ?? [])
-    .filter(entry => entry.status === "queued" || entry.status === "attempting")
+    .filter(entry => (entry.status === "queued" || entry.status === "attempting")
+      && entry.sourceCleared !== false)
     .slice(0, Math.max(0, maxRecords - recordsScanned));
   for (const entry of candidates) {
     let found;
@@ -145,7 +146,7 @@ export async function processDropRecoveryBatch({
   const pruned = {
     ...journal,
     entries: journal.entries.filter(entry =>
-      entry.status !== "delivered" || entry.sourceCleared === false
+      entry.status !== "delivered" || entry.sourceCleared !== true
     )
   };
   if (pruned.entries.length !== journal.entries.length) {

@@ -162,3 +162,18 @@ test("delivered journal entries are retained until their source is acknowledged"
   ]});
   assert.deepEqual(pruneDeliveredRecoverableDrops(journal).entries.map(entry=>entry.token),["pending"]);
 });
+
+
+test("single and batch enqueue preserve source acknowledgement metadata", () => {
+ const record = {
+  token:"source_record",dimensionId:"minecraft:overworld",location:{x:0,y:0,z:0},
+  stack:{typeId:"minecraft:apple",amount:1,lore:[],dynamicProperties:[]},
+  sourceKey:"tfc:barrel:1",batchId:"batch-1",sourceCleared:false
+ };
+ const one = enqueueRecoverableDrop(createDropJournal(),record);
+ const many = enqueueRecoverableDrops(createDropJournal(),[record]);
+ assert.equal(one.entries[0].sourceKey,record.sourceKey);
+ assert.equal(one.entries[0].batchId,record.batchId);
+ assert.equal(one.entries[0].sourceCleared,false);
+ assert.deepEqual(many.entries[0],one.entries[0]);
+});

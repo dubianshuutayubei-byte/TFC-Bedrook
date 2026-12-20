@@ -87,3 +87,15 @@ Delivered entries are now eligible for removal only after the original container
 - Uncertain entries are deliberately retained; they are not auto-spawned again. If they accumulate enough to fill the bounded journal, new batches fail closed.
 
 This reduces ordinary delivered tombstone growth without weakening duplicate protection. It does not remove the separate need for in-game validation of dynamic-property persistence and block-break ordering.
+
+
+## Follow-up safety correction
+
+The first source-acknowledgement integration exposed two edge cases during CI review: the enqueue helpers were not carrying source metadata into newly created records, and the worker could consider a queued record before its source-clear acknowledgement had persisted. Both are corrected:
+
+- Single and batch enqueue preserve `sourceKey`, `batchId`, and `sourceCleared`.
+- Pending records whose source is not acknowledged clear are excluded from spawning.
+- Delivered records are auto-compacted only when `sourceCleared === true`; legacy records without source metadata are retained by the worker rather than silently removed.
+- Source-group keys use a structured pair rather than delimiter concatenation.
+
+The regression tests cover metadata propagation, no-spawn-before-source-ack, and legacy delivered-record retention.

@@ -90,6 +90,9 @@ export function enqueueRecoverableDrop(journalInput, record) {
     dimensionId: record?.dimensionId,
     location: record?.location,
     stack: record?.stack,
+    sourceKey: record?.sourceKey,
+    batchId: record?.batchId,
+    sourceCleared: record?.sourceCleared,
     status: "queued",
     createdAt: Number.isFinite(record?.createdAt) ? record.createdAt : 0
   };
@@ -159,6 +162,9 @@ export function enqueueRecoverableDrops(journalInput, records) {
       dimensionId: record?.dimensionId,
       location: record?.location,
       stack: record?.stack,
+      sourceKey: record?.sourceKey,
+      batchId: record?.batchId,
+      sourceCleared: record?.sourceCleared,
       status: "queued",
       createdAt: Number.isFinite(record?.createdAt) ? record.createdAt : 0
     };
