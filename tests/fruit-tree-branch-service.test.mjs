@@ -140,3 +140,14 @@ test("fruit-tree branch state projection carries the species discriminator", () 
   assert.equal(createFruitTreeBranchBlockStates({ treeSpecies: "olive" })["tfc:tree_species"], "olive");
   assert.equal(createFruitTreeBranchBlockStates({ treeSpecies: "unknown" })["tfc:tree_species"], "green_apple");
 });
+
+
+test("fruit-tree leaf support persists player leaves and requires a known adjacent branch", async () => {
+  const { evaluateFruitTreeLeafSupport } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  assert.equal(evaluateFruitTreeLeafSupport({ persistent: true, adjacentBranches: [false, false, false, false, false, false] }), true);
+  assert.equal(evaluateFruitTreeLeafSupport({ persistent: false, adjacentBranches: [false, true, false, false, false, false] }), true);
+  assert.equal(evaluateFruitTreeLeafSupport({ persistent: false, adjacentBranches: [false, false, false, false, false, false] }), false);
+  assert.equal(evaluateFruitTreeLeafSupport({ persistent: false, adjacentBranches: [false, false, null, false, false, false] }), null);
+  assert.equal(evaluateFruitTreeLeafSupport({ persistent: false, adjacentBranches: [false, false, false] }), null);
+  assert.equal(evaluateFruitTreeLeafSupport(null), null);
+});
