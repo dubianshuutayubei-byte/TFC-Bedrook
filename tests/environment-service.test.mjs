@@ -40,3 +40,10 @@ test("custom TFC biome rainfall fallbacks follow their representative vanilla fa
  assert.equal(getBiomeAverageRainfallMm("minecraft:desert"),75);
  assert.equal(getBiomeAverageRainfallMm("minecraft:forest"),300);
 });
+
+test("custom TFC soil rainfall multipliers resolve through their representative vanilla families",()=>{
+ assert.deepEqual([
+  "tfc:collisional_mountains","tfc:old_mountains","tfc:rolling_hills","tfc:highlands",
+  "tfc:plateau","tfc:mountains","tfc:glaciated_mountains","tfc:river"
+ ].map(inferBiomeRainfallMultiplierFromBiomeId),[1,1.1,1.1,1,0.55,1,0.8,1.05]);
+});
