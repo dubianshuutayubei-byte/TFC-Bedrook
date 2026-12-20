@@ -1557,6 +1557,8 @@ function currentTemperatureC(y=63,biomeId="minecraft:plains",z=0){const profile=
 function temperatureAt(dimension,location){let biomeId="minecraft:plains";try{biomeId=dimension.getBiome({x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)}).id;}catch{}return currentTemperatureC(location.y,biomeId,location.z);}
 function trySpreadFruit(block,profile){
  const fruitBlock=profile.fruitBlock;if(!fruitBlock)return;
+ // Avoid neighbor and climate reads on the 80% of ticks when spreading does not occur.
+ if(Math.random()>=0.2)return;
  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
  let existing=0;const candidates=[];
  const soilIds=["tfc:farmland","minecraft:farmland","minecraft:dirt","minecraft:grass_block","minecraft:coarse_dirt"];
@@ -1581,7 +1583,7 @@ function trySpreadFruit(block,profile){
    continue;
   }
  }
- if(existing>=2||candidates.length===0||Math.random()>=0.2)return;
+ if(existing>=2||candidates.length===0)return;
  const selected=candidates[Math.floor(Math.random()*candidates.length)];
  try{selected.target.setType(fruitBlock);}
  catch(error){console.warn("[TFC-Bedrook] crop fruit spread deferred at chunk boundary:",selected.location,error);}
