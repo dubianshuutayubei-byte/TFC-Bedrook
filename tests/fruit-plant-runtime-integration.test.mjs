@@ -162,7 +162,7 @@ test("all eight fruit tree canopies use harvestable seasonal fruit leaves", () =
 
 test("fruit tree structure placement snapshots and restores blocks on partial failure", () => {
   const start = runtime.indexOf("function growFruitTreeStructure(block,treeId){");
-  const end = runtime.indexOf("\nfunction fruitTreeSaplingTick", start);
+  const end = runtime.indexOf("\nfunction fruitTreeSaplingBranchSupport", start);
   const helper = runtime.slice(start, end);
   assert.ok(helper.includes("const placements=[],placed=[]"));
   assert.ok(helper.includes("const baseLog=logPositions.find(p=>p.y===0)"));

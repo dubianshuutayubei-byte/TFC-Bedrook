@@ -21,7 +21,7 @@ test("fruit tree branch block schedules bounded neighbor-state refresh", () => {
 
 test("unsupported fruit-tree branches are removed after a complete neighbor sample", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
-  assert.ok(runtime.includes('import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport, createFruitTreeBranchGrowthState, advanceFruitTreeBranchGrowthState, resetFruitTreeBranchGrowthState, evaluateFruitTreeBranchClimate, getFruitTreeBranchStageFromStem, consumeFruitTreeBranchGrowthCycles, createFruitTreeSaplingMatureBranchState, FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY }'));
+  assert.ok(runtime.includes('import { canFruitTreeBranchSurvive, createFruitTreeBranchBlockStates, evaluateFruitTreeLeafSupport, createFruitTreeBranchGrowthState, advanceFruitTreeBranchGrowthState, resetFruitTreeBranchGrowthState, evaluateFruitTreeBranchClimate, getFruitTreeBranchStageFromStem, consumeFruitTreeBranchGrowthCycles, createFruitTreeSaplingMatureBranchState, canFruitTreeSaplingSurviveOnBranch, FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, FRUIT_TREE_BRANCH_CALENDAR_TICKS_PER_DAY }'));
   assert.match(runtime, /if\(!canFruitTreeBranchSurvive\(sampled\)\)\{\s*writeWorldState\(growthKey,null\);\s*block\.setType\("minecraft:air"\);\s*return;/);
   assert.match(runtime, /if\(!neighbor\)return/);
   assert.match(runtime, /if\(!below\|\|!beyond\)return/);
