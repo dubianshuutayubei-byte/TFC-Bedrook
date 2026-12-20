@@ -260,3 +260,17 @@ test("seasonal rainfall averages retain partial days after one or more complete 
  const partial200=calculateTfcAverageSeasonalRainfallFactor(0.25,10,8,false);
  assert.ok(Math.abs(calculateTfcAverageSeasonalRainfallFactor(0.25,10,200,false)-(192+8*partial200)/200)<1e-12);
 });
+
+
+test("custom TFC biomes use representative regional climate families instead of the plains fallback",()=>{
+ assert.deepEqual(getBiomeClimateProfile("tfc:collisional_mountains"),getBiomeClimateProfile("minecraft:stony_peaks"));
+ assert.deepEqual(getBiomeClimateProfile("tfc:old_mountains"),getBiomeClimateProfile("minecraft:windswept_forest"));
+ assert.deepEqual(getBiomeClimateProfile("tfc:rolling_hills"),getBiomeClimateProfile("minecraft:forest"));
+ assert.deepEqual(getBiomeClimateProfile("tfc:highlands"),getBiomeClimateProfile("minecraft:meadow"));
+ assert.deepEqual(getBiomeClimateProfile("tfc:plateau"),getBiomeClimateProfile("minecraft:savanna_plateau"));
+ assert.deepEqual(getBiomeClimateProfile("tfc:mountains"),getBiomeClimateProfile("minecraft:stony_peaks"));
+ assert.deepEqual(getBiomeClimateProfile("tfc:glaciated_mountains"),getBiomeClimateProfile("minecraft:frozen_peaks"));
+ assert.deepEqual(getBiomeClimateProfile("tfc:river"),getBiomeClimateProfile("minecraft:river"));
+ assert.notDeepEqual(getBiomeClimateProfile("tfc:plateau"),getBiomeClimateProfile("minecraft:plains"));
+ assert.notDeepEqual(getBiomeClimateProfile("tfc:glaciated_mountains"),getBiomeClimateProfile("minecraft:plains"));
+});
