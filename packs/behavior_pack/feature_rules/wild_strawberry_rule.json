@@ -11,7 +11,7 @@
         {
           "test": "has_biome_tag",
           "operator": "==",
-          "value": "plains"
+          "value": "tfc_wild_fruit"
         }
       ]
     },
@@ -23,12 +23,18 @@
       },
       "x": {
         "distribution": "uniform",
-        "extent": [0, 15]
+        "extent": [
+          0,
+          15
+        ]
       },
       "y": 0,
       "z": {
         "distribution": "uniform",
-        "extent": [0, 15]
+        "extent": [
+          0,
+          15
+        ]
       }
     }
   }
