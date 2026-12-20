@@ -83,8 +83,7 @@ export function seedWeatherStream(ledgerInput, dimension, tickInput, weatherInpu
 
 export function recordWeatherTransition(ledgerInput, dimension, tickInput, weatherInput) {
   const ledger = createWeatherHistoryLedger(ledgerInput?.streams ?? {});
-  const key = String(dimension ?? "").trim().toLowerCase();
-  if (!key) throw new TypeError("dimension is required");
+  const key = dimensionValue(dimension);
   const tick = finiteTick(tickInput, "tick");
   const weather = weatherValue(weatherInput);
   const current = ledger.streams[key];
