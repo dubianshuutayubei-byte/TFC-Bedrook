@@ -297,3 +297,26 @@ test("berry bush spreading safely skips unloaded neighboring chunks and preserve
   assert.ok(helper.includes("candidates[Math.floor(Math.random()*candidates.length)].setType(bushId);return true"));
   assert.ok(helper.includes('console.warn("[TFC-Bedrook] berry bush spread deferred:",plantId,error)'));
 });
+
+
+test("fruit tree growth preflights every chunk-boundary target before mutating any block", () => {
+  const start = runtime.indexOf("function growFruitTreeStructure(block,treeId){");
+  const end = runtime.indexOf("\\nfunction fruitTreeSaplingTick", start);
+  const helper = runtime.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+
+  const resolveTargets = helper.indexOf("for(const p of positions)");
+  const firstMutation = helper.indexOf("placement.block.setType(placement.type)");
+  const rollback = helper.indexOf("for(let i=placed.length-1;i>=0;i--)");
+
+  assert.ok(resolveTargets >= 0 && firstMutation > resolveTargets,
+    "all trunk, branch and leaf block handles must be resolved before placement starts");
+  assert.ok(helper.indexOf("if(!target||!target.isAir)return false") < firstMutation,
+    "an unavailable or obstructed target must abort before any mutation");
+  assert.ok(helper.indexOf("placements.push({block:target,type:p.type,rollbackType:\"minecraft:air\"})") < firstMutation);
+  assert.ok(rollback > firstMutation);
+  assert.ok(helper.slice(rollback).includes("placed[i].block.setType(placed[i].rollbackType)"),
+    "partial placement failures must roll back using saved block handles");
+  assert.ok(!helper.slice(rollback).includes("dimension.getBlock("),
+    "rollback must not re-query a possibly unloaded chunk");
+});
