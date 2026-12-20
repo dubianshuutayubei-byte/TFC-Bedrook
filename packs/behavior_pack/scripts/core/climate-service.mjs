@@ -183,6 +183,21 @@ export function getSeasonName(dayOfYear) {
  */
 export function getBiomeClimateProfile(biomeId) {
   const id = String(biomeId ?? "").toLowerCase().replace(/^minecraft:/, "");
+  // Custom TFC replacement biomes use their representative vanilla target
+  // family for the current regional-climate approximation. Bedrock's biome
+  // temperature field is a normalized climate parameter, not Celsius.
+  const customBiomeClimateTargets = Object.freeze({
+    "tfc:collisional_mountains": "stony_peaks",
+    "tfc:old_mountains": "windswept_forest",
+    "tfc:rolling_hills": "forest",
+    "tfc:highlands": "meadow",
+    "tfc:plateau": "savanna_plateau",
+    "tfc:mountains": "stony_peaks",
+    "tfc:glaciated_mountains": "frozen_peaks",
+    "tfc:river": "river",
+  });
+  const customTarget = customBiomeClimateTargets[String(biomeId ?? "").toLowerCase()];
+  if (customTarget) return getBiomeClimateProfile("minecraft:" + customTarget);
   if (/(desert|badlands)/.test(id)) return { meanAnnualTempC: 22, seasonalAmplitudeC: 16 };
   if (/(jungle|bamboo_jungle|mangrove_swamp)/.test(id)) return { meanAnnualTempC: 24, seasonalAmplitudeC: 8 };
   if (/(savanna)/.test(id)) return { meanAnnualTempC: 20, seasonalAmplitudeC: 13 };
