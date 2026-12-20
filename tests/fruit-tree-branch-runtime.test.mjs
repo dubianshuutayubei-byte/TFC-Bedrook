@@ -91,3 +91,11 @@ test("ground fruit-tree saplings use the TFC plantable-soil support rule", () =>
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
   assert.ok(runtime.includes('if(below.typeId!=="tfc:fruit_tree_branch")return canFruitTreeSaplingSurviveOnSoil({soilBlockId:below.typeId});'));
 });
+
+
+test("fruit tree sapling stem lookup defers when the 64-block branch scan never reaches a base", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /let reachedBase=false/);
+  assert.match(runtime, /if\(branch\.typeId!=="tfc:fruit_tree_branch"\)\{reachedBase=true;break;\}/);
+  assert.match(runtime, /if\(!reachedBase\)return null/);
+});

@@ -2705,13 +2705,16 @@ function fruitTreeSaplingStemPosition(block){
   if(!connected)continue;
   const offset=FRUIT_TREE_BRANCH_OFFSETS[direction];
   let cursor={x:Math.floor(base.x)+offset.x,y:Math.floor(base.y)-1,z:Math.floor(base.z)+offset.z};
+  let reachedBase=false;
   for(let step=0;step<64;step++){
    let branch;
    try{branch=block.dimension.getBlock(cursor);}catch{return null;}
    if(!branch)return null;
-   if(branch.typeId!=="tfc:fruit_tree_branch")break;
+   if(branch.typeId!=="tfc:fruit_tree_branch"){reachedBase=true;break;}
    cursor={x:cursor.x,y:cursor.y-1,z:cursor.z};
   }
+  // Do not mistake the safety-limit boundary for the actual trunk base.
+  if(!reachedBase)return null;
   return{x:cursor.x,y:cursor.y+1,z:cursor.z};
  }
  return null;
