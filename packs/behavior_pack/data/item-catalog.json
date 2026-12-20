@@ -570,7 +570,7 @@
   "audit": {
     "scope": "Behavior Pack内の専用アイテム/ブロック定義ファイルとの照合",
     "registeredItemCount": 286,
-    "registeredBlockCount": 388,
+    "registeredBlockCount": 389,
     "plannedButUnregistered": [
       "tfc:stone",
       "tfc:stick",

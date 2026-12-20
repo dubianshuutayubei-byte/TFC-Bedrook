@@ -150,3 +150,4 @@ entity.tfc:cat.name=Cat
 entity.tfc:dog.name=Dog
 item.tfc:cat_spawn_egg.name=Cat Spawn Egg
 item.tfc:dog_spawn_egg.name=Dog Spawn Egg
+tile.tfc:fruit_tree_branch.name=Fruit Tree Branch
