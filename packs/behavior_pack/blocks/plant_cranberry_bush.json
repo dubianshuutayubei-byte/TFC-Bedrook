@@ -46,7 +46,25 @@
         ],
         "looping": true
       },
-      "minecraft:display_name": "tile.tfc:plant/cranberry_bush.name"
+      "minecraft:display_name": "tile.tfc:plant/cranberry_bush.name",
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "up",
+              "down"
+            ],
+            "block_filter": [
+              "minecraft:water",
+              "minecraft:flowing_water"
+            ]
+          }
+        ]
+      }
     }
   }
 }
