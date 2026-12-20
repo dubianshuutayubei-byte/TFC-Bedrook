@@ -30,3 +30,15 @@ test("failed station delivery remains recoverable", () => {
   assert.equal(next.status, "ready_to_claim");
   assert.equal(next.deliveredOutputs["tfc:copper_ingot"], true);
 });
+
+test("station food output freshness is the weighted freshness of consumed edible inputs",()=>{
+ const {calculateStationFoodFreshness}=await import("../packs/behavior_pack/scripts/core/station-job-service.mjs");
+ const stacks=[
+  {typeId:"tfc:food/blackberry",amount:2,freshness:80},
+  {typeId:"tfc:salt",amount:1,freshness:100},
+  {typeId:"tfc:food/blackberry",amount:3,freshness:40}
+ ];
+ assert.equal(calculateStationFoodFreshness(stacks,{"tfc:food/blackberry":4,"tfc:salt":1},["tfc:food/blackberry"]),60);
+ assert.equal(calculateStationFoodFreshness(stacks,{"tfc:food/blackberry":6},["tfc:food/blackberry"]),null);
+ assert.equal(calculateStationFoodFreshness(stacks,{"tfc:salt":1},["tfc:food/blackberry"]),undefined);
+});

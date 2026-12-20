@@ -88,7 +88,7 @@
         "protein": 16
       },
       "hydration": 0,
-      "baseDecayPerHour": 0.04,
+      "baseDecayPerHour": 0.032,
       "cooked": false,
       "preservation": "dried"
     },
@@ -99,7 +99,7 @@
         "fruit": 14
       },
       "hydration": 2,
-      "baseDecayPerHour": 0.03,
+      "baseDecayPerHour": 0.00449,
       "cooked": false,
       "preservation": "dried"
     },
@@ -110,7 +110,7 @@
         "vegetables": 14
       },
       "hydration": 1,
-      "baseDecayPerHour": 0.03,
+      "baseDecayPerHour": 0.02,
       "cooked": false,
       "preservation": "dried"
     },
@@ -331,7 +331,7 @@
         "protein": 18
       },
       "hydration": 0,
-      "baseDecayPerHour": 0.025,
+      "baseDecayPerHour": 0.056,
       "cooked": false,
       "preservation": "salted"
     },
@@ -342,7 +342,7 @@
         "protein": 20
       },
       "hydration": 0,
-      "baseDecayPerHour": 0.03,
+      "baseDecayPerHour": 0.032,
       "cooked": true,
       "preservation": "smoked",
       "notes": "燻製保存（燻製処理。単なる加熱調理とは別方式）"

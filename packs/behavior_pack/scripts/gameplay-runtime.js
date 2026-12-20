@@ -47,7 +47,7 @@ import { addBarrelFluid, addBarrelItem, advanceBarrelState, collectBarrelFluid, 
 import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armadillo-service.mjs";
 import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
 import { isWaterBlock, sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
-import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
+import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable, calculateStationFoodFreshness } from "./core/station-job-service.mjs";
 import { normalizeDimensionId, inferBiomeRainfallMultiplierFromBiomeId, getBiomeAverageRainfallMm } from "./core/environment-service.mjs";
 import { createWeatherHistoryLedger, deserializeWeatherHistoryLedger, serializeWeatherHistoryLedger, seedWeatherStream, recordWeatherTransition } from "./core/weather-history-service.mjs";
 import { integrateTfcWeatherRainfall } from "./core/tfc-weather-integration.mjs";
@@ -220,12 +220,13 @@ async function runContainerInteraction(key,player,action){
  finally{if(containerInteractionLocks.get(key)===token)containerInteractionLocks.delete(key);}
 }
 // TFC food decay_modifier values are normalized against this pack's existing 0.11 fruit baseline; higher source modifiers decay more slowly.
-const FOOD_DECAY_PROFILES={"tfc:raw_meat":0.16,"tfc:cooked_meat":0.12,"tfc:shellfish":0.022,"tfc:salted_meat":0.025,"tfc:smoked_meat":0.03,"tfc:grain":0.025,"tfc:maize":0.025,"tfc:potato":0.1,"tfc:vegetable":0.1,"tfc:fruit":0.11,"tfc:food/blackberry":0.02245,"tfc:food/blueberry":0.02245,"tfc:food/bunchberry":0.02245,"tfc:food/cloudberry":0.02245,"tfc:food/cranberry":0.06111,"tfc:food/elderberry":0.02245,"tfc:food/gooseberry":0.02245,"tfc:food/raspberry":0.02245,"tfc:food/snowberry":0.02245,"tfc:food/strawberry":0.02245,"tfc:food/wintergreen_berry":0.02245,"tfc:food/banana":0.055,"tfc:food/cherry":0.0275,"tfc:food/green_apple":0.044,"tfc:food/lemon":0.055,"tfc:food/olive":0.06875,"tfc:food/orange":0.05,"tfc:food/peach":0.03929,"tfc:food/plum":0.03929,"tfc:food/red_apple":0.06471,"tfc:milk_bottle":0.18,"tfc:cheese":0.06,"tfc:dried_meat":0.04,"tfc:dried_fruit":0.03,"tfc:dried_vegetables":0.03,"tfc:bread":0.05,"tfc:barley":0.025,"tfc:oat":0.025,"tfc:rye":0.025,"tfc:beet":0.1,"tfc:cabbage":0.1,"tfc:carrot":0.1,"tfc:garlic":0.1,"tfc:onion":0.1,"tfc:squash":0.1,"tfc:lentils":0.08,"tfc:soybean":0.08,"tfc:peanuts":0.08,"tfc:rice":0.025,"tfc:cassava":0.1,"tfc:green_beans":0.1,"tfc:pumpkin":0.1,"tfc:melon":0.11,"tfc:tomato":0.1,"tfc:green_bell_pepper":0.1,"tfc:red_bell_pepper":0.1,"tfc:yellow_bell_pepper":0.1,"tfc:radish":0.1,"tfc:spoiled_food":0};
+const FOOD_DECAY_PROFILES={"tfc:raw_meat":0.16,"tfc:cooked_meat":0.12,"tfc:shellfish":0.022,"tfc:salted_meat":0.056,"tfc:smoked_meat":0.032,"tfc:grain":0.025,"tfc:maize":0.025,"tfc:potato":0.1,"tfc:vegetable":0.1,"tfc:fruit":0.11,"tfc:food/blackberry":0.02245,"tfc:food/blueberry":0.02245,"tfc:food/bunchberry":0.02245,"tfc:food/cloudberry":0.02245,"tfc:food/cranberry":0.06111,"tfc:food/elderberry":0.02245,"tfc:food/gooseberry":0.02245,"tfc:food/raspberry":0.02245,"tfc:food/snowberry":0.02245,"tfc:food/strawberry":0.02245,"tfc:food/wintergreen_berry":0.02245,"tfc:food/banana":0.055,"tfc:food/cherry":0.0275,"tfc:food/green_apple":0.044,"tfc:food/lemon":0.055,"tfc:food/olive":0.06875,"tfc:food/orange":0.05,"tfc:food/peach":0.03929,"tfc:food/plum":0.03929,"tfc:food/red_apple":0.06471,"tfc:milk_bottle":0.18,"tfc:cheese":0.06,"tfc:dried_meat":0.032,"tfc:dried_fruit":0.00449,"tfc:dried_vegetables":0.02,"tfc:bread":0.05,"tfc:barley":0.025,"tfc:oat":0.025,"tfc:rye":0.025,"tfc:beet":0.1,"tfc:cabbage":0.1,"tfc:carrot":0.1,"tfc:garlic":0.1,"tfc:onion":0.1,"tfc:squash":0.1,"tfc:lentils":0.08,"tfc:soybean":0.08,"tfc:peanuts":0.08,"tfc:rice":0.025,"tfc:cassava":0.1,"tfc:green_beans":0.1,"tfc:pumpkin":0.1,"tfc:melon":0.11,"tfc:tomato":0.1,"tfc:green_bell_pepper":0.1,"tfc:red_bell_pepper":0.1,"tfc:yellow_bell_pepper":0.1,"tfc:radish":0.1,"tfc:spoiled_food":0};
 const ITEM_TEMPERATURE_KEY="tfc:temperature_c",ITEM_HEAT_TICK_KEY="tfc:heat_updated_tick";
-function createOutputStack(id,amount=1){
+function createOutputStack(id,amount=1,freshness=undefined){
  const stack=new ItemStack(id,amount);
  const profile=HEATED_METAL_PROFILES[id];
  if(profile)stack.setDynamicProperties({[ITEM_TEMPERATURE_KEY]:profile.initialTemperatureC,[ITEM_HEAT_TICK_KEY]:system.currentTick});
+ if(FOOD_DECAY_PROFILES[id]!==undefined&&Number.isFinite(freshness))stack.setLore(writeStackFreshness([],freshness,system.currentTick));
  return stack;
 }
 function tickMetalHeat(player,nowTick){
@@ -680,11 +681,20 @@ const FUELS={
 };
 
 function stationJobKey(block){return posKey(block,"station_job");}
+function getStationInputFoodFreshness(player,inputs){
+ const container=inv(player);if(!container)return undefined;
+ const stacks=[];
+ for(let slot=0;slot<container.size;slot++){
+  const stack=container.getItem(slot);if(!stack||FOOD_DECAY_PROFILES[stack.typeId]===undefined)continue;
+  stacks.push({typeId:stack.typeId,amount:stack.amount,freshness:readStackFreshness(stack.getLore()).freshness});
+ }
+ return calculateStationFoodFreshness(stacks,inputs,Object.keys(FOOD_DECAY_PROFILES));
+}
 function completeStationJob(key,dimension,location){
  let job=readWorldState(key,null);if(!isStationJobDue(job))return false;
  try{
   for(const [id,n] of getPendingStationOutputs(job)){
-   dimension.spawnItem(createOutputStack(id,n),location);
+   dimension.spawnItem(createOutputStack(id,n,job.foodFreshness),location);
    job=markStationOutputDelivered(job,id);
    writeWorldState(key,job);
   }
@@ -1426,9 +1436,10 @@ async function station(player,id,block){
  if(recipe.alloyId){const matches=findMatchingAlloys(recipe.metalInputs,{recipes:[{id:recipe.alloyId,components:recipe.alloyComponents}]});if(!matches.includes(recipe.alloyId)){player.sendMessage("§c合金の配合比が範囲外です。");return;}}
  if(!["anvil","drying_rack","composter","quern","smokehouse"].includes(id)&&!canProcessAtTemperature(state,recipe.minimumTemperatureC)){player.sendMessage("§c温度不足です。");return;}
  for(const [itemId,amount] of Object.entries(recipe.inputs)){if(count(player,itemId)<amount){player.sendMessage("§c材料不足: "+itemId+" ×"+amount);return;}}
+ const foodFreshness=getStationInputFoodFreshness(player,recipe.inputs);
  const consumedInputs={};
  for(const [itemId,amount] of Object.entries(recipe.inputs)){if(!take(player,itemId,amount)){for(const [rollbackId,rollbackAmount] of Object.entries(consumedInputs))give(player,rollbackId,rollbackAmount);player.sendMessage("§c材料の取り出しに失敗したため、投入済み材料を返却しました。");return;}consumedInputs[itemId]=amount;}
- const now=Date.now(),job={status:"running",recipeId:recipe.id,outputs:recipe.outputs,playerId:player.id,startedAt:now,endsAt:now+recipe.durationTicks*50,dimensionId:block.dimension.id,location:{x:block.location.x,y:block.location.y,z:block.location.z}};
+ const now=Date.now(),job={status:"running",recipeId:recipe.id,outputs:recipe.outputs,...(Number.isFinite(foodFreshness)?{foodFreshness}:{}),playerId:player.id,startedAt:now,endsAt:now+recipe.durationTicks*50,dimensionId:block.dimension.id,location:{x:block.location.x,y:block.location.y,z:block.location.z}};
  if(!writeWorldState(key,job)){for(const [rollbackId,rollbackAmount] of Object.entries(consumedInputs))give(player,rollbackId,rollbackAmount);player.sendMessage("§c加工状態を保存できなかったため、材料を返却しました。");return;}
  player.sendMessage("§e加工を開始しました。途中退出後もジョブを保存します。");
  scheduleStationJob(key,block.dimension,block.location,recipe.durationTicks);

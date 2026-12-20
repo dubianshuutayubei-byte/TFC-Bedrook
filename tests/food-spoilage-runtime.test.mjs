@@ -73,3 +73,21 @@ test("the complete food profile database validates and preserves intended method
  assert.equal(methods.get("salted_meat"),"salted");
  assert.equal(methods.get("smoked_meat"),"smoked");
 });
+
+test("preserved station foods decay at rates matching their preservation multipliers",()=>{
+ const db=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/food-profiles.json"),"utf8"));
+ const get=id=>db.foods.find(food=>food.id===id).baseDecayPerHour;
+ const fruitRates=db.foods.filter(food=>food.id.startsWith("food/")).map(food=>food.baseDecayPerHour);
+ assert.equal(get("dried_meat"),0.16*0.2);
+ assert.equal(get("dried_vegetables"),0.1*0.2);
+ assert.equal(get("salted_meat"),0.16*0.35);
+ assert.equal(get("smoked_meat"),0.16*0.2);
+ assert.equal(get("dried_fruit"),Math.min(...fruitRates)*0.2);
+});
+test("station runtime carries consumed food freshness into food outputs",()=>{
+ assert.match(runtime,/calculateStationFoodFreshness\(stacks,inputs,Object\.keys\(FOOD_DECAY_PROFILES\)\)/);
+ assert.match(runtime,/foodFreshness=getStationInputFoodFreshness\(player,recipe\.inputs\)/);
+ assert.match(runtime,/foodFreshness\}:\{\}\),playerId/);
+ assert.match(runtime,/createOutputStack\(id,n,job\.foodFreshness\)/);
+ assert.match(runtime,/stack\.setLore\(writeStackFreshness\(\[\],freshness,system\.currentTick\)\)/);
+});
