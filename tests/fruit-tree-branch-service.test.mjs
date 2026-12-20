@@ -310,3 +310,12 @@ test("fruit-tree branch climate gate defers unknown samples and lets natural bra
   assert.deepEqual(evaluateFruitTreeBranchClimate({ hydration: null, temperature: 12, range: {} }), { status: "defer", resetGrowthCounter: false });
   assert.deepEqual(evaluateFruitTreeBranchClimate({ natural: true }), { status: "grow", resetGrowthCounter: false });
 });
+
+test("fruit tree branch stage is horizontal Manhattan distance from the stem", async () => {
+  const { getFruitTreeBranchStageFromStem } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  assert.equal(getFruitTreeBranchStageFromStem({x:10,y:64,z:10},{x:10,y:64,z:10}),0);
+  assert.equal(getFruitTreeBranchStageFromStem({x:11,y:64,z:10},{x:10,y:64,z:10}),1);
+  assert.equal(getFruitTreeBranchStageFromStem({x:12,y:64,z:11},{x:10,y:64,z:10}),3);
+  assert.equal(getFruitTreeBranchStageFromStem({x:20,y:64,z:10},{x:10,y:64,z:10}),3);
+  assert.equal(getFruitTreeBranchStageFromStem({x:10,y:65,z:10},{x:10,y:64,z:10}),null);
+});
