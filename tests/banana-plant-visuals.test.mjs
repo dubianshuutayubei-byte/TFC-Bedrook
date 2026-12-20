@@ -38,3 +38,10 @@ test("banana plant uses its own texture atlas entry and separated UV regions", (
   assert.equal(uvByBone.banana_bunch, 32);
   assert.equal(uvByBone.banana_flower, 48);
 });
+
+test("banana plant texture is a valid 64x16 PNG", () => {
+  const png = fs.readFileSync(new URL("../packs/resource_pack/textures/blocks/banana_plant.png", import.meta.url));
+  assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(png.readUInt32BE(16), 64);
+  assert.equal(png.readUInt32BE(20), 16);
+});
