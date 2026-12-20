@@ -2676,8 +2676,10 @@ function growFruitTreeStructure(block,treeId){
    placements.push({block:target,type:p.type,rollbackType:"minecraft:air"});
   }
   for(const placement of placements){
-   placement.block.setType(placement.type);
+   // Register rollback before mutation: an API call may throw after partially
+   // applying a block change, so the current target must also be restored.
    placed.push(placement);
+   placement.block.setType(placement.type);
   }
   return true;
  }catch(error){
