@@ -268,3 +268,23 @@ test("fruit tree branch growth clock rejects invalid elapsed values and coordina
   }), { ticksSinceUpdate: 0, stemPos: null });
   assert.equal(advanceFruitTreeBranchGrowthState({ ticksSinceUpdate: 50 }, -100).ticksSinceUpdate, 50);
 });
+
+
+test("fruit tree growth clock consumes full cycles and retains the remainder", async () => {
+  const { consumeFruitTreeBranchGrowthCycles } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  const result = consumeFruitTreeBranchGrowthCycles({
+    ticksSinceUpdate: 7250, stemPos: { x: 1, y: 70, z: 2 }
+  }, 2400);
+  assert.equal(result.cycles, 3);
+  assert.deepEqual(result.state, {
+    ticksSinceUpdate: 50, stemPos: { x: 1, y: 70, z: 2 }
+  });
+});
+
+test("fruit tree growth cycle consumption safely handles invalid intervals", async () => {
+  const { consumeFruitTreeBranchGrowthCycles } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  const input = { ticksSinceUpdate: 500, stemPos: { x: 0, y: 64, z: 0 } };
+  assert.equal(consumeFruitTreeBranchGrowthCycles(input, 0).cycles, 0);
+  assert.equal(consumeFruitTreeBranchGrowthCycles(input, -10).state.ticksSinceUpdate, 500);
+  assert.equal(consumeFruitTreeBranchGrowthCycles(input, NaN).cycles, 0);
+});

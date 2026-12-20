@@ -248,3 +248,25 @@ export function resetFruitTreeBranchGrowthState(input = {}) {
   const state = createFruitTreeBranchGrowthState(input);
   return createFruitTreeBranchGrowthState({ ticksSinceUpdate: 0, stemPos: state.stemPos });
 }
+
+
+/**
+ * Converts accumulated branch ticks into complete growth cycles while keeping
+ * the remainder. The caller supplies the configured interval; no game-world
+ * assumptions or climate policy are embedded here.
+ */
+export function consumeFruitTreeBranchGrowthCycles(input = {}, growthIntervalTicks = 1) {
+  const state = createFruitTreeBranchGrowthState(input);
+  if (!Number.isFinite(growthIntervalTicks) || growthIntervalTicks <= 0) {
+    return Object.freeze({ cycles: 0, state });
+  }
+  const interval = Math.max(1, Math.floor(growthIntervalTicks));
+  const cycles = Math.floor(state.ticksSinceUpdate / interval);
+  return Object.freeze({
+    cycles,
+    state: createFruitTreeBranchGrowthState({
+      ticksSinceUpdate: state.ticksSinceUpdate - cycles * interval,
+      stemPos: state.stemPos
+    })
+  });
+}
