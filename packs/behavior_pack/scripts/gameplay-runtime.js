@@ -2777,7 +2777,7 @@ function fruitTreeBranchNeighborKind(neighbor){
 function fruitTreeBranchCanGrowInto(block){
  return !!block&&(block.isAir===true||TFC_FRUIT_TREE_LEAF_BLOCKS.includes(block.typeId));
 }
-function tryGrowFruitTreeBranchUpward(block,stemPos,species,stage,saplingCount,cycles){
+function tryGrowFruitTreeBranchUpward(block,stemPos,species,stage,saplingCount,growthCarryoverTicks){
  if(stage>=3)return "blocked";
  const dimension=block.dimension,base=block.location;
  const get=(x,y,z)=>dimension.getBlock({x:base.x+x,y:base.y+y,z:base.z+z});
@@ -2813,7 +2813,7 @@ function tryGrowFruitTreeBranchUpward(block,stemPos,species,stage,saplingCount,c
  const oldAboveLeafState=TFC_FRUIT_TREE_LEAF_BLOCKS.includes(oldAboveType)?readWorldState(aboveLeafKey,null):null;
  const childGrowthKey=posKey(above,"fruit_tree_branch_growth");
  const childGrowth=createFruitTreeBranchGrowthState({
-  ticksSinceUpdate:FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS*Math.max(0,cycles-1),
+  ticksSinceUpdate:growthCarryoverTicks,
   stemPos
  });
  const changedLeaves=[];
@@ -2853,7 +2853,7 @@ function tryGrowFruitTreeBranchUpward(block,stemPos,species,stage,saplingCount,c
   return "defer";
  }
 }
-function tryGrowFruitTreeBranchHorizontally(block,stemPos,species,stage,saplingCount,cycles){
+function tryGrowFruitTreeBranchHorizontally(block,stemPos,species,stage,saplingCount,growthCarryoverTicks){
  if(stage>=2)return "blocked";
  const attempts=Math.max(0,saplingCount-stage);
  if(attempts===0)return "blocked";
@@ -2913,7 +2913,7 @@ function tryGrowFruitTreeBranchHorizontally(block,stemPos,species,stage,saplingC
    child=child.withState(direction.state,true);
    target.setPermutation(child);
    const carried=createFruitTreeBranchGrowthState({
-    ticksSinceUpdate:FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS*Math.max(0,cycles-1),
+    ticksSinceUpdate:growthCarryoverTicks,
     stemPos
    });
    if(!writeWorldState(key,carried))throw new Error("failed to save horizontal branch growth state");
@@ -2948,7 +2948,7 @@ function fruitTreeBranchTick(block){
   const savedGrowth=readWorldState(growthKey,{ticksSinceUpdate:0,stemPos:null});
   const growthState=isGrowingTip?advanceFruitTreeBranchGrowthState(savedGrowth,1200):savedGrowth;
   if(isGrowingTip&&!writeWorldStateIfChanged(growthKey,growthState))return;
-  let completedGrowthCycles=0;
+  let completedGrowthCycles=0,growthCarryoverTicks=0;
   if(isGrowingTip){
    const stemPos=growthState.stemPos;
    const species=String(block.permutation.getState("tfc:tree_species")??"");
@@ -2975,6 +2975,7 @@ function fruitTreeBranchTick(block){
     }
     const consumedGrowth=consumeFruitTreeBranchGrowthCycles(growthState,FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS);
     completedGrowthCycles=consumedGrowth.cycles;
+    growthCarryoverTicks=consumedGrowth.state.ticksSinceUpdate+FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS*Math.max(0,completedGrowthCycles-1);
    }catch(error){
     console.warn("[TFC-Bedrook] fruit tree climate sample deferred:",error);
     return;
@@ -3009,10 +3010,10 @@ function fruitTreeBranchTick(block){
   }
   if(permutation!==current)block.setPermutation(permutation);
   if(isGrowingTip&&completedGrowthCycles>0){
-   const result=tryGrowFruitTreeBranchUpward(block,growthState.stemPos,String(treeSpecies??""),Number(branchStage)||0,Number(saplingCount)||0,completedGrowthCycles);
+   const result=tryGrowFruitTreeBranchUpward(block,growthState.stemPos,String(treeSpecies??""),Number(branchStage)||0,Number(saplingCount)||0,growthCarryoverTicks);
    if(result==="defer")return;
    if(result==="grown")return;
-   const horizontal=tryGrowFruitTreeBranchHorizontally(block,growthState.stemPos,String(treeSpecies??""),Number(branchStage)||0,Number(saplingCount)||0,completedGrowthCycles);
+   const horizontal=tryGrowFruitTreeBranchHorizontally(block,growthState.stemPos,String(treeSpecies??""),Number(branchStage)||0,Number(saplingCount)||0,growthCarryoverTicks);
    if(horizontal==="defer")return;
    if(horizontal==="grown")return;
    // TFC settles branches that can no longer extend or split.

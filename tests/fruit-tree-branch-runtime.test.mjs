@@ -46,11 +46,12 @@ test("fruit tree branch runtime grows only on the official default interval and 
   const service = fs.readFileSync(new URL("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs", import.meta.url), "utf8");
   assert.match(service, /FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS\s*=\s*5\s*\*\s*24\s*\*\s*60\s*\*\s*20/);
   assert.match(runtime, /consumeFruitTreeBranchGrowthCycles\(growthState,FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS\)/);
-  assert.match(runtime, /function tryGrowFruitTreeBranchUpward\(block,stemPos,species,stage,saplingCount,cycles\)/);
+  assert.match(runtime, /growthCarryoverTicks=consumedGrowth\.state\.ticksSinceUpdate\+FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS\*Math\.max\(0,completedGrowthCycles-1\)/);
+  assert.match(runtime, /function tryGrowFruitTreeBranchUpward\(block,stemPos,species,stage,saplingCount,growthCarryoverTicks\)/);
   assert.match(runtime, /if\(!fruitTreeBranchCanGrowInto\(above\)\|\|!fruitTreeBranchCanGrowInto\(aboveTwo\)\)return "blocked"/);
   assert.match(runtime, /withState\("tfc:branch_role","growing_tip"\)/);
   assert.match(runtime, /withState\("tfc:branch_role","body"\)/);
-  assert.match(runtime, /FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS\*Math\.max\(0,cycles-1\)/);
+  assert.match(runtime, /growthCarryoverTicks/);
 });
 
 
@@ -71,7 +72,7 @@ test("blocked fruit tree growing tips settle into static body blocks instead of 
 
 test("fruit tree growing tips attempt horizontal branching when upward growth is blocked", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
-  assert.match(runtime, /function tryGrowFruitTreeBranchHorizontally\(block,stemPos,species,stage,saplingCount,cycles\)/);
+  assert.match(runtime, /function tryGrowFruitTreeBranchHorizontally\(block,stemPos,species,stage,saplingCount,growthCarryoverTicks\)/);
   assert.match(runtime, /const attempts=Math\.max\(0,saplingCount-stage\)/);
   assert.match(runtime, /allNeighborsEmpty|for\(const side of directions\)/);
   assert.match(runtime, /const horizontal=tryGrowFruitTreeBranchHorizontally/);
