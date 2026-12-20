@@ -10,7 +10,7 @@ test("two-block crops render split lower and upper geometry at mature stages",()
   const lower=models.find(m=>m.description.identifier===lowerId),upper=models.find(m=>m.description.identifier===upperId);
   assert.ok(lower,"lower model "+lowerId);assert.ok(upper,"upper model "+upperId);
   for(const cube of lower.bones[0].cubes)assert.ok(cube.size[1]<=8&&cube.origin[1]===0);
-  for(const cube of upper.bones[0].cubes)assert.ok(cube.size[1]<=8&&cube.origin[1]===0);
+  for(const cube of upper.bones[0].cubes)assert.ok(cube.size[1]===7&&cube.origin[1]===0);
   const lo=block.permutations.find(p=>p.condition.includes("tfc:crop_type') == '"+species+"'")&&p.condition.includes("tfc:age') == "+age)&&p.condition.includes("tfc:condition') == '"+condition+"'")&&p.condition.includes("tfc:part') == 'lower'"));
   const up=block.permutations.find(p=>p.condition.includes("tfc:crop_type') == '"+species+"'")&&p.condition.includes("tfc:age') == "+age)&&p.condition.includes("tfc:condition') == '"+condition+"'")&&p.condition.includes("tfc:part') == 'upper'"));
   assert.equal(lo?.components["minecraft:geometry"],lowerId);assert.equal(up?.components["minecraft:geometry"],upperId);
