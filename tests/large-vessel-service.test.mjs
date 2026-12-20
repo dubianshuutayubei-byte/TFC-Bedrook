@@ -67,6 +67,13 @@ test("large vessel retains brined and pickled preservation",()=>{
 });
 
 
+test("pre-preserved food profile rates are not multiplied by profile preservation a second time",()=>{
+ const state=insertLargeVesselItem(createLargeVesselState(),{id:"tfc:dried_fruit",amount:1,freshness:100,lastUpdatedMs:1000},1000).state;
+ const open=advanceLargeVesselState(state,3601000,{"tfc:dried_fruit":0.00449},20);
+ const sealed=advanceLargeVesselState(toggleLargeVesselSeal(state),3601000,{"tfc:dried_fruit":0.00449},20);
+ assert.ok(Math.abs(open.slots[0].freshness-99.99551)<1e-9);
+ assert.ok(Math.abs(sealed.slots[0].freshness-99.997755)<1e-9);
+});
 test("large vessel freshness clock never regresses when world time moves backwards",()=>{
  const base=insertLargeVesselItem(createLargeVesselState(),{id:"tfc:raw_meat",amount:1,freshness:100,lastUpdatedMs:1000},1000).state;
  const advanced=advanceLargeVesselState(base,3601000,{"tfc:raw_meat":10},20);
