@@ -18,9 +18,14 @@ test("grass, ferns, water plants and dead bushes can provide crop seeds",()=>{
  assert.match(runtime,/"minecraft:dead_bush":\["tfc:cassava_seed"/);
  for(const id of ["tfc:tomato_seed","tfc:red_bell_pepper_seed","tfc:yellow_bell_pepper_seed","tfc:alfalfa_seed","tfc:canola_seed","tfc:radish_seed","tfc:green_beans_seed","tfc:jute_seed"])assert.ok(runtime.includes(id));
  assert.match(runtime,/Math\.random\(\)<0\.12/);
- assert.match(runtime,/spawnItem\(new ItemStack\(seed,1\)/);
+ assert.match(runtime,/spawnBreakDrop\(player,seed,1,event\.block\.location\)/);
 });
 
+test("wild seed drops use inventory fallback and only report successful delivery",()=>{
+ assert.ok(runtime.includes('const delivered=spawnBreakDrop(player,seed,1,event.block.location)'));
+ assert.ok(runtime.includes('if(delivered){recordAchievement(player,"world.seeds")'));
+});
+ 
 test("seed collection and crop return are described in the field guide",()=>{
  assert.match(ui,/水稲・パピルス・サトウキビの種は水草/);
  assert.match(ui,/通常の成熟作物は収穫時に対応する種が1つ戻ります/);
