@@ -1,3 +1,5 @@
+import { advanceStackFreshness, readStackFreshness } from "./food-stack-service.mjs";
+
 export function isStationJobDue(job, now = Date.now()) {
   return Boolean(job && ["running", "ready_to_claim", "delivering"].includes(job.status)
     && Number.isFinite(job.endsAt) && now >= job.endsAt);
@@ -24,6 +26,17 @@ export function markStationOutputDelivered(job, itemId) {
 
 export function markStationJobRecoverable(job) {
   return { ...job, status: "ready_to_claim" };
+}
+
+/** Advance edible inventory stacks to the processing start tick before measuring consumed-input freshness. */
+export function advanceStationFoodFreshness(stacks=[],inputs={},foodItemIds=[],nowTick=0,environment={}){
+ const foodIds=foodItemIds instanceof Set?foodItemIds:new Set(foodItemIds);
+ const advancedStacks=stacks.map(stack=>{
+  if(!stack||!foodIds.has(stack.typeId))return {...stack};
+  const result=advanceStackFreshness(stack.lore,nowTick,{...environment,baseDecayPerHour:environment.baseDecayPerHour??stack.baseDecayPerHour??0});
+  return {...stack,lore:result.lore,freshness:result.food.freshness,spoiled:result.food.spoiled,lastTick:readStackFreshness(result.lore).lastTick};
+ });
+ return {freshness:calculateStationFoodFreshness(advancedStacks,inputs,foodIds),stacks:advancedStacks};
 }
 
 /** Compute the amount-weighted freshness of only edible inputs consumed by a station job. */

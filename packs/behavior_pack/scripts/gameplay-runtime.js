@@ -47,7 +47,7 @@ import { addBarrelFluid, addBarrelItem, advanceBarrelState, collectBarrelFluid, 
 import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armadillo-service.mjs";
 import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
 import { isWaterBlock, sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
-import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable, calculateStationFoodFreshness } from "./core/station-job-service.mjs";
+import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable, calculateStationFoodFreshness, advanceStationFoodFreshness } from "./core/station-job-service.mjs";
 import { normalizeDimensionId, inferBiomeRainfallMultiplierFromBiomeId, getBiomeAverageRainfallMm } from "./core/environment-service.mjs";
 import { createWeatherHistoryLedger, deserializeWeatherHistoryLedger, serializeWeatherHistoryLedger, seedWeatherStream, recordWeatherTransition } from "./core/weather-history-service.mjs";
 import { integrateTfcWeatherRainfall } from "./core/tfc-weather-integration.mjs";
@@ -683,12 +683,20 @@ const FUELS={
 function stationJobKey(block){return posKey(block,"station_job");}
 function getStationInputFoodFreshness(player,inputs){
  const container=inv(player);if(!container)return undefined;
- const stacks=[];
+ const slots=[],stacks=[];
+ const temperatureC=temperatureAt(player.dimension,player.location),nowTick=system.currentTick;
  for(let slot=0;slot<container.size;slot++){
   const stack=container.getItem(slot);if(!stack||FOOD_DECAY_PROFILES[stack.typeId]===undefined)continue;
-  stacks.push({typeId:stack.typeId,amount:stack.amount,freshness:readStackFreshness(stack.getLore()).freshness});
+  slots.push(slot);
+  stacks.push({typeId:stack.typeId,amount:stack.amount,lore:stack.getLore(),baseDecayPerHour:FOOD_DECAY_PROFILES[stack.typeId]});
  }
- return calculateStationFoodFreshness(stacks,inputs,Object.keys(FOOD_DECAY_PROFILES));
+ const result=advanceStationFoodFreshness(stacks,inputs,Object.keys(FOOD_DECAY_PROFILES),nowTick,{temperatureC});
+ for(let index=0;index<slots.length;index++){
+  const slot=slots[index],stack=container.getItem(slot),advanced=result.stacks[index];
+  if(!stack||!advanced)continue;
+  stack.setLore(advanced.lore);container.setItem(slot,stack);
+ }
+ return result.freshness;
 }
 function completeStationJob(key,dimension,location){
  let job=readWorldState(key,null);if(!isStationJobDue(job))return false;

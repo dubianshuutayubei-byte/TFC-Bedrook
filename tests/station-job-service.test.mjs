@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable, calculateStationFoodFreshness } from "../packs/behavior_pack/scripts/core/station-job-service.mjs";
+import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable, calculateStationFoodFreshness, advanceStationFoodFreshness } from "../packs/behavior_pack/scripts/core/station-job-service.mjs";
 
 test("station jobs are due only after their end time", () => {
   const job = { status: "running", endsAt: 500 };
@@ -40,4 +40,14 @@ test("station food output freshness is the weighted freshness of consumed edible
  assert.equal(calculateStationFoodFreshness(stacks,{"tfc:food/blackberry":4,"tfc:salt":1},["tfc:food/blackberry"]),60);
  assert.equal(calculateStationFoodFreshness(stacks,{"tfc:food/blackberry":6},["tfc:food/blackberry"]),null);
  assert.equal(calculateStationFoodFreshness(stacks,{"tfc:salt":1},["tfc:food/blackberry"]),undefined);
+});
+
+test("station freshness is advanced to processing start before weighted output freshness is captured",async()=>{
+ const {writeStackFreshness}=await import("../packs/behavior_pack/scripts/core/food-stack-service.mjs");
+ const stacks=[{typeId:"tfc:food/apple",amount:2,lore:writeStackFreshness([],100,0),baseDecayPerHour:10}];
+ const result=advanceStationFoodFreshness(stacks,{"tfc:food/apple":1},["tfc:food/apple"],36000,{temperatureC:20});
+ assert.equal(result.freshness,95);
+ assert.equal(result.stacks[0].freshness,95);
+ assert.equal(result.stacks[0].lastTick,36000);
+ assert.equal(readStackFreshness(result.stacks[0].lore).freshness,95);
 });
