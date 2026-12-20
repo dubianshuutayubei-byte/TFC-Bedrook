@@ -15,6 +15,9 @@ test("fruit-tree branch connections classify vertical and horizontal neighbors",
   }), {
     north: true, east: false, south: true, west: false, up: true, down: true
   });
+  assert.deepEqual(getFruitTreeBranchConnections(null), {
+    north: false, east: false, south: false, west: false, up: false, down: false
+  });
 });
 
 test("fruit-tree branches survive on a plantable block or another branch", () => {
@@ -59,11 +62,13 @@ test("branch-grown saplings require a low-stage branch with a horizontal connect
   assert.equal(canFruitTreeSaplingSurviveOnBranch({
     branchStage: 1, branchConnections: { up: true }
   }), false);
+  assert.equal(canFruitTreeSaplingSurviveOnBranch(null), false);
 });
 
 test("TFC splice capacity is three on branches and four on soil", () => {
   assert.equal(getFruitTreeSaplingSpliceCapacity({ onBranch: true }), 3);
   assert.equal(getFruitTreeSaplingSpliceCapacity({ onBranch: false }), 4);
+  assert.equal(getFruitTreeSaplingSpliceCapacity(null), 4);
   assert.equal(canSpliceFruitTreeSapling({
     currentCount: 2, onBranch: true, hasSaplingAtTarget: true, knifeInOffhand: true
   }), true);
@@ -85,4 +90,5 @@ test("a fresh sapling can be spliced only into air above a branch with an offhan
   assert.equal(canSpliceFruitTreeSapling({
     onBranch: true, targetIsAir: true, knifeInOffhand: false
   }), false);
+  assert.equal(canSpliceFruitTreeSapling(null), false);
 });

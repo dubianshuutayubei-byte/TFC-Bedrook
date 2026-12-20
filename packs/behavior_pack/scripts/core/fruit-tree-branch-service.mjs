@@ -3,8 +3,8 @@
 export const FRUIT_TREE_BRANCH_DIRECTIONS = Object.freeze(["north", "east", "south", "west"]);
 export const FRUIT_TREE_BRANCH_VERTICAL_DIRECTIONS = Object.freeze(["up", "down"]);
 
-const HORIZONTAL = new Set(FRUIT_TREE_BRANCH_DIRECTIONS);
 const KINDS = new Set(["branch", "sapling", "plantable", "other", "unknown"]);
+const recordOf = value => value && typeof value === "object" ? value : {};
 
 function kindOf(value) {
   return KINDS.has(value) ? value : "unknown";
@@ -12,15 +12,16 @@ function kindOf(value) {
 
 function neighborOf(value) {
   if (typeof value === "string") return { kind: kindOf(value), belowKind: "unknown", beyondKind: "unknown" };
-  if (!value || typeof value !== "object") return { kind: "unknown", belowKind: "unknown", beyondKind: "unknown" };
+  const neighbor = recordOf(value);
   return {
-    kind: kindOf(value.kind),
-    belowKind: kindOf(value.belowKind),
-    beyondKind: kindOf(value.beyondKind)
+    kind: kindOf(neighbor.kind),
+    belowKind: kindOf(neighbor.belowKind),
+    beyondKind: kindOf(neighbor.beyondKind)
   };
 }
 
-export function getFruitTreeBranchConnections(neighbors = {}) {
+export function getFruitTreeBranchConnections(input = {}) {
+  const neighbors = recordOf(input);
   const horizontal = {};
   for (const direction of FRUIT_TREE_BRANCH_DIRECTIONS) {
     horizontal[direction] = neighborOf(neighbors[direction]).kind === "branch";
@@ -37,7 +38,8 @@ export function getFruitTreeBranchConnections(neighbors = {}) {
  * a branch may rest on a plantable/branch block, or connect horizontally to
  * a branch that has support below, or continue two blocks sideways.
  */
-export function canFruitTreeBranchSurvive(neighbors = {}) {
+export function canFruitTreeBranchSurvive(input = {}) {
+  const neighbors = recordOf(input);
   if (["branch", "plantable"].includes(kindOf(neighbors.down))) return true;
   for (const direction of FRUIT_TREE_BRANCH_DIRECTIONS) {
     const adjacent = neighborOf(neighbors[direction]);
@@ -48,25 +50,27 @@ export function canFruitTreeBranchSurvive(neighbors = {}) {
   return false;
 }
 
-export function canFruitTreeSaplingSurviveOnBranch({ branchStage, branchConnections } = {}) {
+export function canFruitTreeSaplingSurviveOnBranch(input = {}) {
+  const { branchStage, branchConnections } = recordOf(input);
   if (!Number.isInteger(branchStage) || branchStage < 0 || branchStage > 3) return false;
   if (branchStage > 1 || !branchConnections || typeof branchConnections !== "object") return false;
   return FRUIT_TREE_BRANCH_DIRECTIONS.some(direction => branchConnections[direction] === true);
 }
 
-export function getFruitTreeSaplingSpliceCapacity({ onBranch = false } = {}) {
-  return onBranch === true ? 3 : 4;
+export function getFruitTreeSaplingSpliceCapacity(input = {}) {
+  return recordOf(input).onBranch === true ? 3 : 4;
 }
 
 /** Mirrors TFC maySplice: an existing sapling stack can be increased, or a new
  * sapling can be placed only into air directly above a branch. */
-export function canSpliceFruitTreeSapling({
-  currentCount = 0,
-  onBranch = false,
-  hasSaplingAtTarget = false,
-  targetIsAir = false,
-  knifeInOffhand = false
-} = {}) {
+export function canSpliceFruitTreeSapling(input = {}) {
+  const {
+    currentCount = 0,
+    onBranch = false,
+    hasSaplingAtTarget = false,
+    targetIsAir = false,
+    knifeInOffhand = false
+  } = recordOf(input);
   if (knifeInOffhand !== true || !Number.isInteger(currentCount) || currentCount < 0) return false;
   if (hasSaplingAtTarget === true) {
     return currentCount < getFruitTreeSaplingSpliceCapacity({ onBranch });
