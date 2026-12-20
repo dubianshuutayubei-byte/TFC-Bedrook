@@ -32,11 +32,14 @@ The worker is currently a tested core service only. It is **not yet scheduled or
 ## Script API constraints checked
 
 The stable Microsoft Learn Script API references confirm:
-- `World.getDynamicProperty` / `setDynamicProperty` support string values; `getDynamicPropertyTotalByteCount()` exposes aggregate world property size.
-- `ItemStack.getDynamicPropertyIds()` and `getDynamicProperty()` can enumerate metadata.
-- `ItemStack.setDynamicProperty()` is documented as working only with non-stackable items. Runtime restoration must therefore reject or specially handle dynamic-property-bearing stacks that are stackable; it must not assume arbitrary ItemStacks can accept custom properties.
+- `World.getDynamicProperty` / `setDynamicProperty` support string values; `getDynamicPropertyTotalByteCount()` exposes aggregate world property size. The JSON example explicitly warns not to exceed engine property limits, but the inspected reference does not state a precise per-string maximum.
+- `ItemStack.isStackable` is a documented read-only property. The codec's stackability guard therefore uses a real API property, not an inferred field.
+- `ItemStack.getDynamicPropertyIds()` and `getDynamicProperty()` can enumerate metadata; `setDynamicProperty()` is documented as working only with non-stackable items.
+- `ItemStack.clone()` creates an exact copy including custom data and properties. This is useful while an ItemStack is still available in memory, but it does not serialize the stack for a durable JSON journal.
 
-Sources: [World API](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/world?view=minecraft-bedrock-stable), [ItemStack API](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/itemstack?view=minecraft-bedrock-stable).
+**Important codec boundary:** the current JSON codec preserves lore and supported dynamic properties only. It does not yet serialize all other mutable ItemStack metadata such as `nameTag`, `keepOnDeath`, `lockMode`, `canDestroy`, or `canPlaceOn`, nor arbitrary mutable item-component state. It must not be described as a full-fidelity ItemStack serializer. Before connecting it to break recovery, either extend and test the snapshot format for every supported field or fail closed when a stack contains metadata the codec cannot represent. Intrinsic item tags/components supplied by the item definition should be distinguished from per-stack mutable state.
+
+Sources: [World API](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/world?view=minecraft-bedrock-stable), [ItemStack API](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/ItemStack?view=minecraft-bedrock-stable).
 
 ## Critical delivery semantics
 
@@ -49,10 +52,11 @@ Exactly-once delivery is not guaranteed.
 The journal and storage adapter are still **not connected** to `initializeGameplay`, a scheduled recovery worker, or the barrel / large-vessel break handlers. Existing handlers retain their current per-container journals and tagged-entity logic.
 
 Before runtime integration:
-1. verify the target Bedrock Script API world dynamic-property string constraints and lifecycle timing;
-2. add a bounded worker that processes only `queued` entries and persists `attempting` before `spawnItem`;
-3. reconstruct ItemStacks while preserving lore and supported dynamic properties;
-4. migrate break handlers only after the persistence layer passes tests.
+1. verify exact runtime behavior and size limits on Bedrock 26.60; the current manifest pins `@minecraft/server` 2.11.0, so the stable docs must be checked against that package version;
+2. complete a full-fidelity or fail-closed ItemStack snapshot policy, including name tags, keep-on-death, lock mode, adventure restrictions, and mutable components;
+3. add a bounded worker that processes only `queued` entries and persists `attempting` before `spawnItem`;
+4. reconstruct ItemStacks and verify entity tags and journal persistence across reloads;
+5. migrate break handlers only after the persistence layer passes automated tests and a Bedrock 26.60 in-game test plan.
 
 ## Validation boundary
 
