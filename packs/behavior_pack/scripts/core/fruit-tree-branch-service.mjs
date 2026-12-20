@@ -221,3 +221,30 @@ export function createFruitTreeBranchGrowthPlan(input = {}) {
     placements: Object.freeze(placements)
   });
 }
+
+
+/** Persistent per-branch growth clock and optional tree-root coordinates. */
+export function createFruitTreeBranchGrowthState(input = {}) {
+  const data = recordOf(input);
+  const ticks = Number.isFinite(data.ticksSinceUpdate) && data.ticksSinceUpdate >= 0
+    ? Math.floor(data.ticksSinceUpdate) : 0;
+  const stem = recordOf(data.stemPos);
+  const stemPos = [stem.x, stem.y, stem.z].every(Number.isFinite)
+    ? Object.freeze({ x: Math.floor(stem.x), y: Math.floor(stem.y), z: Math.floor(stem.z) })
+    : null;
+  return Object.freeze({ ticksSinceUpdate: ticks, stemPos });
+}
+
+export function advanceFruitTreeBranchGrowthState(input = {}, elapsedTicks = 0) {
+  const state = createFruitTreeBranchGrowthState(input);
+  const delta = Number.isFinite(elapsedTicks) && elapsedTicks > 0 ? Math.floor(elapsedTicks) : 0;
+  return createFruitTreeBranchGrowthState({
+    ticksSinceUpdate: Math.min(Number.MAX_SAFE_INTEGER, state.ticksSinceUpdate + delta),
+    stemPos: state.stemPos
+  });
+}
+
+export function resetFruitTreeBranchGrowthState(input = {}) {
+  const state = createFruitTreeBranchGrowthState(input);
+  return createFruitTreeBranchGrowthState({ ticksSinceUpdate: 0, stemPos: state.stemPos });
+}

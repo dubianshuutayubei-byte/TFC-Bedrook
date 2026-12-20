@@ -239,3 +239,32 @@ test("branch growth planner distinguishes static body from the next growing tip"
     { x: 2, y: 0, z: 0, role: "growing_tip", branchStage: 1 }
   ]);
 });
+
+
+test("fruit tree branch growth clock accumulates safely and preserves its stem position", async () => {
+  const {
+    createFruitTreeBranchGrowthState,
+    advanceFruitTreeBranchGrowthState,
+    resetFruitTreeBranchGrowthState
+  } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  const initial = createFruitTreeBranchGrowthState({
+    ticksSinceUpdate: 2400, stemPos: { x: 12, y: 64, z: -8 }
+  });
+  assert.deepEqual(initial, { ticksSinceUpdate: 2400, stemPos: { x: 12, y: 64, z: -8 } });
+  const advanced = advanceFruitTreeBranchGrowthState(initial, 1200);
+  assert.deepEqual(advanced, { ticksSinceUpdate: 3600, stemPos: { x: 12, y: 64, z: -8 } });
+  assert.deepEqual(resetFruitTreeBranchGrowthState(advanced), {
+    ticksSinceUpdate: 0, stemPos: { x: 12, y: 64, z: -8 }
+  });
+});
+
+test("fruit tree branch growth clock rejects invalid elapsed values and coordinates", async () => {
+  const {
+    createFruitTreeBranchGrowthState,
+    advanceFruitTreeBranchGrowthState
+  } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  assert.deepEqual(createFruitTreeBranchGrowthState({
+    ticksSinceUpdate: -5, stemPos: { x: NaN, y: 1, z: 2 }
+  }), { ticksSinceUpdate: 0, stemPos: null });
+  assert.equal(advanceFruitTreeBranchGrowthState({ ticksSinceUpdate: 50 }, -100).ticksSinceUpdate, 50);
+});
