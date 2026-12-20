@@ -2040,13 +2040,14 @@ function cropTick(block){
  const activeGrowthHours=cropCanGrow?Math.min(elapsedHours,hoursToMaturity):0;
  const matureElapsedHours=growing?Math.max(0,elapsedHours-hoursToMaturity):0;
  const absorbed=readWorldState(posKey(block,"crop_absorbed_nutrients"),{nitrogen:0,phosphorus:0,potassium:0});
- // TFC consumes nutrients and accumulates total growth potential for every
- // elapsed interval, even when seasonal/climate conditions prevent actual growth.
- // The unused potential is allocated to expiry rather than silently discarded.
- const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed);
+ // Seasonal dormancy is a true pause: it does not consume NPK or accrue
+ // growth-derived expiry while the crop waits for its configured growing season.
+ // Other unsuitable conditions continue to use the normal lifecycle accounting.
+ const seasonalElapsedHours=seasonEvaluation.canGrow?elapsedHours:0;
+ const nutrientCycle=advanceCropNutrientCycle(soil,profile,seasonalElapsedHours,growthDelta,absorbed);
  const growthNutrientCycle=advanceCropNutrientCycle(soil,profile,activeGrowthHours,growthDelta,absorbed);
  const nutrientsForGrowth=CROP_NUTRIENT_DEMAND_TOTALS[cropType]??0;
- const totalGrowthDelta=calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
+ const totalGrowthDelta=calculateCropTotalGrowthDelta(seasonalElapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth);
  const activeGrowthTotalDelta=calculateCropTotalGrowthDelta(activeGrowthHours/576,growthNutrientCycle.totalConsumed,nutrientsForGrowth);
  soil=nutrientCycle.soil;
  let quality=readCropNumber(block,"crop_quality",1,0,1);
