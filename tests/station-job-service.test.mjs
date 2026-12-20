@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "../packs/behavior_pack/scripts/core/station-job-service.mjs";
+import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable, calculateStationFoodFreshness } from "../packs/behavior_pack/scripts/core/station-job-service.mjs";
 
 test("station jobs are due only after their end time", () => {
   const job = { status: "running", endsAt: 500 };
@@ -32,7 +32,6 @@ test("failed station delivery remains recoverable", () => {
 });
 
 test("station food output freshness is the weighted freshness of consumed edible inputs",()=>{
- const {calculateStationFoodFreshness}=await import("../packs/behavior_pack/scripts/core/station-job-service.mjs");
  const stacks=[
   {typeId:"tfc:food/blackberry",amount:2,freshness:80},
   {typeId:"tfc:salt",amount:1,freshness:100},
