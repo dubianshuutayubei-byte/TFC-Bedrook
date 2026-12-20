@@ -294,3 +294,19 @@ test("fruit tree branch default growth interval matches TFC 1.21.x server config
   const { FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
   assert.equal(FRUIT_TREE_BRANCH_GROWTH_INTERVAL_TICKS, 120_000);
 });
+
+
+test("fruit-tree branch climate gate matches inclusive TFC hydration and temperature bounds", async () => {
+  const { evaluateFruitTreeBranchClimate } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  const range = { minHydration: 25, maxHydration: 80, minTemperature: -5, maxTemperature: 28 };
+  assert.deepEqual(evaluateFruitTreeBranchClimate({ hydration: 25, temperature: -5, range }), { status: "grow", resetGrowthCounter: false });
+  assert.deepEqual(evaluateFruitTreeBranchClimate({ hydration: 80, temperature: 28, range }), { status: "grow", resetGrowthCounter: false });
+  assert.deepEqual(evaluateFruitTreeBranchClimate({ hydration: 24, temperature: 10, range }), { status: "reset", resetGrowthCounter: true });
+  assert.deepEqual(evaluateFruitTreeBranchClimate({ hydration: 50, temperature: 28.1, range }), { status: "reset", resetGrowthCounter: true });
+});
+
+test("fruit-tree branch climate gate defers unknown samples and lets natural branches bypass", async () => {
+  const { evaluateFruitTreeBranchClimate } = await import("../packs/behavior_pack/scripts/core/fruit-tree-branch-service.mjs");
+  assert.deepEqual(evaluateFruitTreeBranchClimate({ hydration: null, temperature: 12, range: {} }), { status: "defer", resetGrowthCounter: false });
+  assert.deepEqual(evaluateFruitTreeBranchClimate({ natural: true }), { status: "grow", resetGrowthCounter: false });
+});

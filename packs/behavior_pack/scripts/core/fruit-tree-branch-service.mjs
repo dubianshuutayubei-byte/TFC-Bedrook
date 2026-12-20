@@ -273,3 +273,27 @@ export function consumeFruitTreeBranchGrowthCycles(input = {}, growthIntervalTic
     })
   });
 }
+
+
+/**
+ * Mirrors GrowingFruitTreeBranchBlock.randomTick climate gating.
+ * Unknown samples defer safely; natural branches bypass the climate gate.
+ */
+export function evaluateFruitTreeBranchClimate(input = {}) {
+  const data = recordOf(input);
+  if (data.natural === true) return Object.freeze({ status: "grow", resetGrowthCounter: false });
+  const range = recordOf(data.range);
+  const values = [data.hydration, data.temperature, range.minHydration, range.maxHydration, range.minTemperature, range.maxTemperature];
+  if (!Number.isFinite(data.hydration) || !Number.isFinite(data.temperature) ||
+      !Number.isInteger(range.minHydration) || !Number.isInteger(range.maxHydration) ||
+      typeof range.minTemperature !== "number" || Number.isNaN(range.minTemperature) ||
+      typeof range.maxTemperature !== "number" || Number.isNaN(range.maxTemperature) ||
+      values.some(value => value === undefined || value === null)) {
+    return Object.freeze({ status: "defer", resetGrowthCounter: false });
+  }
+  const suitable = data.hydration >= range.minHydration && data.hydration <= range.maxHydration &&
+    data.temperature >= range.minTemperature && data.temperature <= range.maxTemperature;
+  return suitable
+    ? Object.freeze({ status: "grow", resetGrowthCounter: false })
+    : Object.freeze({ status: "reset", resetGrowthCounter: true });
+}

@@ -40,3 +40,13 @@
 公式参照:
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/config/ServerConfig.java
 - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/util/calendar/ICalendar.java
+
+
+## 枝の気候ゲート（純粋判定）
+
+- evaluateFruitTreeBranchClimate() を追加し、本家 GrowingFruitTreeBranchBlock.randomTick() の判定を純粋関数化した。
+- 水分量・平均気温は種ごとの ClimateRange の上下限を含む範囲で判定する（checkBoth(..., false) と同じく wiggle は適用しない）。
+- 範囲外では成長カウンターをリセットする。サンプル不足・未取得時はリセットせず defer とする。
+- natural=true は本家同様、気候判定を迂回する。
+- Bedrockランタイムの水分量・平均気温サンプリングには未接続。ゲーム内一致確認も未実施。
+- 公式参照: GrowingFruitTreeBranchBlock.randomTick() と ClimateRange.checkBoth()（TFC 1.21.x）。
