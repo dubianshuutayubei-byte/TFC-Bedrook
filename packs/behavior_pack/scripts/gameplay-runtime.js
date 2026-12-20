@@ -2524,7 +2524,7 @@ world.afterEvents.playerPlaceBlock.subscribe(event=>{
 });
 world.afterEvents.playerBreakBlock.subscribe(event=>{
  const brokenId=event.brokenBlockPermutation?.type?.id,player=event.player;if(!player)return;
- if(TFC_PLANTABLE_FRUIT_BUSH_BLOCKS.includes(brokenId)){try{player.dimension.spawnItem(new ItemStack(brokenId,1),event.block.location);world.setDynamicProperty(posKey(event.block,"fruit_plant_state"),undefined);}catch(error){console.warn("[TFC-Bedrook] fruit bush break cleanup/drop failed:",brokenId,error);}}
+ if(TFC_PLANTABLE_FRUIT_BUSH_BLOCKS.includes(brokenId)){spawnBreakDrop(player,brokenId,1,event.block.location);try{world.setDynamicProperty(posKey(event.block,"fruit_plant_state"),undefined);}catch(error){console.warn("[TFC-Bedrook] fruit bush break state cleanup deferred:",brokenId,error);}}
  if(TFC_FRUIT_TREE_LEAF_BLOCKS.includes(brokenId)){try{world.setDynamicProperty(posKey(event.block,"fruit_plant_state"),undefined);}catch(error){console.warn("[TFC-Bedrook] fruit tree leaf state cleanup failed:",brokenId,error);}}
  try{
   if(brokenId==="tfc:farmland"||brokenId==="minecraft:farmland"){
