@@ -1,4 +1,8 @@
 import { ItemStack, system, world } from "@minecraft/server";
+import { serializeRecoverableItemStack, restoreRecoverableItemStack } from "./core/drop-item-stack-codec.mjs";
+import { createDropJournal, enqueueRecoverableDrops } from "./core/drop-recovery-service.mjs";
+import { loadWorldDropJournal, saveWorldDropJournal } from "./core/drop-recovery-storage.mjs";
+import { processDropRecoveryBatch } from "./core/drop-recovery-worker.mjs";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { deserializePlayerState, serializePlayerState } from "./core/player-state-service.mjs";
 import { consumeFood } from "./core/food-service.mjs";
@@ -886,27 +890,58 @@ function dropBatchId(raw,key){
  if(!writeWorldState(key,{...raw,_dropBatchId:id}))return null;
  return id;
 }
+function enqueueContainerDropBatch(block,key,raw,descriptors){
+ const batch=dropBatchId(raw,key);
+ if(!batch)return false;
+ const loaded=loadWorldDropJournal(world);
+ if(!["empty","valid"].includes(loaded.status)){
+  console.warn("[TFC-Bedrook] container recovery journal unavailable; source preserved:",loaded.status);
+  return false;
+ }
+ try{
+  const records=[];
+  for(const descriptor of descriptors){
+   if(!descriptor?.stack)continue;
+   const encoded=serializeRecoverableItemStack(descriptor.stack);
+   if(!encoded.ok)throw new Error("item snapshot refused: "+encoded.reason);
+   records.push({
+    token:batch+"_"+descriptor.suffix,
+    dimensionId:block.dimension.id,
+    location:{x:block.location.x,y:block.location.y,z:block.location.z},
+    stack:encoded.stack,
+    createdAt:Date.now()
+   });
+  }
+  if(records.length===0)return writeWorldState(key,null);
+  const next=enqueueRecoverableDrops(loaded.journal??createDropJournal(),records);
+  const saved=saveWorldDropJournal(world,next);
+  if(!saved.saved){console.warn("[TFC-Bedrook] container recovery journal save failed:",saved.status,saved.error);return false;}
+  if(!writeWorldState(key,null)){
+   console.warn("[TFC-Bedrook] recovery batch saved but source cleanup is pending:",key);
+   return false;
+  }
+  return true;
+ }catch(error){
+  console.warn("[TFC-Bedrook] container drop batch preparation failed; source preserved:",key,error);
+  return false;
+ }
+}
 function dropLargeVesselContents(block){
  if(!block)return;
  const key=largeVesselKey(block),raw=readWorldState(key,{}),state=createLargeVesselState(raw);
  try{
-  const batch=dropBatchId(raw,key);if(!batch){console.warn("[TFC-Bedrook] large vessel drop journal could not be saved:",key);return;}
+  const descriptors=[];
   for(let index=0;index<state.slots.length;index++){
    const item=state.slots[index];if(!item)continue;
    const stack=new ItemStack(item.id,item.amount);
    const lore=FOOD_DECAY_PROFILES[item.id]!==undefined
     ?writeStackFreshness(item.lore??[],item.freshness??100,system.currentTick):(item.lore??[]);
    if(lore.length)stack.setLore(lore);
-   if(!spawnRecoverableDrop(block,stack,batch+"_slot_"+index)){
-    console.warn("[TFC-Bedrook] large vessel content drop deferred:",key,index);return;
-   }
-   const remaining=createLargeVesselState(state);remaining.slots[index]=null;
-   if(!writeWorldState(key,{...remaining,_dropBatchId:batch})){
-    console.warn("[TFC-Bedrook] large vessel drop state save failed after spawn:",key,index);return;
-   }
-   state.slots[index]=null;
+   descriptors.push({suffix:"slot_"+index,stack});
   }
-  if(!writeWorldState(key,null))console.warn("[TFC-Bedrook] large vessel cleanup failed:",key);
+  if(!enqueueContainerDropBatch(block,key,raw,descriptors)){
+   console.warn("[TFC-Bedrook] large vessel recovery batch was not committed; saved contents retained:",key);
+  }
  }catch(error){console.warn("[TFC-Bedrook] large vessel contents recovery failed:",error);}
 }
 function vesselSlotLabel(slot,index){
@@ -1409,24 +1444,23 @@ function dropBarrelContents(block){
  if(!block)return;
  const key=barrelKey(block),raw=readWorldState(key,{}),state=createBarrelState(raw);
  try{
-  const batch=dropBatchId(raw,key);if(!batch){console.warn("[TFC-Bedrook] barrel drop journal could not be saved:",key);return;}
-  for(const [slot,item] of [["item",state.item],["output",state.output]]){
+  const descriptors=[];
+  for(const [suffix,item] of [["item",state.item],["output",state.output]]){
    if(!item)continue;
    const stack=createOutputStack(item.id,item.amount);
    const lore=writeBarrelTraits(item.id in FOOD_DECAY_PROFILES?writeStackFreshness([],item.freshness,system.currentTick):[],item.traits);
    if(lore.length)stack.setLore(lore);
-   if(!spawnRecoverableDrop(block,stack,batch+"_"+slot)){console.warn("[TFC-Bedrook] barrel item drop deferred:",key,slot);return;}
-   if(!writeWorldState(key,{...state,[slot]:null,_dropBatchId:batch})){console.warn("[TFC-Bedrook] barrel item drop state save failed:",key,slot);return;}
-   state[slot]=null;
+   descriptors.push({suffix,stack});
   }
   const vesselId=barrelFluidVesselFor(state.fluidId);
   if(vesselId&&state.fluidAmount>0){
-   const vessel=createOutputStack(vesselId,1);vessel.setDynamicProperty("tfc:fluid_amount",state.fluidAmount);
-   if(!spawnRecoverableDrop(block,vessel,batch+"_fluid")){console.warn("[TFC-Bedrook] barrel fluid drop deferred:",key);return;}
-   if(!writeWorldState(key,{...state,fluidId:null,fluidAmount:0,_dropBatchId:batch})){console.warn("[TFC-Bedrook] barrel fluid state save failed:",key);return;}
-   state.fluidId=null;state.fluidAmount=0;
+   const vessel=createOutputStack(vesselId,1);
+   vessel.setDynamicProperty("tfc:fluid_amount",state.fluidAmount);
+   descriptors.push({suffix:"fluid",stack:vessel});
   }
-  if(!writeWorldState(key,null))console.warn("[TFC-Bedrook] barrel cleanup failed:",key);
+  if(!enqueueContainerDropBatch(block,key,raw,descriptors)){
+   console.warn("[TFC-Bedrook] barrel recovery batch was not committed; saved contents retained:",key);
+  }
  }catch(error){console.warn("[TFC-Bedrook] barrel contents recovery failed:",error);}
 }
 async function station(player,id,block){
@@ -2588,8 +2622,47 @@ function tickNearbyFaunaEcology(){
  }
 }
 
+let dropRecoveryWorkerActive=false;
+function runContainerDropRecoveryWorker(){
+ if(dropRecoveryWorkerActive)return;
+ dropRecoveryWorkerActive=true;
+ void (async()=>{
+  try{
+   const loaded=loadWorldDropJournal(world);
+   if(!["empty","valid"].includes(loaded.status)||!loaded.journal?.entries?.length)return;
+   await processDropRecoveryBatch({
+    journal:loaded.journal,
+    findTaggedDrop:entry=>{
+     try{
+      const dimension=world.getDimension(entry.dimensionId);
+      return dimension.getEntities({type:"minecraft:item",location:entry.location,maxDistance:64})
+       .some(entity=>entity.getTags().includes(entry.token));
+     }catch(error){console.warn("[TFC-Bedrook] recovery entity lookup deferred:",entry.token,error);return null;}
+    },
+    spawnTaggedDrop:entry=>{
+     let entity;
+     try{
+      const dimension=world.getDimension(entry.dimensionId);
+      const stack=restoreRecoverableItemStack(entry.stack,ItemStack);
+      entity=dimension.spawnItem(stack,entry.location);
+      if(!entity)return false;
+      entity.addTag(entry.token);
+      return entity.getTags().includes(entry.token);
+     }catch(error){
+      if(entity)try{entity.remove();}catch{}
+      console.warn("[TFC-Bedrook] recovery spawn/tag failed; no automatic retry:",entry.token,error);
+      return false;
+     }
+    },
+    persist:journal=>saveWorldDropJournal(world,journal).saved
+   });
+  }catch(error){console.warn("[TFC-Bedrook] recovery worker batch failed:",error);}
+  finally{dropRecoveryWorkerActive=false;}
+ })();
+}
 export function initializeGameplay(){
- loadTrackedFoodContainers();loadWeatherHistoryLedger();world.afterEvents.weatherChange.subscribe(event=>recordWeatherHistoryChange(event.dimension?.id,event.newWeather));
+ loadTrackedFoodContainers();loadWeatherHistoryLedger();
+ system.runInterval(runContainerDropRecoveryWorker,20);world.afterEvents.weatherChange.subscribe(event=>recordWeatherHistoryChange(event.dimension?.id,event.newWeather));
  world.afterEvents.entityPickupItem.subscribe(event=>{const player=event.entity;if(player?.typeId==="minecraft:player")recordCropSeedCriteria(player,event.itemStack?.typeId??null);});
 world.afterEvents.entityDie.subscribe(event=>{
  const entity=event.deadEntity;
