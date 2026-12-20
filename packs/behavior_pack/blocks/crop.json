@@ -162,27 +162,51 @@
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_maize_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_maize_upper_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_maize_dead_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_maize_upper_dead_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_maize_age_3"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_maize_upper_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_maize_dead_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'maize' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_maize_upper_dead_age_3"
         }
       },
       {
@@ -930,27 +954,51 @@
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_green_beans_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_green_beans_upper_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_green_beans_dead_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_green_beans_upper_dead_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_green_beans_age_3"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_green_beans_upper_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_green_beans_dead_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'green_beans' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_green_beans_upper_dead_age_3"
         }
       },
       {
@@ -1074,27 +1122,51 @@
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_tomato_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_tomato_upper_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_tomato_dead_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_tomato_upper_dead_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_tomato_age_3"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_tomato_upper_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_tomato_dead_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'tomato' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_tomato_upper_dead_age_3"
         }
       },
       {
@@ -1362,27 +1434,51 @@
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_sugarcane_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_sugarcane_upper_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_sugarcane_dead_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_sugarcane_upper_dead_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_sugarcane_age_3"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_sugarcane_upper_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_sugarcane_dead_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'sugarcane' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_sugarcane_upper_dead_age_3"
         }
       },
       {
@@ -1410,27 +1506,51 @@
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_jute_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_jute_upper_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_jute_dead_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_jute_upper_dead_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_jute_age_3"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_jute_upper_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_jute_dead_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'jute' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_jute_upper_dead_age_3"
         }
       },
       {
@@ -1458,27 +1578,51 @@
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_papyrus_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_papyrus_upper_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_papyrus_dead_age_2"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy'",
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 2 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_papyrus_upper_dead_age_2"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_papyrus_age_3"
         }
       },
       {
-        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead'",
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'healthy' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_papyrus_upper_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'lower'",
         "components": {
           "minecraft:geometry": "geometry.tfc.crop_papyrus_dead_age_3"
+        }
+      },
+      {
+        "condition": "query.block_state('tfc:crop_type') == 'papyrus' && query.block_state('tfc:age') == 3 && query.block_state('tfc:condition') == 'dead' && query.block_state('tfc:part') == 'upper'",
+        "components": {
+          "minecraft:geometry": "geometry.tfc.crop_papyrus_upper_dead_age_3"
         }
       }
     ]

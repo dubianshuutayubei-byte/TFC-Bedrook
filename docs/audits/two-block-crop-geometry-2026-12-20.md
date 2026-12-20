@@ -1,0 +1,3 @@
+# Two-block crop geometry split — 2026-12-20
+
+Mature two-block crops (maize, green beans, tomato, sugarcane, jute, papyrus) now use separate lower/upper geometry at growth stages 2 and 3, for both healthy and dead states. The lower geometry is capped at 8 model units high; the upper geometry is a separate model capped at 7 units, placed in the upper block cell. The crop block permutations now distinguish `tfc:part` for these combinations. Single-block crops and immature stages retain their existing geometry selectors. Texture UVs reuse each species tile in both halves; this is a first-pass split and requires in-game visual review for seams/UV continuity.
