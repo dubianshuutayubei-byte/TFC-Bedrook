@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DROP_JOURNAL_WORLD_PROPERTY,\n  DROP_JOURNAL_MAX_SERIALIZED_BYTES,\n  utf8ByteLength,
+  DROP_JOURNAL_WORLD_PROPERTY,
+  DROP_JOURNAL_MAX_SERIALIZED_BYTES,
+  utf8ByteLength,
   readDropJournalValue,
   serializeDropJournalValue,
   loadWorldDropJournal,
