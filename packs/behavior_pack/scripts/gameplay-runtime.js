@@ -1496,6 +1496,8 @@ function soilTick(block){
  if(!validSoilClock)soil.lastUpdateGameTick=null;
  const nowGameTick=soil.lastUpdateGameTick===null?requestedTick:Math.max(soil.lastUpdateGameTick,requestedTick);
  const elapsedHours=calculateElapsedSoilHours(soil.lastUpdateGameTick,nowGameTick);
+ // Duplicate callbacks must not rescan adjacent chunks or rewrite state.
+ if(soil.lastUpdateGameTick!==null&&elapsedHours<=0)return;
  // Observe water now; only the previously persisted observation may affect elapsed time.
  let observedNearbyWater=false;
  let waterScanComplete=true;
@@ -1516,8 +1518,6 @@ function soilTick(block){
   if(!writeWorldState(soilKey(block),soil))console.warn("[TFC-Bedrook] soil clock initialization deferred:",soilKey(block));
   return;
  }
- // Duplicate callbacks at the same game time must not rescan or rewrite the soil state.
- if(elapsedHours<=0)return;
  const priorWaterObservationIsCurrent=soil.nearbyWaterObservedGameTick===soil.lastUpdateGameTick;
  const priorNearbyWater=priorWaterObservationIsCurrent&&soil.nearbyWater===true;
  const soilDimensionId=normalizeDimensionId(block.dimension.id);
