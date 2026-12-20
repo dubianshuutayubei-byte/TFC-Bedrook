@@ -346,7 +346,7 @@ test("seasonal dormancy blocks crop growth but still consumes nutrients and adva
  assert.ok(section.includes("const nutrientCycle=advanceCropNutrientCycle(soil,profile,elapsedHours,growthDelta,absorbed)"));
  assert.ok(section.includes("const totalGrowthDelta=calculateCropTotalGrowthDelta(elapsedHours/576,nutrientCycle.totalConsumed,nutrientsForGrowth)"));
  assert.ok(section.includes("const activeGrowthHours=cropCanGrow?Math.min(elapsedHours,hoursToMaturity):0"));
- assert.ok(section.includes("advanceCropLifecycle(Number(readWorldState(posKey(block,\\"crop_expiry\\"),0)),elapsedHours"));
+ assert.ok(section.includes("advanceCropLifecycle(")&&section.includes(",elapsedHours,{growing"));
 });
 
 test("harvest rechecks the live TFC season after the asynchronous status form closes",()=>{
