@@ -15,13 +15,15 @@ export function getFruitTreeStructureLayout(treeId = "green_apple") {
   const shape = TREE_SHAPES[treeId];
   if (!shape) throw new RangeError("Unknown fruit tree species: " + treeId);
   const { width, upper, tall, sparse } = shape;
-  const trunk = Array.from({ length: 4 }, (_, y) => ({ x: 0, y, z: 0 }));
-  const branches = [
-    { x: -width, y: 3, z: 0 },
-    { x: width, y: 3, z: 0 },
-    { x: 0, y: 3, z: -width },
-    { x: 0, y: 3, z: width }
-  ];
+  // A continuous central trunk reaches the top canopy layer.
+  const trunk = Array.from({ length: 6 }, (_, y) => ({ x: 0, y, z: 0 }));
+  // Each canopy layer has four connected arms so every leaf can touch a branch.
+  const branches = [3, 4, 5].flatMap(y => [
+    { x: -width, y, z: 0 },
+    { x: width, y, z: 0 },
+    { x: 0, y, z: -width },
+    { x: 0, y, z: width }
+  ]);
   const logKeys = new Set([...trunk, ...branches].map(p => p.x + "," + p.y + "," + p.z));
   const leaves = [];
   const addLayer = (y, radius, predicate = () => true) => {
@@ -32,7 +34,6 @@ export function getFruitTreeStructureLayout(treeId = "green_apple") {
       }
     }
   };
-  // A wide lower skirt and rounded upper crown; olive uses a smaller, airy canopy.
   addLayer(3, width, (x, z) => Math.abs(x) + Math.abs(z) <= width + 1 && (!sparse || (Math.abs(x) + Math.abs(z)) % 2 === 0));
   addLayer(4, width, (x, z) => Math.abs(x) + Math.abs(z) <= width + 1 && (!sparse || (x === 0 || z === 0)));
   addLayer(5, upper, (x, z) => Math.abs(x) + Math.abs(z) <= upper + 1 && (!sparse || x === 0 || z === 0));
@@ -42,8 +43,7 @@ export function getFruitTreeStructureLayout(treeId = "green_apple") {
 
 /**
  * Produces a connected branch-block layout for all fruit tree species.
- * Every horizontal arm is filled from the central trunk to its endpoint so
- * support checks never depend on leaves bridging a gap between branch blocks.
+ * Horizontal arms are filled from the central trunk at each canopy layer.
  */
 export function getFruitTreeBranchPlacementPlan(treeId = "green_apple") {
   const layout = getFruitTreeStructureLayout(treeId);
