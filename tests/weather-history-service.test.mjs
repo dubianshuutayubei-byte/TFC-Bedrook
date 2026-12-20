@@ -8,6 +8,7 @@ import {
   recordWeatherTransition,
   integrateWeatherRainfall,
   WEATHER_HISTORY_MAX_TRANSITIONS,
+  WEATHER_HISTORY_MAX_SERIALIZED_LENGTH,
 } from "../packs/behavior_pack/scripts/core/weather-history-service.mjs";
 
 test("weather ledger seeds and round-trips dimension-isolated streams", () => {
@@ -89,4 +90,40 @@ test("replaying an identical transition does not duplicate history or rainfall",
   const replay = recordWeatherTransition(ledger, "overworld", 1000, "rain");
   assert.deepEqual(replay, ledger);
   assert.equal(integrateWeatherRainfall(replay, "overworld", 0, 2000).rainfallMm, 0.8);
+});
+
+
+test("weather ledger accepts only the three Bedrock dimensions", () => {
+  assert.throws(() => seedWeatherStream(createWeatherHistoryLedger(), "custom_dimension", 0, "clear"), TypeError);
+  assert.throws(() => createWeatherHistoryLedger({ "minecraft:custom": {
+    baselineTick: 0, baselineWeather: "clear", coverageStartTick: 0, transitions: [],
+  }}), TypeError);
+  const ledger = seedWeatherStream(createWeatherHistoryLedger(), "minecraft:overworld", 0, "clear");
+  assert.ok(ledger.streams.overworld);
+});
+
+test("serialized weather ledger has an explicit storage-size ceiling", () => {
+  const ledger = seedWeatherStream(createWeatherHistoryLedger(), "overworld", 0, "clear");
+  const serialized = serializeWeatherHistoryLedger(ledger);
+  assert.ok(serialized.length <= WEATHER_HISTORY_MAX_SERIALIZED_LENGTH);
+  assert.throws(() => serializeWeatherHistoryLedger({ streams: {
+    overworld: {
+      baselineTick: 0, baselineWeather: "clear", coverageStartTick: 0,
+      transitions: Array.from({ length: WEATHER_HISTORY_MAX_TRANSITIONS }, (_, i) => ({
+        tick: (i + 1) * 1000, weather: "rain",
+      })),
+    },
+    nether: {
+      baselineTick: 0, baselineWeather: "clear", coverageStartTick: 0,
+      transitions: Array.from({ length: WEATHER_HISTORY_MAX_TRANSITIONS }, (_, i) => ({
+        tick: (i + 1) * 1000, weather: "rain",
+      })),
+    },
+    the_end: {
+      baselineTick: 0, baselineWeather: "clear", coverageStartTick: 0,
+      transitions: Array.from({ length: WEATHER_HISTORY_MAX_TRANSITIONS }, (_, i) => ({
+        tick: (i + 1) * 1000, weather: "rain",
+      })),
+    },
+  }}), RangeError);
 });
