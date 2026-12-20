@@ -2540,15 +2540,18 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    const permutation=event.brokenBlockPermutation,cropType=permutation?.getState("tfc:crop_type"),profile=CROP_PROFILES[cropType],age=permutation?.getState("tfc:age"),part=permutation?.getState("tfc:part")??"lower";
    let harvestAge=age;
    const breakPlan=resolveTwoBlockCropBreak({part,cropType,age});
+   let counterpartReady=true;
    if(profile?.twoBlock){
     const otherLocation={x:event.block.location.x,y:event.block.location.y+breakPlan.counterpartYOffset,z:event.block.location.z};
-    let other=null;
-    try{other=player.dimension.getBlock(otherLocation);}
-    catch(error){console.warn("[TFC-Bedrook] two-block crop counterpart unavailable at chunk boundary; cleaning broken crop anchor only:",otherLocation,error);}
-    const counterpart=resolveTwoBlockCropBreak({part,cropType,age,otherCropType:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:crop_type"):null,otherPart:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:part"):null,otherAge:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:age"):age});
-    harvestAge=counterpart.harvestAge;
-    if(counterpart.counterpartMatches&&other)try{other.setType("minecraft:air");}
-    catch(error){console.warn("[TFC-Bedrook] two-block crop counterpart cleanup deferred:",otherLocation,error);}
+    let other=null, counterpartReadSucceeded=false;
+    try{other=player.dimension.getBlock(otherLocation);counterpartReadSucceeded=true;}
+    catch(error){counterpartReady=false;console.warn("[TFC-Bedrook] two-block crop counterpart unavailable; preserving crop metadata and deferring drops:",otherLocation,error);}
+    if(counterpartReadSucceeded){
+     const counterpart=resolveTwoBlockCropBreak({part,cropType,age,otherCropType:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:crop_type"):null,otherPart:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:part"):null,otherAge:other?.typeId==="tfc:crop"?other.permutation.getState("tfc:age"):age});
+     harvestAge=counterpart.harvestAge;
+     if(counterpart.counterpartMatches&&other)try{other.setType("minecraft:air");}
+     catch(error){counterpartReady=false;console.warn("[TFC-Bedrook] two-block crop counterpart cleanup deferred; preserving crop metadata and drops:",otherLocation,error);}
+    }
    }
    const cropAnchorY=event.block.location.y+breakPlan.anchorYOffset;
    const cropAnchor={x:event.block.location.x,y:cropAnchorY,z:event.block.location.z};
@@ -2556,11 +2559,11 @@ world.afterEvents.playerBreakBlock.subscribe(event=>{
    const cropExpired=readWorldState(cropStateKey("crop_expired"),false)===true;
    const cropQuality=Number(readWorldState(cropStateKey("crop_quality"),1));
    const cropStateKinds=["crop_progress","crop_quality","crop_yield_weight","crop_absorbed_nutrients","crop_expiry","crop_expired","crop_last_update","crop_update_journal","crop_spread_parent","crop_spread_used"];
-   for(const kind of cropStateKinds){
+   if(counterpartReady)for(const kind of cropStateKinds){
     const key=cropStateKey(kind);
     try{world.setDynamicProperty(key,undefined);}catch(error){console.warn("[TFC-Bedrook] crop metadata cleanup deferred:",key,error);}
    }
-   if(profile){
+   if(profile&&counterpartReady){
     if(cropExpired){
      // TFC dead crops always return seed; mature dead crops yield 1-3 seeds.
      const seedCount=harvestAge>=3?1+Math.floor(Math.random()*3):1;
