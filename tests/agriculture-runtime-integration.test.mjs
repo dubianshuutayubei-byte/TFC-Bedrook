@@ -16,7 +16,9 @@ test("fertilizer items are consumed only after a fertilizer profile is matched",
 });
 
 test("weather history persists transitions and integrates known offline rainfall into soil hydration", () => {
-  assert.match(runtime, /loadTrackedFoodContainers\\(\\);loadWeatherHistoryLedger\\(\\);\\s*system\\.runInterval\\(runContainerDropRecoveryWorker,20\\);world\\.afterEvents\\.weatherChange\\.subscribe\\(event=>recordWeatherHistoryChange/);
+  assert.ok(runtime.includes("loadTrackedFoodContainers();loadWeatherHistoryLedger();"));
+  assert.ok(runtime.includes("system.runInterval(runContainerDropRecoveryWorker,20);"));
+  assert.ok(runtime.includes("world.afterEvents.weatherChange.subscribe(event=>recordWeatherHistoryChange"));
   assert.match(runtime, /world\.setDynamicProperty\(WEATHER_HISTORY_KEY,serialized\)/);
   assert.match(runtime, /integrateTfcWeatherRainfall\(WEATHER_HISTORY_LEDGER,soilDimensionId,soil\.lastUpdateGameTick,nowGameTick/);
   assert.match(runtime, /advanceSoilHydration\(soil,elapsedHours,\{rainfallMm/);

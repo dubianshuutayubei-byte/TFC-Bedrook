@@ -101,3 +101,12 @@ test("barrel recovery defers query failures and does not automatically duplicate
  assert.match(worker,/uncertain_spawn_result/);
  assert.match(worker,/uncertain_no_retry/);
 });
+
+test("barrel break refuses malformed, unmapped-fluid and active-job state",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ assert.match(runtime,/raw\?\.item&&!state\.item/);
+ assert.match(runtime,/raw\?\.output&&!state\.output/);
+ assert.match(runtime,/state\.fluidAmount>0&&!barrelFluidVesselFor\(state\.fluidId\)/);
+ assert.match(runtime,/\|\|state\.job/);
+ assert.match(runtime,/barrel contains unrecognized or active saved state; refusing to clear/);
+});

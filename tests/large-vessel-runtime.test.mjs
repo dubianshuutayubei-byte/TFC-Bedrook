@@ -106,3 +106,8 @@ test("large vessel break snapshots freshness lore before queueing",()=>{
  assert.match(runtime,/serializeRecoverableItemStack\(descriptor\.stack\)/);
  assert.match(handler,/suffix:"slot_"\+index/);
 });
+
+test("large vessel break refuses malformed saved slots instead of silently dropping them",()=>{
+ assert.match(runtime,/raw\?\.slots!==undefined&&\(!Array\.isArray\(raw\.slots\)\|\|raw\.slots\.some\(\(item,index\)=>item&&!state\.slots\[index\]\)\)/);
+ assert.match(runtime,/large vessel contains unrecognized saved slot data; refusing to clear/);
+});
