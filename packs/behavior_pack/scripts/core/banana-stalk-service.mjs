@@ -60,7 +60,7 @@ export function createBananaStalkStateSyncPlan(input = {}) {
   const bunchStage = input.bunchStage ?? "none";
   const fruitCount = input.fruitCount ?? 0;
   if (!plan?.valid || !Array.isArray(plan.positions) ||
-      !["dormant","healthy","flowering","fruiting","dead"].includes(lifecycle) ||
+      !["dormant","healthy","flowering","fruiting"].includes(lifecycle) ||
       !["none","developing","flowering","ripe"].includes(bunchStage) ||
       !isInteger(fruitCount) || fruitCount < 0 || fruitCount > 64) return null;
 

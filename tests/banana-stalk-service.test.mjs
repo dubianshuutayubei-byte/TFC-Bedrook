@@ -48,4 +48,5 @@ test("banana stalk state sync shares lifecycle while showing fruit only on visua
   assert.ok(sync.find(entry => entry.states["tfc:banana_bunch_stage"] === "ripe").states["tfc:fruit_count"] === 4);
   assert.ok(sync.filter(entry => entry.states["tfc:banana_bunch_stage"] === "none").every(entry => entry.states["tfc:fruit_count"] === 0));
   assert.equal(createBananaStalkStateSyncPlan({ plan, lifecycle: "unknown" }), null);
+  assert.equal(createBananaStalkStateSyncPlan({ plan, lifecycle: "dead" }), null);
 });
