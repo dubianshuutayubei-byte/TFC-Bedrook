@@ -46,7 +46,7 @@ import { initializeArmadilloScuteClock, isArmadilloScuteDue } from "./core/armad
 import { getAnimalHideDrop } from "./core/animal-hide-service.mjs";
 import { isWaterBlock, sampleLocalWaterColumn } from "./core/aquatic-habitat-service.mjs";
 import { isStationJobDue, getPendingStationOutputs, markStationOutputDelivered, markStationJobRecoverable } from "./core/station-job-service.mjs";
-import { normalizeDimensionId, normalizeWeather, inferBiomeRainfallMultiplierFromBiomeId, getBiomeAverageRainfallMm } from "./core/environment-service.mjs";
+import { normalizeDimensionId, inferBiomeRainfallMultiplierFromBiomeId, getBiomeAverageRainfallMm } from "./core/environment-service.mjs";
 import { createWeatherHistoryLedger, deserializeWeatherHistoryLedger, serializeWeatherHistoryLedger, seedWeatherStream, recordWeatherTransition } from "./core/weather-history-service.mjs";
 import { integrateTfcWeatherRainfall } from "./core/tfc-weather-integration.mjs";
 import { calculateTfcTemperatureAtPosition, getBiomeClimateProfile, getTfcCalendarDate, sampleTfcDailyTemperatureRandoms, adjustTfcAverageTemperatureForElevation, calculateTfcAverageSeasonalRainfallFactor, isTfcNorthernHemisphere } from "./core/climate-service.mjs";
@@ -290,7 +290,7 @@ function loadWeatherHistoryLedger(){
   try{
    const dimension=world.getDimension(dimensionId);
    if(typeof dimension.getWeather!=="function")continue;
-   WEATHER_HISTORY_LEDGER=seedWeatherStream(WEATHER_HISTORY_LEDGER,dimensionId,tick,normalizeWeather(dimension.getWeather()));
+   WEATHER_HISTORY_LEDGER=seedWeatherStream(WEATHER_HISTORY_LEDGER,dimensionId,tick,dimension.getWeather());
    seeded=true;
   }catch(error){console.warn("[TFC-Bedrook] initial weather unavailable; history remains unknown:",dimensionId,error);}
  }
@@ -300,7 +300,7 @@ function recordWeatherHistoryChange(dimensionId,weatherValue){
  const key=normalizeDimensionId(dimensionId);
  if(!WEATHER_DIMENSIONS.includes(key))return;
  try{
-  const next=recordWeatherTransition(WEATHER_HISTORY_LEDGER,key,currentWorldGameTick(),normalizeWeather(weatherValue));
+  const next=recordWeatherTransition(WEATHER_HISTORY_LEDGER,key,currentWorldGameTick(),weatherValue);
   WEATHER_HISTORY_LEDGER=next;
   if(!WEATHER_HISTORY_STORAGE_BLOCKED)persistWeatherHistoryLedger(next);
  }catch(error){console.warn("[TFC-Bedrook] weather transition recording deferred:",key,error);}
