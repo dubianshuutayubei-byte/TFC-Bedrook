@@ -2687,6 +2687,47 @@ function fruitPlantClimate(block,plantId){
  const habitatSuitable=fruitPlantHabitatSuitable(block,plantId);
  return{...climate,suitable:climate.suitable&&habitatSuitable,reasons:habitatSuitable?climate.reasons:[...(climate.reasons??[]),"requires_waterlogged_habitat"],habitatSuitable,temperatureC,hydration,biomeId};
 }
+function fruitTreeAverageTemperatureAt(dimension,location){
+ let biomeId="minecraft:plains";
+ try{biomeId=dimension.getBiome({x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)}).id;}catch{}
+ const biomeClimate=getBiomeClimateProfile(biomeId);
+ return adjustTfcAverageTemperatureForElevation(location.y,biomeClimate.meanAnnualTempC);
+}
+function fruitTreeSaplingStemPosition(block){
+ const base=block.location;
+ const below=block.dimension.getBlock({x:base.x,y:base.y-1,z:base.z});
+ if(!below||below.typeId!=="tfc:fruit_tree_branch")return{x:Math.floor(base.x),y:Math.floor(base.y),z:Math.floor(base.z)};
+ for(const direction of ["north","east","south","west"]){
+  if(below.permutation.getState("tfc:branch_"+direction)!==true)continue;
+  const offset=FRUIT_TREE_BRANCH_OFFSETS[direction];
+  let cursor={x:Math.floor(base.x)+offset.x,y:Math.floor(base.y)-1,z:Math.floor(base.z)+offset.z};
+  for(let step=0;step<64;step++){
+   const branch=block.dimension.getBlock(cursor);
+   if(!branch||branch.typeId!=="tfc:fruit_tree_branch")break;
+   cursor={x:cursor.x,y:cursor.y-1,z:cursor.z};
+  }
+  return{x:cursor.x,y:cursor.y+1,z:cursor.z};
+ }
+ return{x:Math.floor(base.x),y:Math.floor(base.y)-1,z:Math.floor(base.z)};
+}
+function fruitTreeSaplingClimate(block,treeId){
+ const stemPos=fruitTreeSaplingStemPosition(block);
+ const rootPos={x:stemPos.x,y:stemPos.y-1,z:stemPos.z};
+ let rootSoil;
+ try{rootSoil=block.dimension.getBlock(rootPos);}catch{}
+ if(!rootSoil)return{...evaluateFruitPlantClimate(treeId,{temperatureC:NaN,hydration:NaN}),deferred:true,stemPos};
+ let biomeId="minecraft:plains";
+ try{biomeId=block.dimension.getBiome(stemPos).id;}catch{}
+ const temperatureC=fruitTreeAverageTemperatureAt(block.dimension,stemPos);
+ let hydration=Math.max(0,Math.min(60,Math.round(composterAverageRainfallMm(biomeId)/10)));
+ try{
+  const saved=readWorldState(soilKey(rootSoil),null);
+  if(Number.isFinite(saved?.hydration))hydration=Math.max(0,Math.min(100,saved.hydration));
+  else if(Number.isFinite(saved?.annualRainfallMm))hydration=Math.max(0,Math.min(60,Math.round(saved.annualRainfallMm/10)));
+ }catch{}
+ const climate=evaluateFruitPlantClimate(treeId,{temperatureC,hydration});
+ return{...climate,temperatureC,hydration,biomeId,stemPos,rootPos};
+}
 function syncFruitTreeSaplingBlock(block,state){
  try{
   if(block.permutation.getState("tfc:sapling_status")===state.status)return true;
@@ -2907,7 +2948,7 @@ function fruitTreeBranchTick(block){
     const rootSoil=dimension.getBlock({x:stemPos.x,y:stemPos.y-1,z:stemPos.z});
     if(!rootSoil)return;
     const soil=readSoil(rootSoil);
-    const temperatureC=temperatureAt(dimension,stemPos);
+    const temperatureC=fruitTreeAverageTemperatureAt(dimension,stemPos);
     const climate=evaluateFruitTreeBranchClimate({
      hydration:soil.hydration,temperature:temperatureC,
      range:{
@@ -3086,7 +3127,7 @@ function fruitTreeSaplingTick(block,params={}){
  const branchSupport=fruitTreeSaplingBranchSupport(block);
  if(branchSupport===false){removeUnsupportedFruitTreeSapling(block);return;}
  if(branchSupport===null)return;
- const climate=fruitPlantClimate(block,treeId);
+ const climate=fruitTreeSaplingClimate(block,treeId);
  const key=posKey(block,"fruit_tree_sapling_state");
  const raw=readWorldState(key,null);
  let state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()}):raw;
@@ -3105,7 +3146,7 @@ function fruitTreeSaplingInteract(player,block,params={}){
  const treeId=String(params.treeId??"");
  const profile=FRUIT_PLANT_PROFILES[treeId];
  if(!profile||profile.kind!=="fruit_tree")return;
- const climate=fruitPlantClimate(block,treeId);
+ const climate=fruitTreeSaplingClimate(block,treeId);
  const key=posKey(block,"fruit_tree_sapling_state");
  const raw=readWorldState(key,null);
  const state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()}):raw;

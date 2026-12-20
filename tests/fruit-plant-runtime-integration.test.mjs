@@ -332,3 +332,13 @@ test("fruit tree growth preflights every chunk-boundary target before mutating a
   assert.ok(!helper.slice(rollback).includes("dimension.getBlock("),
     "rollback must not re-query a possibly unloaded chunk");
 });
+
+test("fruit-tree sapling and branch climate use TFC annual mean temperature at the tree stem", () => {
+  assert.ok(runtime.includes("function fruitTreeAverageTemperatureAt(dimension,location)"));
+  assert.ok(runtime.includes("adjustTfcAverageTemperatureForElevation(location.y,biomeClimate.meanAnnualTempC)"));
+  assert.ok(runtime.includes("function fruitTreeSaplingStemPosition(block)"));
+  assert.ok(runtime.includes("function fruitTreeSaplingClimate(block,treeId)"));
+  assert.ok(runtime.includes("const climate=fruitTreeSaplingClimate(block,treeId)"));
+  assert.ok(runtime.includes("const temperatureC=fruitTreeAverageTemperatureAt(dimension,stemPos)"));
+  assert.ok(runtime.includes("const rootPos={x:stemPos.x,y:stemPos.y-1,z:stemPos.z}"));
+});

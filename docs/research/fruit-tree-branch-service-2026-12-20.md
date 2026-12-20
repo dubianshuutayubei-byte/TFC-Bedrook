@@ -89,3 +89,14 @@
   - farmlands: https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/generated/resources/data/tfc/tags/block/farmlands.json
   - clays: https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/generated/resources/data/tfc/tags/block/clays.json
 - 注意: TFC clay系ブロックIDは将来の対応用に含めている。現行Bedrock BPに未登録のIDはワールド内では出現しない。
+
+## 果樹の成熟・枝成長に使う気候地点
+
+- TFC 1.21.x の `FruitTreeSaplingBlock.randomTick()` は `stemPos` を取得し、`stemPos.below()` の水分と `Climate.getAverageTemperature(level, stemPos)` の年平均気温で成熟直前の適性を判定する。
+- `GrowingFruitTreeBranchBlock.randomTick()` も枝の根元を基準にした水分と `Climate.getAverageTemperature(level, pos)` の年平均気温で成長を継続するか判定する。
+- Bedrock側は幹位置の推定、根元土壌の保存水分、バイオーム年平均気温と高度補正を使用するよう更新。枝上苗木の幹位置は本家 `findBaseOfTree()` の水平枝探索・下方向探索を安全な64ブロック上限付きで近似。
+- 本家のチャンク気候データをBedrockに完全移植したものではない。バイオーム年平均気温・降水量からの推定と、土壌シミュレーション値を組み合わせた互換近似。
+- 公式参照:
+  - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/plant/fruit/FruitTreeSaplingBlock.java
+  - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/common/blocks/plant/fruit/GrowingFruitTreeBranchBlock.java
+  - https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/util/climate/OverworldClimateModel.java
