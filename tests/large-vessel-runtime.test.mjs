@@ -91,3 +91,21 @@ test("large vessel refreshes source food freshness at current tick before storag
  assert.match(insertion,/lore:prepared\.lore,freshness:prepared\.freshness/);
  assert.ok(insertion.indexOf("refreshFoodStackForVessel")<insertion.indexOf("insertLargeVesselItem"));
 });
+
+test("recoverable drop reconciliation fails closed when entity lookup is unavailable",()=>{
+ const start=runtime.indexOf("function hasRecoverableDrop");
+ const end=runtime.indexOf("\nfunction dropBatchId",start);
+ const helper=runtime.slice(start,end);
+ assert.match(helper,/catch\(error\).*return null/s);
+ assert.match(helper,/if\(existing===null\)return false/);
+ assert.ok(helper.indexOf("if(existing===null)")==-1 || helper.indexOf("if(existing===null)")<helper.indexOf("spawnItem"));
+ assert.match(helper,/entity\.addTag\(token\)/);
+});
+test("large vessel break preserves freshness and food preservation lore on recoverable drops",()=>{
+ const start=runtime.indexOf("function dropLargeVesselContents(block)");
+ const end=runtime.indexOf("\nfunction vesselSlotLabel",start);
+ const handler=runtime.slice(start,end);
+ assert.match(handler,/writeStackFreshness\(item\.lore\?\?\[\],item\.freshness\?\?100,system\.currentTick\)/);
+ assert.match(handler,/if\(lore\.length\)stack\.setLore\(lore\)/);
+ assert.match(handler,/spawnRecoverableDrop\(block,stack,batch\+"_slot_"\+index\)/);
+});
