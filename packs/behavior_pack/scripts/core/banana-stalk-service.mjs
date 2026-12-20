@@ -1,6 +1,6 @@
 export const BANANA_STALK_STAGE_COUNT = 3;
-export const BANANA_STALK_MIN_SEGMENT_HEIGHT = 2;
-export const BANANA_STALK_MAX_SEGMENT_HEIGHT = 3;
+export const BANANA_STALK_MIN_HEIGHT = 6;
+export const BANANA_STALK_MAX_HEIGHT = 9;
 
 const isInteger = value => Number.isInteger(value);
 const normalizeOrigin = origin => origin && ["x","y","z"].every(key => isInteger(origin[key]))
@@ -9,27 +9,22 @@ const normalizeOrigin = origin => origin && ["x","y","z"].every(key => isInteger
 
 export function createBananaStalkPlacementPlan(input = {}) {
   const origin = normalizeOrigin(input.origin);
-  const heights = input.segmentHeights;
-  if (!origin || !Array.isArray(heights) || heights.length !== BANANA_STALK_STAGE_COUNT ||
-      heights.some(height => !isInteger(height) || height < BANANA_STALK_MIN_SEGMENT_HEIGHT || height > BANANA_STALK_MAX_SEGMENT_HEIGHT)) {
+  const height = input.height;
+  if (!origin || !isInteger(height) || height < BANANA_STALK_MIN_HEIGHT || height > BANANA_STALK_MAX_HEIGHT) {
     return { valid: false, reason: "invalid_input", positions: [] };
   }
 
   const positions = [];
-  let y = origin.y;
-  for (let stage = 0; stage < BANANA_STALK_STAGE_COUNT; stage++) {
-    const segmentHeight = heights[stage];
-    for (let offset = 0; offset < segmentHeight; offset++) {
-      positions.push({
-        x: origin.x, y: y + offset, z: origin.z,
-        stage, segmentOffset: offset,
-        role: stage === 0 ? "root" : stage === 1 ? "middle" : "top",
-        isVisualTop: stage === 2 && offset === segmentHeight - 1
-      });
-    }
-    y += segmentHeight;
+  for (let offset = 0; offset < height; offset++) {
+    const stage = offset === 0 ? 0 : offset === height - 1 ? 2 : 1;
+    positions.push({
+      x: origin.x, y: origin.y + offset, z: origin.z,
+      stage, segmentOffset: offset,
+      role: offset === 0 ? "root" : offset === height - 1 ? "top" : "middle",
+      isVisualTop: offset === height - 1
+    });
   }
-  return { valid: true, reason: null, origin, totalHeight: y - origin.y, positions };
+  return { valid: true, reason: null, origin, totalHeight: height, positions };
 }
 
 export function evaluateBananaStalkPlacement(input = {}) {
