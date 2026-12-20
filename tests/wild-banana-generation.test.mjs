@@ -42,7 +42,7 @@ test("only the top banana segment runs fruit lifecycle and interactions use root
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
   assert.ok(runtime.includes("function bananaStalkRootBlock(block){"));
   assert.ok(runtime.includes('if(plantId==="banana"){'));
-  assert.ok(runtime.includes('try{if(block.permutation.getState("tfc:banana_stage")!==2)return;}catch{return;}'));
+  assert.ok(runtime.includes('try{if(block.permutation.getState("tfc:banana_stage")!==2||block.permutation.getState("tfc:banana_dead")===true)return;}catch{return;}'));
   assert.ok(runtime.includes('const climateBlock=plantId==="banana"?bananaStalkRootBlock(block):block;'));
   assert.ok(runtime.includes("const ground=climateBlock.below();"));
   assert.match(runtime, /fruitPlantClimate(block,plantId)/);

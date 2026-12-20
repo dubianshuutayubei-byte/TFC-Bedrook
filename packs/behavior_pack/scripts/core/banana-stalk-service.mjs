@@ -78,7 +78,7 @@ export function createBananaStalkStateSyncPlan(input = {}) {
 
 export function resolveBananaStalkSegments(input = {}) {
   const segments = input.segments;
-  if (!Array.isArray(segments) || segments.length < 2 || segments.length > 9) {
+  if (!Array.isArray(segments) || segments.length < 6 || segments.length > 9) {
     return { valid: false, reason: "invalid_segment_count", positions: [] };
   }
   const normalized = segments.map(segment => ({
