@@ -38,3 +38,26 @@ test("each fruit tree canopy has a registered leaf block with the matching seaso
     assert.equal(leaf.components["minecraft:collision_box"], false, tree + " canopy collision");
   }
 });
+
+
+test("mature fruit saplings grow into species-tagged dynamic branch blocks", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.ok(runtime.includes('getFruitTreeBranchPlacementPlan } from "./core/fruit-tree-structure.mjs"'));
+  assert.match(runtime, /function growFruitTreeBranchStructure\(block,treeId\)[\s\S]*getFruitTreeBranchPlacementPlan\(treeId\)/);
+  assert.match(runtime, /withState\("tfc:tree_species",placement\.treeSpecies\)/);
+  assert.match(runtime, /if\(state\.status==="mature"\)\{if\(growFruitTreeBranchStructure\(block,treeId\)\)/);
+  assert.match(runtime, /if\(advanced\.state\.status==="mature"\)\{if\(growFruitTreeBranchStructure\(block,treeId\)\)/);
+});
+
+test("dynamic branch tree growth preflights every branch and leaf before placement", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  const start = runtime.indexOf("function growFruitTreeBranchStructure");
+  const end = runtime.indexOf("function growFruitTreeStructure", start);
+  const implementation = runtime.slice(start, end);
+  const firstMutation = implementation.indexOf("placement.block.setType");
+  const lastPreflight = implementation.lastIndexOf("placements.push");
+  assert.ok(start >= 0 && end > start, "branch growth helper is isolated from legacy growth");
+  assert.ok(lastPreflight >= 0 && firstMutation > lastPreflight, "all targets are resolved before mutation");
+  assert.match(implementation, /if\(!target\|\|!target\.isAir\)return false/);
+  assert.match(implementation, /fruit tree branch rollback failed/);
+});
