@@ -19,7 +19,7 @@ test("wild fruit sapling rules use the vegetation biome tag", () => {
   for (const tree of trees) {
     const rule = read(`../packs/behavior_pack/feature_rules/wild_${tree}_sapling_rule.json`)["minecraft:feature_rules"];
     assert.equal(rule.conditions.placement_pass, "surface_pass");
-    assert.equal(rule.conditions["minecraft:biome_filter"][0].value, "tfc_wild_fruit");
+    assert.equal(rule.conditions["minecraft:biome_filter"][0].value, `tfc_wild_${tree}`);
     assert.equal(rule.distribution.scatter_chance.denominator, 50);
   }
 });
