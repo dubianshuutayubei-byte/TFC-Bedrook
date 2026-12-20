@@ -376,20 +376,26 @@ export function calculateTfcAverageSeasonalRainfallFactor(rainVariance, startDay
   const duration = finite(elapsedDays, "elapsedDays");
   calculateTfcSeasonalRainfallFactor(rainVariance, 0, isNorthernHemisphere);
   if (duration < 0) throw new RangeError("elapsedDays must be >= 0");
-  if (duration >= 96) return 1;
   if (duration === 0) {
     const fraction = (((start % 96) + 96) % 96) / 96;
     return calculateTfcSeasonalRainfallFactor(rainVariance, fraction, isNorthernHemisphere);
   }
-  const samples = Math.min(96, Math.max(1, Math.ceil(duration)));
-  const step = duration / samples;
+  // Every complete 96-day year averages to 1, but an elapsed interval can
+  // contain additional partial days. Preserve that remainder instead of
+  // treating every interval longer than one year as an exact whole-year mean.
+  const completeYears = Math.floor(duration / 96);
+  const remainder = duration - completeYears * 96;
+  if (remainder === 0) return 1;
+  const samples = Math.min(96, Math.max(1, Math.ceil(remainder)));
+  const step = remainder / samples;
   let total = 0;
   for (let index = 0; index < samples; index++) {
-    const day = start + (index + 0.5) * step;
+    const day = start + completeYears * 96 + (index + 0.5) * step;
     const fraction = (((day % 96) + 96) % 96) / 96;
     total += calculateTfcSeasonalRainfallFactor(rainVariance, fraction, isNorthernHemisphere);
   }
-  return total / samples;
+  const remainderAverage = total / samples;
+  return (completeYears * 96 + remainder * remainderAverage) / duration;
 }
 
 /** TFC instant groundwater: base groundwater plus seasonal rainfall, clamped to 0..1000. */
