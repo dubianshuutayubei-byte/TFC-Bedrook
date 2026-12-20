@@ -11,26 +11,7 @@
         {
           "test": "has_biome_tag",
           "operator": "==",
-          "value": "overworld"
-        },
-        {
-          "any_of": [
-            {
-              "test": "has_biome_tag",
-              "operator": "==",
-              "value": "river"
-            },
-            {
-              "test": "has_biome_tag",
-              "operator": "==",
-              "value": "shore"
-            },
-            {
-              "test": "has_biome_tag",
-              "operator": "==",
-              "value": "swamp"
-            }
-          ]
+          "value": "tfc_river_fruit_habitat"
         }
       ]
     },
