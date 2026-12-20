@@ -15,10 +15,12 @@ test("fertilizer items are consumed only after a fertilizer profile is matched",
   assert.match(runtime,/const nextSoil=applyFertilizer\(soil,fertilizer\.nutrients\);if\(!writeWorldState\(soilKey\(block\),nextSoil\)\)/);
 });
 
-test("weather changes feed regional rainfall into soil hydration", () => {
-  assert.match(runtime, /world\.afterEvents\.weatherChange\.subscribe\(event=>\{const key=normalizeDimensionId\(event\.dimension\?\.id\);if\(key\)WEATHER_BY_DIMENSION\.set\(key,normalizeWeather\(event\.newWeather\)\);\}\)/);
-  assert.match(runtime, /getRainfallMm\(weather,0\.8\*elapsedHours\*seasonalRainfallFactor,soil\.rainfallMultiplier\)/);
+test("weather history persists transitions and integrates known offline rainfall into soil hydration", () => {
+  assert.match(runtime, /loadTrackedFoodContainers\(\);loadWeatherHistoryLedger\(\);world\.afterEvents\.weatherChange\.subscribe\(event=>recordWeatherHistoryChange/);
+  assert.match(runtime, /world\.setDynamicProperty\(WEATHER_HISTORY_KEY,serialized\)/);
+  assert.match(runtime, /integrateTfcWeatherRainfall\(WEATHER_HISTORY_LEDGER,normalizeDimensionId\(block\.dimension\.id\),soil\.lastUpdateGameTick,nowGameTick/);
   assert.match(runtime, /advanceSoilHydration\(soil,elapsedHours,\{rainfallMm/);
+  assert.doesNotMatch(runtime, /WEATHER_BY_DIMENSION/);
 });
 
 test("crop growth consumes hydration and applies each crop's NPK effects", () => {
