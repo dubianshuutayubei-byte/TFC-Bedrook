@@ -134,7 +134,7 @@ test("mature fruit tree saplings generate species-mapped trunks and canopies", (
   assert.ok(runtime.includes("minecraft:acacia_log"));
   assert.ok(runtime.includes("minecraft:birch_log"));
   assert.ok(runtime.includes("minecraft:dark_oak_log"));
-  assert.ok(runtime.includes('if(state.status==="mature"){if(growFruitTreeStructure(block,treeId))writeWorldState(key,null);return;}'));
+  assert.ok(runtime.includes('if(state.status==="mature"){if(growFruitTreeBranchStructure(block,treeId))writeWorldState(key,null);return;}'));
   assert.ok(runtime.includes('周囲に空間がないため、樹木化を保留しています。'));
   for (const id of ["cherry","green_apple","lemon","olive","orange","peach","plum","red_apple"]) {
     assert.match(runtime, new RegExp(id + ':\\["minecraft:'));

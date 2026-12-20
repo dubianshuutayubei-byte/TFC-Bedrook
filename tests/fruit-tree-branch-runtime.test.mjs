@@ -7,7 +7,7 @@ const read = path => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), 
 test("fruit tree branch periodically synchronizes state from loaded neighbors", () => {
   const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
   assert.ok(runtime.includes('registerCustomComponent("tfc:fruit_tree_branch",{onTick:a=>fruitTreeBranchTick(a.block)})'));
-  assert.match(runtime, /function fruitTreeBranchTick\(block\)[\s\S]*createFruitTreeBranchBlockStates\(\{neighbors:sampled,branchStage,saplingCount\}\)/);
+  assert.match(runtime, /function fruitTreeBranchTick\(block\)[\s\S]*createFruitTreeBranchBlockStates\(\{neighbors:sampled,branchStage,saplingCount,treeSpecies\}\)/);
   assert.match(runtime, /if\(!neighbor\)return/);
   assert.match(runtime, /if\(!below\|\|!beyond\)return/);
 });

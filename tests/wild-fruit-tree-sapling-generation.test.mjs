@@ -74,5 +74,5 @@ test("all eight fruit-tree canopy blocks are registered to the matching harvest 
     assert.equal(leaf.components["minecraft:tick"].looping, true, tree + " recurring fruit lifecycle");
   }
   assert.ok(runtime.includes("function growFruitTreeStructure(block,treeId)"));
-  assert.ok(runtime.includes("if(growFruitTreeStructure(block,treeId))writeWorldState(key,null)"));
+  assert.ok(runtime.includes("if(growFruitTreeBranchStructure(block,treeId))writeWorldState(key,null)"));
 });
