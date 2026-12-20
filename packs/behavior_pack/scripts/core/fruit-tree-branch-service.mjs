@@ -77,3 +77,30 @@ export function canSpliceFruitTreeSapling(input = {}) {
   }
   return onBranch === true && targetIsAir === true;
 }
+
+
+/**
+ * Projects classified neighbors and persisted branch metadata into Bedrock
+ * custom block-state values. This stays pure so callers can validate the
+ * complete state object before writing it to a live block.
+ */
+export function createFruitTreeBranchBlockStates(input = {}) {
+  const data = recordOf(input);
+  const connections = getFruitTreeBranchConnections(data.neighbors);
+  const stage = Number.isInteger(data.branchStage) && data.branchStage >= 0 && data.branchStage <= 3
+    ? data.branchStage
+    : 0;
+  const saplingCount = Number.isInteger(data.saplingCount) && data.saplingCount >= 0 && data.saplingCount <= 3
+    ? data.saplingCount
+    : 0;
+  return Object.freeze({
+    "tfc:branch_north": connections.north,
+    "tfc:branch_east": connections.east,
+    "tfc:branch_south": connections.south,
+    "tfc:branch_west": connections.west,
+    "tfc:branch_up": connections.up,
+    "tfc:branch_down": connections.down,
+    "tfc:branch_stage": stage,
+    "tfc:sapling_count": saplingCount
+  });
+}

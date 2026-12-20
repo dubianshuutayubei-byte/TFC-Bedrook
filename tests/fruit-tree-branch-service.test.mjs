@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  canFruitTreeBranchSurvive,
+  canFruitTreeBranchSurvive,\n  createFruitTreeBranchBlockStates,
   canFruitTreeSaplingSurviveOnBranch,
   canSpliceFruitTreeSapling,
   getFruitTreeBranchConnections,
@@ -91,4 +91,43 @@ test("a fresh sapling can be spliced only into air above a branch with an offhan
     onBranch: true, targetIsAir: true, knifeInOffhand: false
   }), false);
   assert.equal(canSpliceFruitTreeSapling(null), false);
+});
+
+
+test("fruit-tree branch state projection emits all six connections and bounded metadata", () => {
+  assert.deepEqual(createFruitTreeBranchBlockStates({
+    neighbors: {
+      north: "branch", east: "other", south: "branch", west: "unknown",
+      up: "sapling", down: "plantable"
+    },
+    branchStage: 2,
+    saplingCount: 3
+  }), {
+    "tfc:branch_north": true,
+    "tfc:branch_east": false,
+    "tfc:branch_south": true,
+    "tfc:branch_west": false,
+    "tfc:branch_up": true,
+    "tfc:branch_down": true,
+    "tfc:branch_stage": 2,
+    "tfc:sapling_count": 3
+  });
+});
+
+test("fruit-tree branch state projection defaults malformed metadata safely", () => {
+  assert.deepEqual(createFruitTreeBranchBlockStates({
+    neighbors: null,
+    branchStage: 9,
+    saplingCount: -1
+  }), {
+    "tfc:branch_north": false,
+    "tfc:branch_east": false,
+    "tfc:branch_south": false,
+    "tfc:branch_west": false,
+    "tfc:branch_up": false,
+    "tfc:branch_down": false,
+    "tfc:branch_stage": 0,
+    "tfc:sapling_count": 0
+  });
+  assert.equal(Object.isFrozen(createFruitTreeBranchBlockStates()), true);
 });
