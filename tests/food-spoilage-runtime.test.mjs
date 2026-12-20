@@ -87,8 +87,8 @@ test("preserved station foods decay at rates matching their preservation multipl
 });
 test("station runtime carries consumed food freshness into food outputs",()=>{
  assert.match(runtime,/advanceStationFoodFreshness\\(stacks,inputs,Object\\.keys\\(FOOD_DECAY_PROFILES\\),nowTick,\\{temperatureC\\}\\)/);
- assert.match(runtime,/foodFreshness=getStationInputFoodFreshness\(player,recipe\.inputs\)/);
- assert.match(runtime,/foodFreshness\}:\{\}\),playerId/);
+ assert.match(runtime,/foodFreshnessState=getStationInputFoodFreshness\(player,recipe\.inputs\)/);
+ assert.match(runtime,/foodFreshnessState\?\.spoiledInput/);\n assert.match(runtime,/傷んだ食材は加工に使用できません/);\n assert.match(runtime,/foodFreshness\}:\{\}\),playerId/);
  assert.match(runtime,/createOutputStack\(id,n,job\.foodFreshness\)/);
  assert.match(runtime,/stack\.setLore\(writeStackFreshness\(\[\],freshness,system\.currentTick\)\)/);
 });
