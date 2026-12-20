@@ -2725,6 +2725,10 @@ function fruitTreeBranchNeighborKind(neighbor){
 function fruitTreeBranchTick(block){
  try{
   const base=block.location,dimension=block.dimension;
+  const growthKey=posKey(block,"fruit_tree_branch_growth");
+  const savedGrowth=readWorldState(growthKey,{ticksSinceUpdate:0,stemPos:null});
+  const growthState=advanceFruitTreeBranchGrowthState(savedGrowth,1200);
+  if(!writeWorldStateIfChanged(growthKey,growthState))return;
   const get=(offset)=>dimension.getBlock({x:base.x+offset.x,y:base.y+offset.y,z:base.z+offset.z});
   const sampled={};
   for(const [direction,offset] of Object.entries(FRUIT_TREE_BRANCH_OFFSETS)){
