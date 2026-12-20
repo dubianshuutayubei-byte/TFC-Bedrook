@@ -1,7 +1,21 @@
 import { createDropJournal } from "./drop-recovery-service.mjs";
 
 export const DROP_JOURNAL_WORLD_PROPERTY = "tfc:container_drop_journal";
-export const DROP_JOURNAL_MAX_SERIALIZED_BYTES = 24000;\n\nexport function utf8ByteLength(value) {\n  let bytes = 0;\n  for (let index = 0; index < value.length; index++) {\n    const code = value.charCodeAt(index);\n    if (code <= 0x7f) bytes += 1;\n    else if (code <= 0x7ff) bytes += 2;\n    else if (code >= 0xd800 && code <= 0xdbff && index + 1 < value.length\n      && value.charCodeAt(index + 1) >= 0xdc00 && value.charCodeAt(index + 1) <= 0xdfff) {\n      bytes += 4; index++;\n    } else bytes += 3;\n  }\n  return bytes;\n}
+export const DROP_JOURNAL_MAX_SERIALIZED_BYTES = 24000;
+
+export function utf8ByteLength(value) {
+  let bytes = 0;
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x7f) bytes += 1;
+    else if (code <= 0x7ff) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff && index + 1 < value.length
+      && value.charCodeAt(index + 1) >= 0xdc00 && value.charCodeAt(index + 1) <= 0xdfff) {
+      bytes += 4; index++;
+    } else bytes += 3;
+  }
+  return bytes;
+}
 
 /**
  * Parse the world-property value without silently replacing corruption with an
