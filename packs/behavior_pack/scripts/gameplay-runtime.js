@@ -2737,7 +2737,8 @@ function fruitTreeBranchTick(block){
   const current=block.permutation;
   const branchStage=current.getState("tfc:branch_stage");
   const saplingCount=current.getState("tfc:sapling_count");
-  const next=createFruitTreeBranchBlockStates({neighbors:sampled,branchStage,saplingCount});
+  const treeSpecies=current.getState("tfc:tree_species");
+  const next=createFruitTreeBranchBlockStates({neighbors:sampled,branchStage,saplingCount,treeSpecies});
   let permutation=current;
   for(const [state,value] of Object.entries(next)){
    if(permutation.getState(state)!==value)permutation=permutation.withState(state,value);

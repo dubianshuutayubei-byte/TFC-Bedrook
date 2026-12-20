@@ -61,3 +61,10 @@ test("dynamic branch tree growth preflights every branch and leaf before placeme
   assert.match(implementation, /if\(!target\|\|!target\.isAir\)return false/);
   assert.match(implementation, /fruit tree branch rollback failed/);
 });
+
+
+test("branch state synchronization preserves the species discriminator", () => {
+  const runtime = fs.readFileSync(new URL("../packs/behavior_pack/scripts/gameplay-runtime.js", import.meta.url), "utf8");
+  assert.match(runtime, /const treeSpecies=current\.getState\("tfc:tree_species"\)/);
+  assert.match(runtime, /createFruitTreeBranchBlockStates\(\{neighbors:sampled,branchStage,saplingCount,treeSpecies\}\)/);
+});
