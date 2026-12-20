@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { evaluatePlantWorldgenHabitat } from "../packs/behavior_pack/scripts/core/plant-worldgen-habitat-service.mjs";
+
+const reference = JSON.parse(fs.readFileSync(new URL("../packs/behavior_pack/data/wild-plant-worldgen-reference.json", import.meta.url), "utf8"));
+
+test("all source profiles accept their inclusive regional boundaries", () => {
+  for (const [species, profile] of Object.entries(reference.entries)) {
+    const env = {
+      temperatureC: profile.minTemperatureC,
+      averageGroundwater: profile.minGroundwater,
+      forestDensity: profile.minForest ?? profile.maxForest
+    };
+    assert.equal(evaluatePlantWorldgenHabitat(profile, env).status, "suitable", species);
+    const upper = {
+      temperatureC: profile.maxTemperatureC,
+      averageGroundwater: profile.maxGroundwater,
+      forestDensity: profile.maxForest
+    };
+    assert.equal(evaluatePlantWorldgenHabitat(profile, upper).status, "suitable", species);
+  }
+});
+
+test("all source profiles reject values just outside each defined bound", () => {
+  for (const [species, profile] of Object.entries(reference.entries)) {
+    const base = {
+      temperatureC: profile.minTemperatureC,
+      averageGroundwater: profile.minGroundwater,
+      forestDensity: profile.minForest ?? profile.maxForest
+    };
+    assert.equal(evaluatePlantWorldgenHabitat(profile, {
+      ...base, temperatureC: profile.minTemperatureC - 0.01
+    }).status, "unsuitable", species + " cold");
+    assert.equal(evaluatePlantWorldgenHabitat(profile, {
+      ...base, temperatureC: profile.maxTemperatureC + 0.01
+    }).status, "unsuitable", species + " hot");
+    assert.equal(evaluatePlantWorldgenHabitat(profile, {
+      ...base, averageGroundwater: profile.minGroundwater - 0.01
+    }).status, "unsuitable", species + " groundwater low");
+    assert.equal(evaluatePlantWorldgenHabitat(profile, {
+      ...base, averageGroundwater: profile.maxGroundwater + 0.01
+    }).status, "unsuitable", species + " groundwater high");
+    if (profile.minForest !== undefined) {
+      assert.equal(evaluatePlantWorldgenHabitat(profile, {
+        ...base, forestDensity: profile.minForest - 0.01
+      }).status, "unsuitable", species + " forest low");
+    }
+    assert.equal(evaluatePlantWorldgenHabitat(profile, {
+      ...base, forestDensity: profile.maxForest + 0.01
+    }).status, "unsuitable", species + " forest high");
+  }
+});
+
+test("missing environmental samples remain unknown; no biome or soil fallback is guessed", () => {
+  for (const profile of Object.values(reference.entries)) {
+    assert.equal(evaluatePlantWorldgenHabitat(profile, {}).status, "unknown");
+  }
+});
+
+test("profiles without a minimum forest bound accept lower forest scores", () => {
+  const profile = reference.entries.cherry;
+  assert.equal(profile.minForest, undefined);
+  assert.equal(evaluatePlantWorldgenHabitat(profile, {
+    temperatureC: 5, averageGroundwater: 200, forestDensity: 0
+  }).status, "suitable");
+});
+
+test("invalid or reversed profile ranges remain unknown", () => {
+  assert.equal(evaluatePlantWorldgenHabitat({
+    minTemperatureC: 10, maxTemperatureC: 0,
+    minGroundwater: 1, maxGroundwater: 5,
+    minForest: 0, maxForest: 3
+  }, { temperatureC: 5, averageGroundwater: 2, forestDensity: 1 }).status, "unknown");
+});

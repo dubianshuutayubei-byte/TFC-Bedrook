@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "TerraFirmaCraft/TerraFirmaCraft",
+    "branch": "1.21.x",
+    "path": "src/main/resources/data/tfc/worldgen/placed_feature/plant",
+    "retrieved": "2026-12-20"
+  },
+  "purpose": "Reference-only regional worldgen constraints. Not wired to Bedrock Feature Rules because regional groundwater and forest density are not yet available from the Bedrock worldgen runtime.",
+  "entries": {
+    "blackberry": {
+      "category": "spreading_bush",
+      "minTemperatureC": -5.2,
+      "maxTemperatureC": 19.4,
+      "minGroundwater": 200,
+      "maxGroundwater": 500,
+      "minForest": 0,
+      "maxForest": 2,
+      "rarityChance": 22
+    },
+    "raspberry": {
+      "category": "spreading_bush",
+      "minTemperatureC": -10.6,
+      "maxTemperatureC": 14,
+      "minGroundwater": 180,
+      "maxGroundwater": 450,
+      "minForest": 0,
+      "maxForest": 2,
+      "rarityChance": 22
+    },
+    "blueberry": {
+      "category": "spreading_bush",
+      "minTemperatureC": -8.8,
+      "maxTemperatureC": 8.6,
+      "minGroundwater": 150,
+      "maxGroundwater": 400,
+      "minForest": 0,
+      "maxForest": 2,
+      "rarityChance": 22
+    },
+    "elderberry": {
+      "category": "spreading_bush",
+      "minTemperatureC": -5.2,
+      "maxTemperatureC": 15.8,
+      "minGroundwater": 120,
+      "maxGroundwater": 380,
+      "minForest": 0,
+      "maxForest": 2,
+      "rarityChance": 22
+    },
+    "cherry": {
+      "category": "fruit_tree",
+      "minTemperatureC": -5.2,
+      "maxTemperatureC": 14,
+      "minGroundwater": 100,
+      "maxGroundwater": 350,
+      "maxForest": 3,
+      "rarityChance": 50
+    },
+    "green_apple": {
+      "category": "fruit_tree",
+      "minTemperatureC": -10.6,
+      "maxTemperatureC": 10.4,
+      "minGroundwater": 130,
+      "maxGroundwater": 280,
+      "maxForest": 3,
+      "rarityChance": 50
+    },
+    "lemon": {
+      "category": "fruit_tree",
+      "minTemperatureC": 7.4,
+      "maxTemperatureC": 24.8,
+      "minGroundwater": 220,
+      "maxGroundwater": 440,
+      "maxForest": 3,
+      "rarityChance": 50
+    },
+    "olive": {
+      "category": "fruit_tree",
+      "minTemperatureC": 2,
+      "maxTemperatureC": 23,
+      "minGroundwater": 250,
+      "maxGroundwater": 450,
+      "maxForest": 3,
+      "rarityChance": 50
+    },
+    "orange": {
+      "category": "fruit_tree",
+      "minTemperatureC": 9.2,
+      "maxTemperatureC": 40,
+      "minGroundwater": 300,
+      "maxGroundwater": 500,
+      "maxForest": 3,
+      "rarityChance": 50
+    },
+    "peach": {
+      "category": "fruit_tree",
+      "minTemperatureC": -3.4,
+      "maxTemperatureC": 15.8,
+      "minGroundwater": 180,
+      "maxGroundwater": 470,
+      "maxForest": 3,
+      "rarityChance": 50
+    },
+    "plum": {
+      "category": "fruit_tree",
+      "minTemperatureC": -7,
+      "maxTemperatureC": 12.2,
+      "minGroundwater": 120,
+      "maxGroundwater": 300,
+      "maxForest": 3,
+      "rarityChance": 50
+    },
+    "red_apple": {
+      "category": "fruit_tree",
+      "minTemperatureC": -10.6,
+      "maxTemperatureC": 10.4,
+      "minGroundwater": 190,
+      "maxGroundwater": 310,
+      "maxForest": 3,
+      "rarityChance": 50
+    },
+    "banana": {
+      "category": "tropical_plant",
+      "minTemperatureC": 11,
+      "maxTemperatureC": 40,
+      "minGroundwater": 280,
+      "maxGroundwater": 500,
+      "maxForest": 3,
+      "rarityChance": 50
+    }
+  }
+}
