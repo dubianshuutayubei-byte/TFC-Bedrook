@@ -1,4 +1,6 @@
 const MAX_TRANSITIONS = 128;
+const MAX_SERIALIZED_LENGTH = 65536;
+const VALID_DIMENSIONS = new Set(["overworld", "nether", "the_end"]);
 const VALID_WEATHER = new Set(["clear", "rain", "thunder"]);
 
 function finiteTick(value, name) {
@@ -6,6 +8,12 @@ function finiteTick(value, name) {
     throw new TypeError(name + " must be a non-negative safe integer tick");
   }
   return value;
+}
+
+function dimensionValue(value) {
+  const dimension = String(value ?? "").trim().toLowerCase().replace(/^minecraft:/, "");
+  if (!VALID_DIMENSIONS.has(dimension)) throw new TypeError("dimension must be overworld, nether, or the_end");
+  return dimension;
 }
 
 function weatherValue(value) {
@@ -38,8 +46,8 @@ function normalizeStream(stream) {
 export function createWeatherHistoryLedger(initialStreams = {}) {
   const streams = {};
   for (const [dimension, stream] of Object.entries(initialStreams)) {
-    if (!dimension.trim()) throw new TypeError("dimension key cannot be empty");
-    streams[dimension] = normalizeStream(stream);
+    const key = dimensionValue(dimension);
+    streams[key] = normalizeStream(stream);
   }
   return { schemaVersion: 1, streams };
 }
@@ -55,13 +63,14 @@ export function deserializeWeatherHistoryLedger(raw) {
 
 export function serializeWeatherHistoryLedger(ledger) {
   const normalized = createWeatherHistoryLedger(ledger?.streams ?? {});
-  return JSON.stringify(normalized);
+  const serialized = JSON.stringify(normalized);
+  if (serialized.length > MAX_SERIALIZED_LENGTH) throw new RangeError("weather ledger exceeds the safe serialized size");
+  return serialized;
 }
 
 export function seedWeatherStream(ledgerInput, dimension, tickInput, weatherInput) {
   const ledger = createWeatherHistoryLedger(ledgerInput?.streams ?? {});
-  const key = String(dimension ?? "").trim().toLowerCase();
-  if (!key) throw new TypeError("dimension is required");
+  const key = dimensionValue(dimension);
   const tick = finiteTick(tickInput, "tick");
   ledger.streams[key] = {
     baselineTick: tick,
@@ -117,7 +126,7 @@ export function integrateWeatherRainfall(ledgerInput, dimension, startTickInput,
   const scale = Number(rainfallScalePerHour), multiplier = Number(regionalMultiplier);
   if (!Number.isFinite(scale) || scale < 0 || !Number.isFinite(multiplier) || multiplier < 0) throw new RangeError("rainfall scales must be non-negative finite numbers");
   const ledger = createWeatherHistoryLedger(ledgerInput?.streams ?? {});
-  const stream = ledger.streams[String(dimension ?? "").trim().toLowerCase()];
+  const stream = ledger.streams[dimensionValue(dimension)];
   if (!stream || endTick <= stream.coverageStartTick || endTick <= startTick) {
     return { rainfallMm: 0, coveredTicks: 0, uncoveredTicks: endTick - startTick };
   }
@@ -151,3 +160,4 @@ export function integrateWeatherRainfall(ledgerInput, dimension, startTickInput,
 }
 
 export const WEATHER_HISTORY_MAX_TRANSITIONS = MAX_TRANSITIONS;
+export const WEATHER_HISTORY_MAX_SERIALIZED_LENGTH = MAX_SERIALIZED_LENGTH;
