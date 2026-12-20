@@ -36,7 +36,20 @@ export function advanceStationFoodFreshness(stacks=[],inputs={},foodItemIds=[],n
   const result=advanceStackFreshness(stack.lore,nowTick,{...environment,baseDecayPerHour:environment.baseDecayPerHour??stack.baseDecayPerHour??0});
   return {...stack,lore:result.lore,freshness:result.food.freshness,spoiled:result.food.spoiled,lastTick:readStackFreshness(result.lore).lastTick};
  });
- return {freshness:calculateStationFoodFreshness(advancedStacks,inputs,foodIds),stacks:advancedStacks};
+ let spoiledInput=false;
+ for(const [itemId,requiredAmount] of Object.entries(inputs)){
+  if(!foodIds.has(itemId)||!Number.isSafeInteger(requiredAmount)||requiredAmount<1)continue;
+  let remaining=requiredAmount;
+  for(const stack of advancedStacks){
+   if(stack?.typeId!==itemId||remaining<=0)continue;
+   const available=Number.isSafeInteger(stack.amount)?Math.max(0,stack.amount):0;
+   const consumed=Math.min(remaining,available);
+   if(consumed<=0)continue;
+   if(stack.spoiled===true||Number(stack.freshness)<=0)spoiledInput=true;
+   remaining-=consumed;
+  }
+ }
+ return {freshness:calculateStationFoodFreshness(advancedStacks,inputs,foodIds),stacks:advancedStacks,spoiledInput};
 }
 
 /** Compute the amount-weighted freshness of only edible inputs consumed by a station job. */
