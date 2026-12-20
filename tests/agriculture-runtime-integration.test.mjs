@@ -649,7 +649,7 @@ test("paired crop cleanup requires the expected upper or lower part, not only a 
  const section=runtime.slice(start,end);
  assert.match(section,/resolveTwoBlockCropBreak\(\{part,cropType,age\}\)/);
  assert.match(section,/otherPart:other\?\.typeId==="tfc:crop"\?other\.permutation\.getState\("tfc:part"\):null/);
- assert.match(section,/if\(counterpart\.counterpartMatches\)other\.setType\("minecraft:air"\)/);
+ assert.match(section,/if\(counterpart\.counterpartMatches&&other\)try\{other\.setType\("minecraft:air"\);\}/);
 });
 
 
