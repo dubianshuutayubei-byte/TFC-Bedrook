@@ -345,7 +345,7 @@ test("fruit-tree sapling and branch climate use TFC annual mean temperature at t
 
 test("fruit-tree sapling stem lookup defers unavailable or disconnected branch data", () => {
   const start = runtime.indexOf("function fruitTreeSaplingStemPosition(block){");
-  const end = runtime.indexOf("\\nfunction fruitTreeSaplingClimate", start);
+  const end = runtime.indexOf("\nfunction fruitTreeSaplingClimate", start);
   const helper = runtime.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.ok(helper.includes("try{below=block.dimension.getBlock("));
