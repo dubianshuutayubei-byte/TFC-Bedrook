@@ -2429,8 +2429,12 @@ function animalTick(entity){
       restoredBabyState=createAnimalOffspringState(state,offspringSpecies,recoveredSex,currentDay);
      }
      if(!saveAnimal(baby,restoredBabyState))throw new Error("offspring state repair failed; delivery deferred");
+     const previousBirthState={...state};
      state.birthsRemaining-=1;
-     if(!saveAnimal(entity,state)){state.birthsRemaining+=1;console.warn("[TFC-Bedrook] birth count commit deferred: parent state save failed");break;}
+     // Persist pregnancy completion in the same write as the final offspring commit.
+     // Otherwise a restart after birthsRemaining reaches zero can re-enter legacy recovery.
+     if(state.birthsRemaining===0){state.pregnancyDays=0;state.fertilized=false;state.pregnancyOffspringSpecies=null;state.pregnancyOffspringEntityType=null;state.birthsTotal=0;}
+     if(!saveAnimal(entity,state)){state=previousBirthState;console.warn("[TFC-Bedrook] birth count commit deferred: parent state save failed");break;}
     }catch(error){console.warn("[TFC-Bedrook] animal birth deferred:",error);break;}
    }
    if(state.birthsRemaining===0){state.pregnancyDays=0;state.fertilized=false;state.pregnancyOffspringSpecies=null;state.pregnancyOffspringEntityType=null;state.birthsTotal=0;}
