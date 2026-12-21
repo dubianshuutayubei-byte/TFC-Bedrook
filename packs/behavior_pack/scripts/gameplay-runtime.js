@@ -2851,7 +2851,10 @@ function processWildCropChunk(player){
    const existingWildCrop=top?.typeId==="tfc:wild_crop"?top:top?.below()?.typeId==="tfc:wild_crop"?top.below():null;
    if(existingWildCrop){
     const existingCropId=existingWildCrop.permutation.getState("tfc:wild_crop_type");
-    if(patchSpecies.adoptExisting(existingCropId))patchPlaced++;
+    // Every occupied position counts toward the patch cap, even if an older
+    // mixed-species patch contains a crop that does not match the species lock.
+    patchPlaced++;
+    patchSpecies.adoptExisting(existingCropId);
     continue;
    }
    if(patchPlaced>=3)break;
