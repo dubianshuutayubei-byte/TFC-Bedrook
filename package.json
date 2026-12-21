@@ -35,8 +35,8 @@
     "audit:fauna-ai": "node tools/audit-fauna-ai.mjs"
   },
   "devDependencies": {
-    "@minecraft/server": "2.11.0",
-    "@minecraft/server-ui": "2.3.0",
+    "@minecraft/server": "2.12.0",
+    "@minecraft/server-ui": "2.4.0",
     "typescript": "5.9.3"
   }
 }
