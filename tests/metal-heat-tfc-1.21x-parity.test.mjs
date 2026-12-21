@@ -15,8 +15,9 @@ test("all 47 ingot heat profiles follow official TFC 1.21.x heat formulas", () =
     assert.ok(units, profile.id + " has an unsupported item type for this parity test");
     const expectedHeatCapacity = metal.specificHeatCapacity / 0.003 * (units / 100);
     assert.ok(Math.abs(profile.heatCapacity - expectedHeatCapacity) <= 0.001, profile.id + " heat capacity mismatch");
-    assert.equal(profile.forgingTemperatureC, metal.meltTemperatureC * 0.6, profile.id + " forging temperature mismatch");
-    assert.equal(profile.weldingTemperatureC, metal.meltTemperatureC * 0.8, profile.id + " welding temperature mismatch");
+    // Official TFC item-heat data stores these thresholds as whole degrees C.
+    assert.equal(profile.forgingTemperatureC, Math.round(metal.meltTemperatureC * 0.6), profile.id + " forging temperature mismatch");
+    assert.equal(profile.weldingTemperatureC, Math.round(metal.meltTemperatureC * 0.8), profile.id + " welding temperature mismatch");
   }
   assert.match(profiles.source, /TerraFirmaCraft.*1\.21\.x/);
 });
