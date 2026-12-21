@@ -16,7 +16,7 @@ import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.m
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
 import { resolveWildCropBreakDrops } from "./core/wild-crop-harvest-service.mjs";
 import { getWildCropSeasonState } from "./core/wild-crop-season-state.mjs";
-import { isWildCropSuitableForClimate } from "./core/wild-crop-habitat-service.mjs";
+import { createWildCropPatchSpeciesLock } from "./core/wild-crop-habitat-service.mjs";
 import { planWildCropPatchLocations, selectWildCropForClimate } from "./core/wild-crop-patch-planner.mjs";
 
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
@@ -2845,14 +2845,13 @@ function processWildCropChunk(player){
    return {x,z,top:dimension.getTopmostBlock({x,z})};
   });
   let patchPlaced=0;
-  let patchCropId=null;
+  const patchSpecies=createWildCropPatchSpeciesLock();
   for(const candidate of candidates){
    const {x,z,top}=candidate,positionKey=x+","+z;
    const existingWildCrop=top?.typeId==="tfc:wild_crop"?top:top?.below()?.typeId==="tfc:wild_crop"?top.below():null;
    if(existingWildCrop){
     const existingCropId=existingWildCrop.permutation.getState("tfc:wild_crop_type");
-    if(!patchCropId&&typeof existingCropId==="string")patchCropId=existingCropId;
-    if(existingCropId===patchCropId)patchPlaced++;
+    if(patchSpecies.adoptExisting(existingCropId))patchPlaced++;
     continue;
    }
    if(patchPlaced>=3)break;
@@ -2876,9 +2875,10 @@ function processWildCropChunk(player){
    let rainfallMm=rainfallByBiome.get(biomeId);
    if(rainfallMm===undefined){rainfallMm=composterAverageRainfallMm(biomeId);rainfallByBiome.set(biomeId,rainfallMm);}
    // Select one species per patch; reject candidate locations outside its habitat.
-   if(!patchCropId)patchCropId=selectWildCropForClimate({worldSeed,blockX:originX+patch.x,blockZ:originZ+patch.z,candidateIndex:patch.candidateIndex,averageTemperatureC:temperatureC,averageRainfallMm:rainfallMm});
-   const cropId=patchCropId;
-   if(!cropId||!isWildCropSuitableForClimate(cropId,temperatureC,rainfallMm))continue;
+   const selectedCropId=patchSpecies.cropId??selectWildCropForClimate({worldSeed,blockX:originX+patch.x,blockZ:originZ+patch.z,candidateIndex:patch.candidateIndex,averageTemperatureC:temperatureC,averageRainfallMm:rainfallMm});
+   if(!patchSpecies.cropId&&!patchSpecies.select(selectedCropId,temperatureC,rainfallMm))continue;
+   const cropId=patchSpecies.cropId;
+   if(!cropId||!patchSpecies.isSuitable(temperatureC,rainfallMm))continue;
    // Rice alone is water-surface vegetation; never place terrestrial crops
    // into water or rice onto dry soil.
    if(cropId==="rice"&&!isFreshWaterSurface)continue;
