@@ -202,3 +202,16 @@ test("every custom-breeding runtime profile has explicit maturity and gestation 
   assert.match(line,/"?gestationDays"?:/ ,id+" must define gestation");
  }
 });
+
+test("livestock death state is persisted before the Bedrock entity is killed or removed",()=>{
+ const start=runtime.indexOf("if(!state.isAlive){if(!saveAnimal(entity,state))return;");
+ assert.ok(start>=0,"dead animal handling must persist its state before removal");
+ const end=runtime.indexOf("tickArmadilloScuteProduction(entity,state)",start);
+ const death=runtime.slice(start,end);
+ const save=death.indexOf("saveAnimal(entity,state)");
+ const kill=death.indexOf("entity.kill()");
+ const fallback=death.indexOf("entity.remove()");
+ assert.ok(save>=0&&kill>save,"failed state persistence must prevent the Bedrock death action");
+ assert.ok(fallback>kill,"entity removal is only a fallback after the death pipeline fails");
+ assert.match(death,/if\(!saveAnimal\(entity,state\)\)return;/);
+});
