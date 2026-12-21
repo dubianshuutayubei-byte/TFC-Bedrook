@@ -9,24 +9,24 @@ const runtime = readFileSync(
 
 test("fruit plant tick resets persisted seasonal state when the species changes", () => {
   const start = runtime.indexOf("function fruitPlantTick(block,params={})");
-  const end = runtime.indexOf("\nfunction fruitPlantInteract", start);
+  const end = runtime.indexOf("\\nfunction fruitPlantInteract", start);
   const body = runtime.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.match(body, /const stateMatchesPlant=raw\?\.plantId===plantId/);
-  assert.match(body, /let state=stateMatchesPlant\?raw:createFruitPlantState\(plantId/);
+  assert.match(body, /const stateMatchesPlant=raw\\?\\.plantId===plantId/);
+  assert.match(body, /let state=stateMatchesPlant\\?raw:createFruitPlantState\\(plantId/);
   assert.ok(body.indexOf("stateMatchesPlant") < body.indexOf("advanceFruitPlantState"));
-  assert.match(body, /!stateMatchesPlant\|\|advanced\.changed/);
+  assert.match(body, /!stateMatchesPlant\\|\\|advanced\\.changed/);
 });
 
 test("fruit plant interaction resets stale species state before climate and harvest checks", () => {
   const start = runtime.indexOf("function fruitPlantInteract(player,block,params={})");
-  const end = runtime.indexOf("\nconst processedWildCropChunks", start);
+  const end = runtime.indexOf("\\nconst processedWildCropChunks", start);
   const body = runtime.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.match(body, /const stateMatchesPlant=raw\?\.plantId===plantId/);
-  assert.match(body, /let state=stateMatchesPlant\?raw:createFruitPlantState\(plantId/);
+  assert.match(body, /const stateMatchesPlant=raw\\?\\.plantId===plantId/);
+  assert.match(body, /let state=stateMatchesPlant\\?raw:createFruitPlantState\\(plantId/);
   assert.ok(body.indexOf("stateMatchesPlant") < body.indexOf("advanceFruitPlantState"));
-  assert.match(body, /if\(!stateMatchesPlant\|\|advanced\.changed\)/);
+  assert.match(body, /if\\(!stateMatchesPlant\\|\\|advanced\\.changed\\)/);
 });
 
 test("fruit tree sapling tick resets persisted state when the tree species changes", () => {
