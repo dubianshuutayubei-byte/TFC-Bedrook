@@ -55,3 +55,35 @@ export function getWildCropsForClimate(averageTemperatureC, averageRainfallMm) {
     isWildCropSuitableForClimate(cropId, averageTemperatureC, averageRainfallMm)
   );
 }
+
+
+/**
+ * Keeps every newly generated position in a natural patch on one crop species.
+ * Existing plants can seed the lock when a partially generated patch is resumed.
+ */
+export function createWildCropPatchSpeciesLock(initialCropId = null) {
+  let cropId = getWildCropHabitatRequirements(initialCropId) ? initialCropId : null;
+
+  return Object.freeze({
+    get cropId() {
+      return cropId;
+    },
+    adoptExisting(existingCropId) {
+      if (cropId !== null) return cropId === existingCropId;
+      if (!getWildCropHabitatRequirements(existingCropId)) return false;
+      cropId = existingCropId;
+      return true;
+    },
+    select(candidateCropId, averageTemperatureC, averageRainfallMm) {
+      if (cropId !== null) return cropId === candidateCropId
+        && isWildCropSuitableForClimate(cropId, averageTemperatureC, averageRainfallMm);
+      if (!isWildCropSuitableForClimate(candidateCropId, averageTemperatureC, averageRainfallMm)) return false;
+      cropId = candidateCropId;
+      return true;
+    },
+    isSuitable(averageTemperatureC, averageRainfallMm) {
+      return cropId !== null
+        && isWildCropSuitableForClimate(cropId, averageTemperatureC, averageRainfallMm);
+    }
+  });
+}
