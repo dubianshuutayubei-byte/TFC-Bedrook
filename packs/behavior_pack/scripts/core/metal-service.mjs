@@ -1,7 +1,7 @@
 /**
  * Metal and alloy validation for TFC-Bedrook.
  * Ratios are fractions of total input mass/units, not fixed recipes.
- * The source ranges are imported from TFC 3.2.26; Bedrock heat units are not
+ * The alloy ranges are cross-checked against the official TFC 1.21.x generated alloy recipes; Bedrock heat units are not
  * inferred from the source Specific Heat Capacity values.
  */
 function finite(value, name) {

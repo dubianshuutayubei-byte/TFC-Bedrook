@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "TerraFirmaCraft/TerraFirmaCraft tag v3.2.26; commit 51388b52ecf1f876d74184d9e60e9ea03f7ba3a6",
+  "source": "TerraFirmaCraft/TerraFirmaCraft 1.21.x generated alloy recipes: src/generated/resources/data/tfc/recipe/alloy/*.json",
   "recipes": [
     {
       "id": "bismuth_bronze",
@@ -147,5 +147,6 @@
         ]
       }
     }
-  ]
+  ],
+  "sourceUrl": "https://github.com/TerraFirmaCraft/TerraFirmaCraft/tree/1.21.x/src/generated/resources/data/tfc/recipe/alloy"
 }
