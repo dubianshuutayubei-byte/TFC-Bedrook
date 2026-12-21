@@ -37,11 +37,8 @@ const CROP_SUPPORT_SCAN_OFFSETS=Object.freeze(
  [[1,0],[-1,0],[0,1],[0,-1]].flatMap(([x,z])=>[0,1].map(y=>({x,y,z})))
 );
 import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscapeImpulse, getNearestFaunaCandidate } from "./core/fauna-ecology-service.mjs";
-import { hasFaunaDiet, hasFaunaDietItem } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, isFaunaSocialSpecies } from "./core/fauna-social-service.mjs";
-import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
-import { getFaunaForageBlocks } from "./core/fauna-forage-service.mjs";
-import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
+import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
 import { OFFICIAL_FAUNA_HABITATS_1_21 } from "./core/official-fauna-habitat-profiles.mjs";
 import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "./core/official-livestock-lifecycle.mjs";
 import { addNestBoxEgg, advanceNestBoxIncubation, takeNestBoxEgg } from "./core/nest-box-service.mjs";
@@ -313,30 +310,30 @@ function recordWeatherHistoryChange(dimensionId,weatherValue){
  }catch(error){console.warn("[TFC-Bedrook] weather transition recording deferred:",key,error);}
 }
 const ANIMAL_PROFILES={
- "tfc:deer":{speciesId:"deer",displayName:"シカ",adultAgeDays:30,requiredFamiliarity:30,breedingCooldownDays:1,gestationDays:210,customBreeding:true,feedItems:["minecraft:wheat","minecraft:wheat_seeds"],grazeBlocks:["minecraft:grass_block","minecraft:short_grass","minecraft:tall_grass"],kind:"terrestrial",domestic:false},
- "minecraft:cow":{adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.adultAgeDays,speciesId:"cow",displayName:"ウシ",gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.maxUses,productCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.productCooldownDays,productFamiliarityMin:15,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,dairy:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize"],grazeBlocks:["minecraft:grass_block"],kind:"terrestrial",domestic:true},
- "minecraft:sheep":{adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.sheep.adultAgeDays,speciesId:"sheep",displayName:"ヒツジ",gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.sheep.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.sheep.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.sheep.maxUses,productCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.sheep.productCooldownDays,productFamiliarityMin:15,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,wooly:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize"],grazeBlocks:["minecraft:grass_block"],kind:"terrestrial",domestic:true},
- "tfc:chicken":{adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.chicken.adultAgeDays,speciesId:"chicken",displayName:"ニワトリ",maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.chicken.maxUses,productCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.chicken.eggLayCooldownDays,eggSpecies:"chicken",eggLayCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.chicken.eggLayCooldownDays,productFamiliarityMin:15,familiarityCap:35,hatchDays:OFFICIAL_LIVESTOCK_LIFECYCLE.chicken.hatchDays,requiredFamiliarity:30,customBreeding:false,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit","minecraft:carrot","minecraft:potato","minecraft:beetroot","tfc:vegetable","tfc:dried_vegetables","minecraft:wheat_seeds","minecraft:beetroot_seeds","minecraft:melon_seeds","minecraft:pumpkin_seeds","minecraft:bread","tfc:bread"],grazeBlocks:[],kind:"terrestrial",domestic:true},
- "minecraft:pig":{speciesId:"pig",displayName:"ブタ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.adultAgeDays,gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCount,childCountMin:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCountMin,childCountMax:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCountMax,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.maxUses,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit","minecraft:carrot","minecraft:potato","minecraft:beetroot","tfc:vegetable","tfc:dried_vegetables","minecraft:bread","tfc:bread","minecraft:beef","minecraft:porkchop","minecraft:chicken","minecraft:mutton","minecraft:cod","minecraft:salmon"],grazeBlocks:[],kind:"terrestrial",domestic:true},
- "minecraft:goat":{speciesId:"goat",displayName:"ヤギ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.goat.adultAgeDays,gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.goat.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.goat.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.goat.maxUses,productCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.goat.productCooldownDays,productFamiliarityMin:15,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,dairy:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit","minecraft:carrot","minecraft:potato","minecraft:beetroot","tfc:vegetable","tfc:dried_vegetables"],grazeBlocks:["minecraft:grass_block"],kind:"terrestrial",domestic:true},
- "minecraft:horse":{speciesId:"horse",displayName:"ウマ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.horse.adultAgeDays,gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.horse.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.horse.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.horse.maxUses,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit"],grazeBlocks:["minecraft:grass_block"],kind:"terrestrial",domestic:true},
- "minecraft:donkey":{speciesId:"donkey",displayName:"ロバ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.donkey.adultAgeDays,gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.donkey.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.donkey.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.donkey.maxUses,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit"],grazeBlocks:["minecraft:grass_block"],kind:"terrestrial",domestic:true},
- "minecraft:mule":{speciesId:"mule",displayName:"ラバ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.mule.adultAgeDays,fixedSex:"male",maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.mule.maxUses,familiarityCap:35,requiredFamiliarity:30,customBreeding:false,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit"],grazeBlocks:["minecraft:grass_block"],kind:"terrestrial",domestic:true},
- "minecraft:rabbit":{speciesId:"rabbit",displayName:"ウサギ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.rabbit.adultAgeDays,gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.rabbit.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.rabbit.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.rabbit.maxUses,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:carrot","minecraft:potato","minecraft:beetroot","tfc:vegetable","tfc:dried_vegetables"],grazeBlocks:[],kind:"terrestrial",domestic:false},
- "minecraft:wolf":{speciesId:"wolf",displayName:"オオカミ",adultAgeDays:null,requiredFamiliarity:20,customBreeding:false,feedItems:["minecraft:beef","minecraft:porkchop","minecraft:chicken","minecraft:mutton","minecraft:rabbit"],grazeBlocks:[],kind:"terrestrial",domestic:false},
- "minecraft:fox":{speciesId:"fox",displayName:"キツネ",adultAgeDays:null,requiredFamiliarity:10,customBreeding:false,feedItems:["minecraft:sweet_berries","minecraft:glow_berries"],grazeBlocks:[],kind:"terrestrial",domestic:false},
- "minecraft:polar_bear":{speciesId:"polar_bear",displayName:"ホッキョクグマ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon"],grazeBlocks:[],kind:"terrestrial",domestic:false},
- "minecraft:panda":{speciesId:"panda",displayName:"パンダ",adultAgeDays:null,requiredFamiliarity:10,customBreeding:false,feedItems:["minecraft:bamboo"],grazeBlocks:[],kind:"terrestrial",domestic:false},
- "minecraft:ocelot":{speciesId:"ocelot",displayName:"ヤマネコ",adultAgeDays:null,requiredFamiliarity:10,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon"],grazeBlocks:[],kind:"terrestrial",domestic:false},
- "minecraft:dolphin":{speciesId:"dolphin",displayName:"イルカ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon"],grazeBlocks:[],kind:"aquatic",domestic:false},
- "minecraft:cod":{speciesId:"cod",displayName:"タラ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
- "minecraft:salmon":{speciesId:"salmon",displayName:"サケ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
- "tfc:salmon":{speciesId:"salmon",displayName:"サケ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
- "minecraft:tropicalfish":{speciesId:"tropical_fish",displayName:"熱帯魚",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
- "minecraft:pufferfish":{speciesId:"pufferfish",displayName:"フグ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
- "minecraft:turtle":{speciesId:"turtle",displayName:"ウミガメ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:["tfc:food/dried_kelp","tfc:food/dried_seaweed"],grazeBlocks:[],kind:"aquatic",domestic:false},
- "minecraft:frog":{speciesId:"frog",displayName:"カエル",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon","minecraft:spider_eye"],grazeBlocks:[],kind:"amphibian",domestic:false},
- "minecraft:squid":{speciesId:"squid",displayName:"イカ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
+ "tfc:deer":{speciesId:"deer",displayName:"シカ",adultAgeDays:30,requiredFamiliarity:30,breedingCooldownDays:1,gestationDays:210,customBreeding:true,feedItems:["minecraft:wheat","minecraft:wheat_seeds"],kind:"terrestrial",domestic:false},
+ "minecraft:cow":{adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.adultAgeDays,speciesId:"cow",displayName:"ウシ",gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.maxUses,productCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.cow.productCooldownDays,productFamiliarityMin:15,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,dairy:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize"],kind:"terrestrial",domestic:true},
+ "minecraft:sheep":{adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.sheep.adultAgeDays,speciesId:"sheep",displayName:"ヒツジ",gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.sheep.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.sheep.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.sheep.maxUses,productCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.sheep.productCooldownDays,productFamiliarityMin:15,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,wooly:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize"],kind:"terrestrial",domestic:true},
+ "tfc:chicken":{adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.chicken.adultAgeDays,speciesId:"chicken",displayName:"ニワトリ",maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.chicken.maxUses,productCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.chicken.eggLayCooldownDays,eggSpecies:"chicken",eggLayCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.chicken.eggLayCooldownDays,productFamiliarityMin:15,familiarityCap:35,hatchDays:OFFICIAL_LIVESTOCK_LIFECYCLE.chicken.hatchDays,requiredFamiliarity:30,customBreeding:false,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit","minecraft:carrot","minecraft:potato","minecraft:beetroot","tfc:vegetable","tfc:dried_vegetables","minecraft:wheat_seeds","minecraft:beetroot_seeds","minecraft:melon_seeds","minecraft:pumpkin_seeds","minecraft:bread","tfc:bread"],kind:"terrestrial",domestic:true},
+ "minecraft:pig":{speciesId:"pig",displayName:"ブタ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.adultAgeDays,gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCount,childCountMin:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCountMin,childCountMax:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.childCountMax,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.pig.maxUses,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit","minecraft:carrot","minecraft:potato","minecraft:beetroot","tfc:vegetable","tfc:dried_vegetables","minecraft:bread","tfc:bread","minecraft:beef","minecraft:porkchop","minecraft:chicken","minecraft:mutton","minecraft:cod","minecraft:salmon"],kind:"terrestrial",domestic:true},
+ "minecraft:goat":{speciesId:"goat",displayName:"ヤギ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.goat.adultAgeDays,gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.goat.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.goat.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.goat.maxUses,productCooldownDays:OFFICIAL_LIVESTOCK_LIFECYCLE.goat.productCooldownDays,productFamiliarityMin:15,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,dairy:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit","minecraft:carrot","minecraft:potato","minecraft:beetroot","tfc:vegetable","tfc:dried_vegetables"],kind:"terrestrial",domestic:true},
+ "minecraft:horse":{speciesId:"horse",displayName:"ウマ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.horse.adultAgeDays,gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.horse.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.horse.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.horse.maxUses,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit"],kind:"terrestrial",domestic:true},
+ "minecraft:donkey":{speciesId:"donkey",displayName:"ロバ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.donkey.adultAgeDays,gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.donkey.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.donkey.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.donkey.maxUses,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit"],kind:"terrestrial",domestic:true},
+ "minecraft:mule":{speciesId:"mule",displayName:"ラバ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.mule.adultAgeDays,fixedSex:"male",maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.mule.maxUses,familiarityCap:35,requiredFamiliarity:30,customBreeding:false,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit"],kind:"terrestrial",domestic:true},
+ "minecraft:rabbit":{speciesId:"rabbit",displayName:"ウサギ",adultAgeDays:OFFICIAL_LIVESTOCK_LIFECYCLE.rabbit.adultAgeDays,gestationDays:OFFICIAL_LIVESTOCK_LIFECYCLE.rabbit.gestationDays,childCount:OFFICIAL_LIVESTOCK_LIFECYCLE.rabbit.childCount,maxUses:OFFICIAL_LIVESTOCK_LIFECYCLE.rabbit.maxUses,familiarityCap:35,requiredFamiliarity:30,customBreeding:true,feedItems:["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:carrot","minecraft:potato","minecraft:beetroot","tfc:vegetable","tfc:dried_vegetables"],kind:"terrestrial",domestic:false},
+ "minecraft:wolf":{speciesId:"wolf",displayName:"オオカミ",adultAgeDays:null,requiredFamiliarity:20,customBreeding:false,feedItems:["minecraft:beef","minecraft:porkchop","minecraft:chicken","minecraft:mutton","minecraft:rabbit"],kind:"terrestrial",domestic:false},
+ "minecraft:fox":{speciesId:"fox",displayName:"キツネ",adultAgeDays:null,requiredFamiliarity:10,customBreeding:false,feedItems:["minecraft:sweet_berries","minecraft:glow_berries"],kind:"terrestrial",domestic:false},
+ "minecraft:polar_bear":{speciesId:"polar_bear",displayName:"ホッキョクグマ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon"],kind:"terrestrial",domestic:false},
+ "minecraft:panda":{speciesId:"panda",displayName:"パンダ",adultAgeDays:null,requiredFamiliarity:10,customBreeding:false,feedItems:["minecraft:bamboo"],kind:"terrestrial",domestic:false},
+ "minecraft:ocelot":{speciesId:"ocelot",displayName:"ヤマネコ",adultAgeDays:null,requiredFamiliarity:10,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon"],kind:"terrestrial",domestic:false},
+ "minecraft:dolphin":{speciesId:"dolphin",displayName:"イルカ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon"],kind:"aquatic",domestic:false},
+ "minecraft:cod":{speciesId:"cod",displayName:"タラ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
+ "minecraft:salmon":{speciesId:"salmon",displayName:"サケ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
+ "tfc:salmon":{speciesId:"salmon",displayName:"サケ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
+ "minecraft:tropicalfish":{speciesId:"tropical_fish",displayName:"熱帯魚",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
+ "minecraft:pufferfish":{speciesId:"pufferfish",displayName:"フグ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
+ "minecraft:turtle":{speciesId:"turtle",displayName:"ウミガメ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:["tfc:food/dried_kelp","tfc:food/dried_seaweed"],kind:"aquatic",domestic:false},
+ "minecraft:frog":{speciesId:"frog",displayName:"カエル",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon","minecraft:spider_eye"],kind:"amphibian",domestic:false},
+ "minecraft:squid":{speciesId:"squid",displayName:"イカ",adultAgeDays:null,requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0},
  "tfc:alpaca":{"speciesId":"alpaca","displayName":"アルパカ","adultAgeDays":OFFICIAL_LIVESTOCK_LIFECYCLE.alpaca.adultAgeDays,"gestationDays":OFFICIAL_LIVESTOCK_LIFECYCLE.alpaca.gestationDays,"childCount":OFFICIAL_LIVESTOCK_LIFECYCLE.alpaca.childCount,"maxUses":OFFICIAL_LIVESTOCK_LIFECYCLE.alpaca.maxUses,"productCooldownDays":OFFICIAL_LIVESTOCK_LIFECYCLE.alpaca.productCooldownDays,"productFamiliarityMin":15,"familiarityCap":35,"requiredFamiliarity":30,"customBreeding":true,"wooly":true,"feedItems":["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit"],"grazeBlocks":["minecraft:grass_block"],"kind":"terrestrial","domestic":true,"hungerPerDay":8,"thirstPerDay":12,"healthLossPerDay":0,"archetype":"livestock"},
  "tfc:black_bear":{"speciesId":"black_bear","displayName":"クロクマ","adultAgeDays":null,"requiredFamiliarity":0,"customBreeding":false,"feedItems":["minecraft:beef","minecraft:porkchop","minecraft:sweet_berries"],"grazeBlocks":[],"kind":"terrestrial","domestic":false,"hungerPerDay":8,"thirstPerDay":12,"healthLossPerDay":0,"archetype":"predator"},
  "tfc:bluegill":{"speciesId":"bluegill","displayName":"ブルーギル","adultAgeDays":null,"requiredFamiliarity":0,"customBreeding":false,"feedItems":[],"grazeBlocks":[],"kind":"aquatic","domestic":false,"hungerPerDay":0,"thirstPerDay":0,"healthLossPerDay":0,"archetype":"aquatic"},
@@ -381,19 +378,19 @@ const ANIMAL_PROFILES={
  "tfc:bactrian_camel":{"speciesId":"bactrian_camel","displayName":"フタコブラクダ","adultAgeDays":OFFICIAL_LIVESTOCK_LIFECYCLE.bactrian_camel.adultAgeDays,"gestationDays":OFFICIAL_LIVESTOCK_LIFECYCLE.bactrian_camel.gestationDays,"childCount":OFFICIAL_LIVESTOCK_LIFECYCLE.bactrian_camel.childCount,"maxUses":OFFICIAL_LIVESTOCK_LIFECYCLE.bactrian_camel.maxUses,"productCooldownDays":OFFICIAL_LIVESTOCK_LIFECYCLE.bactrian_camel.productCooldownDays,"productFamiliarityMin":15,"familiarityCap":35,"requiredFamiliarity":30,"customBreeding":true,"wooly":true,"feedItems":["minecraft:wheat","tfc:grain","tfc:barley","tfc:oat","tfc:rye","tfc:rice","tfc:maize","minecraft:apple","minecraft:sweet_berries","tfc:fruit","tfc:dried_fruit"],"grazeBlocks":["minecraft:grass_block"],"kind":"terrestrial","domestic":true,"hungerPerDay":8,"thirstPerDay":12,"healthLossPerDay":0,"archetype":"livestock"},
  "tfc:cat":{"speciesId":"cat","displayName":"ネコ","adultAgeDays":OFFICIAL_LIVESTOCK_LIFECYCLE.cat.adultAgeDays,"gestationDays":OFFICIAL_LIVESTOCK_LIFECYCLE.cat.gestationDays,"childCount":OFFICIAL_LIVESTOCK_LIFECYCLE.cat.childCount,"maxUses":OFFICIAL_LIVESTOCK_LIFECYCLE.cat.maxUses,"familiarityCap":35,"requiredFamiliarity":30,"customBreeding":true,"feedItems":["minecraft:cooked_beef","minecraft:cooked_porkchop","minecraft:cooked_chicken","minecraft:cooked_mutton","minecraft:cooked_cod","minecraft:cooked_salmon","tfc:cooked_meat"],"grazeBlocks":[],"kind":"terrestrial","domestic":true,"hungerPerDay":8,"thirstPerDay":12,"healthLossPerDay":0,"archetype":"pet"},
  "tfc:dog":{"speciesId":"dog","displayName":"イヌ","adultAgeDays":OFFICIAL_LIVESTOCK_LIFECYCLE.dog.adultAgeDays,"gestationDays":OFFICIAL_LIVESTOCK_LIFECYCLE.dog.gestationDays,"childCount":OFFICIAL_LIVESTOCK_LIFECYCLE.dog.childCount,"maxUses":OFFICIAL_LIVESTOCK_LIFECYCLE.dog.maxUses,"familiarityCap":35,"requiredFamiliarity":30,"customBreeding":true,"feedItems":["minecraft:beef","minecraft:porkchop","minecraft:chicken","minecraft:mutton","minecraft:rabbit","tfc:raw_meat","tfc:cooked_meat","tfc:spoiled_food"],"grazeBlocks":[],"kind":"terrestrial","domestic":true,"hungerPerDay":8,"thirstPerDay":12,"healthLossPerDay":0,"archetype":"pet"},
- "tfc:arctic_char":{speciesId:"arctic_char",displayName:"ホッキョクイワナ",requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
- "tfc:burbot":{speciesId:"burbot",displayName:"カワメンタイ",requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
- "tfc:muksun":{speciesId:"muksun",displayName:"ムクスン",requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
- "tfc:northern_pike":{speciesId:"northern_pike",displayName:"ノーザンパイク",requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
- "tfc:pacu":{speciesId:"pacu",displayName:"パクー",requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
- "tfc:peacock_bass":{speciesId:"peacock_bass",displayName:"ピーコックバス",requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
- "tfc:red_piranha":{speciesId:"red_piranha",displayName:"アカピラニア",requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
- "tfc:spotted_gudgeon":{speciesId:"spotted_gudgeon",displayName:"スポッテッドガジョン",requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
- "tfc:tilapia":{speciesId:"tilapia",displayName:"ティラピア",requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
- "tfc:armadillo":{speciesId:"armadillo",displayName:"アルマジロ",requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"terrestrial",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"armadillo"},
- "tfc:bison":{speciesId:"bison",displayName:"バイソン",requiredFamiliarity:0,customBreeding:false,feedItems:[],grazeBlocks:[],kind:"terrestrial",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"ramming_prey"},
- "tfc:leopard_seal":{speciesId:"leopard_seal",displayName:"ヒョウアザラシ",requiredFamiliarity:0,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon"],grazeBlocks:[],kind:"aquatic",domestic:false,hungerPerDay:8,thirstPerDay:0,healthLossPerDay:0,archetype:"leopard_seal"},
- "tfc:pond_turtle":{speciesId:"pond_turtle",displayName:"池のカメ",requiredFamiliarity:0,customBreeding:false,feedItems:["tfc:food/dried_kelp","tfc:food/dried_seaweed"],grazeBlocks:[],kind:"amphibian",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"turtle"},
+ "tfc:arctic_char":{speciesId:"arctic_char",displayName:"ホッキョクイワナ",requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
+ "tfc:burbot":{speciesId:"burbot",displayName:"カワメンタイ",requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
+ "tfc:muksun":{speciesId:"muksun",displayName:"ムクスン",requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
+ "tfc:northern_pike":{speciesId:"northern_pike",displayName:"ノーザンパイク",requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
+ "tfc:pacu":{speciesId:"pacu",displayName:"パクー",requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
+ "tfc:peacock_bass":{speciesId:"peacock_bass",displayName:"ピーコックバス",requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
+ "tfc:red_piranha":{speciesId:"red_piranha",displayName:"アカピラニア",requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
+ "tfc:spotted_gudgeon":{speciesId:"spotted_gudgeon",displayName:"スポッテッドガジョン",requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
+ "tfc:tilapia":{speciesId:"tilapia",displayName:"ティラピア",requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"aquatic",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"freshwater_fish"},
+ "tfc:armadillo":{speciesId:"armadillo",displayName:"アルマジロ",requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"terrestrial",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"armadillo"},
+ "tfc:bison":{speciesId:"bison",displayName:"バイソン",requiredFamiliarity:0,customBreeding:false,feedItems:[],kind:"terrestrial",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"ramming_prey"},
+ "tfc:leopard_seal":{speciesId:"leopard_seal",displayName:"ヒョウアザラシ",requiredFamiliarity:0,customBreeding:false,feedItems:["minecraft:cod","minecraft:salmon"],kind:"aquatic",domestic:false,hungerPerDay:8,thirstPerDay:0,healthLossPerDay:0,archetype:"leopard_seal"},
+ "tfc:pond_turtle":{speciesId:"pond_turtle",displayName:"池のカメ",requiredFamiliarity:0,customBreeding:false,feedItems:["tfc:food/dried_kelp","tfc:food/dried_seaweed"],kind:"amphibian",domestic:false,hungerPerDay:0,thirstPerDay:0,healthLossPerDay:0,archetype:"turtle"},
 };
 const inv=p=>p.getComponent("minecraft:inventory")?.container;
 function count(p,id){const c=inv(p);if(!c)return 0;let n=0;for(let i=0;i<c.size;i++){const s=c.getItem(i);if(s?.typeId===id)n+=s.amount;}return n;}
@@ -2207,33 +2204,6 @@ function commitBreedingTransaction(female,male,femaleState,maleState){
  if(!saveAnimal(male,maleState)||!saveAnimal(female,femaleState))return false;
  try{female.setDynamicProperty("tfc:breeding_transaction","");return true;}catch(error){console.warn("[TFC-Bedrook] breeding journal cleanup deferred:",error);return false;}
 }
-function consumeDroppedAnimalFood(entity,profile,state){
- const hasOfficialDiet=hasFaunaDiet(profile.speciesId);
- const fallbackItems=hasOfficialDiet?null:(profile.feedItems??[]);
- if((!hasOfficialDiet&&fallbackItems.length===0)||state.hunger<25)return state;
- try{
-  const items=entity.dimension.getEntities({type:"minecraft:item",location:entity.location,maxDistance:1.5});
-  for(const dropped of items){
-   const stack=dropped.getComponent("minecraft:item")?.itemStack;
-   if(!stack||stack.amount<1||!(hasOfficialDiet?hasFaunaDietItem(profile.speciesId,stack.typeId):fallbackItems.includes(stack.typeId)))continue;
-   let remainder=null;
-   if(stack.amount>1){
-    try{remainder=entity.dimension.spawnItem(new ItemStack(stack.typeId,stack.amount-1),dropped.location);if(!remainder)continue;}catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
-   }
-   const fedState=grazeAnimal(state,{hungerReduction:35,thirstReduction:3,currentTime:currentAnimalDay()});
-   // Save the feeding benefit before consuming the dropped stack.
-   if(!saveAnimal(entity,fedState)){try{remainder?.remove();}catch{}return state;}
-   try{dropped.kill();}catch(error){
-    try{remainder?.remove();}catch(rollbackError){console.warn("[TFC-Bedrook] animal feed remainder rollback failed:",rollbackError);}
-    if(!saveAnimal(entity,state))console.warn("[TFC-Bedrook] animal feed rollback failed: dropped item removal was uncertain");
-    console.warn("[TFC-Bedrook] animal feed removal failed; feeding benefit rolled back:",error);
-    return state;
-   }
-   return fedState;
-  }
- }catch(error){console.warn("[TFC-Bedrook] animal food pickup failed:",error);}
- return state;
-}
 function findNearbyNestBox(entity,radius=4){
  const base={x:Math.floor(entity.location.x),y:Math.floor(entity.location.y),z:Math.floor(entity.location.z)};
  let nearest=null,best=Infinity;
@@ -2337,53 +2307,23 @@ function animalTick(entity){
  state=advanceAnimalFamiliarityDecay(state,currentDay,{decayLimit:30,decayPerDay:2});
  if(profile.maxUses>0&&state.uses>profile.maxUses&&state.oldDay<0)state.oldDay=currentDay+1+Math.floor(Math.random()*5);
  if(state.oldDay>=0&&currentDay>state.oldDay)state.lifeStage="old";
- state=consumeDroppedAnimalFood(entity,profile,state);
  // Predator/prey interactions are handled by the shared player-centered ecology scheduler.
- const forageNow=system.currentTick,lastForageScan=Number(entity.getDynamicProperty("tfc:forage_scan_at")??-100000);
- const groundForageProfile=getFaunaGroundForageProfile(profile.speciesId??entity.typeId.replace(/^tfc:/,""));
- const grazeBlocks=getFaunaForageBlocks(profile.grazeBlocks);
- const needsWater=state.thirst>0,needsFood=state.hunger>=25;
- const hasLocalFoodSource=grazeBlocks.length>0||Boolean(groundForageProfile);
- // Aquatic fauna without terrestrial thirst or forage profiles skip all 27 block reads.
- if((needsWater||(needsFood&&hasLocalFoodSource))&&forageNow-lastForageScan>=200){
-  try{entity.setDynamicProperty("tfc:forage_scan_at",forageNow);}catch{}
+ const waterScanNow=system.currentTick,lastWaterScan=Number(entity.getDynamicProperty("tfc:water_scan_at")??-100000);
+ const needsWater=state.thirst>0;
+ // Only hydration is sampled here. TFC 1.21 livestock and prey do not autonomously consume nearby plants or dropped food.
+ if(needsWater&&waterScanNow-lastWaterScan>=200){
+  try{entity.setDynamicProperty("tfc:water_scan_at",waterScanNow);}catch{}
   try{
    const base={x:Math.floor(entity.location.x),y:Math.floor(entity.location.y),z:Math.floor(entity.location.z)};
-   let waterNearby=false;const forageCandidates=[],groundForageCandidates=[];
+   let waterNearby=false;
    for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){
     for(const y of [base.y+1,base.y,base.y-1]){
      const b=entity.dimension.getBlock({x:base.x+x,y,z:base.z+z});if(!b)continue;
-     if(needsWater&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water"))waterNearby=true;
-     if(needsFood&&grazeBlocks.includes(b.typeId))forageCandidates.push(b);
-     if(needsFood&&groundForageProfile?.blocks.includes(b.typeId))groundForageCandidates.push(b);
+     if(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water")waterNearby=true;
     }
    }
    if(waterNearby&&state.thirst>0){const wateredState=waterAnimal(state,1.5);if(saveAnimal(entity,wateredState))state=wateredState;else console.warn("[TFC-Bedrook] passive animal hydration deferred: state save failed");}
-   // Separate the inexpensive local scan from actual plant consumption.
-   const lastGraze=Number(entity.getDynamicProperty("tfc:grazed_at")??-100000);
-   let grazedThisTick=false;
-   if(state.hunger>=25&&forageCandidates.length&&forageNow-lastGraze>=1200){
-    const forage=forageCandidates[Math.floor(Math.random()*forageCandidates.length)];
-    const previousState=state,fedState=grazeAnimal(state,{hungerReduction:15,currentTime:currentDay});
-    if(saveAnimal(entity,fedState)){
-     try{
-      if(forage.typeId==="minecraft:grass_block")forage.setType("minecraft:dirt");
-      else if(forage.typeId==="minecraft:short_grass"||forage.typeId==="minecraft:tall_grass")forage.setType("minecraft:air");
-      state=fedState;entity.setDynamicProperty("tfc:grazed_at",forageNow);grazedThisTick=true;
-     }catch(error){
-      if(!saveAnimal(entity,previousState))console.warn("[TFC-Bedrook] forage rollback failed: animal state restore failed",error);
-      else console.warn("[TFC-Bedrook] forage block update failed; animal state restored",error);
-     }
-    }else console.warn("[TFC-Bedrook] forage deferred: animal state save failed");
-   }
-   const lastGroundForage=Number(entity.getDynamicProperty("tfc:ground_forage_at")??-100000);
-   if(!grazedThisTick&&groundForageProfile&&state.hunger>=25&&groundForageCandidates.length&&forageNow-lastGroundForage>=groundForageProfile.cooldownTicks){
-    // Ground-pecking is a low-impact food search approximation; it does not destroy grass or alter terrain.
-    const groundFedState=grazeAnimal(state,{hungerReduction:groundForageProfile.hungerReduction,currentTime:currentDay});
-    if(saveAnimal(entity,groundFedState)){state=groundFedState;entity.setDynamicProperty("tfc:ground_forage_at",forageNow);}
-    else console.warn("[TFC-Bedrook] ground forage deferred: animal state save failed");
-   }
-  }catch(error){console.warn("[TFC-Bedrook] animal forage scan failed:",error);}
+  }catch(error){console.warn("[TFC-Bedrook] animal water scan failed:",error);}
  }
  try{const hp=entity.getComponent("minecraft:health");if(hp)hp.setCurrentValue(Math.max(0,hp.effectiveMax*state.health/100));}catch{}
  if(profile.customBreeding&&state.pregnancyDays>0){
