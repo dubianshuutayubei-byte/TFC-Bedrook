@@ -2678,14 +2678,15 @@ function fruitTreeSaplingTick(block,params={}){
  const climate=fruitPlantClimate(block,treeId);
  const key=posKey(block,"fruit_tree_sapling_state");
  const raw=readWorldState(key,null);
- let state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()}):raw;
+ const stateMatchesTree=raw?.treeId===treeId;
+ let state=stateMatchesTree?raw:createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()});
  if(!validateFruitTreeSaplingState(state)||state.treeId!==treeId){
   console.warn("[TFC-Bedrook] fruit tree sapling state invalid:",key);return;
  }
  const advanced=advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){console.warn("[TFC-Bedrook] fruit tree sapling update rejected:",key,advanced.reason);return;}
  state=advanced.state;
- if((!stateMatchesPlant||advanced.changed)&&!writeWorldState(key,state))return;
+ if((!stateMatchesTree||advanced.changed)&&!writeWorldState(key,state))return;
  if(state.status==="mature"){if(growFruitTreeStructure(block,treeId))writeWorldState(key,null);return;}
  syncFruitTreeSaplingBlock(block,state);
 }
