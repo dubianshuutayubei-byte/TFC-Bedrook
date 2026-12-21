@@ -13,8 +13,8 @@ const ids = roster.species.map((entry) => entry.id);
 const unique = (values) => [...new Set(values)].sort();
 const climateKeys = [
   "minTemperatureC", "maxTemperatureC", "minGroundwater",
-  "maxGroundwater", "distanceBelowSeaLevel", "maxBrightness",
-  "minForestDensity", "maxForestDensity", "months", "fuzzy"
+  "maxGroundwater", "minRainfall", "maxRainfall", "distanceBelowSeaLevel",
+  "maxBrightness", "minForest", "maxForest", "months", "fuzzy"
 ];
 
 test("official fauna roster has 78 unique species IDs", () => {
