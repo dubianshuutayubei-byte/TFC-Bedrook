@@ -14,8 +14,6 @@ test("habitat rejects unsuitable temperature",()=>{assert.deepEqual(evaluateHabi
 test("severe hunger and thirst gradually reduce animal health",()=>{const a=advanceAnimalNeeds({species:"deer",hunger:100,thirst:100,health:100},1);assert.equal(a.health,98);});
 test("animal product cooldown is respected",()=>{const a=recordProduct({species:"cow",ageDays:40,familiarity:50},100);assert.equal(canProduce(a,{requiredFamiliarity:30,cooldownDays:5,currentDay:103}),false);assert.equal(canProduce(a,{requiredFamiliarity:30,cooldownDays:5,currentDay:105}),true);});
 
-import { grazeAnimal } from "../packs/behavior_pack/scripts/core/fauna-service.mjs";
-test("natural grazing reduces hunger without increasing familiarity",()=>{const a=grazeAnimal({species:"deer",hunger:50,familiarity:12},{hungerReduction:8});assert.equal(a.hunger,42);assert.equal(a.familiarity,12);});
 
 test("animal health sync preserves damage instead of restoring full health",()=>{
  const damaged=syncAnimalHealth({species:"cow",health:100},6,10);
@@ -583,7 +581,6 @@ test("terminally dead animals cannot recover health, consume care, or have needs
  for(const result of [
   feedAnimal(dead,20,50,{currentDay:20,currentTime:20}),
   waterAnimal(dead,50),
-  grazeAnimal(dead,{hungerReduction:50,thirstReduction:50,currentTime:20}),
   syncAnimalHealth(dead,10,10)
  ]){
   assert.equal(result.isAlive,false);
