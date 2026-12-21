@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   WILD_CROP_HABITATS,
+  createWildCropPatchSpeciesLock,
   getWildCropHabitatRequirements,
   getWildCropsForClimate,
   isWildCropSuitableForClimate
@@ -94,4 +95,31 @@ test("all 29 wild-crop habitat bounds match the official TFC 1.21 Field Guide ta
       minTemperatureC, maxTemperatureC, minRainfallMm, maxRainfallMm
     }, cropId + " must match the Field Guide table");
   }
+});
+
+
+test("a wild-crop patch locks to one species across candidates with different climates", () => {
+  const patch = createWildCropPatchSpeciesLock();
+  assert.equal(patch.select("wheat", 10, 250), true);
+  assert.equal(patch.cropId, "wheat");
+  assert.equal(patch.isSuitable(10, 250), true);
+  assert.equal(patch.isSuitable(20, 250), false);
+  assert.equal(patch.select("tomato", 20, 250), false);
+  assert.equal(patch.cropId, "wheat");
+});
+
+test("a partially generated patch resumes using the species already present", () => {
+  const patch = createWildCropPatchSpeciesLock();
+  assert.equal(patch.adoptExisting("barley"), true);
+  assert.equal(patch.cropId, "barley");
+  assert.equal(patch.select("wheat", 5, 200), false);
+  assert.equal(patch.isSuitable(5, 200), true);
+});
+
+test("invalid existing species and unsuitable candidates do not lock a patch", () => {
+  const patch = createWildCropPatchSpeciesLock();
+  assert.equal(patch.adoptExisting("not_a_crop"), false);
+  assert.equal(patch.select("sugarcane", 10, 200), false);
+  assert.equal(patch.cropId, null);
+  assert.equal(patch.select("wheat", 10, 200), true);
 });

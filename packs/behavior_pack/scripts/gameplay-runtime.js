@@ -16,6 +16,7 @@ import { evaluateFruitPlantClimate } from "./core/fruit-plant-climate-profiles.m
 import { getFruitTreeStructureLayout } from "./core/fruit-tree-structure.mjs";
 import { resolveWildCropBreakDrops } from "./core/wild-crop-harvest-service.mjs";
 import { getWildCropSeasonState } from "./core/wild-crop-season-state.mjs";
+import { createWildCropPatchSpeciesLock } from "./core/wild-crop-habitat-service.mjs";
 import { planWildCropPatchLocations, selectWildCropForClimate } from "./core/wild-crop-patch-planner.mjs";
 
 const TFC_PLANTABLE_FRUIT_BUSH_BLOCKS=Object.freeze(["cranberry","blackberry","raspberry","blueberry","elderberry","snowberry","bunchberry","gooseberry","cloudberry","strawberry","wintergreen_berry"].map(id=>"tfc:plant/"+id+"_bush").concat(["tfc:plant/banana_plant"]));
@@ -2677,14 +2678,15 @@ function fruitTreeSaplingTick(block,params={}){
  const climate=fruitPlantClimate(block,treeId);
  const key=posKey(block,"fruit_tree_sapling_state");
  const raw=readWorldState(key,null);
- let state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()}):raw;
+ const stateMatchesTree=raw?.treeId===treeId;
+ let state=stateMatchesTree?raw:createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()});
  if(!validateFruitTreeSaplingState(state)||state.treeId!==treeId){
   console.warn("[TFC-Bedrook] fruit tree sapling state invalid:",key);return;
  }
  const advanced=advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){console.warn("[TFC-Bedrook] fruit tree sapling update rejected:",key,advanced.reason);return;}
  state=advanced.state;
- if((raw===null||advanced.changed)&&!writeWorldState(key,state))return;
+ if((!stateMatchesTree||advanced.changed)&&!writeWorldState(key,state))return;
  if(state.status==="mature"){if(growFruitTreeStructure(block,treeId))writeWorldState(key,null);return;}
  syncFruitTreeSaplingBlock(block,state);
 }
@@ -2696,11 +2698,12 @@ function fruitTreeSaplingInteract(player,block,params={}){
  const climate=fruitPlantClimate(block,treeId);
  const key=posKey(block,"fruit_tree_sapling_state");
  const raw=readWorldState(key,null);
- const state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()}):raw;
+ const stateMatchesTree=raw?.treeId===treeId;
+ const state=stateMatchesTree?raw:createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()});
  if(!validateFruitTreeSaplingState(state)||state.treeId!==treeId){player.sendMessage("§c果樹苗木のデータが不正です。");return;}
  const advanced=advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){player.sendMessage("§e苗木の成長状態を更新できません。");return;}
- if((raw===null||advanced.changed)&&!writeWorldState(key,advanced.state)){player.sendMessage("§c苗木データの保存に失敗しました。");return;}
+ if((!stateMatchesTree||advanced.changed)&&!writeWorldState(key,advanced.state)){player.sendMessage("§c苗木データの保存に失敗しました。");return;}
  if(advanced.state.status==="mature"){if(growFruitTreeStructure(block,treeId)){writeWorldState(key,null);player.sendMessage("§a果樹が成熟し、樹木に成長しました。");return;}player.sendMessage("§e周囲に空間がないため、樹木化を保留しています。");return;}
  syncFruitTreeSaplingBlock(block,advanced.state);
  const labels={growing:"成長中",mature:"成長完了",dead:"枯死"};
@@ -2752,7 +2755,10 @@ function fruitPlantTick(block,params={}){
  const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
- let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
+ // A block may be replaced by another fruit species at the same coordinates.
+ // Never reuse the previous species' calendar or stored fruit count.
+ const stateMatchesPlant=raw?.plantId===plantId;
+ let state=stateMatchesPlant?raw:createFruitPlantState(plantId,{day:world.getDay()});
  if(!state){console.warn("[TFC-Bedrook] fruit plant state initialization failed:",key);return;}
  const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){console.warn("[TFC-Bedrook] fruit plant state update rejected:",key,advanced.reason);return;}
@@ -2770,12 +2776,14 @@ function fruitPlantInteract(player,block,params={}){
  const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
- let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
+ // Reset persisted state if a different fruit species now occupies this block.
+ const stateMatchesPlant=raw?.plantId===plantId;
+ let state=stateMatchesPlant?raw:createFruitPlantState(plantId,{day:world.getDay()});
  if(!state){player.sendMessage("§c果樹データを初期化できません。");return;}
  const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){player.sendMessage("§e果樹データを確認できません。");return;}
  state=advanced.state;
- if(raw===null||advanced.changed){
+ if(!stateMatchesPlant||advanced.changed){
   if(!writeWorldState(key,state)){player.sendMessage("§c果樹データの保存に失敗しました。");return;}
  }
  if(!climate.suitable){
@@ -2844,10 +2852,16 @@ function processWildCropChunk(player){
    return {x,z,top:dimension.getTopmostBlock({x,z})};
   });
   let patchPlaced=0;
+  const patchSpecies=createWildCropPatchSpeciesLock();
   for(const candidate of candidates){
    const {x,z,top}=candidate,positionKey=x+","+z;
-   if(top?.typeId==="tfc:wild_crop"||top?.below()?.typeId==="tfc:wild_crop"){
+   const existingWildCrop=top?.typeId==="tfc:wild_crop"?top:top?.below()?.typeId==="tfc:wild_crop"?top.below():null;
+   if(existingWildCrop){
+    const existingCropId=existingWildCrop.permutation.getState("tfc:wild_crop_type");
+    // Every occupied position counts toward the patch cap, even if an older
+    // mixed-species patch contains a crop that does not match the species lock.
     patchPlaced++;
+    patchSpecies.adoptExisting(existingCropId);
     continue;
    }
    if(patchPlaced>=3)break;
@@ -2870,8 +2884,11 @@ function processWildCropChunk(player){
    const temperatureC=adjustTfcAverageTemperatureForElevation(ground.location.y,climate.meanAnnualTempC);
    let rainfallMm=rainfallByBiome.get(biomeId);
    if(rainfallMm===undefined){rainfallMm=composterAverageRainfallMm(biomeId);rainfallByBiome.set(biomeId,rainfallMm);}
-   const cropId=selectWildCropForClimate({worldSeed,blockX:originX+patch.x,blockZ:originZ+patch.z,candidateIndex:patch.candidateIndex,averageTemperatureC:temperatureC,averageRainfallMm:rainfallMm});
-    if(!cropId)continue;
+   // Select one species per patch; reject candidate locations outside its habitat.
+   const selectedCropId=patchSpecies.cropId??selectWildCropForClimate({worldSeed,blockX:originX+patch.x,blockZ:originZ+patch.z,candidateIndex:patch.candidateIndex,averageTemperatureC:temperatureC,averageRainfallMm:rainfallMm});
+   if(!patchSpecies.cropId&&!patchSpecies.select(selectedCropId,temperatureC,rainfallMm))continue;
+   const cropId=patchSpecies.cropId;
+   if(!cropId||!patchSpecies.isSuitable(temperatureC,rainfallMm))continue;
    // Rice alone is water-surface vegetation; never place terrestrial crops
    // into water or rice onto dry soil.
    if(cropId==="rice"&&!isFreshWaterSurface)continue;
