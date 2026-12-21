@@ -2685,7 +2685,7 @@ function fruitTreeSaplingTick(block,params={}){
  const advanced=advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){console.warn("[TFC-Bedrook] fruit tree sapling update rejected:",key,advanced.reason);return;}
  state=advanced.state;
- if((raw===null||advanced.changed)&&!writeWorldState(key,state))return;
+ if((!stateMatchesPlant||advanced.changed)&&!writeWorldState(key,state))return;
  if(state.status==="mature"){if(growFruitTreeStructure(block,treeId))writeWorldState(key,null);return;}
  syncFruitTreeSaplingBlock(block,state);
 }
@@ -2753,7 +2753,10 @@ function fruitPlantTick(block,params={}){
  const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
- let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
+ // A block may be replaced by another fruit species at the same coordinates.
+ // Never reuse the previous species' calendar or stored fruit count.
+ const stateMatchesPlant=raw?.plantId===plantId;
+ let state=stateMatchesPlant?raw:createFruitPlantState(plantId,{day:world.getDay()});
  if(!state){console.warn("[TFC-Bedrook] fruit plant state initialization failed:",key);return;}
  const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){console.warn("[TFC-Bedrook] fruit plant state update rejected:",key,advanced.reason);return;}
@@ -2771,12 +2774,14 @@ function fruitPlantInteract(player,block,params={}){
  const climate=fruitPlantClimate(block,plantId);
  const key=posKey(block,"fruit_plant_state");
  const raw=readWorldState(key,null);
- let state=raw===null?createFruitPlantState(plantId,{day:world.getDay()}):raw;
+ // Reset persisted state if a different fruit species now occupies this block.
+ const stateMatchesPlant=raw?.plantId===plantId;
+ let state=stateMatchesPlant?raw:createFruitPlantState(plantId,{day:world.getDay()});
  if(!state){player.sendMessage("§c果樹データを初期化できません。");return;}
  const advanced=advanceFruitPlantState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){player.sendMessage("§e果樹データを確認できません。");return;}
  state=advanced.state;
- if(raw===null||advanced.changed){
+ if(!stateMatchesPlant||advanced.changed){
   if(!writeWorldState(key,state)){player.sendMessage("§c果樹データの保存に失敗しました。");return;}
  }
  if(!climate.suitable){
