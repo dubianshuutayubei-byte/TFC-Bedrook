@@ -53,3 +53,28 @@
 - 地形生成への適用可否（地形生成はプロジェクト方針どおり最後に実施）。
 
 この監査は参照・移植判断の記録であり、外部スターターの全ファイルをTFC-Bedrookへ複製したことを意味しない。
+
+## 5. 追加確認: scriptapi-addon-templateのビルド構成
+
+追加で確認したファイル:
+- `tsdown.config.ts`: ES2024ターゲット、neutral platform、Bedrock APIを外部依存として扱い、ソースマップを出力。
+- `src/main.ts`: `world.afterEvents.worldLoad` でログを出す最小サンプル。
+- `.github/workflows/mcpack.yml`: Release公開時にNode.js 24 / pnpmでビルドし、mcpackをRelease assetとして添付。
+- `manifest.json`: format_version 3、min_engine_version 1.26.0、API依存はbeta表記。
+- `tsconfig.json`: `@bedrock-apis/env-types` を型定義として使用し、noEmit。
+
+### 移植に関する追加判断
+
+- tsdownの `neverBundle` 設定でMinecraft組み込みAPIをバンドル対象外にする設計は参考になる。ただし、TFC-Bedrookは現在JavaScript ESMランタイムと独自のビルド/検証スクリプトを使うため、tsdownの導入は別タスクとして比較検証する。
+- GitHub ActionsのRelease asset生成は、現行のbuild-packと成果物検証を置き換えず、将来の配布工程に限って参考にする。
+- `@bedrock-apis/env-types` とbeta API型は、公式安定版APIと差分がある可能性がある。型チェック成功だけでゲーム内互換性を保証しない。
+- テンプレートのmanifestはUUIDとバージョンが空/仮値で、`beta` 依存を指定するため、そのまま配布できない。
+
+## 6. PR #111のCI確認
+
+PR #111 head `dac31444f50d42ddcb132aaec0a251dd4d53e9d3` の確認時点:
+- Node 24 compatibility: success
+- Full verify + build: failure
+- CodeQL: 実行中（確認時点）
+
+Full verify + buildの失敗は `tests/crop-growth-stage-geometry.test.mjs` のテスト419「all crop types map both conditions and four growth stages」。このPRの変更対象はREADMEと監査文書のみであり、外部スターターの移植コードは含まない。既知の作物ジオメトリ基準テスト不整合がmainに残っているため、PR #106/#109側で修正された内容がmainへ反映される前のベースライン失敗として切り分ける。PR #111のCI全体成功とは扱わない。
