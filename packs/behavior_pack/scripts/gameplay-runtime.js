@@ -2698,11 +2698,12 @@ function fruitTreeSaplingInteract(player,block,params={}){
  const climate=fruitPlantClimate(block,treeId);
  const key=posKey(block,"fruit_tree_sapling_state");
  const raw=readWorldState(key,null);
- const state=raw===null?createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()}):raw;
+ const stateMatchesTree=raw?.treeId===treeId;
+ const state=stateMatchesTree?raw:createFruitTreeSaplingState(treeId,{plantedDay:world.getDay()});
  if(!validateFruitTreeSaplingState(state)||state.treeId!==treeId){player.sendMessage("§c果樹苗木のデータが不正です。");return;}
  const advanced=advanceFruitTreeSaplingState(state,world.getDay(),{climateSuitable:climate.suitable});
  if(!advanced.ok){player.sendMessage("§e苗木の成長状態を更新できません。");return;}
- if((raw===null||advanced.changed)&&!writeWorldState(key,advanced.state)){player.sendMessage("§c苗木データの保存に失敗しました。");return;}
+ if((!stateMatchesTree||advanced.changed)&&!writeWorldState(key,advanced.state)){player.sendMessage("§c苗木データの保存に失敗しました。");return;}
  if(advanced.state.status==="mature"){if(growFruitTreeStructure(block,treeId)){writeWorldState(key,null);player.sendMessage("§a果樹が成熟し、樹木に成長しました。");return;}player.sendMessage("§e周囲に空間がないため、樹木化を保留しています。");return;}
  syncFruitTreeSaplingBlock(block,advanced.state);
  const labels={growing:"成長中",mature:"成長完了",dead:"枯死"};
