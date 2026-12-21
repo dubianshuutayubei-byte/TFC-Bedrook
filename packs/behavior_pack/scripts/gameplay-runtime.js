@@ -37,7 +37,7 @@ const CROP_SUPPORT_SCAN_OFFSETS=Object.freeze(
  [[1,0],[-1,0],[0,1],[0,-1]].flatMap(([x,z])=>[0,1].map(y=>({x,y,z})))
 );
 import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscapeImpulse, getNearestFaunaCandidate } from "./core/fauna-ecology-service.mjs";
-import { hasFaunaDiet, hasFaunaDietItem } from "./core/fauna-diet-service.mjs";
+import { getFaunaDietItems, hasFaunaDiet, hasFaunaDietItem } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, isFaunaSocialSpecies } from "./core/fauna-social-service.mjs";
 import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
 import { getFaunaForageBlocks } from "./core/fauna-forage-service.mjs";
@@ -245,7 +245,7 @@ function tickMetalHeat(player,nowTick){
   if(next!==current||last!==nowTick||rawTemperature===undefined){stack.setDynamicProperties({[ITEM_TEMPERATURE_KEY]:next,[ITEM_HEAT_TICK_KEY]:nowTick});container.setItem(i,stack);}
  }
 }
-const ITEM_LABELS={"tfc:raw_meat":"生肉","tfc:cooked_meat":"焼いた肉","tfc:clay_vessel":"未焼成土器","tfc:fired_vessel":"焼成土器","tfc:unfired_ingot_mold":"未焼成鋳型","tfc:fired_ingot_mold":"焼成鋳型","tfc:copper_ore":"銅鉱石","tfc:heated_copper_ingot":"加熱銅インゴット","tfc:copper_ingot":"銅インゴット","tfc:tin_ore":"錫鉱石","tfc:heated_tin_ingot":"加熱錫インゴット","tfc:tin_ingot":"錫インゴット","tfc:heated_bronze_ingot":"加熱青銅インゴット","tfc:bronze_ingot":"青銅インゴット","tfc:fruit":"果物","tfc:food/blackberry":"ブラックベリー","tfc:food/blueberry":"ブルーベリー","tfc:food/bunchberry":"ゴゼンタチバナの実","tfc:food/cloudberry":"クラウドベリー","tfc:food/cranberry":"クランベリー","tfc:food/elderberry":"エルダーベリー","tfc:food/gooseberry":"グーズベリー","tfc:food/raspberry":"ラズベリー","tfc:food/snowberry":"スノーベリー","tfc:food/strawberry":"イチゴ","tfc:food/wintergreen_berry":"ウィンターグリーンベリー","tfc:food/banana":"バナナ","tfc:food/cherry":"サクランボ","tfc:food/green_apple":"青リンゴ","tfc:food/lemon":"レモン","tfc:food/olive":"オリーブ","tfc:food/orange":"オレンジ","tfc:food/peach":"モモ","tfc:food/plum":"スモモ","tfc:food/red_apple":"リンゴ","tfc:vegetable":"野菜","tfc:dried_meat":"干し肉","tfc:dried_fruit":"干し果物","tfc:dried_vegetables":"干し野菜","tfc:food/dried_kelp":"乾燥ケルプ","tfc:food/dried_seaweed":"乾燥海藻","tfc:salted_meat":"塩漬け肉","tfc:smoked_meat":"燻製肉","tfc:salt":"塩","tfc:brine_vessel":"ブライン入り土器","tfc:salt_water_vessel":"海水入り土器","tfc:vinegar_vessel":"酢入り土器","tfc:curdled_milk_vessel":"凝乳入り土器","tfc:cheese":"チーズ","tfc:small_raw_hide":"小型生皮","tfc:small_soaked_hide":"小型浸漬皮","tfc:small_scraped_hide":"小型削り皮","tfc:small_prepared_hide":"小型下処理済み皮","tfc:medium_raw_hide":"中型生皮","tfc:medium_soaked_hide":"中型浸漬皮","tfc:medium_scraped_hide":"中型削り皮","tfc:medium_prepared_hide":"中型下処理済み皮","tfc:large_raw_hide":"大型生皮","tfc:large_soaked_hide":"大型浸漬皮","tfc:large_scraped_hide":"大型削り皮","tfc:large_prepared_hide":"大型下処理済み皮","minecraft:leather":"革","tfc:soaked_papyrus_strip":"浸漬パピルス片","tfc:barrel":"樽","tfc:unfired_crucible":"未焼成るつぼ","tfc:fired_crucible":"焼成済みるつぼ","tfc:tin_sheet":"錫板","tfc:smokehouse":"燻製設備","tfc:compost":"堆肥","tfc:rotten_compost":"腐敗堆肥","minecraft:oak_leaves":"落ち葉","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:quern":"石臼","tfc:handstone":"上臼石","tfc:flour":"小麦粉","tfc:dough":"生地","tfc:bread":"パン","tfc:large_vessel":"大型食品壺","tfc:unfired_large_vessel":"未焼成大型食品壺","tfc:small_vessel":"小型食品壺","tfc:unfired_small_vessel":"未焼成小型食品壺","tfc:jute":"ジュート","tfc:jute_fiber":"ジュート繊維","tfc:sugarcane":"サトウキビ","minecraft:sugar":"砂糖"};
+const ITEM_LABELS={"tfc:raw_meat":"生肉","tfc:cooked_meat":"焼いた肉","tfc:clay_vessel":"未焼成土器","tfc:fired_vessel":"焼成土器","tfc:unfired_ingot_mold":"未焼成鋳型","tfc:fired_ingot_mold":"焼成鋳型","tfc:copper_ore":"銅鉱石","tfc:heated_copper_ingot":"加熱銅インゴット","tfc:copper_ingot":"銅インゴット","tfc:tin_ore":"錫鉱石","tfc:heated_tin_ingot":"加熱錫インゴット","tfc:tin_ingot":"錫インゴット","tfc:heated_bronze_ingot":"加熱青銅インゴット","tfc:bronze_ingot":"青銅インゴット","tfc:fruit":"果物","tfc:food/blackberry":"ブラックベリー","tfc:food/blueberry":"ブルーベリー","tfc:food/bunchberry":"ゴゼンタチバナの実","tfc:food/cloudberry":"クラウドベリー","tfc:food/cranberry":"クランベリー","tfc:food/elderberry":"エルダーベリー","tfc:food/gooseberry":"グーズベリー","tfc:food/raspberry":"ラズベリー","tfc:food/snowberry":"スノーベリー","tfc:food/strawberry":"イチゴ","tfc:food/wintergreen_berry":"ウィンターグリーンベリー","tfc:food/banana":"バナナ","tfc:food/cherry":"サクランボ","tfc:food/green_apple":"青リンゴ","tfc:food/lemon":"レモン","tfc:food/olive":"オリーブ","tfc:food/orange":"オレンジ","tfc:food/peach":"モモ","tfc:food/plum":"スモモ","tfc:food/red_apple":"リンゴ","tfc:vegetable":"野菜","tfc:dried_meat":"干し肉","tfc:dried_fruit":"干し果物","tfc:dried_vegetables":"干し野菜","tfc:food/dried_kelp":"乾燥ケルプ","tfc:food/dried_seaweed":"乾燥海藻","tfc:salted_meat":"塩漬け肉","tfc:smoked_meat":"燻製肉","tfc:salt":"塩","tfc:brine_vessel":"ブライン入り土器","tfc:salt_water_vessel":"海水入り土器","tfc:vinegar_vessel":"酢入り土器","tfc:curdled_milk_vessel":"凝乳入り土器","tfc:cheese":"チーズ","tfc:small_raw_hide":"小型生皮","tfc:small_soaked_hide":"小型浸漬皮","tfc:small_scraped_hide":"小型削り皮","tfc:small_prepared_hide":"小型下処理済み皮","tfc:medium_raw_hide":"中型生皮","tfc:medium_soaked_hide":"中型浸漬皮","tfc:medium_scraped_hide":"中型削り皮","tfc:medium_prepared_hide":"中型下処理済み皮","tfc:large_raw_hide":"大型生皮","tfc:large_soaked_hide":"大型浸漬皮","tfc:large_scraped_hide":"大型削り皮","tfc:large_prepared_hide":"大型下処理済み皮","minecraft:leather":"革","tfc:soaked_papyrus_strip":"浸漬パピルス片","tfc:barrel":"樽","tfc:unfired_crucible":"未焼成るつぼ","tfc:fired_crucible":"焼成済みるつぼ","tfc:tin_sheet":"錫板","tfc:smokehouse":"燻製設備","tfc:compost":"堆肥","tfc:rotten_compost":"腐敗堆肥","minecraft:oak_leaves":"落ち葉","tfc:barley":"大麦","tfc:oat":"オーツ麦","tfc:rye":"ライ麦","tfc:beet":"ビーツ","tfc:cabbage":"キャベツ","tfc:carrot":"ニンジン","tfc:potato":"ジャガイモ","tfc:cassava":"キャッサバ","tfc:green_beans":"インゲン","tfc:garlic":"ニンニク","tfc:onion":"タマネギ","tfc:squash":"カボチャ","tfc:pumpkin":"カボチャ","tfc:melon":"メロン","tfc:tomato":"トマト","tfc:green_bell_pepper":"ピーマン","tfc:lentils":"レンズ豆","tfc:soybean":"大豆","tfc:peanuts":"落花生","tfc:quern":"石臼","tfc:handstone":"上臼石","tfc:flour":"小麦粉","tfc:dough":"生地","tfc:bread":"パン","tfc:large_vessel":"大型食品壺","tfc:unfired_large_vessel":"未焼成大型食品壺","tfc:small_vessel":"小型食品壺","tfc:unfired_small_vessel":"未焼成小型食品壺","tfc:jute":"ジュート","tfc:jute_fiber":"ジュート繊維","tfc:sugarcane":"サトウキビ","minecraft:sugar":"砂糖"};
 const WILD_SEED_DROPS=Object.freeze({
  "minecraft:seagrass":["tfc:rice_seed","tfc:papyrus_seed","tfc:sugarcane_seed"],
  "minecraft:dead_bush":["tfc:cassava_seed"],
@@ -2216,9 +2216,27 @@ function consumeDroppedAnimalFood(entity,profile,state){
   for(const dropped of items){
    const stack=dropped.getComponent("minecraft:item")?.itemStack;
    if(!stack||stack.amount<1||!(hasOfficialDiet?hasFaunaDietItem(profile.speciesId,stack.typeId):fallbackItems.includes(stack.typeId)))continue;
+   const decayRate=FOOD_DECAY_PROFILES[stack.typeId];
+   if(decayRate!==undefined){
+    try{
+     const freshness=advanceStackFreshness(stack.getLore?.()??[],system.currentTick,{temperatureC:temperatureAt(entity.dimension,dropped.location),baseDecayPerHour:decayRate});
+     if(freshness.food.spoiled){
+      const spoiled=dropped.dimension.spawnItem(new ItemStack("tfc:spoiled_food",stack.amount),dropped.location);
+      if(!spoiled)continue;
+      try{dropped.kill();}catch(error){try{spoiled.remove();}catch(rollbackError){console.warn("[TFC-Bedrook] spoiled feed rollback failed:",rollbackError);}continue;}
+      continue;
+     }
+     stack.setLore(freshness.lore);
+    }catch(error){console.warn("[TFC-Bedrook] dropped animal food freshness update deferred:",error);continue;}
+   }
    let remainder=null;
    if(stack.amount>1){
-    try{remainder=entity.dimension.spawnItem(new ItemStack(stack.typeId,stack.amount-1),dropped.location);if(!remainder)continue;}catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
+    try{
+     const remainderStack=new ItemStack(stack.typeId,stack.amount-1);
+     remainderStack.setLore(stack.getLore());
+     remainder=entity.dimension.spawnItem(remainderStack,dropped.location);
+     if(!remainder)continue;
+    }catch(error){console.warn("[TFC-Bedrook] animal feed remainder restore failed:",error);continue;}
    }
    const fedState=grazeAnimal(state,{hungerReduction:35,thirstReduction:3,currentTime:currentAnimalDay()});
    // Save the feeding benefit before consuming the dropped stack.
@@ -2501,6 +2519,9 @@ function shearAnimal(player,entity){
  
  player.sendMessage("§a羊毛を"+amount+"個採取しました。");
 }
+function getAnimalFeedItems(profile){
+ return hasFaunaDiet(profile.speciesId)?getFaunaDietItems(profile.speciesId):(profile.feedItems??[]);
+}
 async function animalInteract(player,entity){
  if(!player||!entity)return;
  const profile=ANIMAL_PROFILES[entity.typeId];if(!profile)return;
@@ -2515,7 +2536,8 @@ async function animalInteract(player,entity){
   const products=profile.dairy?(entity.typeId==="minecraft:goat"?"\n産出: 山羊乳（メスの成体・空き瓶で採取）":entity.typeId==="tfc:yak"?"\n産出: ヤク乳（メスの成体・空き瓶で採取）":"\n産出: 牛乳（メスの成体・空き瓶で採取）"):profile.wooly?"\n産出: 羊毛（TFC式のハサミ操作、"+profile.productCooldownDays+"日間隔）\n再生待ち: "+(state.hasProduced?Math.max(0,profile.productCooldownDays-(currentAnimalDay()-state.lastProductAt)).toFixed(1)+"日":"未採取"):profile.eggSpecies?"\n産出: 卵（巣箱へ自動産卵）\n産卵間隔: "+(profile.eggLayCooldownDays??0)+"日":"";
   const usesInfo=profile.maxUses>0?"\n繁殖・産出使用回数: "+state.uses+"/"+profile.maxUses+(state.lifeStage==="old"?"（老齢）":state.oldDay>=0?"（老齢化予定: "+state.oldDay+"日）":""):"";
   const status="性別: "+(state.sex==="female"?"メス":state.sex==="male"?"オス":"未確定")+"\n年齢: "+state.ageDays.toFixed(1)+"日 / 成熟目安: "+(profile.adultAgeDays==null?"未設定":profile.adultAgeDays+"日")+"\n空腹: "+Math.floor(state.hunger)+" / 100\n渇き: "+Math.floor(state.thirst)+" / 100\n健康: "+Math.floor(state.health)+" / 100\nなつき度: "+Math.floor(state.familiarity)+" / 100"+usesInfo+(state.pregnancyDays>0?"\n妊娠: "+Math.floor(state.pregnancyDays)+"日":"")+products;
-  const feedHint=profile.feedItems.length?"給餌可能: "+profile.feedItems.map(id=>ITEM_LABELS[id]??id).join(" / ")+"\n餌を手に持ってもう一度操作してください。":"この種への手動給餌は未対応です。";
+  const availableFeedItems=getAnimalFeedItems(profile);
+  const feedHint=availableFeedItems.length?"給餌可能: "+availableFeedItems.map(id=>ITEM_LABELS[id]??id).join(" / ")+"\n餌を手に持ってもう一度操作してください。":"この種への手動給餌は未対応です。";
   const form=new ActionFormData().title((names[entity.typeId]??entity.typeId)+"の状態").body(status+"\n\n"+feedHint).button("閉じる");
   try{await form.show(player);}catch(error){player.sendMessage("§e状態を表示できませんでした。");}
   return;
@@ -2563,7 +2585,7 @@ async function animalInteract(player,entity){
   player.sendMessage("§b水を与えました。渇き: "+Math.floor(state.thirst)+"/100");
   return;
  }
- if(!profile.feedItems.includes(held.typeId))return;
+ if(!getAnimalFeedItems(profile).includes(held.typeId))return;
  const currentDay=world.getDay(),currentTime=currentAnimalDay(),isHungry=canFeedAnimal(state,currentTime);
  if(!isHungry){player.sendMessage("§e前回の給餌から24時間が経過していません。");return;}
  if(!take(player,held.typeId,1))return;
@@ -3615,7 +3637,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(event=>{
   event.cancel=true;const slot=player.selectedSlotIndex;
   system.run(()=>{if(player.selectedSlotIndex===slot)shearAnimal(player,target);});return;
  }
- if(profile.feedItems.includes(held?.typeId)){
+ if(getAnimalFeedItems(profile).includes(held?.typeId)){
   event.cancel=true;const slot=player.selectedSlotIndex;
   system.run(()=>{if(player.selectedSlotIndex===slot)void animalInteract(player,target);});
  }
