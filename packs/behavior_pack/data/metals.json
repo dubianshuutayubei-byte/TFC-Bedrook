@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "TerraFirmaCraft/TerraFirmaCraft tag v3.2.26; commit 51388b52ecf1f876d74184d9e60e9ea03f7ba3a6",
+  "source": "TerraFirmaCraft/TerraFirmaCraft 1.21.x: src/main/java/net/dries007/tfc/util/Metal.java and src/data/java/net/dries007/tfc/data/providers/BuiltinFluidHeat.java",
   "temperatureUnit": "C",
   "metals": [
     {
@@ -171,5 +171,6 @@
       "meltTemperatureC": 420,
       "specificHeatCapacity": 0.01429
     }
-  ]
+  ],
+  "sourceUrl": "https://github.com/TerraFirmaCraft/TerraFirmaCraft/tree/1.21.x/src/main/java/net/dries007/tfc/util/Metal.java"
 }
