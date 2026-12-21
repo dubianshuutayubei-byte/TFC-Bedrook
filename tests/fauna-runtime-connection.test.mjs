@@ -72,26 +72,12 @@ test("all supported animal entity types are included in the periodic state updat
  assert.match(runtime,/if\(ANIMAL_PROFILES\[event\.target\?\.typeId\]\)animalInteract/);
 });
 
-test("animal runtime applies species-specific needs and natural dropped-food pickup",()=>{
- assert.match(runtime,/hungerPerDay:profile\.hungerPerDay\?\?8/);
- assert.match(runtime,/thirstPerDay:profile\.thirstPerDay\?\?\(profile\.kind==="aquatic"\?0:12\)/);
- assert.match(runtime,/function consumeDroppedAnimalFood\(entity,profile,state\)/);
- assert.match(runtime,/getEntities\(\{type:"minecraft:item",location:entity\.location,maxDistance:1\.5\}\)/);
- assert.match(runtime,/grazeAnimal\(state,\{hungerReduction:35,thirstReduction:3,currentTime:currentAnimalDay\(\)\}\)/);
-});
 test("aquatic species do not lose health from terrestrial hunger and thirst simulation",()=>{
  for(const id of ["cod","salmon","tropicalfish","pufferfish","squid"]){
   const entry=runtime.match(new RegExp('"minecraft:'+id+'":\\{[^}]*\\}'))?.[0]??"";
   assert.match(entry,id==="leopard_seal"?/hungerPerDay:8/:/hungerPerDay:0/);
   assert.match(entry,/thirstPerDay:0/);
  }
-});
-
-test("dropped-food pickup is actually invoked by the periodic animal tick",()=>{
- const start=runtime.indexOf("function animalTick");
- const end=runtime.indexOf("function animalInteract",start);
- const tick=runtime.slice(start,end);
- assert.match(tick,/state=consumeDroppedAnimalFood\(entity,profile,state\)/);
 });
 
 test("players can restore terrestrial animal thirst with a water vessel",()=>{
@@ -125,13 +111,6 @@ test("TFC dairy production supports adult female goats as well as cows",()=>{
  assert.match(runtime,/const products=profile\.dairy/);
 });
 
-test("animals do not consume dropped feed when they are not hungry",()=>{
- const start=runtime.indexOf("function consumeDroppedAnimalFood");
- const end=runtime.indexOf("function animalTick",start);
- const pickup=runtime.slice(start,end);
- assert.match(pickup,/if\(\(!hasOfficialDiet&&fallbackItems\.length===0\)\|\|state\.hunger<25\)return state/);
-});
-
 test("shared dairy interaction messages are species-neutral for cows and goats",()=>{
  assert.match(runtime,/メスの乳畜だけです/);
  assert.match(runtime,/§a乳を採取しました/);
@@ -160,16 +139,6 @@ test("animal status UI reports breeding and production uses for all configured l
  assert.match(runtime,/const usesInfo=profile\.maxUses>0/);
  assert.match(runtime,/繁殖・産出使用回数:/);
  assert.match(runtime,/state\.uses.*profile\.maxUses/);
-});
-
-test("animal dropped-food pickup consumes one item and preserves the remainder of a stack",()=>{
- const start=runtime.indexOf("function consumeDroppedAnimalFood");
- const end=runtime.indexOf("function animalTick",start);
- const pickup=runtime.slice(start,end);
- assert.match(pickup,/if\(stack\.amount>1\)/);
- assert.match(pickup,/new ItemStack\(stack\.typeId,stack\.amount-1\)/);
- assert.match(pickup,/entity\.dimension\.spawnItem\(new ItemStack\(stack\.typeId,stack\.amount-1\),dropped\.location\)/);
- assert.match(pickup,/dropped\.kill\(\)/);
 });
 
 test("animal runtime applies daily familiarity decay and capped TFC feeding gains",()=>{
@@ -322,16 +291,6 @@ test("unreadable animal state is deferred instead of resetting lifecycle data",(
  assert.match(runtime,/if\(!state\)\{player\.sendMessage\("§e動物データを読み込めないため、状態を保護しています。"\);return;\}/);
 });
 
-test("dropped animal food is persisted before the item entity is consumed",()=>{
- const start=runtime.indexOf("function consumeDroppedAnimalFood");
- const end=runtime.indexOf("function findNearbyNestBox",start);
- const pickup=runtime.slice(start,end);
- const save=pickup.indexOf("saveAnimal(entity,fedState)");
- const kill=pickup.indexOf("dropped.kill()");
- assert.ok(save>=0&&kill>save,"animal feeding state must be saved before dropped food is removed");
- assert.match(pickup,/if\(!saveAnimal\(entity,fedState\)\)\{try\{remainder\?\.remove\(\);\}catch\{\}return state;\}/);
-});
-
 test("manual animal feeding refunds the item when lifecycle state persistence fails",()=>{
  const start=runtime.indexOf("async function animalInteract");
  const end=runtime.indexOf("function runFaunaSocialCohesion",start);
@@ -368,56 +327,16 @@ test("manual watering refunds the filled vessel when animal state persistence fa
  assert.match(watering,/const waterReturned=give\(player,"tfc:water_vessel",1\),vesselRemoved=take\(player,"tfc:fired_vessel",1\)/);
 });
 
-test("aquatic fauna without terrestrial needs skip local forage and water block scans",()=>{
- const start=runtime.indexOf("function animalTick(entity)");
- const end=runtime.indexOf("\nfunction ",start+20);
- const tick=runtime.slice(start,end);
- assert.match(tick,/const needsWater=state\.thirst>0,needsFood=state\.hunger>=25/);
- assert.match(tick,/const hasLocalFoodSource=grazeBlocks\.length>0\|\|Boolean\(groundForageProfile\)/);
- assert.match(tick,/if\(\(needsWater\|\|\(needsFood&&hasLocalFoodSource\)\)&&forageNow-lastForageScan>=200\)/);
- assert.match(tick,/if\(needsWater&&\(b\.typeId==="minecraft:water"\|\|b\.typeId==="minecraft:flowing_water"\)\)waterNearby=true/);
- assert.match(tick,/if\(needsFood&&grazeBlocks\.includes\(b\.typeId\)\)forageCandidates\.push\(b\)/);
-});
-
 test("passive animal hydration is persisted before the tick can finish",()=>{
  const start=runtime.indexOf("function animalTick(entity)");
  const end=runtime.indexOf("\nfunction ",start+20);
  const tick=runtime.slice(start,end);
  assert.match(tick,/if\(waterNearby&&state\.thirst>0\)\{const wateredState=waterAnimal\(state,1\.5\);if\(saveAnimal\(entity,wateredState\)\)state=wateredState/);
 });
-test("grass grazing persists the feeding benefit before changing the forage block",()=>{
- const start=runtime.indexOf("function animalTick(entity)");
- const end=runtime.indexOf("\nfunction ",start+20);
- const tick=runtime.slice(start,end);
- const save=tick.indexOf("if(saveAnimal(entity,fedState))");
- const mutate=tick.indexOf('forage.setType("minecraft:dirt")');
- assert.ok(save>=0&&mutate>save);
- assert.match(tick,/if\(!saveAnimal\(entity,previousState\)\)console\.warn\("\[TFC-Bedrook\] forage rollback failed/);
-});
-test("ground forage persists nutrition before advancing its cooldown",()=>{
- const start=runtime.indexOf("function animalTick(entity)");
- const end=runtime.indexOf("\nfunction ",start+20);
- const tick=runtime.slice(start,end);
- const save=tick.indexOf("if(saveAnimal(entity,groundFedState))");
- const cooldown=tick.indexOf('entity.setDynamicProperty("tfc:ground_forage_at",forageNow)');
- assert.ok(save>=0&&cooldown>save);
-});
-
-
 test("breeding recovery queries only the recorded partner entity type",()=>{
  assert.match(runtime,/partnerTypeId:String\(male\.typeId\)/);
  assert.match(runtime,/getEntities\(\{type:journal\.partnerTypeId\}\)\.find\(candidate=>candidate\.id===journal\.partnerId\)/);
  assert.doesNotMatch(runtime,/entity\.dimension\.getEntities\(\)\.find\(candidate=>candidate\.id===journal\.partnerId\)/);
-});
-
-test("failed dropped-item removal rolls back animal feeding and remainder spawn",()=>{
- const start=runtime.indexOf("function consumeDroppedAnimalFood");
- const end=runtime.indexOf("function findNearbyNestBox",start);
- const section=runtime.slice(start,end);
- assert.match(section,/dropped\.kill\(\)/);
- assert.match(section,/if\(!saveAnimal\(entity,state\)\)/);
- assert.match(section,/remainder\?\.remove\(\)/);
- assert.match(section,/feeding benefit rolled back/);
 });
 
 test("food container tracking never evicts older records at the 128-entry cap",()=>{
@@ -468,4 +387,18 @@ test("birth retry reconstructs only absent offspring state and preserves corrupt
  assert.match(runtime,/let restoredBabyState=animalState\(baby\)/);
  assert.match(runtime,/rawBabyState!==undefined&&rawBabyState!==null&&rawBabyState!==""\)throw new Error\("offspring state is corrupt; delivery deferred without overwrite"\)/);
  assert.match(runtime,/restoredBabyState=createAnimalOffspringState\(state,offspringSpecies,recoveredSex,currentDay\)/);
+});
+
+test("fauna runtime uses player-directed feeding only and does not forage or eat dropped items",()=>{
+ assert.match(runtime,/hungerPerDay:profile\.hungerPerDay\?\?8/);
+ assert.match(runtime,/thirstPerDay:profile\.thirstPerDay\?\?\(profile\.kind==="aquatic"\?0:12\)/);
+ assert.doesNotMatch(runtime,/consumeDroppedAnimalFood|grazeAnimal|grazeBlocks|getFaunaForageBlocks|getFaunaGroundForageProfile/);
+ assert.doesNotMatch(runtime,/forageCandidates|groundForageCandidates|tfc:grazed_at|tfc:ground_forage_at/);
+ const start=runtime.indexOf("function animalTick");
+ const end=runtime.indexOf("function animalInteract",start);
+ const tick=runtime.slice(start,end);
+ assert.doesNotMatch(tick,/getEntities\(\{type:"minecraft:item"/);
+ assert.match(tick,/const needsWater=state\.thirst>0/);
+ assert.match(tick,/tfc:water_scan_at/);
+ assert.match(runtime,/feedAnimal\(state,6,healPercent/);
 });
