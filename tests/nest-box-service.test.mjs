@@ -78,3 +78,13 @@ test("nest-box history normalizes duplicate IDs and always records active eggs",
   assert.deepEqual(state.laidEggIds,["old","active-a","active-b"]);
   assert.equal(addNestBoxEgg(state,{id:"active-a"}).reason,"duplicate_egg_id");
 });
+
+test("active egg identifiers remain protected beyond the bounded history window",()=>{
+  const eggs=Array.from({length:300},(_,index)=>({id:"active-"+index,fertilized:false}));
+  const state=createNestBoxState({eggs,laidEggIds:Array.from({length:300},(_,index)=>"active-"+index)});
+  assert.equal(state.laidEggIds.length,300);
+  assert.equal(addNestBoxEgg(state,{id:"active-0"}).reason,"duplicate_egg_id");
+  const collected=takeNestBoxEgg(state,"active-0");
+  assert.equal(collected.egg.id,"active-0");
+  assert.equal(addNestBoxEgg(collected.state,{id:"active-0"}).reason,"duplicate_egg_id");
+});
