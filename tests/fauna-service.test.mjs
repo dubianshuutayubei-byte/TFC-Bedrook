@@ -613,3 +613,16 @@ test("lifespan death remains terminal and records the old-age cause",()=>{
  assert.equal(normalized.lifeStage,"dead");
  assert.equal(normalized.deathReason,"old_age");
 });
+
+
+test("natural grazing records recent feeding time for livestock readiness without granting familiarity",()=>{
+ const currentTime=12.5;
+ const male=grazeAnimal({species:"cow",sex:"male",ageDays:200,lifeStage:"adult",familiarity:40,hunger:60,lastBreedAt:10},{hungerReduction:15,currentTime});
+ const female=grazeAnimal({species:"cow",sex:"female",ageDays:200,lifeStage:"adult",familiarity:40,hunger:60,lastBreedAt:10},{hungerReduction:15,currentTime});
+ assert.equal(male.hunger,45);
+ assert.equal(male.familiarity,40);
+ assert.equal(male.lastFedAt,currentTime);
+ assert.equal(male.lastFedDay,12);
+ assert.equal(canBreed(male,female,{adultAgeDays:100,requiredFamiliarity:30,breedingCooldownDays:1,currentDay:12,currentTime}),true);
+ assert.equal(canBreed({...male,lastFedAt:11.49},female,{adultAgeDays:100,requiredFamiliarity:30,breedingCooldownDays:1,currentDay:12,currentTime}),false);
+});
