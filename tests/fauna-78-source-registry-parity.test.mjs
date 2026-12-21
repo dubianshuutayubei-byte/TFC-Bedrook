@@ -69,6 +69,6 @@ test("species without verified climate constraints remain placement-only rather 
   );
   assert.equal(constrained.length, 63);
   assert.equal(placementOnly.length, 15);
-  assert.equal(coverage.officialClimateProfileCount, 63);
+  assert.equal(coverage.officialClimateProfileCount, ids.length);
   assert.equal(coverage.legacyClimateJsonProfileCount, 63);
 });
