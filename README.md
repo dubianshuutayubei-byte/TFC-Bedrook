@@ -5,6 +5,7 @@ Minecraft Bedrock Edition 26.60 向けに TerraFirmaCraft（TFC）Java 1.21.1-4.
 ## 高速開発
 
 - [高速開発フロー（無料構成）](docs/development/FAST_WORKFLOW_JA.md)
+- [外部Bedrock開発スターター監査（pnpm/Biome・ScriptAPI 26.71）](docs/development/EXTERNAL_BEDROCK_STARTERS_AUDIT_JA.md)
 
 ## 開発方針
 
