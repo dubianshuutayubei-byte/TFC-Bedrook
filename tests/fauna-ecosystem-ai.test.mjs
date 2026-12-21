@@ -4,7 +4,6 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getFaunaPrey } from "../packs/behavior_pack/scripts/core/fauna-ecology-service.mjs";
-import { getFaunaGroundForageProfile, getFaunaGroundForageSpecies } from "../packs/behavior_pack/scripts/core/fauna-ground-forage-service.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const folder=join(root,"packs/behavior_pack/entities");
@@ -298,35 +297,6 @@ test("species food lookup is isolated and unknown species do not inherit another
  assert.equal(hasFaunaDietItem("cow","minecraft:cod"),false);
 });
 
-test("animal dropped-food consumption prefers official species diet and retains legacy fallback for unlisted species",()=>{
- const start=gameplayRuntime.indexOf("function consumeDroppedAnimalFood(entity,profile,state){");
- const end=gameplayRuntime.indexOf("\nfunction findNearbyNestBox",start);
- assert.ok(start>=0&&end>start,"animal food consumer must exist");
- const handler=gameplayRuntime.slice(start,end);
- assert.ok(handler.includes("hasFaunaDiet(profile.speciesId)"));
- assert.ok(handler.includes("hasFaunaDietItem(profile.speciesId,stack.typeId)"));
- assert.ok(handler.includes("hasOfficialDiet?hasFaunaDietItem"));
- assert.ok(!handler.includes("getFaunaDietItems("));
-});
-
-
-test("animal forage scans and actual grazing have separate per-entity cooldowns",()=>{
- const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
- const start=runtime.indexOf("const forageNow=system.currentTick");
- const end=runtime.indexOf("\n try{const hp=entity.getComponent",start);
- assert.ok(start>=0&&end>start,"bounded forage scheduler must exist");
- const forage=runtime.slice(start,end);
- assert.ok(forage.includes('entity.getDynamicProperty("tfc:forage_scan_at")'));
- assert.ok(forage.includes("forageNow-lastForageScan>=200"),"local block scans must be throttled");
- assert.ok(forage.includes('entity.setDynamicProperty("tfc:forage_scan_at",forageNow)'));
- assert.ok(forage.includes('entity.getDynamicProperty("tfc:grazed_at")'));
- assert.ok(forage.includes("forageNow-lastGraze>=1200"),"plant consumption must be slower than local scans");
- assert.ok(forage.includes("state.hunger>=25"));
- assert.ok(forage.includes('forage.setType("minecraft:dirt")'));
- assert.ok(!forage.includes('minecraft:tallgrass'),"legacy invalid tallgrass identifier must not be used");
-});
-
-
 test("duck and quail temptation AI uses the exact official species diet",()=>{
  const official=JSON.parse(readFileSync(join(root,"packs/behavior_pack/data/official-animal-food-tags-1.21.1-4.2.16.json"),"utf8"));
  for(const species of ["duck","quail"]){
@@ -352,39 +322,6 @@ test("bird flocks use tighter cohesion distance and gentler impulses than large 
  assert.ok(gameplayRuntime.includes("vector.z*range.impulseScale"));
 });
 
-
-
-test("ground-foraging bird profiles cover the registered TFC bird roster without changing terrain",()=>{
- const expected=["chicken","duck","grouse","peafowl","pheasant","quail","turkey"];
- assert.deepEqual([...getFaunaGroundForageSpecies()].sort(),[...expected].sort());
- for(const species of expected){
-  assert.ok(getFaunaGroundForageProfile(species),species+" needs a ground-forage profile");
-  if(species!=="chicken")assert.ok(existsSync(join(folder,species+".json")),species+" custom entity file must exist");
-  assert.ok(gameplayRuntime.includes('"speciesId":"'+species+'"')||gameplayRuntime.includes('speciesId:"'+species+'"'),species+" must be connected to animal runtime");
- }
- assert.equal(getFaunaGroundForageProfile("wolf"),null);
- assert.equal(getFaunaGroundForageProfile("bluegill"),null);
-});
-
-test("bird ground foraging is throttled, hunger-gated, and non-destructive",()=>{
- assert.ok(gameplayRuntime.includes("for(const y of [base.y+1,base.y,base.y-1])"),"ground forage scan must include grass above the animal foot level");
- for(const species of getFaunaGroundForageSpecies()){
-  const profile=getFaunaGroundForageProfile(species);
-  assert.deepEqual(profile.blocks,["minecraft:short_grass","minecraft:tall_grass"]);
-  assert.ok(profile.cooldownTicks>=1400);
-  assert.ok(profile.hungerReduction>0&&profile.hungerReduction<=10);
- }
- const start=gameplayRuntime.indexOf("const lastGroundForage=Number(entity.getDynamicProperty(\"tfc:ground_forage_at\")??-100000);");
- const end=gameplayRuntime.indexOf("\n   }",start)+5;
- assert.ok(start>=0&&end>start,"bird ground-foraging runtime must exist");
- const handler=gameplayRuntime.slice(start,end);
- assert.ok(handler.includes("state.hunger>=25"));
- assert.ok(handler.includes("groundForageCandidates.length"));
- assert.ok(handler.includes("groundForageProfile.cooldownTicks"));
- assert.ok(handler.includes("groundForageProfile.hungerReduction"));
- assert.ok(handler.includes('entity.setDynamicProperty("tfc:ground_forage_at",forageNow)'));
- assert.doesNotMatch(handler,/setType\(/,"ground pecking must not destroy or replace terrain blocks");
-});
 
 
 test("wild seed-eating birds follow the player only for their registered seed feed",()=>{
@@ -512,21 +449,10 @@ test("salmon has its own dedicated geometry instead of reusing rainbow trout",()
  assert.equal(salmon.bones.find(bone=>bone.name==="body").cubes[0].size[2],9);
 });
 
-test("dropped-food runtime checks official diet membership without allocating copied diet arrays",()=>{
- const start=gameplayRuntime.indexOf("function consumeDroppedAnimalFood(entity,profile,state){");
- const end=gameplayRuntime.indexOf("\nfunction ",start+10);
- assert.ok(start>=0&&end>start,"dropped food handler must exist");
- const handler=gameplayRuntime.slice(start,end);
- assert.match(handler,/hasFaunaDiet\(profile\.speciesId\)/);
- assert.match(handler,/hasFaunaDietItem\(profile\.speciesId,stack\.typeId\)/);
- assert.doesNotMatch(handler,/getFaunaDietItems\(/);
- assert.equal(hasFaunaDiet("cow"),true);
- assert.equal(hasFaunaDiet("unlisted_species"),false);
-});
 
-test("unknown and prototype-key fauna do not resolve ground-forage profiles",()=>{
- for(const species of ["unknown_species","toString","constructor","__proto__"]){
-  assert.equal(getFaunaGroundForageProfile(species),null,species);
- }
- assert.ok(getFaunaGroundForageProfile("chicken"));
+test("animal runtime uses explicit player feeding and has no autonomous forage or dropped-food consumption",()=>{
+ const runtime=readFileSync(join(root,"packs/behavior_pack/scripts/gameplay-runtime.js"),"utf8");
+ assert.doesNotMatch(runtime,/consumeDroppedAnimalFood|getFaunaForageBlocks|getFaunaGroundForageProfile|grazeAnimal/);
+ assert.doesNotMatch(runtime,/grazeBlocks|forageCandidates|groundForageCandidates|tfc:grazed_at|tfc:ground_forage_at/);
+ assert.match(runtime,/feedAnimal\(/,"manual player feeding remains connected");
 });
