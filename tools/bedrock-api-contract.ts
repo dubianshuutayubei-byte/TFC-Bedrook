@@ -1,27 +1,31 @@
-import { ItemStack, Player, system, world } from "@minecraft/server";
-import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { BlockPermutation, world } from "@minecraft/server";
 
 // Compile-time contract against the stable API versions pinned in the BP manifest.
+// Keep this module side-effect free: it is a type/API check, not a gameplay script.
 export function verifyBedrockApiContract(): void {
-  const eventSignal = system.afterEvents.scriptEventReceive;
-  eventSignal.subscribe((event) => {
-    const source = event.sourceEntity;
-    if (source instanceof Player) source.sendMessage("TFC-Bedrook diagnostic event");
+  const seed: string = world.seed;
+  const overworld = world.getDimension("overworld");
+
+  // Read-only calls verify the signatures used by deterministic wild-crop placement.
+  const chunkLoaded: boolean = overworld.isChunkLoaded({ x: 0, y: 64, z: 0 });
+  const topmost = overworld.getTopmostBlock({ x: 0, z: 0 });
+  const biome = overworld.getBiome({ x: 0, y: 64, z: 0 });
+  const cropPermutation = BlockPermutation.resolve("tfc:wild_crop", {
+    "tfc:wild_crop_type": "wheat",
+    "tfc:wild_crop_state": "mature",
+    "tfc:wild_crop_part": "single"
   });
 
-  world.afterEvents.playerSpawn.subscribe((event) => {
-    const player: Player = event.player;
-    const saved = player.getDynamicProperty("tfc:player_state");
-    if (typeof saved === "string") player.setDynamicProperty("tfc:player_state", saved);
-  });
+  // Verify mutation API signatures without changing any world blocks.
+  const setPermutation: ((permutation: BlockPermutation) => void) | undefined =
+    topmost?.setPermutation;
+  const setWaterlogged: ((waterlogged: boolean) => void) | undefined =
+    topmost?.setWaterlogged;
 
-  system.runInterval(() => {
-    for (const player of world.getAllPlayers()) {
-      const stack = new ItemStack("minecraft:stick", 1);
-      if (stack.amount > 0) player.sendMessage("TFC-Bedrook API contract");
-    }
-  }, 200);
-
-  void new ActionFormData().title("TFC").body("API contract").button("OK");
-  void new ModalFormData().title("TFC").textField("Name", "Name");
+  void seed;
+  void chunkLoaded;
+  void biome;
+  void cropPermutation;
+  void setPermutation;
+  void setWaterlogged;
 }
