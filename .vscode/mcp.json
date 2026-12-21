@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "minecraft": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@minecraft/creator-tools", "mcp", "-i", "${workspaceFolder}"]
+    }
+  }
+}
