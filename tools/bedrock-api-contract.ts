@@ -1,8 +1,23 @@
-import { ItemStack, Player, system, world } from "@minecraft/server";
+import { BlockPermutation, ItemStack, Player, system, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
 // Compile-time contract against the stable API versions pinned in the BP manifest.
 export function verifyBedrockApiContract(): void {
+  // Compile-time checks for the world/chunk/biome APIs used by wild-crop generation.
+  const seed: string = world.seed;
+  const overworld = world.getDimension("overworld");
+  const chunkLoaded: boolean = overworld.isChunkLoaded({ x: 0, y: 64, z: 0 });
+  const topmost = overworld.getTopmostBlock({ x: 0, z: 0 });
+  const biome = overworld.getBiome({ x: 0, y: 64, z: 0 });
+  const cropPermutation = BlockPermutation.resolve("tfc:wild_crop", {
+    "tfc:wild_crop_type": "wheat",
+    "tfc:wild_crop_state": "mature",
+    "tfc:wild_crop_part": "single"
+  });
+  if (topmost && chunkLoaded && seed.length >= 0 && biome.id.length >= 0) {
+    topmost.setPermutation(cropPermutation);
+    topmost.setWaterlogged(false);
+  }
   const eventSignal = system.afterEvents.scriptEventReceive;
   eventSignal.subscribe((event) => {
     const source = event.sourceEntity;
