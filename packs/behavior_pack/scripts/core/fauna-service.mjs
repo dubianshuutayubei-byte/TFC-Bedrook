@@ -135,8 +135,6 @@ export function canProduce(i,{requiredFamiliarity=0,cooldownDays=0,currentDay=0,
 export function recordBreedingUse(input,currentDay,{maxUses=Infinity,useCost=5,oldDayDelay=1}={}){const a=createAnimalState(input),day=Number(currentDay),cost=Math.max(0,Math.floor(finiteOr(useCost,5)));if(!Number.isFinite(day))return a;a.uses+=cost;if(Number.isFinite(maxUses)&&maxUses>0&&a.uses>maxUses&&a.oldDay<0)a.oldDay=day+Math.max(1,finiteOr(oldDayDelay,1));return a;}
 export function recordProduct(i,d,{maxUses=Infinity,oldDayDelay=null}={}){const a=createAnimalState(i);a.lastProductAt=Math.max(a.lastProductAt,finiteOr(d,a.lastProductAt));a.hasProduced=true;a.uses+=1;if(Number.isFinite(maxUses)&&maxUses>0&&a.uses>maxUses&&a.oldDay<0&&oldDayDelay!==null)a.oldDay=finiteOr(d,0)+Math.max(1,finiteOr(oldDayDelay,1));return a;}
 
-export function grazeAnimal(input,{hungerReduction=2,thirstReduction=0,currentDay=null,currentTime=null}={}){const a=createAnimalState(input);if(!a.isAlive)return a;a.hunger=clamp(a.hunger-Math.max(0,finiteOr(hungerReduction,0)),0,100);a.thirst=clamp(a.thirst-Math.max(0,finiteOr(thirstReduction,0)),0,100);const fedAt=currentTime!==null&&currentTime!==undefined&&Number.isFinite(Number(currentTime))?Number(currentTime):currentDay!==null&&currentDay!==undefined&&Number.isFinite(Number(currentDay))?Number(currentDay):null;if(fedAt!==null){a.lastFedAt=fedAt;a.lastFedDay=Math.floor(fedAt);a.lastFamiliarityDecay=fedAt;}return a;}
-
 export function syncAnimalHealth(input,currentHealth,effectiveMax){
   const animal=createAnimalState(input);
   if(!animal.isAlive)return animal;
