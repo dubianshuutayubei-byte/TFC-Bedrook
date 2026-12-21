@@ -6,6 +6,11 @@ Minecraft Bedrock Edition 26.60 向けに TerraFirmaCraft（TFC）Java 1.21.1-4.
 
 - [高速開発フロー（無料構成）](docs/development/FAST_WORKFLOW_JA.md)
 
+## 開発ツール
+
+- [Minecraft Creator Tools / bridge. / TypeScript Starter 導入方針](docs/development/MINECRAFT_CREATOR_TOOLS_JA.md)
+- VS Code互換環境向けに `.vscode/mcp.json` でMojang Minecraft Creator ToolsのMCP接続を設定。
+
 ## 開発方針
 
 - 公式Field Guide / Documentationを仕様の基準にする。
