@@ -90,7 +90,7 @@ test("the 78-species fauna coverage stays explicitly separate from terrain compl
 });
 
 
-test("all 81 runtime fauna profiles define feed and grazing arrays with registered custom feed items", () => {
+test("all 81 runtime fauna profiles define feed arrays without unsupported grazing configuration", () => {
   const profileBlock = runtime.match(/const ANIMAL_PROFILES\s*=\s*\{([\s\S]*?)\n\};/);
   assert.ok(profileBlock, "ANIMAL_PROFILES runtime table must exist");
   const body = profileBlock[1];
@@ -99,7 +99,7 @@ test("all 81 runtime fauna profiles define feed and grazing arrays with register
   const grazeArrays = [...body.matchAll(/["']?grazeBlocks["']?\s*:\s*\[([^\]]*)\]/g)];
   assert.equal(profileCount, 81, "fauna profile count changed; update this coverage assertion");
   assert.equal(feedArrays.length, profileCount, "every profile must provide feedItems because interaction handlers read it directly");
-  assert.equal(grazeArrays.length, profileCount, "every profile must provide grazeBlocks because grazing runtime reads it directly");
+  assert.equal(grazeArrays.length, 0, "autonomous grazing configuration is not part of official TFC 1.21 fauna runtime");
 
   const itemDirectory = join(root, "packs/behavior_pack/items");
   const registeredItems = new Set(
