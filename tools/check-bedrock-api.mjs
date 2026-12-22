@@ -13,6 +13,7 @@ const expectedDeps = new Map(Object.entries(compatibility.scriptApi.dependencies
 const errors = [];
 const warnings = [];
 const scripts = [];
+const apiUsage = new Map();
 
 async function walk(directory) {
   for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
@@ -25,10 +26,20 @@ async function walk(directory) {
 await walk(path.join(bp, "scripts"));
 const importPattern = /\b(?:from\s*|import\s*)["'](@minecraft\/[^"']+)["']/g;
 const relativePattern = /\bfrom\s*["'](\.{1,2}\/[^"']+)["']/g;
+const apiImportPattern = /import\s+([\s\S]*?)\s+from\s*["'](@minecraft\/[^"']+)["']/g;
 
 for (const file of scripts) {
   const source = await fs.readFile(file, "utf8");
   let match;
+  while ((match = apiImportPattern.exec(source))) {
+    const [, clause, moduleName] = match;
+    const named = clause.match(/\{([\s\S]*?)\}/);
+    const symbols = named
+      ? named[1].split(",").map((part) => part.trim().split(/\s+as\s+/)[0]).filter(Boolean)
+      : [clause.trim().startsWith("*") ? "* namespace import" : "default import"];
+    if (!apiUsage.has(moduleName)) apiUsage.set(moduleName, new Set());
+    for (const symbol of symbols) apiUsage.get(moduleName).add(symbol);
+  }
   while ((match = importPattern.exec(source))) {
     if (!deps.has(match[1])) errors.push(path.relative(root, file) + ": import " + match[1] + " is missing from behavior manifest dependencies");
   }
@@ -78,6 +89,9 @@ console.log("Bedrock runtime scripts inspected:", scripts.length);
 console.log("Compatibility target:", compatibility.target.label, "(" + expectedEngine.join(".") + ")");
 console.log("Manifest API dependencies:", [...deps].map(([name, version]) => name + "@" + version).join(", "));
 console.log("API track:", compatibility.scriptApi.track);
+for (const [moduleName, symbols] of [...apiUsage].sort(([a], [b]) => a.localeCompare(b))) {
+  console.log("Runtime API imports:", moduleName, "→", [...symbols].sort().join(", "));
+}
 for (const warning of warnings) console.warn("WARNING:", warning);
 for (const error of errors) console.error("ERROR:", error);
 if (errors.length) process.exit(1);
