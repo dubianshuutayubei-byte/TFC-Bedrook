@@ -18,7 +18,7 @@ function walk(directory) {
 
 function namedImports(source, moduleName) {
   const found = new Set();
-  const pattern = /import\s+([^\\n]*?)\s+from\s*["']([^"']+)["']/g;
+  const pattern = /import\s+([^\n]*?)\s+from\s*["']([^"']+)["']/g;
   let match;
   while ((match = pattern.exec(source))) {
     if (match[2] !== moduleName) continue;
