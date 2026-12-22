@@ -2,53 +2,84 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
-const bp=path.join(root,"packs/behavior_pack");
-const manifest=JSON.parse(await fs.readFile(path.join(bp,"manifest.json"),"utf8"));
-const deps=new Map((manifest.dependencies??[]).filter(x=>x.module_name).map(x=>[x.module_name,x.version]));
-const errors=[],warnings=[],scripts=[];
-async function walk(d){for(const e of await fs.readdir(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())await walk(p);else if(e.isFile()&&/\.(mjs|js|cjs)$/.test(e.name))scripts.push(p);}}
-await walk(path.join(bp,"scripts"));
-const importPattern=/\b(?:from\s*|import\s*)["'](@minecraft\/[^"']+)["']/g;
-const relativePattern=/\bfrom\s*["'](\.{1,2}\/[^"']+)["']/g;
-for(const file of scripts){
- const source=await fs.readFile(file,"utf8");let m;
- while((m=importPattern.exec(source))){
-  if(!deps.has(m[1]))errors.push(path.relative(root,file)+": import "+m[1]+" is missing from behavior manifest dependencies");
- }
- while((m=relativePattern.exec(source))){
-  const target=path.resolve(path.dirname(file),m[1]);
-  let found=false;for(const candidate of [target,target+".js",target+".mjs",path.join(target,"index.js")]){try{if((await fs.stat(candidate)).isFile()){found=true;break;}}catch{}}
-  if(!found)errors.push(path.relative(root,file)+": unresolved relative import "+m[1]);
- }
- if(/\b(?:require\s*\(|process\.versions|node:fs|node:child_process)\b/.test(source))warnings.push(path.relative(root,file)+": Node-only API pattern found in Bedrock runtime script");
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const bp = path.join(root, "packs/behavior_pack");
+const manifest = JSON.parse(await fs.readFile(path.join(bp, "manifest.json"), "utf8"));
+const packageJson = JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8"));
+const compatibility = JSON.parse(await fs.readFile(path.join(root, "tools/bedrock-compatibility.json"), "utf8"));
+const deps = new Map((manifest.dependencies ?? []).filter((item) => item.module_name).map((item) => [item.module_name, item.version]));
+const expectedDeps = new Map(Object.entries(compatibility.scriptApi.dependencies ?? {}));
+const errors = [];
+const warnings = [];
+const scripts = [];
+
+async function walk(directory) {
+  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) await walk(file);
+    else if (entry.isFile() && /\\.(mjs|js|cjs)$/.test(entry.name)) scripts.push(file);
+  }
 }
-for(const moduleName of ["@minecraft/server","@minecraft/server-ui"]){
- if(!deps.has(moduleName))errors.push("manifest dependency missing: "+moduleName);
+
+await walk(path.join(bp, "scripts"));
+const importPattern = /\\b(?:from\\s*|import\\s*)["'](@minecraft\\/[^"']+)["']/g;
+const relativePattern = /\\bfrom\\s*["'](\\.{1,2}\\/[^"']+)["']/g;
+
+for (const file of scripts) {
+  const source = await fs.readFile(file, "utf8");
+  let match;
+  while ((match = importPattern.exec(source))) {
+    if (!deps.has(match[1])) errors.push(path.relative(root, file) + ": import " + match[1] + " is missing from behavior manifest dependencies");
+  }
+  while ((match = relativePattern.exec(source))) {
+    const target = path.resolve(path.dirname(file), match[1]);
+    let found = false;
+    for (const candidate of [target, target + ".js", target + ".mjs", path.join(target, "index.js")]) {
+      try {
+        if ((await fs.stat(candidate)).isFile()) { found = true; break; }
+      } catch {}
+    }
+    if (!found) errors.push(path.relative(root, file) + ": unresolved relative import " + match[1]);
+  }
+  if (/\\b(?:require\\s*\\(|process\\.versions|node:fs|node:child_process)\\b/.test(source)) {
+    warnings.push(path.relative(root, file) + ": Node-only API pattern found in Bedrock runtime script");
+  }
 }
-for(const [name,version] of deps){
- if(!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(version)))errors.push("Invalid version for "+name+": "+version);
+
+for (const [name, expected] of expectedDeps) {
+  if (!deps.has(name)) errors.push("manifest dependency missing: " + name);
+  else if (deps.get(name) !== expected) errors.push(name + " manifest version " + deps.get(name) + " does not match centralized baseline " + expected);
+
+  const packageVersion = packageJson.devDependencies?.[name];
+  if (compatibility.policy.requireManifestAndPackageParity && packageVersion !== expected) {
+    errors.push(name + " package.json version " + packageVersion + " does not match centralized baseline " + expected);
+  }
 }
-// Compatibility baseline for the project's stated Bedrock 26.60 target.
-const targetEngine=[1,26,60];
-const targetApiVersions=new Map([
- ["@minecraft/server","2.11.0"],
- ["@minecraft/server-ui","2.3.0"]
-]);
-const engine=manifest.header?.min_engine_version;
-if(Array.isArray(engine)&&engine.join(".")!==targetEngine.join(".")){
- warnings.push("Target engine changed from 1.26.60; update the documented API compatibility baseline after verifying official release notes.");
+
+for (const [name, version] of deps) {
+  if (!/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(version))) {
+    errors.push("Invalid version for " + name + ": " + version);
+  }
+  if (compatibility.policy.allowBetaDependencies !== true && /(?:beta|preview|internal)/i.test(String(version))) {
+    errors.push(name + " uses a prerelease API dependency while policy forbids beta dependencies: " + version);
+  }
 }
-for(const [name,expected] of targetApiVersions){
- if(deps.has(name)&&deps.get(name)!==expected){
-  errors.push(name+" version "+deps.get(name)+" does not match verified Bedrock 26.60 baseline "+expected);
- }
+
+const expectedEngine = compatibility.target.productVersion;
+const actualEngine = manifest.header?.min_engine_version;
+if (!Array.isArray(actualEngine) || actualEngine.length !== 3 || actualEngine.some((value) => !Number.isInteger(value) || value < 0)) {
+  errors.push("min_engine_version must be [major, minor, patch]");
+} else if (actualEngine.join(".") !== expectedEngine.join(".")) {
+  errors.push("manifest min_engine_version " + actualEngine.join(".") + " does not match centralized target " + expectedEngine.join("."));
 }
-if(!Array.isArray(engine)||engine.length!==3||engine.some(x=>!Number.isInteger(x)||x<0))errors.push("min_engine_version must be [major, minor, patch]");
-console.log("Bedrock runtime scripts inspected:",scripts.length);
-console.log("Manifest API dependencies:",[...deps].map(([k,v])=>k+"@"+v).join(", "));
-for(const w of warnings)console.warn("WARNING:",w);
-for(const e of errors)console.error("ERROR:",e);
-if(errors.length)process.exit(1);
-console.log("Bedrock API manifest/import compatibility checks passed for the pinned 26.60 baseline.");
+
+console.log("Bedrock runtime scripts inspected:", scripts.length);
+console.log("Compatibility target:", compatibility.target.label, "(" + expectedEngine.join(".") + ")");
+console.log("Manifest API dependencies:", [...deps].map(([name, version]) => name + "@" + version).join(", "));
+console.log("API track:", compatibility.scriptApi.track);
+for (const warning of warnings) console.warn("WARNING:", warning);
+for (const error of errors) console.error("ERROR:", error);
+if (errors.length) process.exit(1);
+console.log("Bedrock API manifest/package compatibility checks passed for the centralized baseline.");
 console.log("Note: this checks declared API contract and imports; it does not query Mojang's live API schema or replace in-game validation.");
