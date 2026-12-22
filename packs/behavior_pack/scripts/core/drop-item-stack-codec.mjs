@@ -59,10 +59,12 @@ export function serializeRecoverableItemStack(stack) {
 
   let lore, canDestroy, canPlaceOn, ids, nameTag, keepOnDeath, lockMode, isStackable;
   try {
-    lore = typeof stack.getLore === "function" ? stack.getLore() : [];
+    if (typeof stack.getLore !== "function") throw new Error("getLore is unavailable");
+    lore = stack.getLore();
     canDestroy = readStringList(stack, "getCanDestroy");
     canPlaceOn = readStringList(stack, "getCanPlaceOn");
-    ids = typeof stack.getDynamicPropertyIds === "function" ? stack.getDynamicPropertyIds() : [];
+    if (typeof stack.getDynamicPropertyIds !== "function") throw new Error("getDynamicPropertyIds is unavailable");
+    ids = stack.getDynamicPropertyIds();
     nameTag = stack.nameTag ?? null;
     keepOnDeath = stack.keepOnDeath;
     lockMode = stack.lockMode;

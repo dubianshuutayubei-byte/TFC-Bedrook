@@ -1,6 +1,7 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { serializeRecoverableItemStack, restoreRecoverableItemStack } from "./core/drop-item-stack-codec.mjs";
 import { createDropJournal, enqueueRecoverableDrops } from "./core/drop-recovery-service.mjs";
+import { decodeContainerSourceState } from "./core/container-source-state.mjs";
 import { loadWorldDropJournal, saveWorldDropJournal } from "./core/drop-recovery-storage.mjs";
 import { processDropRecoveryBatch } from "./core/drop-recovery-worker.mjs";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
@@ -927,7 +928,9 @@ function enqueueContainerDropBatch(block,key,raw,descriptors){
 }
 function dropLargeVesselContents(block){
  if(!block)return;
- const key=largeVesselKey(block),raw=readWorldState(key,{}),state=createLargeVesselState(raw);
+ const key=largeVesselKey(block),decoded=decodeContainerSourceState((()=>{try{return world.getDynamicProperty(key);}catch{return null;}})());
+ if(!decoded.ok){console.warn("[TFC-Bedrook] large vessel source state is invalid; refusing to clear:",key,decoded.reason);return;}
+ const raw=decoded.state,state=createLargeVesselState(raw);
  try{
   if(raw?.slots!==undefined&&(!Array.isArray(raw.slots)||raw.slots.some((item,index)=>item&&!state.slots[index]))){
    console.warn("[TFC-Bedrook] large vessel contains unrecognized saved slot data; refusing to clear:",key);
@@ -1445,7 +1448,9 @@ async function barrelInteract(player,block){
 }
 function dropBarrelContents(block){
  if(!block)return;
- const key=barrelKey(block),raw=readWorldState(key,{}),state=createBarrelState(raw);
+ const key=barrelKey(block),decoded=decodeContainerSourceState((()=>{try{return world.getDynamicProperty(key);}catch{return null;}})());
+ if(!decoded.ok){console.warn("[TFC-Bedrook] barrel source state is invalid; refusing to clear:",key,decoded.reason);return;}
+ const raw=decoded.state,state=createBarrelState(raw);
  try{
   if((raw?.item&&!state.item)||(raw?.output&&!state.output)
    ||(raw?.fluidAmount>0&&state.fluidAmount<=0)
