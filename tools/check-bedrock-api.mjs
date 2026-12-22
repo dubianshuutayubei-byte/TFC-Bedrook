@@ -26,7 +26,7 @@ async function walk(directory) {
 await walk(path.join(bp, "scripts"));
 const importPattern = /\b(?:from\s*|import\s*)["'](@minecraft\/[^"']+)["']/g;
 const relativePattern = /\bfrom\s*["'](\.{1,2}\/[^"']+)["']/g;
-const apiImportPattern = /import\s+([\s\S]*?)\s+from\s*["'](@minecraft\/[^"']+)["']/g;
+const apiImportPattern = /import\s+([^\\n]*?)\s+from\s*["'](@minecraft\/[^"']+)["']/g;
 
 for (const file of scripts) {
   const source = await fs.readFile(file, "utf8");
