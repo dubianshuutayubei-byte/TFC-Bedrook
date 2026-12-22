@@ -90,6 +90,16 @@ test("codec refuses unreadable metadata and malformed snapshots", () => {
   assert.throws(() => restoreRecoverableItemStack({}, MockItemStack));
 });
 
+test("codec refuses to snapshot when lore or dynamic-property enumeration APIs are unavailable", () => {
+  const missingLore = new MockItemStack("tfc:small_vessel", 1, false);
+  missingLore.getLore = undefined;
+  assert.equal(serializeRecoverableItemStack(missingLore).ok, false);
+
+  const missingProperties = new MockItemStack("tfc:small_vessel", 1, false);
+  missingProperties.getDynamicPropertyIds = undefined;
+  assert.equal(serializeRecoverableItemStack(missingProperties).ok, false);
+});
+
 test("codec refuses unsupported lock modes and unavailable restriction APIs", () => {
   const source = new MockItemStack("minecraft:apple", 1, false);
   source.lockMode = "unknown";
