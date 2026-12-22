@@ -213,3 +213,45 @@ test("world worker adapter forwards source cleanup callback and persists journal
  assert.equal(result.journal.entries.length,0);
  assert.ok(typeof stored==="string");
 });
+
+
+test("worker survives a crash window after source cleanup but before acknowledgement is persisted", async () => {
+  const base = journalWith("interrupted");
+  base.entries[0] = {
+    ...base.entries[0],
+    sourceKey: "tfc:barrel:interrupted",
+    batchId: "batch-interrupted",
+    sourceCleared: false
+  };
+
+  let sourceExists = true;
+  let firstRunSpawns = 0;
+  const first = await processDropRecoveryBatch({
+    journal: base,
+    clearSourceState: async () => {
+      sourceExists = false;
+      return true;
+    },
+    findTaggedDrop: async () => false,
+    spawnTaggedDrop: async () => { firstRunSpawns++; return true; },
+    persist: async () => false
+  });
+
+  assert.equal(sourceExists, false);
+  assert.equal(firstRunSpawns, 0);
+  assert.equal(first.journal.entries[0].sourceCleared, false);
+  assert.equal(first.outcomes[0].status, "deferred_source_ack_persist");
+
+  let secondRunSpawns = 0;
+  const second = await processDropRecoveryBatch({
+    journal: first.journal,
+    clearSourceState: async () => !sourceExists,
+    findTaggedDrop: async () => false,
+    spawnTaggedDrop: async () => { secondRunSpawns++; return true; },
+    persist: async () => true
+  });
+
+  assert.equal(secondRunSpawns, 1);
+  assert.equal(second.journal.entries.length, 0);
+  assert.deepEqual(second.outcomes.map(outcome => outcome.status), ["source_cleared", "delivered"]);
+});
