@@ -18,13 +18,13 @@ async function walk(directory) {
   for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) await walk(file);
-    else if (entry.isFile() && /\\.(mjs|js|cjs)$/.test(entry.name)) scripts.push(file);
+    else if (entry.isFile() && /\.(mjs|js|cjs)$/.test(entry.name)) scripts.push(file);
   }
 }
 
 await walk(path.join(bp, "scripts"));
-const importPattern = /\\b(?:from\\s*|import\\s*)["'](@minecraft\\/[^"']+)["']/g;
-const relativePattern = /\\bfrom\\s*["'](\\.{1,2}\\/[^"']+)["']/g;
+const importPattern = /\b(?:from\s*|import\s*)["'](@minecraft\/[^"']+)["']/g;
+const relativePattern = /\bfrom\s*["'](\.{1,2}\/[^"']+)["']/g;
 
 for (const file of scripts) {
   const source = await fs.readFile(file, "utf8");
@@ -42,7 +42,7 @@ for (const file of scripts) {
     }
     if (!found) errors.push(path.relative(root, file) + ": unresolved relative import " + match[1]);
   }
-  if (/\\b(?:require\\s*\\(|process\\.versions|node:fs|node:child_process)\\b/.test(source)) {
+  if (/\b(?:require\s*\(|process\.versions|node:fs|node:child_process)\b/.test(source)) {
     warnings.push(path.relative(root, file) + ": Node-only API pattern found in Bedrock runtime script");
   }
 }
@@ -58,7 +58,7 @@ for (const [name, expected] of expectedDeps) {
 }
 
 for (const [name, version] of deps) {
-  if (!/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(version))) {
+  if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(version))) {
     errors.push("Invalid version for " + name + ": " + version);
   }
   if (compatibility.policy.allowBetaDependencies !== true && /(?:beta|preview|internal)/i.test(String(version))) {
