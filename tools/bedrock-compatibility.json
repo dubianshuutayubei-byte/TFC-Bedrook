@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "productVersion": [
+      1,
+      26,
+      60
+    ],
+    "label": "Bedrock 26.60",
+    "status": "pinned",
+    "verifiedAt": "2026-12-22"
+  },
+  "scriptApi": {
+    "track": "stable",
+    "dependencies": {
+      "@minecraft/server": "2.11.0",
+      "@minecraft/server-ui": "2.3.0"
+    },
+    "sources": [
+      "https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable",
+      "https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server-ui/minecraft-server-ui?view=minecraft-bedrock-stable",
+      "https://learn.microsoft.com/en-us/minecraft/creator/documents/scripting/versioning"
+    ]
+  },
+  "policy": {
+    "allowBetaDependencies": false,
+    "requireManifestAndPackageParity": true,
+    "requireInGameValidationForUpgrade": true
+  }
+}
