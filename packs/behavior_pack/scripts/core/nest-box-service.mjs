@@ -10,10 +10,17 @@ export function createNestBoxState(input={}){
     fertilized:Boolean(egg.fertilized),
     hatchReady:Boolean(egg.hatchReady)
   })): [];
+  const uniqueEggs=[];
+  const activeEggIds=new Set();
+  for(const egg of eggs){
+    if(activeEggIds.has(egg.id))continue;
+    activeEggIds.add(egg.id);
+    uniqueEggs.push(egg);
+  }
   const priorIds=Array.isArray(input.laidEggIds)?input.laidEggIds.map(id=>String(id)).filter(Boolean):[];
   // Active egg IDs must remain in the dedupe window even when legacy data contains duplicates.
-  const laidEggIds=[...new Set([...priorIds,...eggs.map(egg=>egg.id)])].slice(-256);
-  return {eggs,laidEggIds};
+  const laidEggIds=[...new Set([...priorIds,...uniqueEggs.map(egg=>egg.id)])].slice(-256);
+  return {eggs:uniqueEggs,laidEggIds};
 }
 
 /** Add one egg to a nest box. Fertilization is decided when the egg is laid. */
