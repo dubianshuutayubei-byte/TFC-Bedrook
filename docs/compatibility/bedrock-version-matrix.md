@@ -1,22 +1,22 @@
-# Bedrock互換性・API基準（2026-11-27）
+# Bedrock互換性・API基準（2026-12-23）
 
 ## 開発基準
 
-- ユーザーの現行環境であるBedrock 26.60系を優先して検証する。
+- 開発・配布の最低対象をBedrock 26.71に更新する。
 - 端末・プラットフォーム別のホットフィックスがあり得るため、バージョン番号だけで全端末の互換性を断定しない。
 - Script APIは安定版を基本とし、Preview専用のBeta APIを本体の必須依存にしない。
 
-## 2026-11-27時点の公式Script API掲載バージョン
+## 2026-12-23時点の公式Script API掲載バージョン
 
 Microsoft Learnの安定版changelogに掲載されているバージョン：
-- @minecraft/server：2.11.0
-- @minecraft/server-ui：2.3.0
+- @minecraft/server：2.12.0（安定版）
+- @minecraft/server-ui：2.4.0（安定版）
 
 同じchangelogにはPreview向けとして以下も掲載されているが、安定版の本体依存には採用しない：
-- @minecraft/server：2.13.0-beta.1.26.70-preview.26
-- @minecraft/server-ui：2.5.0-beta.1.26.70-preview.26
+- @minecraft/server：2.13.0-beta.1.26.71-stable
+- @minecraft/server-ui：2.5.0-beta.1.26.71-stable
 
-2.11.0 / 2.3.0がユーザーの全端末・26.60系の全ビルドで使えるかは、実機起動テストで最終確認する。APIの最新版掲載と、対象クライアントでの実行互換性は別問題である。
+2.12.0 / 2.4.0を安定版依存として採用する。26.71向けBeta APIは本体の必須依存にしない。APIの最新版掲載と、対象クライアントでの実行互換性は別問題であり、iOS / iPadOS / Switch 2での実機確認は別途必要。
 
 ## World Generation API / JSON
 
@@ -50,7 +50,7 @@ TFC Java 1.20.xのWorld Preset Documentationは、独自generator type、独自b
 ## manifest設計方針
 
 - min_engine_versionは採用機能が必要とする最小バージョンを確認してから設定する。
-- @minecraft/server 2.11.0 / @minecraft/server-ui 2.3.0を候補基準とし、実際に使用するAPIとクライアント互換性を確認する。
+- @minecraft/server 2.12.0 / @minecraft/server-ui 2.4.0を26.71向け安定版基準とする。
 - Preview専用のBeta APIを本体の必須依存にしない。
 - format_versionはJSON種別ごとに検証する。全ファイルを一律に新しい値へ上げない。
 - Beta APIが必要な場合は、任意機能として分離できるかを先に検討する。
@@ -75,5 +75,6 @@ TFC Java 1.20.xのWorld Preset Documentationは、独自generator type、独自b
 - [overworld_height](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/biomesreference/examples/components/minecraftbiomes_overworld_height?view=minecraft-bedrock-stable)
 - [Script API Changelog](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/changelog?view=minecraft-bedrock-stable)
 - [Script UI Changelog](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server-ui/changelog?view=minecraft-bedrock-stable)
-- [26.60 Update Notes](https://learn.microsoft.com/en-us/minecraft/creator/documents/update1.26.60?view=minecraft-bedrock-stable)
+- [26.70 Update Notes](https://www.minecraft.net/en-us/article/minecraft--bedrock-edition-26-70-changelog)
+- [Bedrock 1.26.71 Protocol Notes](https://mojang.github.io/bedrock-protocol-docs/changelog/)
 - [TFC World Preset Documentation](https://terrafirmacraft.github.io/Documentation/1.20.x/worldgen/world-preset/)
