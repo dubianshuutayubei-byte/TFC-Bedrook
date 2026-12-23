@@ -78,3 +78,18 @@ test("nest-box history normalizes duplicate IDs and always records active eggs",
   assert.deepEqual(state.laidEggIds,["old","active-a","active-b"]);
   assert.equal(addNestBoxEgg(state,{id:"active-a"}).reason,"duplicate_egg_id");
 });
+
+
+test("legacy nest-box saves discard duplicate active egg IDs before incubation or collection",()=>{
+  const state=createNestBoxState({eggs:[
+    {id:"duplicate",species:"chicken",fertilized:true,hatchDays:8,incubationDays:3},
+    {id:"duplicate",species:"duck",fertilized:true,hatchDays:9,incubationDays:7},
+    {id:"other",species:"quail",fertilized:false}
+  ]});
+  assert.deepEqual(state.eggs.map(egg=>egg.id),["duplicate","other"]);
+  assert.equal(state.eggs[0].species,"chicken","the first persisted egg record is retained deterministically");
+  assert.deepEqual(state.laidEggIds,["duplicate","other"]);
+  const advanced=advanceNestBoxIncubation(state,5);
+  assert.equal(advanced.eggs[0].hatchReady,true);
+  assert.equal(advanced.eggs.length,2);
+});
