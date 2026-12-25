@@ -53,3 +53,12 @@ test("fauna AI audit compares exact native target families with Script API prey 
     audit.species.reduce((sum, entry) => sum + entry.nativeScriptTargetOverlapCount, 0)
   );
 });
+
+
+test("fauna AI audit rejects native TFC target families absent from the official roster", () => {
+  const audit = buildFaunaAiAudit();
+  assert.equal(audit.summary.unknownNativeTargetSpecies, 0);
+  for (const entry of audit.species) {
+    assert.deepEqual(entry.nativeTargetUnknownSpecies, [], entry.id);
+  }
+});
