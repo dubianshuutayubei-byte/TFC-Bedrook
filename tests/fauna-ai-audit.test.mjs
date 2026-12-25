@@ -24,3 +24,17 @@ test("fauna AI audit keeps shared archetype capabilities distinct", () => {
   assert.ok(chicken.capabilities.includes("social-cohesion"));
   assert.ok(leopardSeal.capabilities.includes("predator-diet"));
 });
+
+
+test("fauna AI audit exposes native melee and Script API predation overlap", () => {
+  const audit = buildFaunaAiAudit();
+  const overlap = audit.species.filter((entry) => entry.combatOverlap);
+  assert.equal(audit.summary.combatOverlap, overlap.length);
+  for (const entry of overlap) {
+    assert.equal(entry.nativeMeleeAttack, true, entry.id);
+    assert.equal(entry.scriptPredation, true, entry.id);
+    assert.ok(entry.preySpeciesCount > 0, entry.id + " must have a script prey profile");
+  }
+  assert.ok(audit.summary.nativeMeleeAttack >= audit.summary.combatOverlap);
+  assert.ok(audit.summary.scriptPredation >= audit.summary.combatOverlap);
+});
