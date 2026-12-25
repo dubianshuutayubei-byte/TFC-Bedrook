@@ -25,14 +25,28 @@ export function buildFaunaAiAudit(root = ROOT) {
     let families = [];
     let behaviorComponents = [];
     let nativeMeleeAttack = false;
+    let nativeTargetSpecies = [];
     if (existsSync(entityPath)) {
       const entity = JSON.parse(readFileSync(entityPath, "utf8"))["minecraft:entity"];
       const components = entity?.components ?? {};
       families = components["minecraft:type_family"]?.family ?? [];
       behaviorComponents = Object.keys(components).filter((key) => key.startsWith("minecraft:behavior."));
       nativeMeleeAttack = Boolean(components["minecraft:behavior.melee_attack"]);
+      const targetEntries = components["minecraft:behavior.nearest_attackable_target"]?.entity_types ?? [];
+      nativeTargetSpecies = [...new Set(targetEntries.flatMap((entry) => {
+        const filter = entry?.filters;
+        const values = Array.isArray(filter) ? filter : [filter];
+        return values.flatMap((value) => {
+          const family = value?.value;
+          const match = typeof family === "string" ? family.match(/^tfc_fauna_(.+)$/) : null;
+          return match ? [match[1]] : [];
+        });
+      }))].sort();
     }
     const prey = getFaunaPrey(id);
+    const nativeScriptTargetOverlap = prey.filter((target) => nativeTargetSpecies.includes(target));
+    const scriptOnlyPrey = prey.filter((target) => !nativeTargetSpecies.includes(target));
+    const nativeOnlyTargets = nativeTargetSpecies.filter((target) => !prey.includes(target));
     const predators = getFaunaPredators(id);
     const capabilities = [];
     if (runtime.has(id)) capabilities.push("runtime-state");
@@ -52,7 +66,13 @@ export function buildFaunaAiAudit(root = ROOT) {
       socialCohesion: sets.social.has(id), groundForage: sets.groundForage.has(id),
       entityBehaviorComponentCount: behaviorComponents.length,
       nativeMeleeAttack,
+      nativeTargetSpecies,
+      nativeTargetSpeciesCount: nativeTargetSpecies.length,
       scriptPredation: prey.length > 0,
+      nativeScriptTargetOverlap,
+      nativeScriptTargetOverlapCount: nativeScriptTargetOverlap.length,
+      scriptOnlyPrey,
+      nativeOnlyTargets,
       potentialCombatOverlap: nativeMeleeAttack && prey.length > 0,
       capabilities
     };
@@ -84,7 +104,11 @@ export function buildFaunaAiAudit(root = ROOT) {
       withNativeEntityBehaviors: count((x) => x.entityBehaviorComponentCount > 0),
       nativeMeleeAttack: count((x) => x.nativeMeleeAttack),
       scriptPredation: count((x) => x.scriptPredation),
-      potentialCombatOverlap: count((x) => x.potentialCombatOverlap)
+      potentialCombatOverlap: count((x) => x.potentialCombatOverlap),
+      exactNativeScriptTargetOverlap: count((x) => x.nativeScriptTargetOverlapCount > 0),
+      nativeScriptTargetPairs: species.reduce((sum, x) => sum + x.nativeScriptTargetOverlapCount, 0),
+      scriptOnlyPreyPairs: species.reduce((sum, x) => sum + x.scriptOnlyPrey.length, 0),
+      nativeOnlyTargetPairs: species.reduce((sum, x) => sum + x.nativeOnlyTargets.length, 0)
     },
     species
   };
