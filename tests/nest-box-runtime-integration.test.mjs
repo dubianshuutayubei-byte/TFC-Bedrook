@@ -31,7 +31,7 @@ test("nest box incubation only hatches fertilized supported bird eggs",()=>{
 
 test("hatchling lifecycle state must persist before the egg is consumed, including retry repair",()=>{
  const tick=sectionBetween("function nestBoxTick(block){","async function nestBoxInteract(player,block){");
- const consume=tick.indexOf("takeNestBoxEgg(state,egg.id)");
+ const consume=tick.indexOf("consumeHatchedNestBoxEgg(state,egg.id)");
  const save=tick.indexOf("saveAnimal(hatchling,newbornState)");
  const repair=tick.indexOf("saveAnimal(hatchling,restoredState)");
  assert.ok(save>=0&&repair>=0&&consume>save&&consume>repair,"new and reused hatchlings must be saved before egg removal");
