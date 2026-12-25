@@ -38,3 +38,18 @@ test("fauna AI audit exposes native melee and Script API predation overlap", () 
   assert.ok(audit.summary.nativeMeleeAttack >= audit.summary.potentialCombatOverlap);
   assert.ok(audit.summary.scriptPredation >= audit.summary.potentialCombatOverlap);
 });
+
+
+test("fauna AI audit compares exact native target families with Script API prey profiles", () => {
+  const audit = buildFaunaAiAudit();
+  const lion = audit.species.find((entry) => entry.id === "lion");
+  assert.deepEqual(lion.nativeTargetSpecies, ["boar", "deer", "gazelle", "wildebeest"]);
+  assert.deepEqual(lion.nativeScriptTargetOverlap, ["boar", "deer", "gazelle", "wildebeest"]);
+  assert.deepEqual(lion.scriptOnlyPrey, []);
+  assert.deepEqual(lion.nativeOnlyTargets, []);
+  assert.equal(lion.nativeScriptTargetOverlapCount, 4);
+  assert.equal(
+    audit.summary.nativeScriptTargetPairs,
+    audit.species.reduce((sum, entry) => sum + entry.nativeScriptTargetOverlapCount, 0)
+  );
+});
