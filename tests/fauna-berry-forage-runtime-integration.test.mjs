@@ -21,6 +21,7 @@ test("fox forage only consumes fruiting seasonal plants and commits plant state 
  assert.ok(source.includes('advanced.state.lifecycle!=="fruiting"'));
  assert.ok(source.indexOf("writeWorldState(key,harvested.state)")<source.indexOf("equipment.setEquipment"));
  assert.ok(source.includes("fox berry forage rollback failed"));
+ assert.ok(source.includes("writeWorldState(key,advanced.state)"),"failed equipment writes must restore the advanced current-season state");
  assert.ok(source.includes("syncFruitPlantBlock(block,harvested.state)"));
 });
 
