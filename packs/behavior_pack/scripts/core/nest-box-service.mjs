@@ -61,3 +61,12 @@ export function takeNestBoxEgg(input,eggId){
   const [egg]=state.eggs.splice(index,1);
   return {state,egg};
 }
+
+
+/** Consume one fertilized egg only after its hatchling has been safely created and persisted. */
+export function consumeHatchedNestBoxEgg(input,eggId){
+  const state=createNestBoxState(input),index=state.eggs.findIndex(egg=>egg.id===eggId&&egg.fertilized&&egg.hatchReady);
+  if(index<0)return {state,egg:null};
+  const [egg]=state.eggs.splice(index,1);
+  return {state,egg};
+}
