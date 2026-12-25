@@ -1,4 +1,4 @@
-import { ItemStack, system, world } from "@minecraft/server";
+import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { serializeRecoverableItemStack, restoreRecoverableItemStack } from "./core/drop-item-stack-codec.mjs";
 import { createDropJournal, enqueueRecoverableDrops } from "./core/drop-recovery-service.mjs";
 import { loadWorldDropJournal, saveWorldDropJournal } from "./core/drop-recovery-storage.mjs";
@@ -40,6 +40,7 @@ import { getFaunaPrey, getFaunaPredators, normalizeFaunaSpeciesId, getFaunaEscap
 import { hasFaunaDiet, hasFaunaDietItem } from "./core/fauna-diet-service.mjs";
 import { getFaunaCohesionVector, getFaunaSocialRange, isFaunaSocialSpecies } from "./core/fauna-social-service.mjs";
 import { getFaunaGroundForageProfile } from "./core/fauna-ground-forage-service.mjs";
+import { getFoxForagePlantId } from "./core/fauna-berry-forage-service.mjs";
 import { getFaunaForageBlocks } from "./core/fauna-forage-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
 import { OFFICIAL_FAUNA_HABITATS_1_21 } from "./core/official-fauna-habitat-profiles.mjs";
@@ -2343,19 +2344,21 @@ function animalTick(entity){
  const groundForageProfile=getFaunaGroundForageProfile(profile.speciesId??entity.typeId.replace(/^tfc:/,""));
  const grazeBlocks=getFaunaForageBlocks(profile.grazeBlocks);
  const needsWater=state.thirst>0,needsFood=state.hunger>=25;
+ const isFoxForager=(profile.speciesId??entity.typeId.replace(/^tfc:/,""))==="fox";
  const hasLocalFoodSource=grazeBlocks.length>0||Boolean(groundForageProfile);
  // Aquatic fauna without terrestrial thirst or forage profiles skip all 27 block reads.
- if((needsWater||(needsFood&&hasLocalFoodSource))&&forageNow-lastForageScan>=200){
+ if((needsWater||(needsFood&&hasLocalFoodSource)||isFoxForager)&&forageNow-lastForageScan>=200){
   try{entity.setDynamicProperty("tfc:forage_scan_at",forageNow);}catch{}
   try{
    const base={x:Math.floor(entity.location.x),y:Math.floor(entity.location.y),z:Math.floor(entity.location.z)};
-   let waterNearby=false;const forageCandidates=[],groundForageCandidates=[];
+   let waterNearby=false;const forageCandidates=[],groundForageCandidates=[],foxBerryCandidates=[];
    for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){
     for(const y of [base.y+1,base.y,base.y-1]){
      const b=entity.dimension.getBlock({x:base.x+x,y,z:base.z+z});if(!b)continue;
      if(needsWater&&(b.typeId==="minecraft:water"||b.typeId==="minecraft:flowing_water"))waterNearby=true;
      if(needsFood&&grazeBlocks.includes(b.typeId))forageCandidates.push(b);
      if(needsFood&&groundForageProfile?.blocks.includes(b.typeId))groundForageCandidates.push(b);
+     if(isFoxForager&&getFoxForagePlantId(b.typeId))foxBerryCandidates.push(b);
     }
    }
    if(waterNearby&&state.thirst>0){const wateredState=waterAnimal(state,1.5);if(saveAnimal(entity,wateredState))state=wateredState;else console.warn("[TFC-Bedrook] passive animal hydration deferred: state save failed");}
@@ -2375,6 +2378,14 @@ function animalTick(entity){
       else console.warn("[TFC-Bedrook] forage block update failed; animal state restored",error);
      }
     }else console.warn("[TFC-Bedrook] forage deferred: animal state save failed");
+   }
+   const lastFoxBerryForage=Number(entity.getDynamicProperty("tfc:fox_berry_forage_at")??-100000);
+   if(isFoxForager&&foxBerryCandidates.length&&forageNow-lastFoxBerryForage>=1200){
+    for(const berryBlock of foxBerryCandidates){
+     let lifecycle=null;try{lifecycle=berryBlock.permutation.getState("tfc:lifecycle");}catch{}
+     if(lifecycle!=="fruiting")continue;
+     if(tryFoxBerryForage(entity,berryBlock)){entity.setDynamicProperty("tfc:fox_berry_forage_at",forageNow);break;}
+    }
    }
    const lastGroundForage=Number(entity.getDynamicProperty("tfc:ground_forage_at")??-100000);
    if(!grazedThisTick&&groundForageProfile&&state.hunger>=25&&groundForageCandidates.length&&forageNow-lastGroundForage>=groundForageProfile.cooldownTicks){
@@ -2812,6 +2823,32 @@ event.itemComponentRegistry.registerCustomComponent("tfc:consume_food",{onConsum
 event.itemComponentRegistry.registerCustomComponent("tfc:fill_water_vessel",{onUseOn:a=>{if(a.source?.typeId==="minecraft:player")fillWaterVessel(a.source,a.block);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:drink_water",{onUse:a=>{if(a.source?.typeId==="minecraft:player")drinkWaterVessel(a.source);}});
 event.itemComponentRegistry.registerCustomComponent("tfc:mix_dough",{onUse:a=>{if(a.source?.typeId==="minecraft:player")mixDough(a.source);}});
+function tryFoxBerryForage(entity,block){
+ const plantId=getFoxForagePlantId(block?.typeId);
+ if(!plantId)return false;
+ try{
+  const equipment=entity.getComponent("minecraft:equippable");
+  if(!equipment||equipment.getEquipment(EquipmentSlot.Mainhand))return false;
+  const climate=fruitPlantClimate(block,plantId);
+  if(!climate.suitable)return false;
+  const key=posKey(block,"fruit_plant_state"),raw=readWorldState(key,null);
+  const original=raw??createFruitPlantState(plantId,{day:world.getDay()});
+  if(!original)return false;
+  const advanced=advanceFruitPlantState(original,world.getDay(),{climateSuitable:true});
+  if(!advanced.ok||advanced.state.lifecycle!=="fruiting"||advanced.state.fruitCount<1)return false;
+  const harvested=harvestFruitPlant(advanced.state,world.getDay(),1);
+  if(!harvested.ok||!writeWorldState(key,harvested.state))return false;
+  try{
+   equipment.setEquipment(EquipmentSlot.Mainhand,new ItemStack(FRUIT_PLANT_PROFILES[plantId].product,1));
+  }catch(error){
+   if(!writeWorldState(key,original))console.warn("[TFC-Bedrook] fox berry forage rollback failed:",key,error);
+   syncFruitPlantBlock(block,original);
+   return false;
+  }
+  syncFruitPlantBlock(block,harvested.state);
+  return true;
+ }catch(error){console.warn("[TFC-Bedrook] fox berry forage deferred:",error);return false;}
+}
 function syncFruitPlantBlock(block,state){
  try{
   let permutation=block.permutation.withState("tfc:lifecycle",state.lifecycle).withState("tfc:fruit_count",state.fruitCount);
