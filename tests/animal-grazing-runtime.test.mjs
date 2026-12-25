@@ -23,7 +23,7 @@ test("grazing clamps hunger at zero",()=>{
 
 test("runtime grazing consumes one nearby forage block only when hungry",()=>{
   assert.match(runtime,/if\(state\.hunger>=25&&forageCandidates\.length&&forageNow-lastGraze>=1200\)/);
-assert.match(runtime,/if\\(\\(needsWater\\|\\(needsFood\\&\\&hasLocalFoodSource\\)\\|\\|isFoxForager\\)\\&\\&forageNow-lastForageScan>=200\\)/,"only foxes get the additional seasonal berry scan");
+assert.ok(runtime.includes("if((needsWater||(needsFood&&hasLocalFoodSource)||isFoxForager)&&forageNow-lastForageScan>=200)"),"only foxes get the additional seasonal berry scan");
   assert.match(runtime,/Aquatic fauna without terrestrial thirst or forage profiles skip all 27 block reads/);
   assert.match(runtime,/forageNow-lastForageScan>=200/);
   assert.match(runtime,/forage\.setType\("minecraft:dirt"\)/);
