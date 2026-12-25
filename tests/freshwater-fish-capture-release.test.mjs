@@ -117,3 +117,16 @@ test("custom freshwater fish use the TFC player-avoidance target and range", () 
       profile.id + " must not nest speed multipliers under entity_types");
   }
 });
+
+
+test("freshwater fish use one native bucket interaction path without a competing scripted capture system", () => {
+  const runtime = readFileSync(join(root, "packs/behavior_pack/scripts/gameplay-runtime.js"), "utf8");
+  const catalog = readJson("packs/behavior_pack/data/official-freshwater-fish-profiles-1.21.1-4.2.16.json");
+  for (const profile of catalog.entries) {
+    const components = readJson(`packs/behavior_pack/entities/${profile.id}.json`)[ "minecraft:entity" ].components;
+    assert.deepEqual(components["minecraft:bucketable"], {}, profile.id + " must rely on native bucketable");
+  }
+  assert.doesNotMatch(runtime, /minecraft:fishing_hook|minecraft:bucketable/);
+  const coverage = readJson("packs/behavior_pack/data/fauna-runtime-coverage.json");
+  assert.equal(coverage.freshwaterFishBehaviorAudit.bedrockStatus.fishing_bobber_response, "not_implemented");
+});
