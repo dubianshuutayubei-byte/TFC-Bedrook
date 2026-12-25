@@ -374,7 +374,7 @@ test("aquatic fauna without terrestrial needs skip local forage and water block 
  const tick=runtime.slice(start,end);
  assert.match(tick,/const needsWater=state\.thirst>0,needsFood=state\.hunger>=25/);
  assert.match(tick,/const hasLocalFoodSource=grazeBlocks\.length>0\|\|Boolean\(groundForageProfile\)/);
-assert.match(runtime,/if\\(\\(needsWater\\|\\(needsFood\\&\\&hasLocalFoodSource\\)\\|\\|isFoxForager\\)\\&\\&forageNow-lastForageScan>=200\\)/);
+assert.ok(runtime.includes("if((needsWater||(needsFood&&hasLocalFoodSource)||isFoxForager)&&forageNow-lastForageScan>=200)"));
  assert.match(tick,/if\(needsWater&&\(b\.typeId==="minecraft:water"\|\|b\.typeId==="minecraft:flowing_water"\)\)waterNearby=true/);
  assert.match(tick,/if\(needsFood&&grazeBlocks\.includes\(b\.typeId\)\)forageCandidates\.push\(b\)/);
 });
