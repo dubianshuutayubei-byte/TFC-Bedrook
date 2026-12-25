@@ -155,16 +155,16 @@ test("birth delivery defers when parent birth counters cannot be persisted",()=>
  assert.match(birth,/state\.birthsRemaining-=1;\s*if\(!saveAnimal\(entity,state\)\)\{state\.birthsRemaining\+=1;.*break;/s);
 });
 
-test("token-matched hatchling with missing animal state is reconstructed before egg consumption",()=>{
+test("token-matched hatchling with missing animal state is reconstructed before dedicated hatch egg consumption",()=>{
  const from=runtime.indexOf("let priorHatch=null,duplicateCheckAvailable=false");
- const to=runtime.indexOf("state={...state,eggs:takeNestBoxEgg",from);
+ const to=runtime.indexOf("state={...state,eggs:consumeHatchedNestBoxEgg(state,egg.id).state.eggs}",from);
  const section=runtime.slice(from,to);
  assert.match(section,/const restoredState=animalState\(hatchling\)\?\?createAnimalOffspringState\(\{familiarity:0\},egg\.species,"unknown",day\)/);
  assert.match(section,/if\(!saveAnimal\(hatchling,restoredState\)\)throw new Error/);
  assert.ok(section.indexOf("saveAnimal(hatchling,restoredState)")>=0,"reused hatchling state must be saved before egg removal");
  const saveIndex=runtime.indexOf("saveAnimal(hatchling,restoredState)",from);
- const consumeIndex=runtime.indexOf("takeNestBoxEgg(state,egg.id)",from);
- assert.ok(saveIndex>=0&&consumeIndex>saveIndex,"hatchling state must be saved before egg removal");
+ const consumeIndex=runtime.indexOf("consumeHatchedNestBoxEgg(state,egg.id)",from);
+ assert.ok(saveIndex>=0&&consumeIndex>saveIndex,"hatchling state must be saved before dedicated egg consumption");
 });
 
 
