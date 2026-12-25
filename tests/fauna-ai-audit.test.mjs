@@ -44,7 +44,7 @@ test("fauna AI audit compares exact native target families with Script API prey 
   const audit = buildFaunaAiAudit();
   const lion = audit.species.find((entry) => entry.id === "lion");
   assert.deepEqual(lion.nativeTargetSpecies, ["boar", "deer", "gazelle", "wildebeest"]);
-  assert.deepEqual(lion.nativeScriptTargetOverlap, ["boar", "deer", "gazelle", "wildebeest"]);
+  assert.deepEqual(lion.nativeScriptTargetOverlap, ["gazelle", "wildebeest", "boar", "deer"]);
   assert.deepEqual(lion.scriptOnlyPrey, []);
   assert.deepEqual(lion.nativeOnlyTargets, []);
   assert.equal(lion.nativeScriptTargetOverlapCount, 4);
