@@ -19,6 +19,7 @@ export function buildFaunaAiAudit(root = ROOT) {
   const coverage = read("packs/behavior_pack/data/fauna-runtime-coverage.json");
   const custom = new Set(coverage.customEntitySpecies);
   const runtime = new Set(coverage.runtimeTrackedSpecies);
+  const rosterSpecies = new Set(roster.species.map((entry) => entry.id));
   const species = roster.species.map((entry) => {
     const id = entry.id;
     const entityPath = join(root, "packs/behavior_pack/entities", id + ".json");
@@ -47,6 +48,7 @@ export function buildFaunaAiAudit(root = ROOT) {
     const nativeScriptTargetOverlap = prey.filter((target) => nativeTargetSpecies.includes(target));
     const scriptOnlyPrey = prey.filter((target) => !nativeTargetSpecies.includes(target));
     const nativeOnlyTargets = nativeTargetSpecies.filter((target) => !prey.includes(target));
+    const nativeTargetUnknownSpecies = nativeTargetSpecies.filter((target) => !rosterSpecies.has(target));
     const predators = getFaunaPredators(id);
     const capabilities = [];
     if (runtime.has(id)) capabilities.push("runtime-state");
@@ -73,6 +75,7 @@ export function buildFaunaAiAudit(root = ROOT) {
       nativeScriptTargetOverlapCount: nativeScriptTargetOverlap.length,
       scriptOnlyPrey,
       nativeOnlyTargets,
+      nativeTargetUnknownSpecies,
       potentialCombatOverlap: nativeMeleeAttack && prey.length > 0,
       capabilities
     };
@@ -108,7 +111,8 @@ export function buildFaunaAiAudit(root = ROOT) {
       exactNativeScriptTargetOverlap: count((x) => x.nativeScriptTargetOverlapCount > 0),
       nativeScriptTargetPairs: species.reduce((sum, x) => sum + x.nativeScriptTargetOverlapCount, 0),
       scriptOnlyPreyPairs: species.reduce((sum, x) => sum + x.scriptOnlyPrey.length, 0),
-      nativeOnlyTargetPairs: species.reduce((sum, x) => sum + x.nativeOnlyTargets.length, 0)
+      nativeOnlyTargetPairs: species.reduce((sum, x) => sum + x.nativeOnlyTargets.length, 0),
+      unknownNativeTargetSpecies: species.reduce((sum, x) => sum + x.nativeTargetUnknownSpecies.length, 0)
     },
     species
   };
