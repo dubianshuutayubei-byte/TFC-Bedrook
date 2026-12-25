@@ -129,4 +129,9 @@ test("freshwater fish use one native bucket interaction path without a competing
   assert.doesNotMatch(runtime, /minecraft:fishing_hook|minecraft:bucketable/);
   const coverage = readJson("packs/behavior_pack/data/fauna-runtime-coverage.json");
   assert.equal(coverage.freshwaterFishBehaviorAudit.bedrockStatus.fishing_bobber_response, "not_implemented");
+  assert.equal(coverage.freshwaterFishBehaviorAudit.bedrockStatus.stationary_player_exemption, "not_implemented");
+  assert.equal(coverage.freshwaterFishBehaviorAudit.bedrockStatus.sneaking_player_exemption_outside_water, "not_implemented");
+  assert.equal(coverage.freshwaterFishBehaviorAudit.bedrockStatus.water_only_ambient_sound, "not_implemented");
+  assert.equal(coverage.freshwaterFishBehaviorAudit.bedrockStatus.custom_fish_movement_controller, "approximated_with_native_swim_float_wander_not_exact");
+  assert.match(coverage.freshwaterFishBehaviorAudit.caveat, /Static components do not verify in-game spawning, capture persistence, or fishing-bobber interaction/);
 });
