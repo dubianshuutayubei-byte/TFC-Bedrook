@@ -44,7 +44,7 @@ import { getFaunaForageBlocks } from "./core/fauna-forage-service.mjs";
 import { createAnimalState, createAnimalOffspringState, initializeAnimalLifeStage, syncAnimalHealth, advanceAnimalNeeds, advanceAnimalFamiliarityDecay, canFeedAnimal, feedAnimal, waterAnimal, canBreed, beginPregnancy, advancePregnancy, grazeAnimal, canProduce, recordProduct, recordBreedingUse, canLayEgg, recordEggLaid, getOffspringCount, evaluateOfficialFaunaHabitat, tfcMonthFromDay } from "./core/fauna-service.mjs";
 import { OFFICIAL_FAUNA_HABITATS_1_21 } from "./core/official-fauna-habitat-profiles.mjs";
 import { OFFICIAL_LIVESTOCK_LIFECYCLE } from "./core/official-livestock-lifecycle.mjs";
-import { addNestBoxEgg, advanceNestBoxIncubation, takeNestBoxEgg } from "./core/nest-box-service.mjs";
+import { addNestBoxEgg, advanceNestBoxIncubation, takeNestBoxEgg, consumeHatchedNestBoxEgg } from "./core/nest-box-service.mjs";
 import { getStationRecipes } from "./core/processing-recipes.mjs";
 import { addCompostInput, advanceComposterState, calculateComposterReadyTicks, classifyCompostInput, createComposterState, extractComposterOutput, getComposterStage } from "./core/composter-service.mjs";
 import { addBarrelFluid, addBarrelItem, advanceBarrelState, collectBarrelFluid, collectBarrelOutput, createBarrelState, removeBarrelItem, startBarrelJob, toggleBarrelSeal } from "./core/barrel-service.mjs";
@@ -2124,7 +2124,7 @@ function nestBoxTick(block){
     const restoredState=animalState(hatchling)??createAnimalOffspringState({familiarity:0},egg.species,"unknown",day);
     if(!saveAnimal(hatchling,restoredState))throw new Error("existing hatchling state repair failed; hatch deferred");
    }
-   state={...state,eggs:takeNestBoxEgg(state,egg.id).state.eggs};
+   state={...state,eggs:consumeHatchedNestBoxEgg(state,egg.id).state.eggs};
   }catch(error){console.warn("[TFC-Bedrook] nest box hatch deferred:",error);}
  }
  writeWorldState(key,state);
