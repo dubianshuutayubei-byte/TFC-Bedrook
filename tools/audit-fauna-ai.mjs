@@ -53,7 +53,7 @@ export function buildFaunaAiAudit(root = ROOT) {
       entityBehaviorComponentCount: behaviorComponents.length,
       nativeMeleeAttack,
       scriptPredation: prey.length > 0,
-      combatOverlap: nativeMeleeAttack && prey.length > 0,
+      potentialCombatOverlap: nativeMeleeAttack && prey.length > 0,
       capabilities
     };
   });
@@ -84,7 +84,7 @@ export function buildFaunaAiAudit(root = ROOT) {
       withNativeEntityBehaviors: count((x) => x.entityBehaviorComponentCount > 0),
       nativeMeleeAttack: count((x) => x.nativeMeleeAttack),
       scriptPredation: count((x) => x.scriptPredation),
-      combatOverlap: count((x) => x.combatOverlap)
+      potentialCombatOverlap: count((x) => x.potentialCombatOverlap)
     },
     species
   };
