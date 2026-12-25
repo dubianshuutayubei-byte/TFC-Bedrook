@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createNestBoxState, addNestBoxEgg, advanceNestBoxIncubation, takeHatchReadyEggs, takeNestBoxEgg } from "../packs/behavior_pack/scripts/core/nest-box-service.mjs";
+import { createNestBoxState, addNestBoxEgg, advanceNestBoxIncubation, takeHatchReadyEggs, takeNestBoxEgg, consumeHatchedNestBoxEgg } from "../packs/behavior_pack/scripts/core/nest-box-service.mjs";
 
 test("nest box stores an egg with its fertility and species",()=>{
   const added=addNestBoxEgg({}, {id:"hen-egg-1",species:"chicken",laidAtDay:12,fertilized:true,hatchDays:8});
@@ -92,4 +92,22 @@ test("legacy nest-box saves discard duplicate active egg IDs before incubation o
   const advanced=advanceNestBoxIncubation(state,5);
   assert.equal(advanced.eggs[0].hatchReady,true);
   assert.equal(advanced.eggs.length,2);
+});
+
+
+test("hatched fertilized eggs are consumed separately from food collection",()=>{
+  const state=createNestBoxState({eggs:[
+    {id:"ready",fertilized:true,hatchReady:true},
+    {id:"incubating",fertilized:true,hatchReady:false},
+    {id:"food",fertilized:false,hatchReady:false}
+  ],laidEggIds:["ready","incubating","food"]});
+  const result=consumeHatchedNestBoxEgg(state,"ready");
+  assert.equal(result.egg.id,"ready");
+  assert.deepEqual(result.state.eggs.map(egg=>egg.id),["incubating","food"]);
+  assert.deepEqual(result.state.laidEggIds,["ready","incubating","food"]);
+  const premature=consumeHatchedNestBoxEgg(result.state,"incubating");
+  assert.equal(premature.egg,null);
+  assert.deepEqual(premature.state.eggs.map(egg=>egg.id),["incubating","food"]);
+  const food=consumeHatchedNestBoxEgg(result.state,"food");
+  assert.equal(food.egg,null,"unfertilized food eggs must use the collection path");
 });
