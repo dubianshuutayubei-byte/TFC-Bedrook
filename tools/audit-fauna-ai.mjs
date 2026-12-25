@@ -24,11 +24,13 @@ export function buildFaunaAiAudit(root = ROOT) {
     const entityPath = join(root, "packs/behavior_pack/entities", id + ".json");
     let families = [];
     let behaviorComponents = [];
+    let nativeMeleeAttack = false;
     if (existsSync(entityPath)) {
       const entity = JSON.parse(readFileSync(entityPath, "utf8"))["minecraft:entity"];
       const components = entity?.components ?? {};
       families = components["minecraft:type_family"]?.family ?? [];
       behaviorComponents = Object.keys(components).filter((key) => key.startsWith("minecraft:behavior."));
+      nativeMeleeAttack = Boolean(components["minecraft:behavior.melee_attack"]);
     }
     const prey = getFaunaPrey(id);
     const predators = getFaunaPredators(id);
@@ -48,7 +50,11 @@ export function buildFaunaAiAudit(root = ROOT) {
       dietItemCount: getFaunaDietItems(id).length,
       preySpeciesCount: prey.length, predatorSpeciesCount: predators.length,
       socialCohesion: sets.social.has(id), groundForage: sets.groundForage.has(id),
-      entityBehaviorComponentCount: behaviorComponents.length, capabilities
+      entityBehaviorComponentCount: behaviorComponents.length,
+      nativeMeleeAttack,
+      scriptPredation: prey.length > 0,
+      combatOverlap: nativeMeleeAttack && prey.length > 0,
+      capabilities
     };
   });
   const count = (predicate) => species.filter(predicate).length;
@@ -75,7 +81,10 @@ export function buildFaunaAiAudit(root = ROOT) {
       preyThreatProfiles: count((x) => x.predatorSpeciesCount > 0),
       socialCohesion: count((x) => x.socialCohesion),
       groundForage: count((x) => x.groundForage),
-      withNativeEntityBehaviors: count((x) => x.entityBehaviorComponentCount > 0)
+      withNativeEntityBehaviors: count((x) => x.entityBehaviorComponentCount > 0),
+      nativeMeleeAttack: count((x) => x.nativeMeleeAttack),
+      scriptPredation: count((x) => x.scriptPredation),
+      combatOverlap: count((x) => x.combatOverlap)
     },
     species
   };
