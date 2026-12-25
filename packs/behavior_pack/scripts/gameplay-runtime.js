@@ -2841,8 +2841,8 @@ function tryFoxBerryForage(entity,block){
   try{
    equipment.setEquipment(EquipmentSlot.Mainhand,new ItemStack(FRUIT_PLANT_PROFILES[plantId].product,1));
   }catch(error){
-   if(!writeWorldState(key,original))console.warn("[TFC-Bedrook] fox berry forage rollback failed:",key,error);
-   syncFruitPlantBlock(block,original);
+   if(!writeWorldState(key,advanced.state))console.warn("[TFC-Bedrook] fox berry forage rollback failed:",key,error);
+   syncFruitPlantBlock(block,advanced.state);
    return false;
   }
   syncFruitPlantBlock(block,harvested.state);
