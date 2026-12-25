@@ -80,3 +80,9 @@ test("hatching fails closed when duplicate detection is unavailable and requires
  assert.match(tick,/hatchling\.remove\(\)/);
  assert.ok(tick.indexOf("duplicateCheckAvailable=true")<tick.indexOf("if(!duplicateCheckAvailable)continue"));
 });
+
+
+test("successful hatching consumes the fertilized ready egg rather than using food collection",()=>{
+ assert.match(runtime,/consumeHatchedNestBoxEgg\(state,egg\.id\)\.state\.eggs/);
+ assert.match(runtime,/import .*consumeHatchedNestBoxEgg.*nest-box-service\.mjs/);
+});
